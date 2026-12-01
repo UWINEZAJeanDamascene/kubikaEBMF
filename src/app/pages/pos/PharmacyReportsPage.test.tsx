@@ -130,7 +130,7 @@ describe("PharmacyReportsPage", () => {
     expect(await screen.findByText(/response did not contain report data/)).toBeTruthy();
   });
 
-  it("renders pharmacist status counts as readable labels instead of JSON", async () => {
+  it("renders pharmacist status counts and shift tenders as readable values instead of JSON", async () => {
     const report: PharmacyOperationalReport = {
       period: { from: "2026-11-01", to: "2026-11-27" },
       summary: { sales: 0, invoices: 0, grossMargin: 0, prescriptionFills: 2, expiringBatches: 0, reorderItems: 0 },
@@ -170,7 +170,25 @@ describe("PharmacyReportsPage", () => {
       zReports: { count: 0, recent: [] },
       pharmacistWorkload: [{ userId: "user-1", name: "INEZA Jesca", reviewedFills: 2, statuses: { approved: 2 } }],
       salesBreakdown: { products: [], categories: [], users: [], paymentMethods: [] },
-      shiftReconciliation: { count: 0, shifts: [] },
+      shiftReconciliation: {
+        count: 1,
+        shifts: [{
+          shiftId: "shift-1",
+          shiftNumber: 12,
+          status: "closed",
+          registerId: "register-1",
+          registerName: "Main Pharmacy",
+          branchId: "branch-1",
+          cashierName: "INEZA Jesca",
+          openedAt: "2026-11-27T08:00:00.000Z",
+          closedAt: "2026-11-27T16:00:00.000Z",
+          openingFloat: 0,
+          expectedCash: 90156,
+          countedCash: 90156,
+          variance: 0,
+          paymentBreakdown: { cash: 90156, mtn_momo: 103500 },
+        }],
+      },
       shrinkageAndLoss: [],
       branchComparison: [],
       alerts: [],
@@ -209,6 +227,7 @@ describe("PharmacyReportsPage", () => {
     );
 
     expect(await screen.findByText("Approved: 2")).toBeTruthy();
+    expect(screen.getByText(/Cash:.*90,156.*MTN MoMo:.*103,500/)).toBeTruthy();
     expect(screen.getByText("Expires in 0–30 days")).toBeTruthy();
     expect(screen.getByText("Expires in 31–60 days")).toBeTruthy();
     expect(screen.getByText("Expires in 61–90 days")).toBeTruthy();
@@ -217,6 +236,7 @@ describe("PharmacyReportsPage", () => {
     expect(screen.getByText("Dr Example · LIC-1")).toBeTruthy();
     expect(screen.getByText("RX-1 · CTRL-1")).toBeTruthy();
     expect(screen.queryByText('{"approved":2}')).toBeNull();
+    expect(screen.queryByText('{"cash":90156,"mtn_momo":103500}')).toBeNull();
   });
 
   it("prompts users without an active POS session instead of leaving a blank report", async () => {

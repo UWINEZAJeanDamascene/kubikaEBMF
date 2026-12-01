@@ -107,7 +107,7 @@ export default function PharmacyTillPage() {
   const [reviewNote, setReviewNote] = useState("");
   const [actionReason, setActionReason] = useState("");
   const [controlledReference, setControlledReference] = useState("");
-  const [mobileSection, setMobileSection] = useState<"capture" | "queue" | "review">("capture");
+  const [mobileSection, setMobileSection] = useState<"capture" | "queue" | "review">("queue");
   const mobileScrollRef = useRef<HTMLDivElement>(null);
   const [dispenseValues, setDispenseValues] = useState<Record<string, {
     quantity: string;
@@ -468,7 +468,7 @@ export default function PharmacyTillPage() {
 
   return (
       <main className="pharmacy-till-page min-h-0 flex flex-1 flex-col overflow-hidden">
-        <div ref={mobileScrollRef} className="pharmacy-till-scroll min-h-0 flex-1 overflow-y-auto p-3 sm:p-5">
+        <div ref={mobileScrollRef} className="pharmacy-till-scroll min-h-0 flex-1 overflow-y-auto p-3 sm:p-5 xl:flex xl:flex-col xl:overflow-hidden">
         <style>{`
           .pharmacy-label-print { display: none; }
           @media print {
@@ -477,7 +477,7 @@ export default function PharmacyTillPage() {
             .pharmacy-label-print { display: block !important; position: absolute; inset: 0 auto auto 0; width: 76mm; padding: 5mm; color: #000 !important; background: #fff !important; font: 12px Arial, sans-serif; }
           }
         `}</style>
-        <div className="flex w-full flex-col gap-4">
+        <div className="flex w-full flex-col gap-4 xl:min-h-0 xl:flex-1 xl:overflow-hidden">
           {workflowError !== null && (
             <section role="alert" className="rounded-xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-950 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-100">
               <div className="flex items-start justify-between gap-3">
@@ -510,8 +510,35 @@ export default function PharmacyTillPage() {
           )}
 
           {canView && (
-            <div className="pharmacy-till-workspace grid items-stretch gap-4 xl:grid-cols-[minmax(0,1.05fr)_minmax(420px,0.95fr)]" data-mobile-section={mobileSection}>
-              <div className="flex flex-col gap-4">
+            <>
+              <header className="flex flex-col gap-1 border-b border-border/70 pb-3 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-[0.14em] text-cyan-700 dark:text-cyan-300">Pharmacy workspace</p>
+                  <h1 className="text-xl font-bold tracking-tight">Prescriptions</h1>
+                </div>
+                <p className="max-w-2xl text-sm text-muted-foreground">Review incoming prescriptions, check patient safety, and send approved fills to checkout.</p>
+              </header>
+              <div className="pharmacy-till-workspace grid items-stretch gap-4 xl:min-h-0 xl:flex-1 xl:overflow-hidden xl:grid-cols-[minmax(0,1.05fr)_minmax(420px,0.95fr)]" data-mobile-section={mobileSection}>
+              <div role="region" aria-label="Prescription intake and queue" tabIndex={0} className="pharmacy-till-column-scroll flex flex-col gap-4 xl:min-h-0 xl:overflow-y-auto xl:overscroll-contain xl:pr-2">
+                <section data-pharmacy-mobile-panel="queue" className="rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5">
+                  <div className="mb-3 flex items-center justify-between gap-3">
+                    <div><h2 className="font-bold">Prescription queue</h2><p className="text-sm text-muted-foreground">Private to this company and Pharmacy register.</p></div>
+                    <button type="button" className={secondaryButtonClass} onClick={() => void refreshPrescriptions()} disabled={prescriptionsQuery.isFetching}><span className={prescriptionsQuery.isFetching ? "animate-spin" : ""}>↻</span>Refresh</button>
+                  </div>
+                  {prescriptionsQuery.isLoading ? <p className="py-6 text-center text-sm text-muted-foreground">Loading prescription queue…</p>
+                    : prescriptions.length === 0 ? <p className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">No prescriptions yet. Capture one to start a pharmacist review.</p>
+                      : <div className="grid gap-2">
+                        {prescriptions.map((prescription) => (
+                          <button key={prescription.id} type="button" onClick={() => { setSelectedPrescriptionId(prescription.id); setWorkflowError(null); setPrintLabel(null); selectMobileSection("review"); }} className={`rounded-xl border p-3 text-left transition hover:border-cyan-500 ${selectedPrescriptionId === prescription.id ? "border-cyan-600 bg-cyan-50/60 dark:bg-cyan-950/30" : "border-border bg-background"}`}>
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="font-semibold">{prescription.prescriptionNumber}</span>
+                              <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${prescription.status === "pending_review" ? "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-100" : prescription.status === "cancelled" || prescription.status === "rejected" ? "bg-rose-100 text-rose-900 dark:bg-rose-950 dark:text-rose-100" : "bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100"}`}>{statusLabel(prescription.status)}</span>
+                            </div>
+                            <p className="mt-1 text-sm text-muted-foreground">{prescription.patient.fullName} · {prescription.lines.length} medicine{prescription.lines.length === 1 ? "" : "s"} · Fill {prescription.currentFill?.fillNumber || 1}</p>
+                          </button>
+                        ))}
+                      </div>}
+                </section>
                 <section data-pharmacy-mobile-panel="capture" className="rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5">
                   <div className="mb-4 flex items-center gap-3">
                     <span className="grid h-10 w-10 place-items-center rounded-xl bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-200"><UserRound className="h-5 w-5" /></span>
@@ -766,28 +793,9 @@ export default function PharmacyTillPage() {
                   </section>
                 )}
 
-                <section data-pharmacy-mobile-panel="queue" className="rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5">
-                  <div className="mb-3 flex items-center justify-between gap-3">
-                    <div><h2 className="font-bold">Prescription queue</h2><p className="text-sm text-muted-foreground">Private to this company and Pharmacy register.</p></div>
-                    <button type="button" className={secondaryButtonClass} onClick={() => void refreshPrescriptions()} disabled={prescriptionsQuery.isFetching}><span className={prescriptionsQuery.isFetching ? "animate-spin" : ""}>↻</span>Refresh</button>
-                  </div>
-                  {prescriptionsQuery.isLoading ? <p className="py-6 text-center text-sm text-muted-foreground">Loading prescription queue…</p>
-                    : prescriptions.length === 0 ? <p className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">No prescriptions yet. Capture one to start a pharmacist review.</p>
-                      : <div className="grid gap-2">
-                        {prescriptions.map((prescription) => (
-                          <button key={prescription.id} type="button" onClick={() => { setSelectedPrescriptionId(prescription.id); setWorkflowError(null); setPrintLabel(null); selectMobileSection("review"); }} className={`rounded-xl border p-3 text-left transition hover:border-cyan-500 ${selectedPrescriptionId === prescription.id ? "border-cyan-600 bg-cyan-50/60 dark:bg-cyan-950/30" : "border-border bg-background"}`}>
-                            <div className="flex flex-wrap items-center justify-between gap-2">
-                              <span className="font-semibold">{prescription.prescriptionNumber}</span>
-                              <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${prescription.status === "pending_review" ? "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-100" : prescription.status === "cancelled" || prescription.status === "rejected" ? "bg-rose-100 text-rose-900 dark:bg-rose-950 dark:text-rose-100" : "bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100"}`}>{statusLabel(prescription.status)}</span>
-                            </div>
-                            <p className="mt-1 text-sm text-muted-foreground">{prescription.patient.fullName} · {prescription.lines.length} medicine{prescription.lines.length === 1 ? "" : "s"} · Fill {prescription.currentFill?.fillNumber || 1}</p>
-                          </button>
-                        ))}
-                      </div>}
-                </section>
               </div>
 
-              <section data-pharmacy-mobile-panel="review" className="flex flex-col rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5">
+              <section role="region" aria-label="Prescription review" tabIndex={0} data-pharmacy-mobile-panel="review" className="pharmacy-till-column-scroll flex min-h-0 flex-col rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5 xl:overflow-y-auto xl:overscroll-contain xl:pr-2">
                 {!selectedPrescription ? (
                   <div className="flex min-h-48 flex-1 flex-col items-center justify-center text-center">
                     <span className="mb-3 grid h-12 w-12 place-items-center rounded-2xl bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"><ClipboardCheck /></span>
@@ -955,7 +963,8 @@ export default function PharmacyTillPage() {
                   </div>
                 )}
               </section>
-            </div>
+              </div>
+            </>
           )}
 
           {printLabel && (

@@ -647,7 +647,15 @@ const pharmacyTillNav: NavSection = {
   icon: Pill,
   items: [
     {
-      nameKey: "nav.labelPharmacyTill",
+      nameKey: "nav.pharmacyCheckout",
+      href: "/pos/pharmacy/checkout",
+      icon: ShoppingCart,
+      permission: "pos.till:sell",
+      featureKey: "sales",
+      moduleNames: ["POS", "Invoices"],
+    },
+    {
+      nameKey: "nav.pharmacyPrescriptions",
       href: "/pos/pharmacy/till",
       icon: Pill,
       permission: "pos.till:sell",
@@ -1449,7 +1457,7 @@ export function Sidebar({
           section.id === "reports"
             ? "nav.reportsHub"
             : section.id === "pharmacy-till"
-              ? "nav.labelPharmacyTill"
+              ? "nav.pharmacyCheckout"
               : "nav.overview",
           { defaultValue: "Overview" },
         )

@@ -5,7 +5,7 @@ export const SECTION_OVERVIEW_PATHS = {
   sales: "/dashboard/sales",
   pos: "/pos",
   "restaurant-till": "/pos/restaurant/orders",
-  "pharmacy-till": "/pos/pharmacy/till",
+  "pharmacy-till": "/pos/pharmacy/checkout",
   supply: "/dashboard/purchases",
   finance: "/dashboard/finance",
   projects: "/module-overview/projects",

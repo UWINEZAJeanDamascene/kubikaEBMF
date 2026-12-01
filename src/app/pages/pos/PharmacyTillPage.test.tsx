@@ -171,7 +171,12 @@ describe("Pharmacy Till mobile navigation", () => {
     expect(document.querySelector(".pharmacy-till-overview")).toBeNull();
     expect(screen.queryByText("Prescription review, safe dispensing records, and patient profiles")).toBeNull();
     expect(screen.queryByRole("button", { name: "Open Pharmacy checkout" })).toBeNull();
-    expect(workspace?.getAttribute("data-mobile-section")).toBe("capture");
+    expect(workspace?.getAttribute("data-mobile-section")).toBe("queue");
+    expect(screen.getByRole("heading", { name: "Prescriptions" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Prescription queue" })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Capture prescription" }));
+    await waitFor(() => expect(workspace?.getAttribute("data-mobile-section")).toBe("capture"));
     expect(screen.getByRole("heading", { name: "Patient profile" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Capture prescription" })).toBeTruthy();
 
@@ -186,6 +191,34 @@ describe("Pharmacy Till mobile navigation", () => {
     fireEvent.click(screen.getByRole("button", { name: "Capture prescription" }));
     await waitFor(() => expect(workspace?.getAttribute("data-mobile-section")).toBe("capture"));
     expect(navigation).toBeTruthy();
+  });
+
+  it("gives the desktop intake and review columns their own scroll areas", async () => {
+    mockAuth.binding = {
+      companyId: "company-1",
+      register: { id: "register-1", name: "Pharmacy register", systemTillType: "pharmacy" },
+    };
+    mockAuth.session = { status: "active" };
+    mockAuth.sessionToken = "session-token";
+    mockAuth.user = { id: "pharmacist-1", name: "Pharmacist" };
+    mockAuth.can.mockReturnValue(true);
+
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    render(
+      <MemoryRouter initialEntries={["/pos/pharmacy/till"]}>
+        <QueryClientProvider client={queryClient}>
+          <PharmacyTillPage />
+        </QueryClientProvider>
+      </MemoryRouter>,
+    );
+
+    const intakeColumn = await screen.findByRole("region", { name: "Prescription intake and queue" });
+    const reviewColumn = screen.getByRole("region", { name: "Prescription review" });
+    expect(intakeColumn.className).toContain("xl:overflow-y-auto");
+    expect(reviewColumn.className).toContain("xl:overflow-y-auto");
+    expect(document.querySelector(".pharmacy-till-workspace")?.className).toContain("xl:overflow-hidden");
   });
 
   it("does not render the removed overview banner on the active till", async () => {

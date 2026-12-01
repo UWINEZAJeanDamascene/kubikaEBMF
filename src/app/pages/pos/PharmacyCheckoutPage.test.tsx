@@ -81,6 +81,10 @@ vi.mock("@/app/pos-auth/PosAuthProvider", () => ({
   usePosAuth: () => mockAuth,
 }));
 
+vi.mock("@/contexts/AuthContext", () => ({
+  useAuth: () => ({ hasPermission: () => true }),
+}));
+
 vi.mock("@/services/posAuthService", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/services/posAuthService")>();
   return { ...actual, ...mockApi };
@@ -559,7 +563,8 @@ describe("Pharmacy checkout", () => {
     expect(within(moreActions).getByRole("button", { name: "Scan medicine barcode or QR" })).toBeTruthy();
     expect(within(moreActions).getByRole("button", { name: "Hold current sale" })).toBeTruthy();
     expect(within(moreActions).getByRole("button", { name: "View held sales (0)" })).toBeTruthy();
-    expect(within(moreActions).getByRole("button", { name: "Pharmacy desk" })).toBeTruthy();
+    expect(within(moreActions).getByRole("button", { name: "Prescription desk" })).toBeTruthy();
+    expect(within(moreActions).getByRole("button", { name: "Pharmacy reports" })).toBeTruthy();
     expect(within(moreActions).getByRole("button", { name: "View X-report" })).toBeTruthy();
     expect(within(moreActions).getByRole("button", { name: "Transactions" })).toBeTruthy();
     expect(within(moreActions).getByRole("button", { name: "Returned items" })).toBeTruthy();

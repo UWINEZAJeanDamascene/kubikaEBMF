@@ -27,7 +27,7 @@ import {
 type Column<T extends object> = {
   key: keyof T;
   label: string;
-  format?: "money" | "percent" | "date" | "status-breakdown";
+  format?: "money" | "percent" | "date" | "status-breakdown" | "tender-breakdown";
 };
 
 function dateValue(date: Date) {
@@ -42,11 +42,34 @@ function money(value: number | null | undefined) {
   }).format(Number.isFinite(value) ? Number(value) : 0);
 }
 
+function tenderLabel(method: string) {
+  const normalized = method.trim().toLowerCase().replace(/[\s-]+/g, "_");
+  const knownLabels: Record<string, string> = {
+    cash: "Cash",
+    card: "Card",
+    credit: "Credit",
+    mtn_momo: "MTN MoMo",
+    airtel_money: "Airtel Money",
+  };
+  return knownLabels[normalized]
+    || method.replace(/[_-]+/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
+function tenderBreakdown(value: unknown): string {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return "—";
+  const tenders = Object.entries(value).map(([method, amount]) => {
+    const numericAmount = Number(amount);
+    return `${tenderLabel(method)}: ${Number.isFinite(numericAmount) ? money(numericAmount) : String(amount)}`;
+  });
+  return tenders.length ? tenders.join(" · ") : "—";
+}
+
 function cellValue(value: unknown, format?: Column<object>["format"]): string {
   if (value == null || value === "") return "—";
   if (format === "money") return money(Number(value));
   if (format === "percent") return `${Number(value).toFixed(1)}%`;
   if (format === "date") return new Date(String(value)).toLocaleDateString();
+  if (format === "tender-breakdown") return tenderBreakdown(value);
   if (format === "status-breakdown") {
     if (typeof value !== "object" || Array.isArray(value)) return "—";
     const statuses: string[] = Object.entries(value).map(([status, count]) => (
@@ -147,7 +170,7 @@ function downloadReport(report: PharmacyOperationalReport) {
     ...report.salesBreakdown.categories.map((row) => ["Category sales", row.name, `quantity ${row.quantity}; sales ${row.sales}; margin ${row.grossMargin}`] as [string, string, unknown]),
     ...report.salesBreakdown.users.map((row) => ["Cashier sales", row.name, `${row.invoices} invoices; sales ${row.sales}; tax ${row.tax}`] as [string, string, unknown]),
     ...report.salesBreakdown.paymentMethods.map((row) => ["Payment method", row.method, `${row.transactions} transactions; amount ${row.amount}`] as [string, string, unknown]),
-    ...report.shiftReconciliation.shifts.map((row) => ["Shift reconciliation", `Shift ${row.shiftNumber} / ${row.registerName}`, `status ${row.status}; cashier ${row.cashierName}; expected ${row.expectedCash}; counted ${row.countedCash}; variance ${row.variance}; tenders ${JSON.stringify(row.paymentBreakdown)}`] as [string, string, unknown]),
+    ...report.shiftReconciliation.shifts.map((row) => ["Shift reconciliation", `Shift ${row.shiftNumber} / ${row.registerName}`, `status ${row.status}; cashier ${row.cashierName}; expected ${row.expectedCash}; counted ${row.countedCash}; variance ${row.variance}; tenders ${tenderBreakdown(row.paymentBreakdown)}`] as [string, string, unknown]),
     ...report.shrinkageAndLoss.map((row) => ["Shrinkage and loss", row.reason, `${row.quantity} units; value ${row.value}`] as [string, string, unknown]),
     ...report.branchComparison.map((row) => ["Branch comparison", row.branchName, `${row.invoices} invoices; sales ${row.sales}`] as [string, string, unknown]),
   ];
@@ -323,10 +346,10 @@ export default function PharmacyReportsPage() {
               type="button"
               variant="outline"
               className="w-full border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white md:w-auto"
-              onClick={() => navigate("/pos/pharmacy/till")}
+              onClick={() => navigate("/pos/pharmacy/checkout")}
             >
               <ArrowLeft className="mr-2 h-4 w-4" aria-hidden="true" />
-              Back to Pharmacy
+              Back to Pharmacy checkout
             </Button>
           </div>
         </header>
@@ -474,7 +497,7 @@ export default function PharmacyReportsPage() {
                   { key: "cashierName", label: "Cashier" }, { key: "status", label: "Status" },
                   { key: "openedAt", label: "Opened", format: "date" }, { key: "closedAt", label: "Closed", format: "date" },
                   { key: "expectedCash", label: "Expected cash", format: "money" }, { key: "countedCash", label: "Counted cash", format: "money" },
-                  { key: "variance", label: "Variance", format: "money" }, { key: "paymentBreakdown", label: "Tender totals" },
+                  { key: "variance", label: "Variance", format: "money" }, { key: "paymentBreakdown", label: "Tender totals", format: "tender-breakdown" },
                 ]} />
               </ReportSection>
               <ReportSection title="Journal reconciliation">

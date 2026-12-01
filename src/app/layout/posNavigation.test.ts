@@ -45,13 +45,24 @@ describe('POS navigation split', () => {
     expect(backOffice?.items.some((item) => item.href === '/pos/admin/restaurant-setup')).toBe(false);
   });
 
-  it('exposes the Pharmacy Till page as the Pharmacy section entry', () => {
+  it('puts checkout first and keeps prescription work clearly separate in Pharmacy navigation', () => {
     const pharmacy = APP_SECTIONS.find((section) => section.id === 'pharmacy-till');
-    const tillItem = pharmacy?.items.find((item) => item.href === pharmacy.overviewPath);
+    const checkoutItem = pharmacy?.items.find((item) => item.href === pharmacy.overviewPath);
+    const prescriptionsItem = pharmacy?.items.find((item) => item.href === '/pos/pharmacy/till');
 
-    expect(pharmacy?.overviewPath).toBe('/pos/pharmacy/till');
-    expect(tillItem).toMatchObject({
-      nameKey: 'nav.labelPharmacyTill',
+    expect(pharmacy?.overviewPath).toBe('/pos/pharmacy/checkout');
+    expect(pharmacy?.items.map((item) => item.href)).toEqual([
+      '/pos/pharmacy/checkout',
+      '/pos/pharmacy/till',
+      '/pos/pharmacy/reports',
+      '/pos/admin/pharmacy-setup',
+    ]);
+    expect(checkoutItem).toMatchObject({
+      nameKey: 'nav.pharmacyCheckout',
+      href: '/pos/pharmacy/checkout',
+    });
+    expect(prescriptionsItem).toMatchObject({
+      nameKey: 'nav.pharmacyPrescriptions',
       href: '/pos/pharmacy/till',
     });
   });

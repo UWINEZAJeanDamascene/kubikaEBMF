@@ -1,6 +1,6 @@
 import { useContext, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Barcode, Check, ClipboardList, CreditCard, FileText, MoreHorizontal, Package, Pause, Percent, Pill, Printer, QrCode, Receipt, RefreshCw, Search, ShoppingCart, Trash2, UserRound } from "lucide-react";
+import { Barcode, BarChart3, Check, ClipboardList, CreditCard, FileText, MoreHorizontal, Package, Pause, Percent, Pill, Printer, QrCode, Receipt, RefreshCw, Search, ShoppingCart, Trash2, UserRound } from "lucide-react";
 import { useLocation, useNavigate } from "react-router";
 import { createPortal } from "react-dom";
 import { toast } from "sonner";
@@ -2446,7 +2446,10 @@ export default function PharmacyCheckoutPage() {
                             </button>
                           )}
                           <button type="button" className={`${secondaryButtonClass} w-full justify-start`} onClick={() => { setShelfMoreMenuOpen(false); navigate("/pos/pharmacy/till"); }}>
-                            <Package className="h-4 w-4" aria-hidden="true" />Pharmacy desk
+                            <Package className="h-4 w-4" aria-hidden="true" />Prescription desk
+                          </button>
+                          <button type="button" className={`${secondaryButtonClass} w-full justify-start`} onClick={() => { setShelfMoreMenuOpen(false); navigate("/pos/pharmacy/reports"); }}>
+                            <BarChart3 className="h-4 w-4" aria-hidden="true" />Pharmacy reports
                           </button>
                           <button type="button" className={`${secondaryButtonClass} w-full justify-start`} disabled={!canViewXReport} onClick={() => { setShelfMoreMenuOpen(false); setActiveDialog("xReport"); }}>
                             <FileText className="h-4 w-4" aria-hidden="true" />View X-report
@@ -2973,7 +2976,10 @@ export default function PharmacyCheckoutPage() {
                 </button>
               )}
               <button type="button" className={`${secondaryButtonClass} min-h-11 justify-start`} onClick={() => navigate("/pos/pharmacy/till")}>
-                <Package className="h-4 w-4" aria-hidden="true" />Pharmacy desk
+                <Package className="h-4 w-4" aria-hidden="true" />Prescription desk
+              </button>
+              <button type="button" className={`${secondaryButtonClass} min-h-11 justify-start`} onClick={() => navigate("/pos/pharmacy/reports")}>
+                <BarChart3 className="h-4 w-4" aria-hidden="true" />Pharmacy reports
               </button>
               <button
                 type="button"
