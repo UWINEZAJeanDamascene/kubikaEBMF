@@ -597,7 +597,7 @@ const restaurantTillNav: NavSection = {
       nameKey: "nav.restaurantTillReports",
       href: "/pos/restaurant/reports",
       icon: ClipboardList,
-      permission: "pos.report.x",
+      permission: "pos.report:x",
       featureKey: "sales",
       moduleNames: ["POS", "Invoices"],
     },

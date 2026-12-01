@@ -1,6 +1,7 @@
 import { Fragment, useState, useEffect, type ReactNode } from 'react';
 import { accessApi } from '@/lib/api';
 import { Layout } from '../../layout/Layout';
+import { buildRolePermissionSections } from '../../layout/rolePermissionSections';
 import {
   Shield,
   Plus,
@@ -91,6 +92,9 @@ const RESOURCE_LABELS: Record<string, string> = {
   opening_balances: 'Chart of Accounts / Opening Balances',
   periods: 'Accounting Periods',
   point_of_sale: 'Point of Sale',
+  'pos.till': 'Point of Sale / Till',
+  'pos.report': 'POS Reports',
+  'pos.admin': 'POS Administration',
   pick_packs: 'Pick & Pack',
   payroll: 'Payroll',
   payroll_runs: 'Payroll Processing',
@@ -147,32 +151,12 @@ const RESOURCE_SCOPE_DESCRIPTIONS: Record<string, string> = {
   reports: 'Also controls Profit & Loss, Balance Sheet, Cash Flow, Financial Ratios, and Debt Schedule',
 };
 
-const RESOURCE_GROUP_ORDER = [
-  'Inventory Core', 'Sales & Revenue', 'Wholesaler/Retail Till',
-  'Pharmacy Till', 'POS Back Office', 'Supply Chain', 'Finance Control',
-  'Projects & Budgets', 'Payroll Management', 'Reports & Insights',
-  'System Control', 'Other Modules',
-];
-
-const SECTION_MODULE_COUNTS: Record<string, number> = {
-  'Inventory Core': 8,
-  'Sales & Revenue': 10,
-  'Wholesaler/Retail Till': 2,
-  'Pharmacy Till': 3,
-  'POS Back Office': 14,
-  'Supply Chain': 6,
-  'Finance Control': 7,
-  'Projects & Budgets': 4,
-  'Payroll Management': 5,
-  'Reports & Insights': 8,
-  'System Control': 11,
-};
+const SIDEBAR_PERMISSION_SECTIONS = buildRolePermissionSections();
+const RESOURCE_GROUP_ORDER = [...SIDEBAR_PERMISSION_SECTIONS.groupOrder, 'Other Modules'];
+const SECTION_MODULE_COUNTS = SIDEBAR_PERMISSION_SECTIONS.moduleCounts;
 
 const SHARED_PERMISSION_GROUPS: Record<string, string[]> = {
-  point_of_sale: ['Wholesaler/Retail Till', 'Pharmacy Till'],
-  'pos.admin': ['Wholesaler/Retail Till', 'Pharmacy Till', 'POS Back Office'],
-  'pos.admin.audit': ['POS Back Office'],
-  'pos.admin.security': ['POS Back Office'],
+  point_of_sale: ['Wholesaler/Retail Till', 'Restaurant & Bar Till', 'Pharmacy Till'],
   'pos.report': ['Wholesaler/Retail Till'],
 };
 
@@ -184,10 +168,13 @@ const canonicalResource = (resource: string) => RESOURCE_ALIASES[resource] || re
 
 const resourceLabel = (resource: string) => resource === '*'
   ? 'All Resources'
-  : RESOURCE_LABELS[resource] || resource.replace(/_/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
+  : RESOURCE_LABELS[resource] || resource.replace(/[_.]/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
 
 const resourceGroups = (resource: string) => {
-  if (SHARED_PERMISSION_GROUPS[resource]) return SHARED_PERMISSION_GROUPS[resource];
+  const sidebarGroups = SIDEBAR_PERMISSION_SECTIONS.groupsByResource.get(canonicalResource(resource)) || [];
+  const sharedGroups = SHARED_PERMISSION_GROUPS[resource] || [];
+  const mappedGroups = [...new Set([...sidebarGroups, ...sharedGroups])];
+  if (mappedGroups.length) return mappedGroups;
   if (resource.startsWith('pos.admin.')) return ['POS Back Office'];
   return [RESOURCE_GROUPS[resource] || 'Other Modules'];
 };
