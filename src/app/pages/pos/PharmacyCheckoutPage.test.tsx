@@ -517,6 +517,25 @@ describe("Pharmacy checkout", () => {
     expect(screen.queryByRole("dialog", { name: "Payment" })).toBeNull();
   });
 
+  it("blocks fractional quantities when the catalog base unit is a box", async () => {
+    mockApi.searchPharmacyCheckoutProducts.mockResolvedValue({
+      products: [{ ...otcMedicine, unit: "box" }],
+      pagination: { limit: 50, hasMore: false, nextCursor: null },
+    });
+    renderPage();
+
+    fireEvent.click(await screen.findByRole("button", { name: "Add to sale" }));
+    fireEvent.click(screen.getByRole("button", { name: "Sale, 1 item" }));
+    fireEvent.change(screen.getByRole("spinbutton", { name: "Quantity" }), {
+      target: { value: "1.5" },
+    });
+
+    expect((await screen.findByRole("alert")).textContent).toContain(
+      "Pack quantities must be whole numbers. Use the base unit to sell a partial pack.",
+    );
+    expect(screen.getByRole("button", { name: "Complete Pharmacy sale" }).hasAttribute("disabled")).toBe(true);
+  });
+
   it("blocks batch-tracked checkout when eligible FEFO stock is missing", async () => {
     mockApi.searchPharmacyCheckoutProducts.mockResolvedValue({
       products: [{ ...otcMedicine, trackingType: "batch" }],

@@ -157,10 +157,12 @@ function getCheckoutQuantityError(line: CheckoutLine): string | null {
     return "Enter a quantity greater than zero.";
   }
   const unit = getPharmacySellingUnit(line.product, line.salesUnitCode);
-  if (unit.code !== "base" && !Number.isInteger(line.quantity)) {
+  const packageLabel = /^(?:box(?:es)?|packs?|packets?|cases?|cartons?|strips?)\b/i.test(unit.label.trim());
+  if ((unit.code !== "base" || packageLabel) && !Number.isInteger(line.quantity)) {
     return "Pack quantities must be whole numbers. Use the base unit to sell a partial pack.";
   }
-  if (unit.code === "base" && Math.abs(line.quantity * 10_000 - Math.round(line.quantity * 10_000)) > 0.00001) {
+  if (unit.code === "base" && !packageLabel
+    && Math.abs(line.quantity * 10_000 - Math.round(line.quantity * 10_000)) > 0.00001) {
     return "Base-unit quantities can have at most 4 decimal places.";
   }
   return null;
