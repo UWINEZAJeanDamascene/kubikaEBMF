@@ -5,11 +5,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PharmacyOperationalReport } from "@/services/posAuthService";
 import PharmacyReportsPage from "./PharmacyReportsPage";
 
-const { mockAuth, mockGetPharmacyReports, mockExportPharmacyReports, mockGetControlledLedger, mockRecordControlledMovement } = vi.hoisted(() => ({
+const { mockAuth, appAuth, mockGetPharmacyReports, mockExportPharmacyReports, mockGetControlledLedger, mockRecordControlledMovement } = vi.hoisted(() => ({
   mockAuth: {
-    binding: { companyId: "company-1", register: { id: "register-1" } } as { companyId: string; register: { id: string } } | null,
+    binding: { companyId: "company-1", register: { id: "register-1", systemTillType: "pharmacy" } } as { companyId: string; register: { id: string; systemTillType: string } } | null,
     sessionToken: "session-token" as string | null,
     session: { status: "active" } as { status: string } | null,
+  },
+  appAuth: {
+    accessToken: "app-token" as string | null,
+    companyId: "company-1" as string | null,
+    hasPermission: vi.fn(() => true),
   },
   mockGetPharmacyReports: vi.fn(),
   mockExportPharmacyReports: vi.fn(),
@@ -19,6 +24,10 @@ const { mockAuth, mockGetPharmacyReports, mockExportPharmacyReports, mockGetCont
 
 vi.mock("@/app/pos-auth/PosAuthProvider", () => ({
   usePosAuth: () => mockAuth,
+}));
+
+vi.mock("@/contexts/AuthContext", () => ({
+  useAuth: () => appAuth,
 }));
 
 vi.mock("@/services/posAuthService", () => ({
@@ -43,9 +52,12 @@ describe("PharmacyReportsPage", () => {
     cleanup();
     vi.clearAllMocks();
     mockGetControlledLedger.mockResolvedValue({ entries: [], stockOptions: [] });
-    mockAuth.binding = { companyId: "company-1", register: { id: "register-1" } };
+    mockAuth.binding = { companyId: "company-1", register: { id: "register-1", systemTillType: "pharmacy" } };
     mockAuth.sessionToken = "session-token";
     mockAuth.session = { status: "active" };
+    appAuth.accessToken = "app-token";
+    appAuth.companyId = "company-1";
+    appAuth.hasPermission.mockImplementation(() => true);
   });
 
   it("shows a clear error and keeps refresh available when report loading fails", async () => {
@@ -66,8 +78,8 @@ describe("PharmacyReportsPage", () => {
       expect(mockGetPharmacyReports).toHaveBeenCalledWith(
         expect.any(String),
         expect.any(String),
-        mockAuth.binding,
-        "session-token",
+        "app-token",
+        "company-1",
       );
     });
     expect(await screen.findByText(/Could not load Pharmacy reports: Report temporarily unavailable/)).toBeTruthy();
@@ -99,8 +111,8 @@ describe("PharmacyReportsPage", () => {
     expect(mockGetPharmacyReports).toHaveBeenLastCalledWith(
       from,
       to,
-      mockAuth.binding,
-      "session-token",
+      "app-token",
+      "company-1",
     );
 
     fireEvent.change(screen.getByLabelText("Report end date"), { target: { value: selectedTo } });
@@ -108,8 +120,8 @@ describe("PharmacyReportsPage", () => {
     expect(mockGetPharmacyReports).toHaveBeenLastCalledWith(
       from,
       selectedTo,
-      mockAuth.binding,
-      "session-token",
+      "app-token",
+      "company-1",
     );
   });
 
@@ -131,6 +143,7 @@ describe("PharmacyReportsPage", () => {
   });
 
   it("renders pharmacist status counts and shift tenders as readable values instead of JSON", async () => {
+    appAuth.hasPermission.mockImplementation((permission: string) => permission !== "pharmacy.till.sell");
     const report: PharmacyOperationalReport = {
       period: { from: "2026-11-01", to: "2026-11-27" },
       summary: { sales: 0, invoices: 0, grossMargin: 0, prescriptionFills: 2, expiringBatches: 0, reorderItems: 0 },
@@ -228,6 +241,9 @@ describe("PharmacyReportsPage", () => {
 
     expect(await screen.findByText("Approved: 2")).toBeTruthy();
     expect(screen.getByText(/Cash:.*90,156.*MTN MoMo:.*103,500/)).toBeTruthy();
+    expect((screen.getByRole("button", { name: "Export CSV" }) as HTMLButtonElement).disabled).toBe(false);
+    expect((screen.getByRole("button", { name: "Export Excel" }) as HTMLButtonElement).disabled).toBe(false);
+    expect((screen.getByRole("button", { name: "Export PDF" }) as HTMLButtonElement).disabled).toBe(false);
     expect(screen.getByText("Expires in 0–30 days")).toBeTruthy();
     expect(screen.getByText("Expires in 31–60 days")).toBeTruthy();
     expect(screen.getByText("Expires in 61–90 days")).toBeTruthy();
@@ -239,10 +255,11 @@ describe("PharmacyReportsPage", () => {
     expect(screen.queryByText('{"cash":90156,"mtn_momo":103500}')).toBeNull();
   });
 
-  it("prompts users without an active POS session instead of leaving a blank report", async () => {
+  it("loads company Pharmacy reports without an active till session", async () => {
     mockAuth.binding = null;
     mockAuth.sessionToken = null;
     mockAuth.session = null;
+    mockGetPharmacyReports.mockRejectedValue(new Error("Report temporarily unavailable"));
     const queryClient = new QueryClient({
       defaultOptions: { queries: { retry: false } },
     });
@@ -258,9 +275,9 @@ describe("PharmacyReportsPage", () => {
       </MemoryRouter>,
     );
 
-    expect(await screen.findByText(/Sign in to an active Pharmacy POS session/)).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Open Pharmacy session" }));
-    expect(screen.getByTestId("current-path").textContent).toBe("/pos/auth?returnTo=%2Fpos%2Fpharmacy%2Freports");
-    expect(mockGetPharmacyReports).not.toHaveBeenCalled();
+    expect(await screen.findByText(/Could not load Pharmacy reports: Report temporarily unavailable/)).toBeTruthy();
+    expect(screen.getByLabelText("Report start date").hasAttribute("disabled")).toBe(false);
+    expect(screen.queryByText(/Sign in to an active Pharmacy POS session/)).toBeNull();
+    expect(mockGetPharmacyReports).toHaveBeenCalledWith(expect.any(String), expect.any(String), "app-token", "company-1");
   });
 });

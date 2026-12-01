@@ -73,6 +73,7 @@ export function ReturnedItemsDialog({ open, onOpenChange }: ReturnedItemsDialogP
     data: returnedCreditNotes = [],
     isPending,
     isError,
+    isRefetchError,
     error,
     refetch,
   } = useQuery({
@@ -111,7 +112,7 @@ export function ReturnedItemsDialog({ open, onOpenChange }: ReturnedItemsDialogP
             <Skeleton className="h-10 w-full rounded-lg" />
             {Array.from({ length: 4 }).map((_, index) => <Skeleton key={index} className="h-12 w-full rounded-lg" />)}
           </div>
-        ) : isError ? (
+        ) : isError || isRefetchError ? (
           <div className="rounded-lg border border-rose-200 bg-rose-50 p-4 dark:border-rose-900/60 dark:bg-rose-950/20">
             <p role="alert" className="text-sm text-rose-800 dark:text-rose-300">
               {error instanceof Error ? error.message : t('creditNotes.returnedLoadFailed')}

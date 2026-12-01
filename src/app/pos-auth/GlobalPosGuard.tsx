@@ -10,8 +10,8 @@ export function GlobalPosGuard() {
   const { session, idleLockMinutes, loading, lock } = usePosAuth();
   const [switching, setSwitching] = useState(false);
   const [lockError, setLockError] = useState<string | null>(null);
-  const isRestaurantReportsRoute = location.pathname === "/pos/restaurant/reports";
-  const isPharmacyCheckoutRoute = location.pathname === "/pos/pharmacy/checkout";
+  const isReportsRoute = location.pathname === "/pos/restaurant/reports"
+    || location.pathname === "/pos/pharmacy/reports";
 
   const handleLockError = useCallback((message: string) => setLockError(message), []);
   const isPosSessionRoute = location.pathname.startsWith("/pos/till")
@@ -20,13 +20,13 @@ export function GlobalPosGuard() {
     || location.pathname.startsWith("/pos/pharmacy/");
 
   useIdleLock({
-    enabled: isPosSessionRoute && !isPharmacyCheckoutRoute && !loading && session?.status === "active",
+    enabled: isPosSessionRoute && !isReportsRoute && !loading && session?.status === "active",
     idleLockMinutes,
     onLock: lock,
     onError: handleLockError,
   });
 
-  if (!isPosSessionRoute || isRestaurantReportsRoute || loading || !session) return null;
+  if (!isPosSessionRoute || isReportsRoute || loading || !session) return null;
 
   if (session.status === "locked" && !switching) {
     return (

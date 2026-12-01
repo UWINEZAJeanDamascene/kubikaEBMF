@@ -824,7 +824,7 @@ function AppRoutes() {
           <Route path="/pos/restaurant/reports" element={<ProtectedRoute permission="pos.report.x" roles={["admin", "manager", "sales", "cashier", "supervisor", "store_manager", "owner"]}><PosTillLayout><ErrorBoundary><RestaurantReportsPage /></ErrorBoundary></PosTillLayout></ProtectedRoute>} />
           <Route path="/pos/restaurant/display/:station" element={<PosTillLayout><ErrorBoundary><RestaurantStationDisplayPage /></ErrorBoundary></PosTillLayout>} />
           <Route path="/pos/pharmacy/till" element={<DashboardRouteWrapper><PharmacyTillRoute /></DashboardRouteWrapper>} />
-          <Route path="/pos/pharmacy/reports" element={<DashboardRouteWrapper><Layout><PosTillLayout embedded><ErrorBoundary><PharmacyReportsPage /></ErrorBoundary></PosTillLayout></Layout></DashboardRouteWrapper>} />
+          <Route path="/pos/pharmacy/reports" element={<DashboardRouteWrapper><ProtectedRoute permission="pos.report.x" roles={["admin", "manager", "sales", "cashier", "supervisor", "store_manager", "owner", "accountant", "viewer"]}><Layout><ErrorBoundary><PharmacyReportsPage /></ErrorBoundary></Layout></ProtectedRoute></DashboardRouteWrapper>} />
           <Route path="/pos/pharmacy/checkout" element={<PosTillLayout><ErrorBoundary><PharmacyCheckoutPage /></ErrorBoundary></PosTillLayout>} />
           <Route path="/pos/admin" element={<ProtectedRoute permission="pos.admin:view" roles={["admin", "manager", "store_manager"]}><ErrorBoundary><PosBackOfficePage /></ErrorBoundary></ProtectedRoute>} />
           <Route path="/pos/admin/devices" element={<ProtectedRoute permissions={["pos.admin.security.sessions:read"]}><ErrorBoundary><PosDevicesPage /></ErrorBoundary></ProtectedRoute>} />

@@ -37,18 +37,18 @@ describe("POS idle lock route guard", () => {
     }
   });
 
-  it("leaves Pharmacy Checkout unlocked until the cashier chooses to lock it", () => {
+  it("applies the configured idle timeout to Pharmacy Checkout", () => {
     render(<MemoryRouter initialEntries={["/pos/pharmacy/checkout"]}><GlobalPosGuard /></MemoryRouter>);
 
-    expect(idleLock.mock.calls[0]?.[0]).toMatchObject({ enabled: false, idleLockMinutes: 5 });
+    expect(idleLock.mock.calls[0]?.[0]).toMatchObject({ enabled: true, idleLockMinutes: 5 });
     expect(screen.queryByText("Cashier PIN screen")).toBeNull();
   });
 
-  it("still shows the PIN screen when Pharmacy Checkout is manually locked", () => {
+  it("shows the cashier PIN screen after Pharmacy Checkout locks", () => {
     posAuth.session = { status: "locked" };
     render(<MemoryRouter initialEntries={["/pos/pharmacy/checkout"]}><GlobalPosGuard /></MemoryRouter>);
 
-    expect(idleLock.mock.calls[0]?.[0]).toMatchObject({ enabled: false });
+    expect(idleLock.mock.calls[0]?.[0]).toMatchObject({ enabled: false, idleLockMinutes: 5 });
     expect(screen.getByText("Cashier PIN screen")).toBeTruthy();
   });
 
@@ -64,6 +64,14 @@ describe("POS idle lock route guard", () => {
     render(<MemoryRouter initialEntries={["/pos/restaurant/reports"]}><GlobalPosGuard /></MemoryRouter>);
 
     expect(idleLock.mock.calls[0]?.[0]).toMatchObject({ enabled: false });
+    expect(screen.queryByText("Cashier PIN screen")).toBeNull();
+  });
+
+  it("does not auto-lock or require a cashier unlock to view Pharmacy reports", () => {
+    posAuth.session = { status: "locked" };
+    render(<MemoryRouter initialEntries={["/pos/pharmacy/reports"]}><GlobalPosGuard /></MemoryRouter>);
+
+    expect(idleLock.mock.calls[0]?.[0]).toMatchObject({ enabled: false, idleLockMinutes: 5 });
     expect(screen.queryByText("Cashier PIN screen")).toBeNull();
   });
 

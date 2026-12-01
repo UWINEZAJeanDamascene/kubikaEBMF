@@ -56,4 +56,20 @@ describe('ReturnedItemsDialog', () => {
     expect(screen.queryByText('Adjustment only')).toBeNull();
     await waitFor(() => expect(api.getAll).toHaveBeenCalledWith({ limit: 500 }, expect.any(AbortSignal)));
   });
+
+  it('shows a refetch failure instead of presenting cached empty data as a valid empty state', async () => {
+    api.getAll.mockRejectedValue(new Error('Unauthorized'));
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    queryClient.setQueryData(['creditNotes', 'returned-items'], []);
+
+    render(
+      <QueryClientProvider client={queryClient}>
+        <ReturnedItemsDialog open onOpenChange={vi.fn()} />
+      </QueryClientProvider>,
+    );
+
+    expect((await screen.findByRole('alert')).textContent).toContain('Unauthorized');
+    expect(screen.getByRole('button', { name: 'Retry' })).toBeTruthy();
+    expect(screen.queryByText('No goods-return credit notes were found.')).toBeNull();
+  });
 });

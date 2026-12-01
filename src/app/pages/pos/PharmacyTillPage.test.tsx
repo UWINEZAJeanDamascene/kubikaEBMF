@@ -217,8 +217,12 @@ describe("Pharmacy Till mobile navigation", () => {
     const intakeColumn = await screen.findByRole("region", { name: "Prescription intake and queue" });
     const reviewColumn = screen.getByRole("region", { name: "Prescription review" });
     expect(intakeColumn.className).toContain("xl:overflow-y-auto");
+    expect(intakeColumn.className).toContain("xl:min-h-0");
     expect(reviewColumn.className).toContain("xl:overflow-y-auto");
-    expect(document.querySelector(".pharmacy-till-workspace")?.className).toContain("xl:overflow-hidden");
+    expect(reviewColumn.className).toContain("min-h-0");
+    const workspace = document.querySelector(".pharmacy-till-workspace");
+    expect(workspace?.className).toContain("xl:overflow-hidden");
+    expect(workspace?.className).toContain("xl:grid-rows-[minmax(0,1fr)]");
   });
 
   it("does not render the removed overview banner on the active till", async () => {

@@ -3995,22 +3995,22 @@ export interface PharmacyDailySnapshot {
 export function getPharmacyReports(
   from: string,
   to: string,
-  binding: PosDeviceBinding,
-  sessionToken: string,
+  appToken: string,
+  companyId: string,
 ): Promise<{ report: PharmacyOperationalReport; latestDailySnapshot: PharmacyDailySnapshot | null }> {
   const query = new URLSearchParams({ from, to });
-  return pharmacyRequest(`/reports?${query.toString()}`, binding, sessionToken);
+  return request(`/pos/admin/pharmacy/reports?${query.toString()}`, { appToken, companyId });
 }
 
 export function exportPharmacyReports(
   from: string,
   to: string,
   format: "xlsx" | "pdf",
-  binding: PosDeviceBinding,
-  sessionToken: string,
+  appToken: string,
+  companyId: string,
 ): Promise<Blob> {
   const query = new URLSearchParams({ from, to, format });
-  return requestBlob(`/pos/pharmacy/reports/export?${query.toString()}`, sessionAuth(binding, sessionToken));
+  return requestBlob(`/pos/admin/pharmacy/reports?${query.toString()}`, { appToken, companyId });
 }
 
 export interface PharmacyControlledLedgerEntry {

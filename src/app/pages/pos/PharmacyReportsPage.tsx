@@ -12,9 +12,9 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { useNavigate } from "react-router";
+import { useAuth } from "@/contexts/AuthContext";
 import { usePosAuth } from "@/app/pos-auth/PosAuthProvider";
 import { Button } from "@/app/components/ui/button";
-import { buildPosAuthPath } from "@/app/pos-auth/posAuthNavigation";
 import {
   getPharmacyControlledLedger,
   getPharmacyReports,
@@ -247,6 +247,7 @@ function ReportSection({ title, children }: { title: string; children: React.Rea
 export default function PharmacyReportsPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const { accessToken, companyId } = useAuth();
   const { binding, sessionToken, session } = usePosAuth();
   const [to, setTo] = useState(() => dateValue(new Date()));
   const [from, setFrom] = useState(() => dateValue(new Date(Date.now() - 29 * 24 * 60 * 60 * 1000)));
@@ -256,22 +257,28 @@ export default function PharmacyReportsPage() {
   const [ledgerBatchNo, setLedgerBatchNo] = useState("");
   const [ledgerReason, setLedgerReason] = useState("");
   const [exportError, setExportError] = useState("");
-  const enabled = Boolean(binding && sessionToken && session?.status === "active");
+  const canLoadReports = Boolean(accessToken && companyId);
+  const hasActivePharmacySession = Boolean(
+    binding
+      && binding.register.systemTillType === "pharmacy"
+      && sessionToken
+      && session?.status === "active",
+  );
   const reportQuery = useQuery({
-    queryKey: ["pharmacy-operations-report", binding?.companyId, from, to],
+    queryKey: ["pharmacy-operations-report", companyId, from, to],
     queryFn: async () => {
-      const result = await getPharmacyReports(from, to, binding!, sessionToken!);
+      const result = await getPharmacyReports(from, to, accessToken!, companyId!);
       if (!result?.report) {
         throw new Error("The Pharmacy report response did not contain report data. Refresh to try again.");
       }
       return result;
     },
-    enabled,
+    enabled: canLoadReports,
   });
   const ledgerQuery = useQuery({
     queryKey: ["pharmacy-controlled-ledger", binding?.companyId, binding?.register?.id],
     queryFn: () => getPharmacyControlledLedger(binding!, sessionToken!),
-    enabled,
+    enabled: hasActivePharmacySession,
     retry: false,
   });
   const ledgerMovement = useMutation({
@@ -299,7 +306,7 @@ export default function PharmacyReportsPage() {
     },
   });
   const exportMutation = useMutation({
-    mutationFn: (format: "xlsx" | "pdf") => exportPharmacyReports(from, to, format, binding!, sessionToken!),
+    mutationFn: (format: "xlsx" | "pdf") => exportPharmacyReports(from, to, format, accessToken!, companyId!),
     onSuccess: (blob, format) => {
       setExportError("");
       downloadBlob(blob, `pharmacy-operations-${from}-to-${to}.${format}`);
@@ -367,25 +374,25 @@ export default function PharmacyReportsPage() {
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto_auto] lg:items-end">
             <label className="grid min-w-0 gap-1.5 text-sm font-medium">
               From
-              <input aria-label="Report start date" type="date" value={from} max={to} disabled={!enabled} onChange={(event) => setFrom(event.target.value)} className="h-11 w-full min-w-0 rounded-xl border border-border bg-background px-3 text-sm shadow-sm outline-none transition focus-visible:ring-2 focus-visible:ring-cyan-600 disabled:cursor-not-allowed disabled:opacity-50" />
+              <input aria-label="Report start date" type="date" value={from} max={to} disabled={!canLoadReports} onChange={(event) => setFrom(event.target.value)} className="h-11 w-full min-w-0 rounded-xl border border-border bg-background px-3 text-sm shadow-sm outline-none transition focus-visible:ring-2 focus-visible:ring-cyan-600 disabled:cursor-not-allowed disabled:opacity-50" />
             </label>
             <label className="grid min-w-0 gap-1.5 text-sm font-medium">
               To
-              <input aria-label="Report end date" type="date" value={to} min={from} max={dateValue(new Date())} disabled={!enabled} onChange={(event) => setTo(event.target.value)} className="h-11 w-full min-w-0 rounded-xl border border-border bg-background px-3 text-sm shadow-sm outline-none transition focus-visible:ring-2 focus-visible:ring-cyan-600 disabled:cursor-not-allowed disabled:opacity-50" />
+              <input aria-label="Report end date" type="date" value={to} min={from} max={dateValue(new Date())} disabled={!canLoadReports} onChange={(event) => setTo(event.target.value)} className="h-11 w-full min-w-0 rounded-xl border border-border bg-background px-3 text-sm shadow-sm outline-none transition focus-visible:ring-2 focus-visible:ring-cyan-600 disabled:cursor-not-allowed disabled:opacity-50" />
             </label>
-            <Button type="button" variant="outline" className="h-11 w-full rounded-xl sm:w-full lg:w-auto" onClick={() => void reportQuery.refetch()} disabled={!enabled || reportQuery.isFetching}>
+            <Button type="button" variant="outline" className="h-11 w-full rounded-xl sm:w-full lg:w-auto" onClick={() => void reportQuery.refetch()} disabled={!canLoadReports || reportQuery.isFetching}>
               <RefreshCw className={`mr-2 h-4 w-4 ${reportQuery.isFetching ? "animate-spin" : ""}`} aria-hidden="true" />
               Refresh
             </Button>
-            <Button type="button" variant="outline" permission="pharmacy.till.sell" className="h-11 w-full rounded-xl sm:w-full lg:w-auto" onClick={() => report && downloadReport(report)} disabled={!report}>
+            <Button type="button" variant="outline" className="h-11 w-full rounded-xl sm:w-full lg:w-auto" onClick={() => report && downloadReport(report)} disabled={!report}>
               <Download className="mr-2 h-4 w-4" aria-hidden="true" />
               Export CSV
             </Button>
-            <Button type="button" variant="outline" permission="pharmacy.till.sell" className="h-11 w-full rounded-xl sm:w-full lg:w-auto" onClick={() => exportMutation.mutate("xlsx")} disabled={!report || exportMutation.isPending}>
+            <Button type="button" variant="outline" className="h-11 w-full rounded-xl sm:w-full lg:w-auto" onClick={() => exportMutation.mutate("xlsx")} disabled={!report || exportMutation.isPending}>
               <Download className="mr-2 h-4 w-4" aria-hidden="true" />
               Export Excel
             </Button>
-            <Button type="button" variant="outline" permission="pharmacy.till.sell" className="h-11 w-full rounded-xl sm:w-full lg:w-auto" onClick={() => exportMutation.mutate("pdf")} disabled={!report || exportMutation.isPending}>
+            <Button type="button" variant="outline" className="h-11 w-full rounded-xl sm:w-full lg:w-auto" onClick={() => exportMutation.mutate("pdf")} disabled={!report || exportMutation.isPending}>
               <Download className="mr-2 h-4 w-4" aria-hidden="true" />
               Export PDF
             </Button>
@@ -400,14 +407,6 @@ export default function PharmacyReportsPage() {
           <section className="flex flex-col gap-1 rounded-2xl border border-cyan-200 bg-cyan-50 px-4 py-3 text-sm text-cyan-950 dark:border-cyan-900 dark:bg-cyan-950/40 dark:text-cyan-100 sm:flex-row sm:items-center sm:justify-between">
             <span className="font-semibold">Latest saved daily snapshot</span>
             <span>{new Date(latestSnapshot.periodStart).toLocaleDateString()} · generated {new Date(latestSnapshot.generatedAt).toLocaleString()}.</span>
-          </section>
-        )}
-        {!enabled && (
-          <section role="alert" className="flex flex-col gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100 sm:flex-row sm:items-center sm:justify-between">
-            <span>Sign in to an active Pharmacy POS session to load reports and change the date range.</span>
-            <Button type="button" variant="outline" className="w-full sm:w-auto" onClick={() => navigate(buildPosAuthPath("/pos/pharmacy/reports"))}>
-              Open Pharmacy session
-            </Button>
           </section>
         )}
         {reportQuery.isError && (
@@ -587,6 +586,7 @@ export default function PharmacyReportsPage() {
                   { key: "dispensedQuantity", label: "Quantity dispensed" },
                   { key: "lineCount", label: "Lines" },
                 ]} />
+                {!hasActivePharmacySession && <p className="mt-3 text-xs text-muted-foreground">The detailed controlled substances ledger is available after opening a Pharmacy POS session and signing in as a registered pharmacist.</p>}
               </ReportSection>
               {ledgerQuery.data && (
                 <ReportSection title="Controlled substances running ledger">

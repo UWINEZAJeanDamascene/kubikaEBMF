@@ -458,6 +458,80 @@ describe("Pharmacy checkout", () => {
     });
   });
 
+  it("blocks non-positive and over-precision base quantities", async () => {
+    renderPage();
+    fireEvent.click(await screen.findByRole("button", { name: "Add to sale" }));
+    fireEvent.click(screen.getByRole("button", { name: "Sale, 1 item" }));
+
+    const quantity = screen.getByRole("spinbutton", { name: "Quantity" }) as HTMLInputElement;
+    const completeSale = screen.getByRole("button", { name: "Complete Pharmacy sale" });
+    fireEvent.change(quantity, { target: { value: "-1" } });
+    expect((await screen.findByRole("alert")).textContent).toContain("Enter a quantity greater than zero.");
+    expect(quantity.getAttribute("aria-invalid")).toBe("true");
+    expect(completeSale.hasAttribute("disabled")).toBe(true);
+
+    fireEvent.change(quantity, { target: { value: "0" } });
+    expect(screen.getByRole("alert").textContent).toContain("Enter a quantity greater than zero.");
+
+    fireEvent.change(quantity, { target: { value: "0.00001" } });
+    expect(screen.getByRole("alert").textContent).toContain("Base-unit quantities can have at most 4 decimal places.");
+    expect(completeSale.hasAttribute("disabled")).toBe(true);
+
+    fireEvent.change(quantity, { target: { value: "0.0001" } });
+    await waitFor(() => {
+      expect(screen.queryByRole("alert")).toBeNull();
+      expect(completeSale.hasAttribute("disabled")).toBe(false);
+    });
+  });
+
+  it("blocks fractional pack quantities before payment can be opened", async () => {
+    const packedMedicine = {
+      ...otcMedicine,
+      pharmacy: {
+        ...otcMedicine.pharmacy,
+        sellingUnits: [
+          { code: "base", label: "tablet", baseQuantity: 1, priceRwf: 1000, priceTiers: [], customerGroupPrices: [] },
+          { code: "box", label: "Box of 10", baseQuantity: 10, priceRwf: 9000, priceTiers: [], customerGroupPrices: [] },
+        ],
+      },
+    };
+    mockApi.searchPharmacyCheckoutProducts.mockResolvedValue({
+      products: [packedMedicine],
+      pagination: { limit: 50, hasMore: false, nextCursor: null },
+    });
+    renderPage();
+
+    fireEvent.change(await screen.findByRole("combobox", { name: "Selling unit for Paracetamol 500mg" }), {
+      target: { value: "box" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Add Box of 10" }));
+    fireEvent.click(screen.getByRole("button", { name: "Sale, 1 item" }));
+
+    const quantity = screen.getByRole("spinbutton", { name: "Quantity" });
+    fireEvent.change(quantity, { target: { value: "1.5" } });
+
+    expect((await screen.findByRole("alert")).textContent).toContain(
+      "Pack quantities must be whole numbers. Use the base unit to sell a partial pack.",
+    );
+    expect(screen.getByRole("button", { name: "Complete Pharmacy sale" }).hasAttribute("disabled")).toBe(true);
+    expect(screen.queryByRole("dialog", { name: "Payment" })).toBeNull();
+  });
+
+  it("blocks batch-tracked checkout when eligible FEFO stock is missing", async () => {
+    mockApi.searchPharmacyCheckoutProducts.mockResolvedValue({
+      products: [{ ...otcMedicine, trackingType: "batch" }],
+      pagination: { limit: 50, hasMore: false, nextCursor: null },
+    });
+    mockApi.listPharmacyCheckoutBatches.mockResolvedValue([]);
+    renderPage();
+
+    fireEvent.click(await screen.findByRole("button", { name: "Add to sale" }));
+
+    expect(await screen.findByText("No eligible batches with a recorded expiry date are available.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Complete Pharmacy sale" }).hasAttribute("disabled")).toBe(true);
+    expect(mockApi.createPharmacyCheckoutSale).not.toHaveBeenCalled();
+  });
+
   it("adds repeated medicine-card clicks to the same cart quantity", async () => {
     renderPage();
 

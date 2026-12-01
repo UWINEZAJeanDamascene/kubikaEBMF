@@ -1,5 +1,5 @@
 import { useContext, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Barcode, BarChart3, Check, ClipboardList, CreditCard, FileText, MoreHorizontal, Package, Pause, Percent, Pill, Printer, QrCode, Receipt, RefreshCw, Search, ShoppingCart, Trash2, UserRound } from "lucide-react";
 import { useLocation, useNavigate } from "react-router";
 import { createPortal } from "react-dom";
@@ -74,13 +74,13 @@ import {
   pushPosOfflineOperations,
   POS_APP_VERSION,
   type PharmacyCheckoutCustomer,
+  type PharmacyCheckoutBatch,
   type PharmacyCheckoutPaymentFlow,
   type PharmacyCheckoutSalePayload,
   type PharmacyCheckoutWarehouse,
   type PharmacyInsuranceRecoveryRecord,
   type PharmacyPatientRecord,
   type PharmacyPrescriptionRecord,
-  type PosDeviceBinding,
   type PosPaymentAllocation,
 } from "@/services/posAuthService";
 import { getPosRequestIdempotencyKey } from "@/services/posRequestIdempotency";
@@ -150,6 +150,20 @@ function getPharmacySellingUnitPrice(
 
 function getCheckoutLineKey(line: CheckoutLine): string {
   return `${line.product._id}:${line.prescriptionLineId || "otc"}:${line.salesUnitCode || "base"}`;
+}
+
+function getCheckoutQuantityError(line: CheckoutLine): string | null {
+  if (!Number.isFinite(line.quantity) || line.quantity <= 0) {
+    return "Enter a quantity greater than zero.";
+  }
+  const unit = getPharmacySellingUnit(line.product, line.salesUnitCode);
+  if (unit.code !== "base" && !Number.isInteger(line.quantity)) {
+    return "Pack quantities must be whole numbers. Use the base unit to sell a partial pack.";
+  }
+  if (unit.code === "base" && Math.abs(line.quantity * 10_000 - Math.round(line.quantity * 10_000)) > 0.00001) {
+    return "Base-unit quantities can have at most 4 decimal places.";
+  }
+  return null;
 }
 
 type PaymentDraft = {
@@ -386,29 +400,24 @@ function toLegacyPaymentMethod(
 }
 
 function BatchPicker({
-  product,
-  warehouseId,
-  binding,
-  sessionToken,
+  batchesQuery,
+  offlineMode,
 }: {
-  product: PosProduct;
-  warehouseId: string;
-  binding: PosDeviceBinding;
-  sessionToken: string;
+  batchesQuery: {
+    data?: PharmacyCheckoutBatch[];
+    isLoading: boolean;
+    isError: boolean;
+    isRefetchError: boolean;
+    error: unknown;
+  };
+  offlineMode: boolean;
 }) {
-  const batchesQuery = useQuery({
-    queryKey: ["pharmacyCheckoutBatches", binding.companyId, binding.register.id, warehouseId, product._id],
-    queryFn: () => listPharmacyCheckoutBatches(product._id, warehouseId, binding, sessionToken),
-    enabled: Boolean(product._id && warehouseId),
-    staleTime: 15_000,
-  });
-
   return (
     <div className="pharmacy-checkout-batch-picker mt-2">
       <p className="pharmacy-checkout-batch-label mb-1 block text-xs font-semibold">Batch / expiry</p>
       <div className={`${fieldClass} min-h-10 rounded-lg px-3 py-2 text-xs`} role="status">
         <span className="font-semibold">Automatic FEFO allocation</span>
-        {(batchesQuery.data || []).length > 0 && (
+        {!offlineMode && (batchesQuery.data || []).length > 0 && (
           <span className="ml-2 text-muted-foreground">
             Next: {(batchesQuery.data || [])[0].batchNo || "Unnumbered"} · expires {new Date((batchesQuery.data || [])[0].expiryDate!).toLocaleDateString()}
             {(batchesQuery.data || [])[0].pharmacyPriceCeiling != null && ` · ceiling ${formatCurrency(Number((batchesQuery.data || [])[0].pharmacyPriceCeiling))} / base unit`}
@@ -416,9 +425,10 @@ function BatchPicker({
         )}
       </div>
       <p className="mt-1 text-xs text-muted-foreground">The earliest-expiring safe batch is used first. Later batches are used only when earlier stock is insufficient.</p>
-      {batchesQuery.isLoading && <p className="mt-1 text-xs text-muted-foreground">Loading eligible batches…</p>}
-      {batchesQuery.isError && <p role="alert" className="mt-1 text-xs text-rose-700">Batch list unavailable: {asErrorMessage(batchesQuery.error)}. Automatic FEFO remains available.</p>}
-      {!batchesQuery.isLoading && !batchesQuery.isError && !(batchesQuery.data || []).length && <p className="mt-1 text-xs text-amber-700">No eligible batches with a recorded expiry date are available.</p>}
+      {offlineMode && <p className="mt-1 text-xs text-muted-foreground">Offline checkout uses the signed batch snapshot.</p>}
+      {!offlineMode && batchesQuery.isLoading && <p className="mt-1 text-xs text-muted-foreground">Loading eligible batches…</p>}
+      {!offlineMode && (batchesQuery.isError || batchesQuery.isRefetchError) && <p role="alert" className="mt-1 text-xs text-rose-700">Batch list unavailable: {asErrorMessage(batchesQuery.error)}. Checkout is blocked until availability is verified.</p>}
+      {!offlineMode && !batchesQuery.isLoading && !batchesQuery.isError && !batchesQuery.isRefetchError && !(batchesQuery.data || []).length && <p className="mt-1 text-xs text-amber-700">No eligible batches with a recorded expiry date are available.</p>}
     </div>
   );
 }
@@ -584,6 +594,27 @@ export default function PharmacyCheckoutPage() {
     },
     enabled,
     staleTime: 10_000,
+  });
+  const batchProducts = useMemo(() => {
+    const productsById = new Map<string, PosProduct>();
+    for (const line of lines) {
+      if (line.product.trackingType === "batch") productsById.set(line.product._id, line.product);
+    }
+    return [...productsById.values()];
+  }, [lines]);
+  const batchAvailabilityQueries = useQueries({
+    queries: batchProducts.map((product) => ({
+      queryKey: ["pharmacyCheckoutBatches", binding?.companyId, binding?.register.id, warehouseId, product._id],
+      queryFn: () => listPharmacyCheckoutBatches(product._id, warehouseId, binding!, sessionToken!),
+      enabled: Boolean(enabled && navigator.onLine && warehouseId && product._id),
+      staleTime: 15_000,
+      retry: false,
+    })),
+  });
+  const batchAvailabilityByProductId = new Map<string, (typeof batchAvailabilityQueries)[number]>();
+  batchProducts.forEach((product, index) => {
+    const query = batchAvailabilityQueries[index];
+    if (query) batchAvailabilityByProductId.set(product._id, query);
   });
   const xReportQuery = useQuery({
     queryKey: ["pharmacyCheckoutXReport", binding?.companyId, binding?.register.id],
@@ -817,6 +848,38 @@ export default function PharmacyCheckoutPage() {
   const hasPrescriptionItems = lines.some((line) => Boolean(line.prescriptionLineId));
   const hasControlledItems = lines.some((line) => line.product.pharmacy?.controlled && line.quantity > 0);
   const totalDue = pendingTotal ?? total;
+  const cartQuantityError = lines.map(getCheckoutQuantityError).find((error) => error !== null) || null;
+  const baseQuantitiesByProduct = new Map<string, number>();
+  for (const line of lines) {
+    const baseQuantity = line.quantity * getPharmacySellingUnit(line.product, line.salesUnitCode).baseQuantity;
+    baseQuantitiesByProduct.set(
+      line.product._id,
+      (baseQuantitiesByProduct.get(line.product._id) || 0) + baseQuantity,
+    );
+  }
+  const cartWithinAvailableStock = [...baseQuantitiesByProduct.entries()].every(([productId, quantity]) => {
+    const product = lines.find((line) => line.product._id === productId)?.product;
+    return Boolean(product) && quantity <= Number(product?.currentStock || 0);
+  });
+  const cartBatchAvailabilityReady = !navigator.onLine || [...baseQuantitiesByProduct.entries()]
+    .filter(([productId]) => lines.some((line) => line.product._id === productId && line.product.trackingType === "batch"))
+    .every(([productId, requiredQuantity]) => {
+      const query = batchAvailabilityByProductId.get(productId);
+      if (!query || query.isLoading || query.isFetching || query.isError || query.isRefetchError || !query.data) {
+        return false;
+      }
+      const availableQuantity = query.data.reduce(
+        (sum, batch) => sum + Math.max(0, Number(batch.availableQuantity) || 0),
+        0,
+      );
+      return availableQuantity >= requiredQuantity;
+    });
+  const cartReadyForCheckout = Boolean(
+    lines.length
+    && !cartQuantityError
+    && cartWithinAvailableStock
+    && cartBatchAvailabilityReady,
+  );
   const hasOpenTill = tillQuery.data?.status === "open"
     || (!navigator.onLine && offlineContext?.tillSession.status === "open");
   const offlineCaptureReady = !navigator.onLine && Boolean(offlineContext && offlineQueueLoaded);
@@ -1356,23 +1419,12 @@ export default function PharmacyCheckoutPage() {
       if (hasControlledItems && controlledReference.trim().length < 3) {
         throw new Error("Enter the controlled-medicine authorization reference.");
       }
-      if (lines.some((line) => line.quantity <= 0 || !Number.isFinite(line.quantity))) {
-        throw new Error("Every medicine quantity must be greater than zero.");
-      }
-      if (lines.some((line) => (
-        getPharmacySellingUnit(line.product, line.salesUnitCode).code !== "base" && !Number.isInteger(line.quantity)
-      ))) {
-        throw new Error("Pack quantities must be whole numbers. Use the base unit to sell a partial pack.");
-      }
-      const baseUnitsByProduct = new Map<string, number>();
-      for (const line of lines) {
-        const baseQuantity = line.quantity * getPharmacySellingUnit(line.product, line.salesUnitCode).baseQuantity;
-        baseUnitsByProduct.set(line.product._id, (baseUnitsByProduct.get(line.product._id) || 0) + baseQuantity);
-      }
-      if (lines.some((line) => (
-        (baseUnitsByProduct.get(line.product._id) || 0) > Number(line.product.currentStock || 0)
-      ))) {
+      if (cartQuantityError) throw new Error(cartQuantityError);
+      if (!cartWithinAvailableStock) {
         throw new Error("One or more medicine quantities exceed available stock. Refresh stock and adjust the sale.");
+      }
+      if (navigator.onLine && !cartBatchAvailabilityReady) {
+        throw new Error("Eligible batch availability could not be verified or is insufficient. Refresh stock and adjust the sale.");
       }
       if (navigator.onLine && availablePaymentMethods.length === 0) throw new Error("No supported payment methods are enabled for this Pharmacy register.");
       if (navigator.onLine && payments.some((payment) => !availablePaymentMethods.some((option) => option.method === payment.method))) {
@@ -2780,6 +2832,7 @@ export default function PharmacyCheckoutPage() {
                   {lines.map((line) => {
                     const lineKey = getCheckoutLineKey(line);
                     const unit = getPharmacySellingUnit(line.product, line.salesUnitCode);
+                    const quantityError = getCheckoutQuantityError(line);
                     const unitPrice = getUnitPrice(
                       line.product,
                       line.salesUnitCode,
@@ -2799,16 +2852,21 @@ export default function PharmacyCheckoutPage() {
                       </div>
                       <div className="pharmacy-checkout-cart-quantity-row mt-3 flex items-end justify-between gap-3">
                         <label className="pharmacy-checkout-cart-quantity w-32 text-xs font-semibold">Quantity
-                          <input className={`pharmacy-checkout-cart-quantity-input ${fieldClass} mt-1 h-10`} type="number" min={unit.code === "base" ? "0.0001" : "1"} step={unit.code === "base" ? "0.0001" : "1"} value={line.quantity} disabled={pendingSaleId !== ""} onChange={(event) => setLineQuantity(lineKey, Number(event.target.value))} />
+                          <input className={`pharmacy-checkout-cart-quantity-input ${fieldClass} mt-1 h-10`} type="number" min={unit.code === "base" ? "0.0001" : "1"} step={unit.code === "base" ? "0.0001" : "1"} value={line.quantity} aria-invalid={Boolean(quantityError)} disabled={pendingSaleId !== ""} onChange={(event) => setLineQuantity(lineKey, Number(event.target.value))} />
                         </label>
                         <p className="pharmacy-checkout-cart-total pb-2 text-sm font-bold">{formatCurrency(unitPrice * line.quantity)}</p>
                       </div>
+                      {quantityError && <p role="alert" className="mt-1 text-xs text-rose-700">{quantityError}</p>}
                       {line.product.trackingType === "batch" && warehouseId && binding && sessionToken && (
                         <BatchPicker
-                          product={line.product}
-                          warehouseId={warehouseId}
-                          binding={binding}
-                          sessionToken={sessionToken}
+                          batchesQuery={batchAvailabilityByProductId.get(line.product._id) || {
+                            data: undefined,
+                            isLoading: true,
+                            isError: false,
+                            isRefetchError: false,
+                            error: null,
+                          }}
+                          offlineMode={!navigator.onLine}
                         />
                       )}
                     </article>
@@ -2947,7 +3005,7 @@ export default function PharmacyCheckoutPage() {
               <button
                 type="button"
                 className={`${primaryButtonClass} mt-2 min-h-11 w-full`}
-                disabled={!canSell || !lines.length || !warehouseId || !hasOpenTill || checkoutMutation.isPending}
+                disabled={!canSell || !cartReadyForCheckout || !warehouseId || !hasOpenTill || checkoutMutation.isPending}
                 onClick={() => setActiveDialog("payment")}
               >
                 {pendingSaleId ? "Retry payment completion" : "Complete Pharmacy sale"}
@@ -3563,7 +3621,7 @@ export default function PharmacyCheckoutPage() {
               <button
                 type="submit"
                 className={primaryButtonClass}
-                disabled={!canSell || !lines.length || !warehouseId || !hasOpenTill || checkoutMutation.isPending || (navigator.onLine && (paymentFlowQuery.isLoading || paymentFlowQuery.isError || availablePaymentMethods.length === 0)) || !offlineQueueLoaded && !navigator.onLine || offlineCaptureReady && !offlineContext || Math.abs(paymentTotal - totalDue) > 0.01}
+                disabled={!canSell || !cartReadyForCheckout || !warehouseId || !hasOpenTill || checkoutMutation.isPending || (navigator.onLine && (paymentFlowQuery.isLoading || paymentFlowQuery.isError || availablePaymentMethods.length === 0)) || !offlineQueueLoaded && !navigator.onLine || offlineCaptureReady && !offlineContext || Math.abs(paymentTotal - totalDue) > 0.01}
               >
                 {checkoutMutation.isPending ? "Completing Pharmacy checkout…" : pendingSaleId ? "Retry payment completion" : "Confirm payment & complete sale"}
               </button>

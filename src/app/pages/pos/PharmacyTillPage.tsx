@@ -518,8 +518,8 @@ export default function PharmacyTillPage() {
                 </div>
                 <p className="max-w-2xl text-sm text-muted-foreground">Review incoming prescriptions, check patient safety, and send approved fills to checkout.</p>
               </header>
-              <div className="pharmacy-till-workspace grid items-stretch gap-4 xl:min-h-0 xl:flex-1 xl:overflow-hidden xl:grid-cols-[minmax(0,1.05fr)_minmax(420px,0.95fr)]" data-mobile-section={mobileSection}>
-              <div role="region" aria-label="Prescription intake and queue" tabIndex={0} className="pharmacy-till-column-scroll flex flex-col gap-4 xl:min-h-0 xl:overflow-y-auto xl:overscroll-contain xl:pr-2">
+              <div className="pharmacy-till-workspace grid items-stretch gap-4 xl:min-h-0 xl:flex-1 xl:overflow-hidden xl:grid-cols-[minmax(0,1.05fr)_minmax(420px,0.95fr)] xl:grid-rows-[minmax(0,1fr)]" data-mobile-section={mobileSection}>
+              <div role="region" aria-label="Prescription intake and queue" tabIndex={0} className="pharmacy-till-column-scroll flex min-w-0 flex-col gap-4 xl:min-h-0 xl:overflow-y-auto xl:overscroll-contain xl:pr-2">
                 <section data-pharmacy-mobile-panel="queue" className="rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5">
                   <div className="mb-3 flex items-center justify-between gap-3">
                     <div><h2 className="font-bold">Prescription queue</h2><p className="text-sm text-muted-foreground">Private to this company and Pharmacy register.</p></div>
@@ -795,7 +795,7 @@ export default function PharmacyTillPage() {
 
               </div>
 
-              <section role="region" aria-label="Prescription review" tabIndex={0} data-pharmacy-mobile-panel="review" className="pharmacy-till-column-scroll flex min-h-0 flex-col rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5 xl:overflow-y-auto xl:overscroll-contain xl:pr-2">
+              <section role="region" aria-label="Prescription review" tabIndex={0} data-pharmacy-mobile-panel="review" className="pharmacy-till-column-scroll flex min-w-0 min-h-0 flex-col rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5 xl:overflow-y-auto xl:overscroll-contain xl:pr-2">
                 {!selectedPrescription ? (
                   <div className="flex min-h-48 flex-1 flex-col items-center justify-center text-center">
                     <span className="mb-3 grid h-12 w-12 place-items-center rounded-2xl bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"><ClipboardCheck /></span>
