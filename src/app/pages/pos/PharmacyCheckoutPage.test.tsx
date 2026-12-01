@@ -546,7 +546,9 @@ describe("Pharmacy checkout", () => {
 
     fireEvent.click(await screen.findByRole("button", { name: "Add to sale" }));
 
-    expect(await screen.findByText("No eligible batches with a recorded expiry date are available.")).toBeTruthy();
+    expect(await screen.findByText(/No eligible batch stock was found for this medicine at the selected warehouse/)).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Inspect this medicine’s batches" }).getAttribute("href"))
+      .toBe("/batches?product=medicine-1&warehouse=warehouse-1");
     expect(screen.getByRole("button", { name: "Complete Pharmacy sale" }).hasAttribute("disabled")).toBe(true);
     expect(mockApi.createPharmacyCheckoutSale).not.toHaveBeenCalled();
   });

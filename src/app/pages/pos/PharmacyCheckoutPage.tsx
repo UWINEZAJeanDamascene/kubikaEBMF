@@ -1,7 +1,7 @@
 import { useContext, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useInfiniteQuery, useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Barcode, BarChart3, Check, ClipboardList, CreditCard, FileText, MoreHorizontal, Package, Pause, Percent, Pill, Printer, QrCode, Receipt, RefreshCw, Search, ShoppingCart, Trash2, UserRound } from "lucide-react";
-import { useLocation, useNavigate } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import { posCreditAccountsApi, salesLegacyApi, type PosProduct } from "@/lib/api";
@@ -404,15 +404,20 @@ function toLegacyPaymentMethod(
 function BatchPicker({
   batchesQuery,
   offlineMode,
+  productId,
+  warehouseId,
 }: {
   batchesQuery: {
     data?: PharmacyCheckoutBatch[];
     isLoading: boolean;
+    isFetching: boolean;
     isError: boolean;
     isRefetchError: boolean;
     error: unknown;
   };
   offlineMode: boolean;
+  productId: string;
+  warehouseId: string;
 }) {
   return (
     <div className="pharmacy-checkout-batch-picker mt-2">
@@ -429,8 +434,26 @@ function BatchPicker({
       <p className="mt-1 text-xs text-muted-foreground">The earliest-expiring safe batch is used first. Later batches are used only when earlier stock is insufficient.</p>
       {offlineMode && <p className="mt-1 text-xs text-muted-foreground">Offline checkout uses the signed batch snapshot.</p>}
       {!offlineMode && batchesQuery.isLoading && <p className="mt-1 text-xs text-muted-foreground">Loading eligible batches…</p>}
+      {!offlineMode && !batchesQuery.isLoading && batchesQuery.isFetching && !(batchesQuery.data || []).length && <p className="mt-1 text-xs text-muted-foreground">Refreshing batch availability…</p>}
       {!offlineMode && (batchesQuery.isError || batchesQuery.isRefetchError) && <p role="alert" className="mt-1 text-xs text-rose-700">Batch list unavailable: {asErrorMessage(batchesQuery.error)}. Checkout is blocked until availability is verified.</p>}
-      {!offlineMode && !batchesQuery.isLoading && !batchesQuery.isError && !batchesQuery.isRefetchError && !(batchesQuery.data || []).length && <p className="mt-1 text-xs text-amber-700">No eligible batches with a recorded expiry date are available.</p>}
+      {!offlineMode && !batchesQuery.isLoading && !batchesQuery.isFetching && !batchesQuery.isError && !batchesQuery.isRefetchError && !(batchesQuery.data || []).length && (
+        <div className="mt-2 space-y-1 text-xs text-amber-700">
+          <p>No eligible batch stock was found for this medicine at the selected warehouse. Checkout requires a positive, unexpired, non-quarantined batch with an expiry date.</p>
+          <Link
+            className="inline-flex font-semibold text-cyan-700 underline underline-offset-2 hover:text-cyan-800"
+            to={`/batches?product=${encodeURIComponent(productId)}&warehouse=${encodeURIComponent(warehouseId)}`}
+          >
+            Inspect this medicine’s batches
+          </Link>
+          <span className="text-muted-foreground"> · </span>
+          <Link
+            className="inline-flex font-semibold text-cyan-700 underline underline-offset-2 hover:text-cyan-800"
+            to={`/batches?product=${encodeURIComponent(productId)}`}
+          >
+            Check other warehouses
+          </Link>
+        </div>
+      )}
     </div>
   );
 }
@@ -609,7 +632,8 @@ export default function PharmacyCheckoutPage() {
       queryKey: ["pharmacyCheckoutBatches", binding?.companyId, binding?.register.id, warehouseId, product._id],
       queryFn: () => listPharmacyCheckoutBatches(product._id, warehouseId, binding!, sessionToken!),
       enabled: Boolean(enabled && navigator.onLine && warehouseId && product._id),
-      staleTime: 15_000,
+      staleTime: 0,
+      refetchOnMount: "always",
       retry: false,
     })),
   });
@@ -2861,9 +2885,12 @@ export default function PharmacyCheckoutPage() {
                       {quantityError && <p role="alert" className="mt-1 text-xs text-rose-700">{quantityError}</p>}
                       {line.product.trackingType === "batch" && warehouseId && binding && sessionToken && (
                         <BatchPicker
+                          productId={line.product._id}
+                          warehouseId={warehouseId}
                           batchesQuery={batchAvailabilityByProductId.get(line.product._id) || {
                             data: undefined,
                             isLoading: true,
+                            isFetching: true,
                             isError: false,
                             isRefetchError: false,
                             error: null,

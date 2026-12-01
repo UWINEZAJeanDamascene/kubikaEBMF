@@ -1,5 +1,6 @@
 ﻿import { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   Box,
@@ -53,6 +54,7 @@ interface Warehouse {
 }
 
 export default function BatchesPage() {
+  const [searchParams] = useSearchParams();
   const { t } = useTranslation();
   const { baseCurrency, formatCurrency } = useCurrency();
   const { hasPermission } = useAuth();
@@ -83,11 +85,12 @@ export default function BatchesPage() {
   const tracePagination = traceData?.genealogy.soldToCustomersPagination;
 
   // Filters
-  const [search, setSearch] = useState('');
-  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const initialSearch = searchParams.get('search') || '';
+  const [search, setSearch] = useState(initialSearch);
+  const [debouncedSearch, setDebouncedSearch] = useState(initialSearch);
   const filterOptionsLoadedRef = useRef(false);
-  const [productFilter, setProductFilter] = useState('');
-  const [warehouseFilter, setWarehouseFilter] = useState('');
+  const [productFilter, setProductFilter] = useState(() => searchParams.get('product') || '');
+  const [warehouseFilter, setWarehouseFilter] = useState(() => searchParams.get('warehouse') || '');
   const [quarantinedFilter, setQuarantinedFilter] = useState<'' | 'true' | 'false'>('');
   const [expiryFilter, setExpiryFilter] = useState('');
 
@@ -480,7 +483,7 @@ export default function BatchesPage() {
             <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'center' }}>
               {/* Search */}
               <TextField
-                placeholder={t('common.batches.searchBatch')}
+                placeholder={t('common.batches.searchBatch', 'Search medicine, SKU, batch, or lot')}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 size="small"
@@ -513,6 +516,9 @@ export default function BatchesPage() {
                   }}
                 >
                   <MenuItem value="" className="dark:text-white">{t('common.all', 'All')}</MenuItem>
+                  {productFilter && !products.some((product) => product._id === productFilter) && (
+                    <MenuItem value={productFilter} disabled className="dark:text-white">Selected medicine from checkout</MenuItem>
+                  )}
                   {products.map((p) => (
                     <MenuItem key={p._id} value={p._id} className="dark:text-white">
                       {p.name} ({p.sku})
@@ -536,6 +542,9 @@ export default function BatchesPage() {
                   }}
                 >
                   <MenuItem value="" className="dark:text-white">{t('common.all', 'All')}</MenuItem>
+                  {warehouseFilter && !warehouses.some((warehouse) => warehouse._id === warehouseFilter) && (
+                    <MenuItem value={warehouseFilter} disabled className="dark:text-white">Selected warehouse from checkout</MenuItem>
+                  )}
                   {warehouses.map((w) => (
                     <MenuItem key={w._id} value={w._id} className="dark:text-white">
                       {w.name} ({w.code})
@@ -604,7 +613,10 @@ export default function BatchesPage() {
                   {batches.map((batch) => {
                     const expired = isExpired(batch.expiryDate);
                     const expiringSoon = isNearingExpiry(batch.expiryDate);
-                    const batchValue = toNum(batch.qtyOnHand) * toNum(batch.unitCost);
+                    const qtyOnHand = toNum(batch.qtyOnHand);
+                    const reservedQuantity = toNum(batch.reservedQuantity);
+                    const availableQuantity = Math.max(0, qtyOnHand - reservedQuantity);
+                    const batchValue = qtyOnHand * toNum(batch.unitCost);
                     return (
                       <div
                         key={batch._id}
@@ -628,8 +640,9 @@ export default function BatchesPage() {
                         </div>
                         <div className="rounded-md bg-slate-50 p-3 dark:bg-slate-900">
                           <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t('common.batches.qtyOnHand')}</p>
-                          <p className={`mt-1 text-xl font-black ${batch.isQuarantined ? 'text-red-700 dark:text-red-300' : 'text-slate-950 dark:text-white'}`}>{toNum(batch.qtyOnHand).toLocaleString(undefined, { maximumFractionDigits: 2 })}</p>
+                          <p className={`mt-1 text-xl font-black ${batch.isQuarantined ? 'text-red-700 dark:text-red-300' : 'text-slate-950 dark:text-white'}`}>{qtyOnHand.toLocaleString(undefined, { maximumFractionDigits: 2 })}</p>
                           {batch.isQuarantined && <p className="mt-1 text-xs font-semibold text-red-700 dark:text-red-300">{t('common.batches.excludedFromAvailable')}</p>}
+                          {!batch.isQuarantined && <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">{availableQuantity.toLocaleString(undefined, { maximumFractionDigits: 2 })} unreserved{reservedQuantity > 0 ? ` · ${reservedQuantity.toLocaleString(undefined, { maximumFractionDigits: 2 })} reserved` : ''}</p>}
                           <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">{formatCurrency(toNum(batch.unitCost), baseCurrency)} {t('common.batches.unitCost')}</p>
                         </div>
                         <div>

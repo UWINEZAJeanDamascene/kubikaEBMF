@@ -1,5 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { MemoryRouter } from "react-router";
 import BatchesPage from "./BatchesPage";
 
 const api = vi.hoisted(() => ({
@@ -28,6 +29,7 @@ const batch = {
   _id: "batch-1",
   batchNo: "LOT-1",
   qtyOnHand: 20,
+  reservedQuantity: 5,
   unitCost: 100,
   expiryDate: "2027-12-31",
   product: { name: "Medicine", sku: "MED-1", customFields: { pharmacy: {} } },
@@ -78,7 +80,7 @@ describe("BatchesPage recall trace pagination", () => {
   });
 
   it("loads the next customer allocation page from the trace dialog", async () => {
-    render(<BatchesPage />);
+    render(<MemoryRouter initialEntries={["/batches"]}><BatchesPage /></MemoryRouter>);
 
     const recallTraceButton = await screen.findByRole("button", { name: "Recall trace" });
     const reactPropsKey = Object.keys(recallTraceButton).find((key) => key.startsWith("__reactProps$"));
@@ -90,5 +92,20 @@ describe("BatchesPage recall trace pagination", () => {
 
     await waitFor(() => expect(api.getGenealogy).toHaveBeenLastCalledWith("batch-1", { page: 2, limit: 100 }));
     expect(await screen.findByText("Customer two")).toBeTruthy();
+  });
+
+  it("shows the quantity available after reservations", async () => {
+    render(<MemoryRouter initialEntries={["/batches"]}><BatchesPage /></MemoryRouter>);
+
+    expect(await screen.findByText("15 unreserved · 5 reserved")).toBeTruthy();
+  });
+
+  it("opens with the medicine and warehouse filters from checkout", async () => {
+    render(<MemoryRouter initialEntries={["/batches?product=product-1&warehouse=warehouse-1"]}><BatchesPage /></MemoryRouter>);
+
+    await waitFor(() => expect(api.getAll).toHaveBeenCalledWith(expect.objectContaining({
+      product: "product-1",
+      warehouse: "warehouse-1",
+    })));
   });
 });
