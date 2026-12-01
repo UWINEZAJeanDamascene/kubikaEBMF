@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState, useEffect } from "react";
 import { budgetsApi } from "@/lib/api";
 import { Button } from "@/app/components/ui/button";
@@ -21,6 +22,7 @@ const MONTHS = [
 ];
 
 export function BudgetPeriodLockPanel({ budgetId }: BudgetPeriodLockPanelProps) {
+  const { t } = useTranslation();
   const [lockData, setLockData] = useState<{
     settings: {
       auto_lock: {
@@ -147,11 +149,11 @@ export function BudgetPeriodLockPanel({ budgetId }: BudgetPeriodLockPanelProps) 
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 dark:bg-amber-950/50">
             <Lock className="h-4 w-4 text-amber-600 dark:text-amber-400" />
           </div>
-          <h3 className="text-base font-semibold text-slate-900 dark:text-white">Period Locking</h3>
+          <h3 className="text-base font-semibold text-slate-900 dark:text-white">{t("budgetUi.period_locking")}</h3>
         </div>
         <Button onClick={() => setShowLockDialog(true)} size="sm" className="shrink-0 gap-2">
           <Lock className="h-4 w-4" />
-          Lock Period
+          {t("budgetUi.lock_period")}
         </Button>
       </div>
 
@@ -160,7 +162,7 @@ export function BudgetPeriodLockPanel({ budgetId }: BudgetPeriodLockPanelProps) 
         <CardHeader className="pb-2">
           <CardTitle className="text-base text-slate-900 dark:text-white flex items-center gap-2">
             <Settings className="h-4 w-4 text-slate-500" />
-            Auto-Lock Settings
+            {t("budgetUi.auto_lock_settings")}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -170,8 +172,8 @@ export function BudgetPeriodLockPanel({ budgetId }: BudgetPeriodLockPanelProps) 
                 <Shield className="h-4 w-4 text-amber-600 dark:text-amber-400" />
               </div>
               <div>
-                <Label className="text-sm font-medium text-slate-900 dark:text-white">Enable Auto-Lock</Label>
-                <p className="text-xs text-slate-500 dark:text-slate-400">Automatically lock periods after they end</p>
+                <Label className="text-sm font-medium text-slate-900 dark:text-white">{t("budgetUi.enable_auto_lock")}</Label>
+                <p className="text-xs text-slate-500 dark:text-slate-400">{t("budgetUi.automatically_lock_periods_after_they_end")}</p>
               </div>
             </div>
             <Switch
@@ -190,7 +192,7 @@ export function BudgetPeriodLockPanel({ budgetId }: BudgetPeriodLockPanelProps) 
             />
           </div>
           <div className="space-y-2">
-            <Label className="text-xs font-medium text-slate-600 dark:text-slate-400">Days After Period End</Label>
+            <Label className="text-xs font-medium text-slate-600 dark:text-slate-400">{t("budgetUi.days_after_period_end")}</Label>
             <Input
               type="number"
               value={lockData?.settings?.auto_lock?.days_after_period_end || 30}
@@ -210,7 +212,7 @@ export function BudgetPeriodLockPanel({ budgetId }: BudgetPeriodLockPanelProps) 
               className="dark:bg-slate-900 dark:border-slate-700"
             />
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Automatically lock periods this many days after the period ends
+              {t("budgetUi.automatically_lock_periods_this_many_days_after_the_period_ends")}
             </p>
           </div>
         </CardContent>
@@ -221,7 +223,7 @@ export function BudgetPeriodLockPanel({ budgetId }: BudgetPeriodLockPanelProps) 
         <CardHeader className="pb-2">
           <CardTitle className="text-base text-slate-900 dark:text-white flex items-center gap-2">
             <CalendarDays className="h-4 w-4 text-slate-500" />
-            Locked Periods
+            {t("budgetUi.locked_periods")}
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -230,7 +232,7 @@ export function BudgetPeriodLockPanel({ budgetId }: BudgetPeriodLockPanelProps) 
               <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-slate-50 dark:bg-slate-900/50">
                 <Unlock className="h-6 w-6 text-slate-400 dark:text-slate-500" />
               </div>
-              <p className="mt-4 text-sm font-medium text-slate-900 dark:text-white">No periods are currently locked</p>
+              <p className="mt-4 text-sm font-medium text-slate-900 dark:text-white">{t("budgetUi.no_periods_are_currently_locked")}</p>
             </div>
           ) : (
             <div className="space-y-2">
@@ -281,15 +283,15 @@ export function BudgetPeriodLockPanel({ budgetId }: BudgetPeriodLockPanelProps) 
       <Dialog open={showLockDialog} onOpenChange={setShowLockDialog}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Lock Period</DialogTitle>
+            <DialogTitle>{t("budgetUi.lock_period")}</DialogTitle>
             <DialogDescription>
-              Lock a specific period to prevent changes to budget actuals.
+              {t("budgetUi.lock_a_specific_period_to_prevent_changes_to_budget_actuals")}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-4">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label>Year</Label>
+                <Label>{t("budgetUi.year")}</Label>
                 <Input
                   type="number"
                   value={lockYear}
@@ -297,7 +299,7 @@ export function BudgetPeriodLockPanel({ budgetId }: BudgetPeriodLockPanelProps) 
                 />
               </div>
               <div className="space-y-2">
-                <Label>Month</Label>
+                <Label>{t("budgetUi.month")}</Label>
                 <Select value={lockMonth.toString()} onValueChange={(v: string) => setLockMonth(parseInt(v))}>
                   <SelectTrigger>
                     <SelectValue />
@@ -313,7 +315,7 @@ export function BudgetPeriodLockPanel({ budgetId }: BudgetPeriodLockPanelProps) 
               </div>
             </div>
             <div className="space-y-2">
-              <Label>Reason (optional)</Label>
+              <Label>{t("budgetUi.reason_optional")}</Label>
               <Input
                 placeholder="Reason for locking..."
                 value={lockReason}
@@ -322,20 +324,20 @@ export function BudgetPeriodLockPanel({ budgetId }: BudgetPeriodLockPanelProps) 
             </div>
             <div className="flex items-center justify-between">
               <div>
-                <Label className="font-medium">Allow Budget Transfers</Label>
-                <p className="text-xs text-muted-foreground">Allow transfers even when period is locked</p>
+                <Label className="font-medium">{t("budgetUi.allow_budget_transfers")}</Label>
+                <p className="text-xs text-muted-foreground">{t("budgetUi.allow_transfers_even_when_period_is_locked")}</p>
               </div>
               <Switch checked={allowTransfers} onCheckedChange={setAllowTransfers} />
             </div>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setShowLockDialog(false)}>
-              Cancel
+              {t("budgetUi.cancel")}
             </Button>
             <Button onClick={handleLock} disabled={saving}>
               {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               <Lock className="mr-2 h-4 w-4" />
-              Lock Period
+              {t("budgetUi.lock_period")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -345,19 +347,19 @@ export function BudgetPeriodLockPanel({ budgetId }: BudgetPeriodLockPanelProps) 
       <Dialog open={showUnlockDialog} onOpenChange={setShowUnlockDialog}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Unlock Period</DialogTitle>
+            <DialogTitle>{t("budgetUi.unlock_period")}</DialogTitle>
             <DialogDescription>
-              Are you sure you want to unlock {selectedPeriod ? `${MONTHS[selectedPeriod.month - 1]} ${selectedPeriod.year}` : "this period"}?
+              {t("budgetUi.are_you_sure_you_want_to_unlock")} {selectedPeriod ? `${MONTHS[selectedPeriod.month - 1]} ${selectedPeriod.year}` : "this period"}?
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" onClick={() => setShowUnlockDialog(false)}>
-              Cancel
+              {t("budgetUi.cancel")}
             </Button>
             <Button variant="destructive" onClick={handleUnlock} disabled={saving}>
               {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               <Unlock className="mr-2 h-4 w-4" />
-              Unlock
+              {t("budgetUi.unlock")}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -196,6 +196,7 @@ export default function PosAccountingSettingsPage() {
     onSuccess: async (response) => {
       setProfile(response.data);
       await queryClient.invalidateQueries({ queryKey: ["pos", "accounting-profile"] });
+      await queryClient.invalidateQueries({ queryKey: ["pos", "restaurant-billing-settings"] });
       toast.success("POS accounting profile saved.");
     },
     onError: (error: Error) => toast.error(error.message || "Unable to save POS accounting settings."),
@@ -332,6 +333,38 @@ export default function PosAccountingSettingsPage() {
       `Filled ${result.companyMappingsAdded} company and ${result.overrideMappingsAdded} till/register mapping${result.overrideMappingsAdded === 1 ? "" : "s"}. Save the profile to apply them.${unresolvedMessage}`,
     );
   };
+
+  const activeBillingPrerequisiteIssues = (billingSettings?.registers || []).flatMap((register) => {
+    const requirements = [
+      ...(billingSettings?.tipsEnabled ? register.tipsPrerequisites.missingMappings : []),
+      ...(billingSettings?.serviceChargeMode === "income"
+        ? register.serviceChargePrerequisites.income.missingMappings
+        : billingSettings?.serviceChargeMode === "pass-through"
+          ? register.serviceChargePrerequisites.passThrough.missingMappings
+          : []),
+    ];
+    return requirements.map((item) => `${register.registerName}: ${item.message}`);
+  });
+  const selectedServiceChargeTaxClass = billingSettings?.taxClasses.find((taxClass) => (
+    taxClass.id === billingSettings?.serviceChargeTaxRateId
+  ));
+  const now = Date.now();
+  const selectedTaxClassIsEffective = Boolean(
+    selectedServiceChargeTaxClass
+    && new Date(selectedServiceChargeTaxClass.effectiveFrom).getTime() <= now
+    && (!selectedServiceChargeTaxClass.effectiveTo
+      || new Date(selectedServiceChargeTaxClass.effectiveTo).getTime() > now),
+  );
+  const serviceChargeTaxSetupReady = Boolean(
+    !billingSettings
+    || billingSettings.serviceChargeMode === "off"
+    || (billingSettings.serviceChargeTaxable !== null
+      && billingSettings.serviceChargeTaxable !== undefined
+      && selectedTaxClassIsEffective
+      && (billingSettings.serviceChargeTaxable
+        ? Number(selectedServiceChargeTaxClass?.ratePct) > 0
+        : Number(selectedServiceChargeTaxClass?.ratePct) === 0)),
+  );
 
   return (
     <Layout>
@@ -484,13 +517,18 @@ export default function PosAccountingSettingsPage() {
           <div>
             <h2 id="restaurant-billing-settings-title" className="text-lg font-semibold">Restaurant tips and service charge</h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Tips are a staff liability and never part of sales, VAT, or fiscal totals. Service charge stays off until an explicit tax choice, an existing tax class, and the correct account mapping are saved.
+              Tips and service charges are available to tenants without EBM. EBM-enabled tenants remain gated until the required RRA receipt and tax treatment is approved.
             </p>
           </div>
           {billingSettingsQuery.isError && <p role="alert" className="text-sm text-destructive">{billingSettingsQuery.error.message}</p>}
           {!billingSettings && !billingSettingsQuery.isError && <p className="text-sm text-muted-foreground">Loading Restaurant billing settings…</p>}
           {billingSettings && (
             <>
+              {!billingSettings.fiscalGateOpen && (
+                <p role="status" className="rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-800 dark:text-amber-200">
+                  This tenant has EBM enabled. Cash-tip capture, service-charge bill issuance, and settlement of bills that contain a service charge remain blocked until the receipt and tax treatment is approved. Inclusive pricing remains disabled pending accountant/RRA guidance.
+                </p>
+              )}
               {billingSettings.registers.some((register) => !register.ready) && (
                 <ul role="alert" className="list-disc space-y-1 pl-5 text-sm text-amber-700 dark:text-amber-300">
                   {billingSettings.registers.flatMap((register) => register.missingMappings.map((item) => (
@@ -498,10 +536,32 @@ export default function PosAccountingSettingsPage() {
                   )))}
                 </ul>
               )}
+              {(billingSettings.tipsEnabled || billingSettings.serviceChargeMode !== "off") && (
+                <div className="space-y-2 rounded-md border border-border bg-muted/40 p-3 text-sm" aria-live="polite">
+                  <h3 className="font-semibold">Enablement checklist</h3>
+                  {activeBillingPrerequisiteIssues.length > 0 ? (
+                    <div>
+                      <p className="text-amber-700 dark:text-amber-300">Save the missing account mappings in the POS accounting profile above:</p>
+                      <ul className="mt-1 list-disc space-y-1 pl-5 text-amber-700 dark:text-amber-300">
+                        {activeBillingPrerequisiteIssues.map((message) => <li key={message}>{message}</li>)}
+                      </ul>
+                    </div>
+                  ) : (
+                    <p className="text-emerald-700 dark:text-emerald-300">Required account mappings are ready for the selected features.</p>
+                  )}
+                  {billingSettings.serviceChargeMode !== "off" && !serviceChargeTaxSetupReady && (
+                    <p role="alert" className="text-amber-700 dark:text-amber-300">
+                      Choose whether the service charge is taxable and select an active, effective tax class with a matching rate.
+                      {" "}<a className="font-medium underline" href="/taxes">Open tax settings</a> if the required class is not listed.
+                    </p>
+                  )}
+                </div>
+              )}
               <label className="flex items-start gap-3 text-sm font-medium">
                 <input
                   type="checkbox"
                   className="mt-1"
+                  disabled={!billingSettings.fiscalGateOpen && !billingSettings.tipsEnabled}
                   checked={billingSettings.tipsEnabled}
                   onChange={(event) => updateBillingSettings({ tipsEnabled: event.target.checked })}
                 />
@@ -513,6 +573,7 @@ export default function PosAccountingSettingsPage() {
                     Attribute tips to
                     <select
                       className="mt-1 h-10 w-full rounded-md border border-input bg-background px-3 text-foreground"
+                      disabled={!billingSettings.fiscalGateOpen}
                       value={billingSettings.tipAttribution}
                       onChange={(event) => updateBillingSettings({
                         tipAttribution: event.target.value as PosRestaurantBillingSettings["tipAttribution"],
@@ -529,6 +590,7 @@ export default function PosAccountingSettingsPage() {
                       min="1"
                       max="1000"
                       step="0.01"
+                      disabled={!billingSettings.fiscalGateOpen}
                       value={billingSettings.largeTipConfirmationPct}
                       onChange={(event) => updateBillingSettings({
                         largeTipConfirmationPct: Number(event.target.value),
@@ -549,8 +611,8 @@ export default function PosAccountingSettingsPage() {
                     })}
                   >
                     <option value="off">Off</option>
-                    <option value="income">Business income</option>
-                    <option value="pass-through">Pass-through payable</option>
+                    <option value="income" disabled={!billingSettings.fiscalGateOpen}>Business income</option>
+                    <option value="pass-through" disabled={!billingSettings.fiscalGateOpen}>Pass-through payable</option>
                   </select>
                 </label>
                 <label className={labelClass}>
@@ -561,6 +623,7 @@ export default function PosAccountingSettingsPage() {
                     min="0"
                     max="100"
                     step="0.0001"
+                    disabled={!billingSettings.fiscalGateOpen}
                     value={billingSettings.serviceChargeRatePct ?? ""}
                     onChange={(event) => updateBillingSettings({
                       serviceChargeRatePct: event.target.value === "" ? null : Number(event.target.value),
@@ -573,6 +636,7 @@ export default function PosAccountingSettingsPage() {
                       Service charge taxable?
                       <select
                         className="mt-1 h-10 w-full rounded-md border border-input bg-background px-3 text-foreground"
+                        disabled={!billingSettings.fiscalGateOpen}
                         value={billingSettings.serviceChargeTaxable == null ? "" : String(billingSettings.serviceChargeTaxable)}
                         onChange={(event) => updateBillingSettings({
                           serviceChargeTaxable: event.target.value === "" ? null : event.target.value === "true",
@@ -587,6 +651,7 @@ export default function PosAccountingSettingsPage() {
                       Existing tax class
                       <select
                         className="mt-1 h-10 w-full rounded-md border border-input bg-background px-3 text-foreground"
+                        disabled={!billingSettings.fiscalGateOpen}
                         value={billingSettings.serviceChargeTaxRateId || ""}
                         onChange={(event) => updateBillingSettings({ serviceChargeTaxRateId: event.target.value || null })}
                       >
@@ -611,6 +676,7 @@ export default function PosAccountingSettingsPage() {
                       min="0"
                       max="100"
                       step="0.0001"
+                      disabled={!billingSettings.fiscalGateOpen}
                       value={billingSettings.serviceChargeRateByTillType[tillType] ?? ""}
                       onChange={(event) => updateRateOverride("till", tillType, event.target.value)}
                     />
@@ -625,6 +691,7 @@ export default function PosAccountingSettingsPage() {
                       min="0"
                       max="100"
                       step="0.0001"
+                      disabled={!billingSettings.fiscalGateOpen}
                       value={billingSettings.serviceChargeRateByRegister[register.registerId] ?? ""}
                       onChange={(event) => updateRateOverride("register", register.registerId, event.target.value)}
                     />
@@ -632,7 +699,7 @@ export default function PosAccountingSettingsPage() {
                 ))}
               </div>
               <p className="text-xs text-muted-foreground">
-                RRA confirmation is still required for the exact fiscal-receipt presentation of tips and service charge. This page does not alter EBM behavior.
+                EBM-enabled tenants cannot override the server-side fiscal-treatment gate.
               </p>
               <div className="flex justify-end">
                 <Button

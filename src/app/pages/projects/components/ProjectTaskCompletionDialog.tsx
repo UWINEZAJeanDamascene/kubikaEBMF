@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
 import { Button } from "@/app/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/app/components/ui/dialog";
@@ -14,6 +15,7 @@ type Props = {
 };
 
 export function ProjectTaskCompletionDialog({ task, saving, mode = "complete", onCancel, onConfirm }: Props) {
+  const { t } = useTranslation();
   const [actualHours, setActualHours] = useState("");
   const [error, setError] = useState("");
 
@@ -48,7 +50,7 @@ export function ProjectTaskCompletionDialog({ task, saving, mode = "complete", o
         </DialogHeader>
         <form onSubmit={submit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="task-actual-hours">Actual hours</Label>
+            <Label htmlFor="task-actual-hours">{t("projectUi.actual_hours")}</Label>
             <Input
               id="task-actual-hours"
               type="number"
@@ -69,7 +71,7 @@ export function ProjectTaskCompletionDialog({ task, saving, mode = "complete", o
             {error && <p className="text-sm text-destructive">{error}</p>}
           </div>
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={onCancel} disabled={saving}>Cancel</Button>
+            <Button type="button" variant="outline" onClick={onCancel} disabled={saving}>{t("projectUi.cancel")}</Button>
             <Button type="submit" disabled={saving}>
               {saving ? (mode === "record" ? "Saving…" : "Completing…") : (mode === "record" ? "Save hours to date" : "Complete task")}
             </Button>

@@ -375,7 +375,7 @@ export default function ARReceiptDetailPage() {
                   </div>
                   <div className="space-y-1">
                     <label className="text-sm text-muted-foreground">
-                      {t("arReceipt.paymentMethod", "Payment Method")}
+                      {t("arReceipt.paymentMethodLabel", "Payment Method")}
                     </label>
                     <div className="flex items-center gap-2">
                       <CreditCard className="h-4 w-4 text-muted-foreground" />

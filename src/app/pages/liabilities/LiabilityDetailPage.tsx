@@ -640,7 +640,7 @@ export default function LiabilityDetailPage() {
         <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex items-center justify-center">
           <div className="flex flex-col items-center gap-3">
             <Loader2 className="h-8 w-8 animate-spin text-indigo-600 dark:text-indigo-400" />
-            <p className="text-sm text-slate-500 dark:text-slate-400">Loading liability details...</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">{t("liabilities.page.loadingDetails", 'Loading liability details...')}</p>
           </div>
         </div>
       </Layout>
@@ -653,7 +653,7 @@ export default function LiabilityDetailPage() {
         <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex items-center justify-center">
           <div className="flex flex-col items-center gap-3">
             <AlertCircle className="h-12 w-12 text-slate-400 dark:text-slate-500" />
-            <p className="text-slate-500 dark:text-slate-400">Liability not found</p>
+            <p className="text-slate-500 dark:text-slate-400">{t("liabilities.page.notFound", 'Liability not found')}</p>
             <Button variant="outline" onClick={() => navigate('/liabilities')}>
               <ArrowLeft className="mr-2 h-4 w-4" />
               Back to List
@@ -782,7 +782,7 @@ export default function LiabilityDetailPage() {
                 <div className="flex-1">
                   <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                     <Activity className="h-3.5 w-3.5" />
-                    Repayment Progress
+                    {t("liabilities.page.repaymentProgress", "Repayment Progress")}
                   </div>
                   <div className="mt-2 flex items-baseline gap-2">
                     <span className="text-3xl font-bold text-slate-900 dark:text-white">{repaymentProgress.toFixed(1)}%</span>
@@ -799,12 +799,12 @@ export default function LiabilityDetailPage() {
                 </div>
                 <div className="flex items-center gap-4 text-sm">
                   <div className="flex flex-col items-end">
-                    <span className="text-xs text-slate-500 dark:text-slate-400">Start</span>
+                    <span className="text-xs text-slate-500 dark:text-slate-400">{t("liabilities.page.start", 'Start')}</span>
                     <span className="font-medium text-slate-700 dark:text-slate-300">{formatDate(liability.startDate)}</span>
                   </div>
                   <div className="h-8 w-px bg-slate-200 dark:bg-slate-700" />
                   <div className="flex flex-col items-end">
-                    <span className="text-xs text-slate-500 dark:text-slate-400">Maturity</span>
+                    <span className="text-xs text-slate-500 dark:text-slate-400">{t("liabilities.page.maturity", 'Maturity')}</span>
                     <span className="font-medium text-slate-700 dark:text-slate-300">{formatDate(liability.endDate)}</span>
                   </div>
                 </div>
@@ -818,7 +818,7 @@ export default function LiabilityDetailPage() {
               <CardContent className="p-5">
                 <div className="flex items-start justify-between">
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Principal</p>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("liabilities.page.principal", 'Principal')}</p>
                     <p className="mt-2 text-2xl font-bold text-slate-950 dark:text-white">{formatCurrency(liability.originalAmount)}</p>
                   </div>
                   <div className="rounded-lg bg-emerald-50 p-2 text-emerald-600 ring-1 ring-emerald-100 dark:bg-emerald-950/30 dark:text-emerald-400 dark:ring-emerald-900/40">
@@ -832,7 +832,7 @@ export default function LiabilityDetailPage() {
               <CardContent className="p-5">
                 <div className="flex items-start justify-between">
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Outstanding</p>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("liabilities.page.outstanding", 'Outstanding')}</p>
                     <p className="mt-2 text-2xl font-bold text-rose-600 dark:text-rose-400">{formatCurrency(liability.outstandingBalance)}</p>
                   </div>
                   <div className="rounded-lg bg-rose-50 p-2 text-rose-600 ring-1 ring-rose-100 dark:bg-rose-950/30 dark:text-rose-400 dark:ring-rose-900/40">
@@ -846,7 +846,7 @@ export default function LiabilityDetailPage() {
               <CardContent className="p-5">
                 <div className="flex items-start justify-between">
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Interest Rate</p>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("liabilities.page.interestRate", 'Interest Rate')}</p>
                     <p className="mt-2 text-2xl font-bold text-slate-950 dark:text-white">{liability.interestRate || 0}%</p>
                   </div>
                   <div className="rounded-lg bg-blue-50 p-2 text-blue-600 ring-1 ring-blue-100 dark:bg-blue-950/30 dark:text-blue-400 dark:ring-blue-900/40">
@@ -860,10 +860,10 @@ export default function LiabilityDetailPage() {
               <CardContent className="p-5">
                 <div className="flex items-start justify-between">
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Accrued Interest</p>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("liabilities.page.accruedInterest", 'Accrued Interest')}</p>
                     <p className="mt-2 text-2xl font-bold text-amber-600 dark:text-amber-400">{formatCurrency(accruedInterest)}</p>
                     {accruedInterest > 0 && (
-                      <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">Since last charge/payment</p>
+                      <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">{t("liabilities.page.sinceLast", 'Since last charge/payment')}</p>
                     )}
                   </div>
                   <div className="rounded-lg bg-amber-50 p-2 text-amber-600 ring-1 ring-amber-100 dark:bg-amber-950/30 dark:text-amber-400 dark:ring-amber-900/40">
@@ -877,7 +877,7 @@ export default function LiabilityDetailPage() {
               <CardContent className="p-5">
                 <div className="flex items-start justify-between">
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Monthly Payment</p>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("liabilities.page.monthlyPayment", 'Monthly Payment')}</p>
                     <p className="mt-2 text-2xl font-bold text-slate-950 dark:text-white">{formatCurrency(liability.monthlyPayment || 0)}</p>
                   </div>
                   <div className="rounded-lg bg-indigo-50 p-2 text-indigo-600 ring-1 ring-indigo-100 dark:bg-indigo-950/30 dark:text-indigo-400 dark:ring-indigo-900/40">
@@ -896,7 +896,7 @@ export default function LiabilityDetailPage() {
                   <div className="rounded-lg bg-indigo-50 p-2 text-indigo-600 ring-1 ring-indigo-100 dark:bg-indigo-950/30 dark:text-indigo-400 dark:ring-indigo-900/40">
                     <Briefcase className="h-4 w-4" />
                   </div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Liability Account</p>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("liabilities.page.liabilityAccount", 'Liability Account')}</p>
                 </div>
                 {(liability as any).liabilityAccountId ? (
                   <div>
@@ -912,7 +912,7 @@ export default function LiabilityDetailPage() {
                 ) : (
                   <div className="flex items-center gap-2 text-sm text-rose-600 dark:text-rose-400">
                     <AlertCircle className="h-4 w-4" />
-                    Not configured — edit to add account
+                    {t("liabilities.page.accountNotConfigured", "Not configured — edit to add account")}
                   </div>
                 )}
               </CardContent>
@@ -923,7 +923,7 @@ export default function LiabilityDetailPage() {
                   <div className="rounded-lg bg-amber-50 p-2 text-amber-600 ring-1 ring-amber-100 dark:bg-amber-950/30 dark:text-amber-400 dark:ring-amber-900/40">
                     <TrendingUp className="h-4 w-4" />
                   </div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Interest Expense Account</p>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("liabilities.page.interestExpenseAccount", 'Interest Expense Account')}</p>
                 </div>
                 {(liability as any).interestExpenseAccountId ? (
                   <div>
@@ -939,7 +939,7 @@ export default function LiabilityDetailPage() {
                 ) : (
                   <div className="flex items-center gap-2 text-sm text-amber-600 dark:text-amber-400">
                     <AlertCircle className="h-4 w-4" />
-                    Not configured — required for interest recording
+                    {t("liabilities.page.interestAccountRequired", "Not configured — required for interest recording")}
                   </div>
                 )}
               </CardContent>
@@ -955,12 +955,12 @@ export default function LiabilityDetailPage() {
                 </div>
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">IFRS 9</p>
-                  <p className="text-sm font-medium text-slate-900 dark:text-white">Financial Instruments</p>
+                  <p className="text-sm font-medium text-slate-900 dark:text-white">{t("liabilities.page.financialInstruments", 'Financial Instruments')}</p>
                 </div>
               </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <div className="rounded-lg bg-slate-50 p-3 dark:bg-slate-900/50">
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Classification</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{t("liabilities.page.classification", 'Classification')}</p>
                   <Badge variant="outline" className="mt-1 border-slate-200 dark:border-slate-700">
                     {liability.ifrs9Classification === 'amortized_cost' ? 'Amortized Cost' :
                      liability.ifrs9Classification === 'fvoci' ? 'FVOCI' :
@@ -968,7 +968,7 @@ export default function LiabilityDetailPage() {
                   </Badge>
                 </div>
                 <div className="rounded-lg bg-slate-50 p-3 dark:bg-slate-900/50">
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Impairment Stage</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{t("liabilities.page.impairment", 'Impairment Stage')}</p>
                   <div className="mt-2 flex items-center gap-2">
                     <div className={`h-2.5 w-2.5 rounded-full ${
                       liability.impairmentStage === 'stage_1' ? 'bg-emerald-500' :
@@ -986,13 +986,13 @@ export default function LiabilityDetailPage() {
                   </div>
                 </div>
                 <div className="rounded-lg bg-slate-50 p-3 dark:bg-slate-900/50">
-                  <p className="text-xs text-slate-500 dark:text-slate-400">ECL Provision</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{t("liabilities.page.eclProvision", 'ECL Provision')}</p>
                   <p className="mt-1 text-sm font-semibold text-slate-900 dark:text-slate-200">
                     {formatCurrency(liability.eclProvision || 0)}
                   </p>
                 </div>
                 <div className="rounded-lg bg-slate-50 p-3 dark:bg-slate-900/50">
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Days Past Due</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{t("liabilities.page.daysPastDueShort", 'Days Past Due')}</p>
                   <p className={`mt-1 text-sm font-semibold ${
                     (liability.daysPastDue || 0) > 30 ? 'text-rose-600 dark:text-rose-400' :
                     (liability.daysPastDue || 0) > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'
@@ -1004,19 +1004,19 @@ export default function LiabilityDetailPage() {
               {(liability.probabilityOfDefault || liability.lossGivenDefault || liability.effectiveInterestRate) && (
                 <div className="mt-4 grid grid-cols-1 gap-4 border-t border-slate-100 pt-4 dark:border-slate-800 sm:grid-cols-3">
                   <div>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">Probability of Default (PD)</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{t("liabilities.page.probabilityDefault", 'Probability of Default (PD)')}</p>
                     <p className="mt-1 text-sm font-semibold text-slate-900 dark:text-slate-200">
                       {(liability.probabilityOfDefault || 0).toFixed(2)}%
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">Loss Given Default (LGD)</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{t("liabilities.page.lossDefault", 'Loss Given Default (LGD)')}</p>
                     <p className="mt-1 text-sm font-semibold text-slate-900 dark:text-slate-200">
                       {(liability.lossGivenDefault || 45).toFixed(0)}%
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">Effective Interest Rate</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{t("liabilities.page.effectiveInterest", 'Effective Interest Rate')}</p>
                     <p className="mt-1 text-sm font-semibold text-slate-900 dark:text-slate-200">
                       {(liability.effectiveInterestRate || 0).toFixed(2)}%
                     </p>
@@ -1221,7 +1221,7 @@ export default function LiabilityDetailPage() {
                   onValueChange={(value) => setRepaymentForm({...repaymentForm, bankAccountId: value})}
                 >
                   <SelectTrigger className="dark:bg-slate-700 dark:text-white dark:border-slate-600">
-                    <SelectValue placeholder="Select bank account" />
+                    <SelectValue placeholder={t("liabilities.page.selectBank", 'Select bank account')} />
                   </SelectTrigger>
                   <SelectContent className="dark:bg-slate-800">
                     {bankAccounts.map((account) => (
@@ -1266,7 +1266,7 @@ export default function LiabilityDetailPage() {
                 <Input 
                   value={repaymentForm.reference}
                   onChange={(e) => setRepaymentForm({...repaymentForm, reference: e.target.value})}
-                  placeholder="Auto-generated if empty"
+                  placeholder={t("liabilities.page.autoReference", 'Auto-generated if empty')}
                   className="dark:bg-slate-700 dark:text-white dark:border-slate-600"
                 />
               </div>
@@ -1325,7 +1325,7 @@ export default function LiabilityDetailPage() {
                 <Input 
                   value={interestForm.reference}
                   onChange={(e) => setInterestForm({...interestForm, reference: e.target.value})}
-                  placeholder="Auto-generated if empty"
+                  placeholder={t("liabilities.page.autoReference", 'Auto-generated if empty')}
                   className="dark:bg-slate-700 dark:text-white dark:border-slate-600"
                 />
               </div>

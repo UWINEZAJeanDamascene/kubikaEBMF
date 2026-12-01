@@ -538,14 +538,14 @@ export default function PurchaseOrderDetailPage() {
               </div>
               <div className="flex flex-col justify-center rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-950/40">
                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                  {purchaseReturnTotal > 0 ? 'Net after purchase returns' : t('purchase.detail.total', 'Total Amount')}
+                  {purchaseReturnTotal > 0 ? t('purchase.detail.netAfterReturns', 'Net amount after purchase returns') : t('purchase.detail.total', 'Order total')}
                 </p>
                 <p className="mt-1 text-3xl font-bold text-slate-950 dark:text-white">
                   {formatCurrency(netPurchaseAmount, purchaseOrder.currencyCode)}
                 </p>
                 {purchaseReturnTotal > 0 && (
                   <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                    Original: {formatCurrency(purchaseOrder.totalAmount, purchaseOrder.currencyCode)} - Returns: {formatCurrency(purchaseReturnTotal, purchaseOrder.currencyCode)}
+                    {t('purchase.detail.original', 'Original order')}: {formatCurrency(purchaseOrder.totalAmount, purchaseOrder.currencyCode)} - {t('purchase.detail.returns', 'Purchase returns')}: {formatCurrency(purchaseReturnTotal, purchaseOrder.currencyCode)}
                   </p>
                 )}
                 <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -1224,12 +1224,12 @@ export default function PurchaseOrderDetailPage() {
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent className="border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
-                        <SelectItem value="cash" className="dark:text-slate-200">Cash</SelectItem>
-                        <SelectItem value="card" className="dark:text-slate-200">Card</SelectItem>
-                        <SelectItem value="bank_transfer" className="dark:text-slate-200">Bank Transfer</SelectItem>
-                        <SelectItem value="cheque" className="dark:text-slate-200">Cheque</SelectItem>
-                        <SelectItem value="mobile_money" className="dark:text-slate-200">Mobile Money</SelectItem>
-                        <SelectItem value="credit" className="dark:text-slate-200">Credit</SelectItem>
+                        <SelectItem value="cash" className="dark:text-slate-200">{t('purchase.detail.paymentMethods.cash', 'Cash')}</SelectItem>
+                        <SelectItem value="card" className="dark:text-slate-200">{t('purchase.detail.paymentMethods.card', 'Card')}</SelectItem>
+                        <SelectItem value="bank_transfer" className="dark:text-slate-200">{t('purchase.detail.paymentMethods.bank_transfer', 'Bank transfer')}</SelectItem>
+                        <SelectItem value="cheque" className="dark:text-slate-200">{t('purchase.detail.paymentMethods.cheque', 'Cheque')}</SelectItem>
+                        <SelectItem value="mobile_money" className="dark:text-slate-200">{t('purchase.detail.paymentMethods.mobile_money', 'Mobile money')}</SelectItem>
+                        <SelectItem value="credit" className="dark:text-slate-200">{t('purchase.detail.paymentMethods.credit', 'Credit')}</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>

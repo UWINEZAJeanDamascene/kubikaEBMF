@@ -491,7 +491,7 @@ export default function PurchaseDetailPage() {
                   <TrendingUp className="h-5 w-5" />
                 </div>
                 <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">{purchaseReturnTotal > 0 ? 'Net after returns' : t('purchases.detail.total', 'Grand Total')}</p>
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">{purchaseReturnTotal > 0 ? t('purchases.detail.netAfterReturns', 'Net after returns') : t('purchases.detail.total', 'Grand Total')}</p>
                   <p className="text-sm font-semibold text-slate-900 dark:text-white">{formatCurrency(netPurchaseAmount)}</p>
                   {purchaseReturnTotal > 0 && <p className="mt-1 text-xs text-slate-500">Original: {formatCurrency(purchase.grandTotal)} · Returns: -{formatCurrency(purchaseReturnTotal)}</p>}
                 </div>
@@ -534,7 +534,7 @@ export default function PurchaseDetailPage() {
                 <div className="space-y-2">
                   <p className="text-xs font-medium uppercase text-slate-500 dark:text-slate-400">{t('purchases.detail.paymentTerms', 'Payment Terms')}</p>
                   <p className="text-sm text-slate-900 dark:text-white">{formatPaymentMethod(purchase.paymentTerms || '')}</p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">{t('purchases.detail.currency', 'Display currency')}: {displayCurrency} · {t('purchases.detail.currency', 'Purchase currency')}: {purchase.currency}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{t('purchases.detail.displayCurrency', 'Display currency')}: {displayCurrency} · {t('purchases.detail.purchaseCurrency', 'Purchase currency')}: {purchase.currency}</p>
                   {purchase.currency !== baseCurrency && (
                     <p className="text-xs text-slate-500 dark:text-slate-400">
                       {(() => {
@@ -599,7 +599,7 @@ export default function PurchaseDetailPage() {
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   <div className="space-y-1.5">
                     <Label className="text-xs font-medium text-slate-600 dark:text-slate-400">{t('purchases.payment.amount', 'Amount')} *</Label>
-                    <Input type="number" min="0.01" step="0.01" value={paymentAmount} onChange={(e) => setPaymentAmount(e.target.value)} placeholder="Enter amount" className="h-9 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white" />
+                    <Input type="number" min="0.01" step="0.01" value={paymentAmount} onChange={(e) => setPaymentAmount(e.target.value)} placeholder={t('purchases.payment.amountPlaceholder', 'Enter amount')} className="h-9 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white" />
                   </div>
                   <div className="space-y-1.5">
                     <Label className="text-xs font-medium text-slate-600 dark:text-slate-400">{t('purchases.payment.method', 'Payment Method')} *</Label>
@@ -608,12 +608,12 @@ export default function PurchaseDetailPage() {
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="cash">Cash</SelectItem>
-                        <SelectItem value="card">Card</SelectItem>
-                        <SelectItem value="bank_transfer">Bank Transfer</SelectItem>
-                        <SelectItem value="cheque">Cheque</SelectItem>
-                        <SelectItem value="mobile_money">Mobile Money</SelectItem>
-                        <SelectItem value="credit">Credit</SelectItem>
+                        <SelectItem value="cash">{t('purchases.paymentMethods.cash', 'Cash')}</SelectItem>
+                        <SelectItem value="card">{t('purchases.paymentMethods.card', 'Card')}</SelectItem>
+                        <SelectItem value="bank_transfer">{t('purchases.paymentMethods.bank_transfer', 'Bank transfer')}</SelectItem>
+                        <SelectItem value="cheque">{t('purchases.paymentMethods.cheque', 'Cheque')}</SelectItem>
+                        <SelectItem value="mobile_money">{t('purchases.paymentMethods.mobile_money', 'Mobile money')}</SelectItem>
+                        <SelectItem value="credit">{t('purchases.paymentMethods.credit', 'Credit')}</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -677,7 +677,7 @@ export default function PurchaseDetailPage() {
               </TabsTrigger>
               <TabsTrigger value="returns" className="data-[state=active]:bg-white data-[state=active]:text-slate-900 data-[state=active]:shadow-sm dark:data-[state=active]:bg-slate-800 dark:data-[state=active]:text-white">
                 <ArrowLeftRight className="mr-1.5 h-4 w-4" />
-                Purchase Returns
+                {t('purchases.detail.purchaseReturns', 'Purchase returns')}
                 {purchaseReturns.length > 0 && (
                   <Badge variant="secondary" className="ml-2 bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-300">
                     {purchaseReturns.length}
@@ -720,7 +720,7 @@ export default function PurchaseDetailPage() {
                             <TableCell>
                               <p className="font-medium text-slate-900 dark:text-white">{typeof item.product?.name === 'string' ? item.product.name : '-'}</p>
                               <p className="text-xs text-slate-500 dark:text-slate-400">{typeof item.product?.sku === 'string' ? item.product.sku : ''}</p>
-                              {(item.projectCode || item.projectName) && <p className="mt-1 text-xs text-indigo-600 dark:text-indigo-300">Project: {item.projectCode || item.projectName}</p>}
+                              {(item.projectCode || item.projectName) && <p className="mt-1 text-xs text-indigo-600 dark:text-indigo-300">{t('purchases.detail.project', 'Project')}: {item.projectCode || item.projectName}</p>}
                             </TableCell>
                             <TableCell className="text-right text-slate-600 dark:text-slate-300">{item.quantity}</TableCell>
                             <TableCell className="text-right font-mono text-sm text-slate-600 dark:text-slate-300 hidden sm:table-cell">
@@ -762,17 +762,17 @@ export default function PurchaseDetailPage() {
                         <p className="font-medium text-slate-900 dark:text-white">{formatCurrency(purchase.totalTax)}</p>
                       </div>
                       <div className="text-right">
-                        <p className="text-sm font-bold text-slate-900 dark:text-white">Original total</p>
+                        <p className="text-sm font-bold text-slate-900 dark:text-white">{t('purchases.detail.originalTotal', 'Original total')}</p>
                         <p className="text-base font-medium text-slate-900 dark:text-white">{formatCurrency(purchase.grandTotal)}</p>
                       </div>
                       {purchaseReturnTotal > 0 && (
                         <>
                           <div className="text-right">
-                            <p className="text-xs text-slate-500 dark:text-slate-400">Purchase return deduction</p>
+                            <p className="text-xs text-slate-500 dark:text-slate-400">{t('purchases.detail.purchaseReturnDeduction', 'Purchase return deduction')}</p>
                             <p className="font-medium text-rose-600 dark:text-rose-400">-{formatCurrency(purchaseReturnTotal)}</p>
                           </div>
                           <div className="text-right">
-                            <p className="text-sm font-bold text-slate-900 dark:text-white">Net after returns</p>
+                            <p className="text-sm font-bold text-slate-900 dark:text-white">{t('purchases.detail.netAfterReturns', 'Net after returns')}</p>
                             <p className="text-lg font-bold text-slate-900 dark:text-white">{formatCurrency(netPurchaseAmount)}</p>
                           </div>
                         </>
@@ -795,34 +795,34 @@ export default function PurchaseDetailPage() {
                 <CardHeader className="border-b border-slate-100 bg-slate-50/50 dark:border-slate-800 dark:bg-slate-900/30">
                   <CardTitle className="flex items-center gap-2 text-base text-slate-800 dark:text-slate-100">
                     <ArrowLeftRight className="h-4 w-4 text-slate-500" />
-                    Purchase Returns
+                    {t('purchases.detail.purchaseReturns', 'Purchase returns')}
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="p-5">
                   {purchaseReturnsLoading ? (
                     <div className="flex min-h-[140px] items-center justify-center gap-2 text-sm text-slate-500">
-                      <Loader2 className="h-4 w-4 animate-spin" /> Loading purchase returns...
+                      <Loader2 className="h-4 w-4 animate-spin" /> {t('purchases.detail.loadingReturns', 'Loading purchase returns...')}
                     </div>
                   ) : purchaseReturnsError ? (
                     <p role="alert" className="py-8 text-center text-sm text-rose-600 dark:text-rose-400">{purchaseReturnsError}</p>
                   ) : purchaseReturns.length === 0 ? (
                     <div className="flex min-h-[140px] flex-col items-center justify-center text-slate-500 dark:text-slate-400">
                       <ArrowLeftRight className="mb-2 h-8 w-8 text-slate-300 dark:text-slate-600" />
-                      <p className="text-sm">No purchase returns recorded for this purchase.</p>
+                      <p className="text-sm">{t('purchases.detail.noPurchaseReturns', 'No purchase returns recorded for this purchase.')}</p>
                     </div>
                   ) : (
                     <>
                       <div className="mb-5 flex flex-wrap justify-end gap-6 border-b border-slate-100 pb-4 dark:border-slate-800">
                         <div className="text-right">
-                          <p className="text-xs uppercase tracking-wide text-slate-500">Original amount</p>
+                          <p className="text-xs uppercase tracking-wide text-slate-500">{t('purchases.detail.originalAmount', 'Original amount')}</p>
                           <p className="font-medium">{formatCurrency(purchase.grandTotal)}</p>
                         </div>
                         <div className="text-right">
-                          <p className="text-xs uppercase tracking-wide text-slate-500">Confirmed returns</p>
+                          <p className="text-xs uppercase tracking-wide text-slate-500">{t('purchases.detail.confirmedReturns', 'Confirmed returns')}</p>
                           <p className="font-medium text-rose-600 dark:text-rose-400">-{formatCurrency(purchaseReturnTotal)}</p>
                         </div>
                         <div className="text-right">
-                          <p className="text-xs uppercase tracking-wide text-slate-500">Net after returns</p>
+                          <p className="text-xs uppercase tracking-wide text-slate-500">{t('purchases.detail.netAfterReturns', 'Net after returns')}</p>
                           <p className="font-bold">{formatCurrency(netPurchaseAmount)}</p>
                         </div>
                       </div>
@@ -830,11 +830,11 @@ export default function PurchaseDetailPage() {
                         <Table>
                           <TableHeader>
                             <TableRow>
-                              <TableHead>Return reference</TableHead>
-                              <TableHead>Date</TableHead>
-                              <TableHead>Source</TableHead>
-                              <TableHead>Status</TableHead>
-                              <TableHead className="text-right">Amount</TableHead>
+                              <TableHead>{t('purchases.detail.returnReference', 'Return reference')}</TableHead>
+                              <TableHead>{t('purchases.detail.returnDate', 'Date')}</TableHead>
+                              <TableHead>{t('purchases.detail.returnSource', 'Source')}</TableHead>
+                              <TableHead>{t('purchases.detail.returnStatus', 'Status')}</TableHead>
+                              <TableHead className="text-right">{t('purchases.detail.returnAmount', 'Amount')}</TableHead>
                             </TableRow>
                           </TableHeader>
                           <TableBody>
@@ -843,13 +843,13 @@ export default function PurchaseDetailPage() {
                                 ? purchaseReturn.purchase.purchaseNumber
                                 : typeof purchaseReturn.grn === 'object'
                                   ? purchaseReturn.grn.referenceNo
-                                  : 'Direct purchase';
+                                  : t('purchases.listTitle', 'Direct purchase');
                               return (
                                 <TableRow key={purchaseReturn._id} className="cursor-pointer" onClick={() => navigate(`/purchase-returns/${purchaseReturn._id}`)}>
                                   <TableCell className="font-medium">{purchaseReturn.referenceNo}</TableCell>
                                   <TableCell>{formatDate(purchaseReturn.returnDate)}</TableCell>
                                   <TableCell>{sourceLabel}</TableCell>
-                                  <TableCell><Badge variant="outline" className="capitalize">{purchaseReturn.status}</Badge></TableCell>
+                                  <TableCell><Badge variant="outline" className="capitalize">{t(`purchaseReturn.status.${purchaseReturn.status}`, purchaseReturn.status)}</Badge></TableCell>
                                   <TableCell className="text-right font-medium">{formatCurrency(purchaseReturn.totalAmount)}</TableCell>
                                 </TableRow>
                               );
@@ -930,10 +930,10 @@ export default function PurchaseDetailPage() {
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/70 p-3 sm:p-6" role="presentation">
           <section role="dialog" aria-modal="true" aria-labelledby="receive-direct-purchase-title" className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-700 dark:bg-slate-950">
             <div className="flex items-start justify-between gap-4">
-              <div><h2 id="receive-direct-purchase-title" className="text-lg font-semibold">Receive direct purchase</h2><p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Confirm the actual batch or serial identifiers before the system adds stock.</p></div>
-              <Button variant="ghost" size="sm" onClick={() => setShowReceiveDialog(false)} aria-label="Close receipt dialog">�</Button>
+              <div><h2 id="receive-direct-purchase-title" className="text-lg font-semibold">{t('purchases.detail.receiveDirectTitle', 'Receive direct purchase')}</h2><p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{t('purchases.detail.confirmReceiveHelp', 'Confirm the actual batch or serial identifiers before the system adds stock.')}</p></div>
+                  <Button variant="ghost" size="sm" onClick={() => setShowReceiveDialog(false)} aria-label={t('common.close', 'Close')}>×</Button>
             </div>
-            <label className="mt-4 block space-y-1 text-sm font-medium">Receiving warehouse *<select className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 dark:border-slate-700 dark:bg-slate-900" value={receiveWarehouseId} onChange={(event) => setReceiveWarehouseId(event.target.value)}><option value="">Select a warehouse</option>{warehouses.map((warehouse) => <option key={warehouse._id} value={warehouse._id}>{warehouse.name}{warehouse.code ? ` (${warehouse.code})` : ''}</option>)}</select></label>
+            <label className="mt-4 block space-y-1 text-sm font-medium">{t('purchases.detail.receivingWarehouse', 'Receiving warehouse')} *<select className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 dark:border-slate-700 dark:bg-slate-900" value={receiveWarehouseId} onChange={(event) => setReceiveWarehouseId(event.target.value)}><option value="">{t('purchases.detail.selectWarehouse', 'Select a warehouse')}</option>{warehouses.map((warehouse) => <option key={warehouse._id} value={warehouse._id}>{warehouse.name}{warehouse.code ? ` (${warehouse.code})` : ''}</option>)}</select></label>
             <div className="mt-4 space-y-3">
               {purchase.items.map((item, index) => {
                 const product = item.product;
@@ -943,14 +943,14 @@ export default function PurchaseDetailPage() {
                 const line = receiveTracking[index];
                 const updateLine = (changes: Partial<ReceiveTrackingInput>) => setReceiveTracking((current) => current.map((row, rowIndex) => rowIndex === index ? { ...row, ...changes } : row));
                 return <article key={item.product?._id || index} className="rounded-lg border border-slate-200 p-3 dark:border-slate-800">
-                  <div className="flex flex-wrap items-center justify-between gap-2"><div><p className="font-medium">{product?.name || 'Purchase item'}</p><p className="text-xs text-slate-500">{product?.sku || ''}</p></div><span className="text-sm">Quantity to receive: <strong>{Number(item.quantity ?? item.qty) || 0}</strong></span></div>
-                  {trackingType === 'batch' && <div className="mt-3 grid gap-3 sm:grid-cols-2"><label className="space-y-1 text-xs">Batch number *<Input value={line?.batchNo || ''} onChange={(event) => updateLine({ batchNo: event.target.value })} /></label><label className="space-y-1 text-xs">Lot number<Input value={line?.lotNo || ''} onChange={(event) => updateLine({ lotNo: event.target.value })} /></label><label className="space-y-1 text-xs">Manufacture date<Input type="date" value={line?.manufactureDate || ''} onChange={(event) => updateLine({ manufactureDate: event.target.value })} /></label><label className="space-y-1 text-xs">Expiry date<Input type="date" value={line?.expiryDate || ''} onChange={(event) => updateLine({ expiryDate: event.target.value })} /></label></div>}
-                  {trackingType === 'serial' && <div className="mt-3"><label className="space-y-1 text-xs">Serial numbers, one per unit<Textarea rows={3} value={(line?.serialNumbers || []).join(', ')} onChange={(event) => updateLine({ serialNumbers: parseReceiveSerials(event.target.value) })} placeholder="Enter serial numbers separated by commas or new lines" /></label><p className="mt-1 text-xs text-slate-500">{line?.serialNumbers.length || 0} entered of {Number(item.quantity ?? item.qty) || 0} required</p></div>}
-                  {trackingType === 'none' && <p className="mt-2 text-xs text-slate-500">No batch or serial tracking is configured for this product.</p>}
+                  <div className="flex flex-wrap items-center justify-between gap-2"><div><p className="font-medium">{product?.name || t('purchases.detail.purchaseItem', 'Purchase item')}</p><p className="text-xs text-slate-500">{product?.sku || ''}</p></div><span className="text-sm">{t('purchases.detail.quantityToReceive', 'Quantity to receive')}: <strong>{Number(item.quantity ?? item.qty) || 0}</strong></span></div>
+                  {trackingType === 'batch' && <div className="mt-3 grid gap-3 sm:grid-cols-2"><label className="space-y-1 text-xs">{t('purchases.detail.batchNumber', 'Batch number')} *<Input value={line?.batchNo || ''} onChange={(event) => updateLine({ batchNo: event.target.value })} /></label><label className="space-y-1 text-xs">{t('purchases.detail.lotNumber', 'Lot number')}<Input value={line?.lotNo || ''} onChange={(event) => updateLine({ lotNo: event.target.value })} /></label><label className="space-y-1 text-xs">{t('purchases.detail.manufactureDate', 'Manufacture date')}<Input type="date" value={line?.manufactureDate || ''} onChange={(event) => updateLine({ manufactureDate: event.target.value })} /></label><label className="space-y-1 text-xs">{t('purchases.detail.expiryDate', 'Expiry date')}<Input type="date" value={line?.expiryDate || ''} onChange={(event) => updateLine({ expiryDate: event.target.value })} /></label></div>}
+                  {trackingType === 'serial' && <div className="mt-3"><label className="space-y-1 text-xs">{t('purchases.detail.serialNumbers', 'Serial numbers, one per unit')}<Textarea rows={3} value={(line?.serialNumbers || []).join(', ')} onChange={(event) => updateLine({ serialNumbers: parseReceiveSerials(event.target.value) })} placeholder={t('purchases.detail.serialNumbersPlaceholder', 'Enter serial numbers separated by commas or new lines')} /></label><p className="mt-1 text-xs text-slate-500">{t('purchases.detail.serialCountRequired', '{{entered}} entered of {{required}} required', { entered: line?.serialNumbers.length || 0, required: Number(item.quantity ?? item.qty) || 0 })}</p></div>}
+                  {trackingType === 'none' && <p className="mt-2 text-xs text-slate-500">{t('purchases.detail.noTracking', 'No batch or serial tracking is configured for this product.')}</p>}
                 </article>;
               })}
             </div>
-            <div className="mt-5 flex justify-end gap-2"><Button variant="outline" onClick={() => setShowReceiveDialog(false)} disabled={actionLoading}>Cancel</Button><Button onClick={() => void handleReceive()} disabled={actionLoading} className="gap-2">{actionLoading && <Loader2 className="h-4 w-4 animate-spin" />}Confirm receipt and add stock</Button></div>
+            <div className="mt-5 flex justify-end gap-2"><Button variant="outline" onClick={() => setShowReceiveDialog(false)} disabled={actionLoading}>{t('common.cancel', 'Cancel')}</Button><Button onClick={() => void handleReceive()} disabled={actionLoading} className="gap-2">{actionLoading && <Loader2 className="h-4 w-4 animate-spin" />}{t('purchases.detail.confirmReceipt', 'Confirm receipt and add stock')}</Button></div>
           </section>
         </div>
       )}

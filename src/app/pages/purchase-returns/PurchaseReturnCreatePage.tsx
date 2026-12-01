@@ -150,7 +150,7 @@ export default function PurchaseReturnCreatePage() {
         let purchaseLoadFailed = false;
         try {
           const purchaseResponse = await purchasesApi.getAll({ status: "received", limit: 100 });
-          if (!purchaseResponse.success) throw new Error("Could not load received direct purchases.");
+          if (!purchaseResponse.success) throw new Error(t("purchaseReturn.loadDirectPurchasesFailed", "Could not load received direct purchases."));
           const rows = Array.isArray(purchaseResponse.data)
             ? purchaseResponse.data
             : Array.isArray((purchaseResponse.data as any)?.data)
@@ -162,7 +162,7 @@ export default function PurchaseReturnCreatePage() {
           purchaseLoadFailed = true;
           console.error("[PurchaseReturnCreatePage] Failed to fetch direct purchases:", purchaseError);
           setPurchases([]);
-          setGrnFetchError(purchaseError instanceof Error ? purchaseError.message : "Could not load received direct purchases.");
+          setGrnFetchError(purchaseError instanceof Error ? purchaseError.message : t("purchaseReturn.loadDirectPurchasesFailed", "Could not load received direct purchases."));
         }
         if (list.length === 0 && purchaseRows.length === 0 && !purchaseLoadFailed) {
           setGrnFetchError("No confirmed GRNs or received direct purchases are available for return.");
@@ -247,7 +247,7 @@ export default function PurchaseReturnCreatePage() {
     setLoading(true);
     try {
       const response = await purchasesApi.getById(purchaseId);
-      if (!response.success || !response.data) throw new Error("Could not load purchase details.");
+      if (!response.success || !response.data) throw new Error(t("purchaseReturn.loadPurchaseDetailsFailed", "Could not load purchase details."));
       const purchase = response.data as DirectPurchase;
       setSelectedPurchase(purchase);
       setLines((purchase.items || []).map((item) => {
@@ -271,7 +271,7 @@ export default function PurchaseReturnCreatePage() {
       }));
     } catch (error) {
       console.error("Failed to fetch direct purchase details:", error);
-      toast.error(error instanceof Error ? error.message : "Failed to load purchase details.");
+      toast.error(error instanceof Error ? error.message : t("purchaseReturn.loadPurchaseFailed", "Failed to load purchase details."));
       setSelectedPurchase(null);
       setLines([]);
     } finally {
@@ -347,12 +347,12 @@ export default function PurchaseReturnCreatePage() {
         }));
 
       if (validLines.length === 0) {
-        alert("Please enter at least one qty to return");
+        alert(t("purchaseReturn.qtyRequired", "Enter a quantity to return for at least one item."));
         setSaving(false);
         return;
       }
       if (!reason.trim()) {
-        alert("Please enter a reason for the return");
+        alert(t("purchaseReturn.reasonRequired", "Enter a reason for the return."));
         setSaving(false);
         return;
       }
@@ -367,7 +367,7 @@ export default function PurchaseReturnCreatePage() {
 
       const response = await purchaseReturnsApi.create(returnData, sendEmail);
       if (!response.success || !response.data) {
-        throw new Error("The purchase return could not be created.");
+        throw new Error(t("purchaseReturn.returnCreateFailed", "The supplier return could not be created."));
       }
 
       const returnId = (response.data as { _id?: string })._id;
@@ -463,11 +463,11 @@ export default function PurchaseReturnCreatePage() {
                       </SelectTrigger>
                       <SelectContent>
                         {grns.length === 0 ? (
-                          <div className="px-3 py-2 text-sm text-slate-500">No confirmed GRNs available</div>
+                          <div className="px-3 py-2 text-sm text-slate-500">{t('purchaseReturn.noConfirmedGRNs', 'No confirmed goods received notes available')}</div>
                         ) : (
                           grns.map((grn) => (
                             <SelectItem key={grn._id} value={String(grn._id)}>
-                              {grn.referenceNo} - {typeof grn.supplier === "object" ? grn.supplier?.name : "Supplier"}
+                              {grn.referenceNo} - {typeof grn.supplier === "object" ? grn.supplier?.name : t("purchaseReturn.sourceSupplier", "Supplier")}
                             </SelectItem>
                           ))
                         )}
@@ -480,11 +480,11 @@ export default function PurchaseReturnCreatePage() {
                       </SelectTrigger>
                       <SelectContent>
                         {purchases.length === 0 ? (
-                          <div className="px-3 py-2 text-sm text-slate-500">No received direct purchases available</div>
+                          <div className="px-3 py-2 text-sm text-slate-500">{t('purchaseReturn.noReceivedPurchases', 'No received direct purchases available')}</div>
                         ) : (
                           purchases.map((purchase) => (
                             <SelectItem key={purchase._id} value={purchase._id}>
-                              {purchase.purchaseNumber} - {typeof purchase.supplier === "object" ? purchase.supplier.name : "Supplier"}
+                              {purchase.purchaseNumber} - {typeof purchase.supplier === "object" ? purchase.supplier.name : t("purchaseReturn.sourceSupplier", "Supplier")}
                             </SelectItem>
                           ))
                         )}

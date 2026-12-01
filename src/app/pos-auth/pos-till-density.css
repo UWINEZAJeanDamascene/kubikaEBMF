@@ -934,4 +934,20 @@
   .pharmacy-checkout-panels {
     grid-template-columns: minmax(0, 1fr) 28rem;
   }
+
+  .pharmacy-checkout-sale-panel-empty {
+    align-self: start;
+    height: auto;
+    min-height: 0;
+  }
+
+  .pharmacy-checkout-sale-panel-empty > section {
+    flex: 0 1 auto;
+    min-height: 0;
+  }
+
+  .pharmacy-checkout-sale-panel-empty .pharmacy-checkout-empty-cart-state {
+    flex: 0 0 auto;
+    min-height: 10rem;
+  }
 }

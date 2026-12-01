@@ -39,6 +39,7 @@ import {
 } from '@/app/components/ui/table';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
+import { useTranslation } from 'react-i18next';
 
 interface LineForm {
   accountCode: string;
@@ -49,6 +50,7 @@ interface LineForm {
 }
 
 export default function JournalEntryFormPage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [saving, setSaving] = useState(false);
   const [accounts, setAccounts] = useState<ChartOfAccountItem[]>([]);
@@ -80,7 +82,7 @@ export default function JournalEntryFormPage() {
 
   const removeLine = (index: number) => {
     if (lines.length <= 2) {
-      toast.error('Minimum 2 lines required');
+      toast.error(t('journalPage.minimumLinesError', 'At least 2 lines are required'));
       return;
     }
     setLines(lines.filter((_, i) => i !== index));
@@ -115,18 +117,18 @@ export default function JournalEntryFormPage() {
 
   const handleSubmit = async () => {
     if (!description.trim()) {
-      toast.error('Description is required');
+      toast.error(t('journalPage.descriptionError', 'Description is required'));
       return;
     }
 
     const validLines = lines.filter(l => l.accountCode && (l.debit > 0 || l.credit > 0));
     if (validLines.length < 2) {
-      toast.error('At least 2 lines with amounts are required');
+      toast.error(t('journalPage.amountsError', 'At least 2 lines with amounts are required'));
       return;
     }
 
     if (!isBalanced) {
-      toast.error('Journal entry must be balanced (Debits = Credits)');
+      toast.error(t('journalPage.unbalancedError', 'Total debits must equal total credits.'));
       return;
     }
 
@@ -146,11 +148,11 @@ export default function JournalEntryFormPage() {
       });
 
       if (response.success) {
-        toast.success('Journal entry created as draft');
+        toast.success(t('journalPage.createdDraft', 'Journal entry created as a draft'));
         navigate(`/journal/${response.data._id}`);
       }
     } catch (error: any) {
-      toast.error(error.message || 'Failed to create entry');
+      toast.error(error.message || t('journalPage.createError', 'Failed to create journal entry'));
     } finally {
       setSaving(false);
     }
@@ -172,19 +174,19 @@ export default function JournalEntryFormPage() {
                     <FilePenLine className="h-5 w-5" />
                   </div>
                   <div>
-                    <h1 className="text-2xl font-bold tracking-tight text-slate-950 dark:text-white">New Journal Entry</h1>
-                    <p className="text-sm text-slate-500 dark:text-slate-400">Create a manual journal entry</p>
+                    <h1 className="text-2xl font-bold tracking-tight text-slate-950 dark:text-white">{t('journalPage.formTitle', 'New journal entry')}</h1>
+                    <p className="text-sm text-slate-500 dark:text-slate-400">{t('journalPage.formSubtitle', 'Create a manual journal entry')}</p>
                   </div>
                 </div>
               </div>
               <div className="flex flex-wrap gap-2">
                 <Badge variant="outline" className={`h-6 gap-1 ${isBalanced ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-400' : 'border-red-200 bg-red-50 text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-400'}`}>
                   {isBalanced ? <BadgeCheck className="h-3.5 w-3.5" /> : <AlertTriangle className="h-3.5 w-3.5" />}
-                  {isBalanced ? 'Balanced' : 'Unbalanced'}
+                  {isBalanced ? t('journalPage.balanced', 'Balanced') : t('journalPage.unbalanced', 'Unbalanced')}
                 </Badge>
                 <Button onClick={handleSubmit} disabled={saving} className="h-9 gap-2 bg-indigo-600 hover:bg-indigo-700">
                   {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-                  Save as Draft
+                  {t('journalPage.saveDraft', 'Save as draft')}
                 </Button>
               </div>
             </div>
@@ -196,7 +198,7 @@ export default function JournalEntryFormPage() {
               <CardContent className="p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Total Debit</p>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t('journalPage.totalDebit', 'Total debit')}</p>
                     <p className="mt-2 text-2xl font-bold text-slate-950 dark:text-white">{totalDebit.toLocaleString()}</p>
                   </div>
                   <div className="rounded-lg bg-blue-50 p-2.5 text-blue-700 ring-1 ring-blue-100 dark:bg-blue-950/40 dark:text-blue-300 dark:ring-blue-900/60">
@@ -209,7 +211,7 @@ export default function JournalEntryFormPage() {
               <CardContent className="p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Total Credit</p>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t('journalPage.totalCredit', 'Total credit')}</p>
                     <p className="mt-2 text-2xl font-bold text-slate-950 dark:text-white">{totalCredit.toLocaleString()}</p>
                   </div>
                   <div className="rounded-lg bg-emerald-50 p-2.5 text-emerald-700 ring-1 ring-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-300 dark:ring-emerald-900/60">
@@ -222,7 +224,7 @@ export default function JournalEntryFormPage() {
               <CardContent className="p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Difference</p>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t('journalPage.difference', 'Difference')}</p>
                     <p className={`mt-2 text-2xl font-bold ${isBalanced ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
                       {Math.abs(totalDebit - totalCredit).toLocaleString()}
                     </p>
@@ -240,20 +242,20 @@ export default function JournalEntryFormPage() {
             <CardHeader className="pb-3">
               <CardTitle className="flex items-center gap-2 text-base font-semibold dark:text-white">
                 <FilePenLine className="h-4 w-4 text-indigo-500" />
-                Entry Details
+                {t('journalPage.entryDetails', 'Entry details')}
               </CardTitle>
             </CardHeader>
             <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label className="text-sm font-medium text-slate-700 dark:text-slate-300">Date *</Label>
+                <Label className="text-sm font-medium text-slate-700 dark:text-slate-300">{t('journalPage.dateRequired', 'Date *')}</Label>
                 <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="dark:bg-slate-900 dark:text-white dark:border-slate-700" />
               </div>
               <div className="space-y-2">
-                <Label className="text-sm font-medium text-slate-700 dark:text-slate-300">Description *</Label>
+                <Label className="text-sm font-medium text-slate-700 dark:text-slate-300">{t('journalPage.descriptionRequired', 'Description *')}</Label>
                 <Input
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder="e.g., Monthly adjustment entry"
+                  placeholder={t('journalPage.descriptionPlaceholder', 'e.g. Monthly adjustment entry')}
                   className="dark:bg-slate-900 dark:text-white dark:border-slate-700 dark:placeholder:text-slate-500"
                 />
               </div>
@@ -266,11 +268,11 @@ export default function JournalEntryFormPage() {
               <CardTitle className="flex items-center justify-between text-base font-semibold dark:text-white">
                 <span className="flex items-center gap-2">
                   <Layers className="h-4 w-4 text-indigo-500" />
-                  Journal Lines
+                  {t('journalPage.journalLines', 'Journal lines')}
                 </span>
                 <Button variant="outline" size="sm" onClick={addLine} className="h-8 gap-1 dark:border-slate-700 dark:text-slate-200">
                   <Plus className="h-3.5 w-3.5" />
-                  Add Line
+                  {t('journalPage.addLine', 'Add line')}
                 </Button>
               </CardTitle>
             </CardHeader>
@@ -278,15 +280,15 @@ export default function JournalEntryFormPage() {
               <div className="space-y-3 p-3 xl:hidden">
                 {lines.map((line, idx) => (
                   <div key={idx} className="space-y-3 rounded-xl border border-slate-200 p-3 dark:border-slate-800">
-                    <div className="flex items-center justify-between gap-2"><Label className="text-xs text-slate-500">Account</Label><Button variant="ghost" size="icon" onClick={() => removeLine(idx)} disabled={lines.length <= 2} className="h-10 w-10 text-red-500"><Trash2 className="h-4 w-4" /></Button></div>
+                    <div className="flex items-center justify-between gap-2"><Label className="text-xs text-slate-500">{t('journalPage.account', 'Account')}</Label><Button variant="ghost" size="icon" aria-label={t('journalPage.removeLine', 'Remove line')} title={t('journalPage.removeLine', 'Remove line')} onClick={() => removeLine(idx)} disabled={lines.length <= 2} className="h-10 w-10 text-red-500"><Trash2 className="h-4 w-4" /></Button></div>
                     <Select value={line.accountCode} onValueChange={(value) => updateLine(idx, 'accountCode', value)}>
-                      <SelectTrigger className="min-h-11 font-mono text-sm dark:bg-slate-900 dark:text-white dark:border-slate-700"><SelectValue placeholder="Select account" /></SelectTrigger>
+                      <SelectTrigger className="min-h-11 font-mono text-sm dark:bg-slate-900 dark:text-white dark:border-slate-700"><SelectValue placeholder={t('journalPage.selectAccount', 'Select account')} /></SelectTrigger>
                       <SelectContent className="dark:bg-slate-900 dark:border-slate-700">{accounts.map(acc => <SelectItem key={acc.code} value={acc.code} className="dark:text-slate-200">{acc.code} - {acc.name}</SelectItem>)}</SelectContent>
                     </Select>
-                    <div><Label className="text-xs text-slate-500">Description</Label><Input value={line.description} onChange={(e) => updateLine(idx, 'description', e.target.value)} placeholder="Line description" className="mt-1 min-h-11 dark:bg-slate-900 dark:text-white" /></div>
+                    <div><Label className="text-xs text-slate-500">{t('journalPage.lineDescription', 'Description')}</Label><Input value={line.description} onChange={(e) => updateLine(idx, 'description', e.target.value)} placeholder={t('journalPage.lineDescriptionPlaceholder', 'Line description')} className="mt-1 min-h-11 dark:bg-slate-900 dark:text-white" /></div>
                     <div className="grid grid-cols-2 gap-3">
-                      <div><Label className="text-xs text-slate-500">Debit</Label><Input type="number" inputMode="decimal" step="0.01" min="0" value={line.debit || ''} onChange={(e) => updateLine(idx, 'debit', parseFloat(e.target.value) || 0)} className="mt-1 min-h-11 text-right font-mono dark:bg-slate-900 dark:text-white" placeholder="0.00" /></div>
-                      <div><Label className="text-xs text-slate-500">Credit</Label><Input type="number" inputMode="decimal" step="0.01" min="0" value={line.credit || ''} onChange={(e) => updateLine(idx, 'credit', parseFloat(e.target.value) || 0)} className="mt-1 min-h-11 text-right font-mono dark:bg-slate-900 dark:text-white" placeholder="0.00" /></div>
+                      <div><Label className="text-xs text-slate-500">{t('journalPage.debit', 'Debit')}</Label><Input type="number" inputMode="decimal" step="0.01" min="0" value={line.debit || ''} onChange={(e) => updateLine(idx, 'debit', parseFloat(e.target.value) || 0)} className="mt-1 min-h-11 text-right font-mono dark:bg-slate-900 dark:text-white" placeholder="0.00" /></div>
+                      <div><Label className="text-xs text-slate-500">{t('journalPage.credit', 'Credit')}</Label><Input type="number" inputMode="decimal" step="0.01" min="0" value={line.credit || ''} onChange={(e) => updateLine(idx, 'credit', parseFloat(e.target.value) || 0)} className="mt-1 min-h-11 text-right font-mono dark:bg-slate-900 dark:text-white" placeholder="0.00" /></div>
                     </div>
                   </div>
                 ))}
@@ -295,10 +297,10 @@ export default function JournalEntryFormPage() {
                 <Table>
                   <TableHeader>
                     <TableRow className="bg-slate-50 hover:bg-slate-50 dark:bg-slate-900/50 dark:hover:bg-slate-900/50">
-                      <TableHead className="w-[220px] text-xs font-semibold text-slate-600 dark:text-slate-400">Account</TableHead>
-                      <TableHead className="text-xs font-semibold text-slate-600 dark:text-slate-400">Description</TableHead>
-                      <TableHead className="w-[150px] text-right text-xs font-semibold text-slate-600 dark:text-slate-400">Debit</TableHead>
-                      <TableHead className="w-[150px] text-right text-xs font-semibold text-slate-600 dark:text-slate-400">Credit</TableHead>
+                      <TableHead className="w-[220px] text-xs font-semibold text-slate-600 dark:text-slate-400">{t('journalPage.account', 'Account')}</TableHead>
+                      <TableHead className="text-xs font-semibold text-slate-600 dark:text-slate-400">{t('journalPage.description', 'Description')}</TableHead>
+                      <TableHead className="w-[150px] text-right text-xs font-semibold text-slate-600 dark:text-slate-400">{t('journalPage.debit', 'Debit')}</TableHead>
+                      <TableHead className="w-[150px] text-right text-xs font-semibold text-slate-600 dark:text-slate-400">{t('journalPage.credit', 'Credit')}</TableHead>
                       <TableHead className="w-[60px]"></TableHead>
                     </TableRow>
                   </TableHeader>
@@ -311,7 +313,7 @@ export default function JournalEntryFormPage() {
                             onValueChange={(value) => updateLine(idx, 'accountCode', value)}
                           >
                             <SelectTrigger className="h-9 font-mono text-sm dark:bg-slate-900 dark:text-white dark:border-slate-700">
-                              <SelectValue placeholder="Select account" />
+                              <SelectValue placeholder={t('journalPage.selectAccount', 'Select account')} />
                             </SelectTrigger>
                             <SelectContent className="dark:bg-slate-900 dark:border-slate-700">
                               {accounts.map(acc => (
@@ -326,7 +328,7 @@ export default function JournalEntryFormPage() {
                           <Input
                             value={line.description}
                             onChange={(e) => updateLine(idx, 'description', e.target.value)}
-                            placeholder="Line description"
+                            placeholder={t('journalPage.lineDescriptionPlaceholder', 'Line description')}
                             className="h-9 dark:bg-slate-900 dark:text-white dark:border-slate-700 dark:placeholder:text-slate-500"
                           />
                         </TableCell>
@@ -356,6 +358,8 @@ export default function JournalEntryFormPage() {
                           <Button
                             variant="ghost"
                             size="icon"
+                            aria-label={t('journalPage.removeLine', 'Remove line')}
+                            title={t('journalPage.removeLine', 'Remove line')}
                             onClick={() => removeLine(idx)}
                             disabled={lines.length <= 2}
                             className="h-8 w-8 dark:hover:bg-slate-800"
@@ -372,15 +376,15 @@ export default function JournalEntryFormPage() {
               {/* Totals */}
               <div className="flex flex-wrap justify-end gap-6 border-t border-slate-100 px-5 py-4 dark:border-slate-800">
                 <div className="text-right">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Total Debit</p>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t('journalPage.totalDebit', 'Total debit')}</p>
                   <p className="mt-1 text-lg font-bold font-mono text-slate-950 dark:text-white">{totalDebit.toLocaleString()}</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Total Credit</p>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t('journalPage.totalCredit', 'Total credit')}</p>
                   <p className="mt-1 text-lg font-bold font-mono text-slate-950 dark:text-white">{totalCredit.toLocaleString()}</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Difference</p>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t('journalPage.difference', 'Difference')}</p>
                   <p className={`mt-1 text-lg font-bold font-mono ${isBalanced ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
                     {Math.abs(totalDebit - totalCredit).toLocaleString()}
                   </p>
@@ -394,14 +398,14 @@ export default function JournalEntryFormPage() {
             <CardHeader className="pb-3">
               <CardTitle className="flex items-center gap-2 text-base font-semibold dark:text-white">
                 <ScrollText className="h-4 w-4 text-indigo-500" />
-                Notes
+                {t('journalPage.notes', 'Notes')}
               </CardTitle>
             </CardHeader>
             <CardContent>
               <Textarea
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder="Optional notes..."
+                placeholder={t('journalPage.optionalNotes', 'Optional notes...')}
                 rows={3}
                 className="dark:bg-slate-900 dark:text-white dark:border-slate-700 dark:placeholder:text-slate-500"
               />

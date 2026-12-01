@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router';
 import { expensesApi, budgetsApi, departmentsApi, rraTaxCategories, CurrencyCode, RRATaxCategory, type BudgetLine } from '@/lib/api';
@@ -107,6 +108,7 @@ interface Expense {
 }
 
 export default function ExpensesListPage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   // Formats a base-currency (RWF) amount in the display currency picked in the sidebar.
   const { formatCurrency: formatDisplayCurrency, displayCurrency } = useCurrency();
@@ -188,7 +190,7 @@ export default function ExpensesListPage() {
       }
     } catch (error) {
       console.error('[ExpensesListPage] Failed to fetch expenses:', error);
-      toast.error('Failed to load expenses');
+      toast.error(t("expenses.page.failedLoadExpenses", "Failed to load expenses"));
     } finally {
       setLoading(false);
     }
@@ -262,7 +264,7 @@ export default function ExpensesListPage() {
       }
     } catch (error: any) {
       console.error('[ExpensesListPage] Failed to fetch departments:', error);
-      toast.error('Failed to load departments: ' + (error.response?.data?.message || error.message));
+      toast.error(`${t('expenses.page.failedLoadDepartments', 'Failed to load departments')}: ` + (error.response?.data?.message || error.message));
     }
   }, []);
 
@@ -276,15 +278,15 @@ export default function ExpensesListPage() {
 
   const handleCreateExpense = async () => {
     if (!newExpenseForm.description || newExpenseForm.amount <= 0) {
-      toast.error('Please provide valid expense details');
+      toast.error(t("expenses.page.invalidExpense", "Please provide valid expense details"));
       return;
     }
     if (!newExpenseForm.expenseAccountId) {
-      toast.error('Please select an expense account');
+      toast.error(t("expenses.page.accountRequiredError", "Please select an expense account"));
       return;
     }
     if (newExpenseForm.budgetId && !newExpenseForm.budgetLineId) {
-      toast.error('Please select a budget line');
+      toast.error(t("expenses.page.budgetLineRequiredError", "Please select a budget line"));
       return;
     }
 
@@ -316,7 +318,7 @@ export default function ExpensesListPage() {
       });
 
       if (response.success) {
-        toast.success('Expense created successfully');
+        toast.success(t("expenses.page.createdSuccess", "Expense created successfully"));
         setShowCreateDialog(false);
         setNewExpenseForm({
           description: '',
@@ -344,11 +346,11 @@ export default function ExpensesListPage() {
         setSelectedBudgetLines([]);
         fetchExpenses();
       } else {
-        toast.error('Failed to create expense');
+        toast.error(t("expenses.page.failedCreate", "Failed to create expense"));
       }
     } catch (error: any) {
       console.error('[ExpensesListPage] Create expense error:', error);
-      toast.error(error.response?.data?.message || 'Failed to create expense');
+      toast.error(error.response?.data?.message || t('expenses.page.failedCreate', 'Failed to create expense'));
     } finally {
       setSubmitting(false);
     }
@@ -361,16 +363,16 @@ export default function ExpensesListPage() {
     try {
       const response = await expensesApi.delete(selectedExpense._id);
       if (response.success) {
-        toast.success('Expense cancelled successfully');
+        toast.success(t("expenses.page.cancelledSuccess", "Expense cancelled successfully"));
         setShowDeleteDialog(false);
         setSelectedExpense(null);
         fetchExpenses();
       } else {
-        toast.error('Failed to cancel expense');
+        toast.error(t("expenses.page.failedCancel", "Failed to cancel expense"));
       }
     } catch (error: any) {
       console.error('[ExpensesListPage] Delete expense error:', error);
-      toast.error(error.response?.data?.message || 'Failed to cancel expense');
+      toast.error(error.response?.data?.message || t('expenses.page.failedCancel', 'Failed to cancel expense'));
     } finally {
       setSubmitting(false);
     }
@@ -378,17 +380,17 @@ export default function ExpensesListPage() {
 
   const handleExport = async () => {
     const dataToExport = expenses.map(exp => ({
-      Reference: exp.reference,
-      Date: exp.date,
-      Description: exp.description,
-      Account: exp.account ? `${exp.account.code} - ${exp.account.name}` : '',
-      Method: exp.method,
-      Amount: exp.amount,
-      Tax: exp.taxAmount,
-      Total: exp.totalAmount,
-      Status: exp.status,
-      Type: exp.type,
-      Notes: exp.notes || '',
+      [t("expenses.page.reference", "Reference")]: exp.reference,
+      [t("expenses.page.date", "Date")]: exp.date,
+      [t("expenses.page.description", "Description")]: exp.description,
+      [t("expenses.page.account", "Account")]: exp.account ? `${exp.account.code} - ${exp.account.name}` : '',
+      [t("expenses.page.paymentMethod", "Payment Method")]: t(`expenses.page.paymentMethods.${exp.method}`, exp.method),
+      [t("expenses.page.amount", "Amount")]: exp.amount,
+      [t("expenses.page.tax", "Tax")]: exp.taxAmount,
+      [t("expenses.page.totalExpenses", "Total")]: exp.totalAmount,
+      [t("expenses.page.statusLabel", "Status")]: t(`expenses.page.status.${exp.status}`, exp.status),
+      [t("expenses.page.type", "Type")]: t(`expenses.page.types.${exp.type}`, exp.type || ''),
+      [t("expenses.page.notes", "Notes")]: exp.notes || '',
     }));
 
     // Loaded on demand: this is ~416 kB that only matters when the user
@@ -397,7 +399,7 @@ export default function ExpensesListPage() {
   const XLSX = await import('xlsx');
     const ws = XLSX.utils.json_to_sheet(dataToExport);
     const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "Expenses");
+    XLSX.utils.book_append_sheet(wb, ws, t("expenses.page.exportTitle", "Expenses"));
     
     const excelBuffer = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
     const data = new Blob([excelBuffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
@@ -452,7 +454,7 @@ export default function ExpensesListPage() {
       cancelled: { variant: 'outline', className: 'bg-gray-500 text-white dark:bg-gray-600' },
     };
     const { variant, className } = config[status] || config.posted;
-    return <Badge variant={variant as any} className={className}>{status}</Badge>;
+    return <Badge variant={variant as any} className={className}>{t(`expenses.page.status.${status}`, status)}</Badge>;
   };
 
   // Calculate summary metrics
@@ -476,18 +478,18 @@ export default function ExpensesListPage() {
                   <Receipt className="h-6 w-6" />
                 </div>
                 <div>
-                  <h1 className="text-2xl font-bold tracking-tight text-foreground">Expenses</h1>
-                  <p className="text-sm text-muted-foreground">Manage business expenses</p>
+                  <h1 className="text-2xl font-bold tracking-tight text-foreground">{t("expenses.page.expenseTitle", "Expenses")}</h1>
+                  <p className="text-sm text-muted-foreground">{t("expenses.page.expenseSubtitle", "Manage business expenses")}</p>
                 </div>
               </div>
               <div className="mobile-action-row grid w-full grid-cols-1 gap-3 sm:flex sm:w-auto">
                 <Button variant="outline" onClick={handleExport}>
                   <Download className="mr-2 h-4 w-4" />
-                  Export
+                  {t("expenses.page.export", "Export")}
                 </Button>
                 <Button onClick={() => setShowCreateDialog(true)}>
                   <Plus className="mr-2 h-4 w-4" />
-                  New Expense
+                  {t("expenses.page.newExpense", "New Expense")}
                 </Button>
               </div>
             </div>
@@ -505,7 +507,7 @@ export default function ExpensesListPage() {
                   : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-300'
               }`}
             >
-              Expense Claims
+              {t("expenses.page.expenseClaims", "Expense Claims")}
             </button>
             <button
               onClick={() => setActiveTab('prepaid')}
@@ -515,7 +517,7 @@ export default function ExpensesListPage() {
                   : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-300'
               }`}
             >
-              Prepaid Expenses
+              {t("expenses.page.prepaidExpenses", "Prepaid Expenses")}
             </button>
           </div>
 
@@ -530,7 +532,7 @@ export default function ExpensesListPage() {
                     <Coins className="h-5 w-5" />
                   </div>
                   <div>
-                    <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Total Expenses</p>
+                    <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("expenses.page.totalExpenses", "Total Expenses")}</p>
                     <p className="text-xl font-bold text-slate-900 dark:text-white">{formatDisplayCurrency(totalExpenses)}</p>
                   </div>
                 </div>
@@ -543,7 +545,7 @@ export default function ExpensesListPage() {
                     <Clock className="h-5 w-5" />
                   </div>
                   <div>
-                    <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Pending</p>
+                    <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("expenses.page.pending", "Pending")}</p>
                     <p className="text-xl font-bold text-slate-900 dark:text-white">{pendingCount}</p>
                   </div>
                 </div>
@@ -556,7 +558,7 @@ export default function ExpensesListPage() {
                     <CheckCircle className="h-5 w-5" />
                   </div>
                   <div>
-                    <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Posted</p>
+                    <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("expenses.page.posted", "Posted")}</p>
                     <p className="text-xl font-bold text-slate-900 dark:text-white">{postedCount}</p>
                   </div>
                 </div>
@@ -569,7 +571,7 @@ export default function ExpensesListPage() {
                     <Repeat className="h-5 w-5" />
                   </div>
                   <div>
-                    <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Recurring</p>
+                    <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("expenses.page.recurring", "Recurring")}</p>
                     <p className="text-xl font-bold text-slate-900 dark:text-white">{recurringCount}</p>
                   </div>
                 </div>
@@ -584,7 +586,7 @@ export default function ExpensesListPage() {
                 <div className="relative min-w-0 sm:col-span-2 xl:col-span-2">
                   <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
                   <Input
-                    placeholder="Search expenses..."
+                    placeholder={t("expenses.page.searchExpenses", "Search expenses...")}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     className="border-slate-200 bg-slate-50 pl-10 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white"
@@ -595,18 +597,18 @@ export default function ExpensesListPage() {
                   onValueChange={(value) => setFilters({ ...filters, type: value === 'all' ? '' : value })}
                 >
                   <SelectTrigger className="border-slate-200 bg-slate-50 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white">
-                    <SelectValue placeholder="Type" />
+                    <SelectValue placeholder={t("expenses.page.type", "Type")} />
                   </SelectTrigger>
                   <SelectContent className="dark:bg-slate-800">
-                    <SelectItem value="all" className="dark:text-slate-200">All Types</SelectItem>
-                    <SelectItem value="salaries_wages" className="dark:text-slate-200">Salaries & Wages</SelectItem>
-                    <SelectItem value="rent" className="dark:text-slate-200">Rent</SelectItem>
-                    <SelectItem value="utilities" className="dark:text-slate-200">Utilities</SelectItem>
-                    <SelectItem value="transport_delivery" className="dark:text-slate-200">Transport & Delivery</SelectItem>
-                    <SelectItem value="marketing_advertising" className="dark:text-slate-200">Marketing & Advertising</SelectItem>
-                    <SelectItem value="other_expense" className="dark:text-slate-200">Other Expense</SelectItem>
-                    <SelectItem value="interest_income" className="dark:text-slate-200">Interest Income</SelectItem>
-                    <SelectItem value="other_income" className="dark:text-slate-200">Other Income</SelectItem>
+                    <SelectItem value="all" className="dark:text-slate-200">{t("expenses.page.allTypes", "All Types")}</SelectItem>
+                    <SelectItem value="salaries_wages" className="dark:text-slate-200">{t("expenses.page.salariesWages", "Salaries & Wages")}</SelectItem>
+                    <SelectItem value="rent" className="dark:text-slate-200">{t("expenses.page.rent", "Rent")}</SelectItem>
+                    <SelectItem value="utilities" className="dark:text-slate-200">{t("expenses.page.utilities", "Utilities")}</SelectItem>
+                    <SelectItem value="transport_delivery" className="dark:text-slate-200">{t("expenses.page.transportDelivery", "Transport & Delivery")}</SelectItem>
+                    <SelectItem value="marketing_advertising" className="dark:text-slate-200">{t("expenses.page.marketingAdvertising", "Marketing & Advertising")}</SelectItem>
+                    <SelectItem value="other_expense" className="dark:text-slate-200">{t("expenses.page.otherExpense", "Other Expense")}</SelectItem>
+                    <SelectItem value="interest_income" className="dark:text-slate-200">{t("expenses.page.interestIncome", "Interest Income")}</SelectItem>
+                    <SelectItem value="other_income" className="dark:text-slate-200">{t("expenses.page.otherIncome", "Other Income")}</SelectItem>
                   </SelectContent>
                 </Select>
                 <Select
@@ -614,28 +616,28 @@ export default function ExpensesListPage() {
                   onValueChange={(value) => setFilters({ ...filters, status: value === 'all' ? '' : value })}
                 >
                   <SelectTrigger className="border-slate-200 bg-slate-50 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white">
-                    <SelectValue placeholder="Status" />
+                    <SelectValue placeholder={t("expenses.page.statusLabel", "Status")} />
                   </SelectTrigger>
                   <SelectContent className="dark:bg-slate-800">
-                    <SelectItem value="all" className="dark:text-slate-200">All Statuses</SelectItem>
-                    <SelectItem value="pending" className="dark:text-slate-200">Pending</SelectItem>
-                    <SelectItem value="approved" className="dark:text-slate-200">Approved</SelectItem>
-                    <SelectItem value="rejected" className="dark:text-slate-200">Rejected</SelectItem>
-                    <SelectItem value="posted" className="dark:text-slate-200">Posted</SelectItem>
-                    <SelectItem value="reversed" className="dark:text-slate-200">Reversed</SelectItem>
-                    <SelectItem value="cancelled" className="dark:text-slate-200">Cancelled</SelectItem>
+                    <SelectItem value="all" className="dark:text-slate-200">{t("expenses.page.allStatuses", "All Statuses")}</SelectItem>
+                    <SelectItem value="pending" className="dark:text-slate-200">{t("expenses.page.pending", "Pending")}</SelectItem>
+                    <SelectItem value="approved" className="dark:text-slate-200">{t("expenses.page.approved", "Approved")}</SelectItem>
+                    <SelectItem value="rejected" className="dark:text-slate-200">{t("expenses.page.rejected", "Rejected")}</SelectItem>
+                    <SelectItem value="posted" className="dark:text-slate-200">{t("expenses.page.posted", "Posted")}</SelectItem>
+                    <SelectItem value="reversed" className="dark:text-slate-200">{t("expenses.page.reversed", "Reversed")}</SelectItem>
+                    <SelectItem value="cancelled" className="dark:text-slate-200">{t("expenses.page.cancelled", "Cancelled")}</SelectItem>
                   </SelectContent>
                 </Select>
                 <Input
                   type="date"
-                  placeholder="Start Date"
+                  placeholder={t("expenses.page.startDate", "Start Date")}
                   value={filters.startDate}
                   onChange={(e) => setFilters({ ...filters, startDate: e.target.value })}
                   className="border-slate-200 bg-slate-50 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white"
                 />
                 <Input
                   type="date"
-                  placeholder="End Date"
+                  placeholder={t("expenses.page.endDate", "End Date")}
                   value={filters.endDate}
                   onChange={(e) => setFilters({ ...filters, endDate: e.target.value })}
                   className="border-slate-200 bg-slate-50 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white"
@@ -644,7 +646,7 @@ export default function ExpensesListPage() {
               <div className="flex justify-end mt-3">
                 <Button variant="ghost" size="sm" onClick={() => setFilters({ type: '', startDate: '', endDate: '', paymentMethod: '', status: '' })} className="text-xs text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">
                   <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
-                  Clear Filters
+                  {t("expenses.page.clearFilters", "Clear Filters")}
                 </Button>
               </div>
             </CardContent>
@@ -656,18 +658,18 @@ export default function ExpensesListPage() {
               {loading ? (
                 <div className="flex flex-col items-center justify-center py-16">
                   <Loader2 className="h-10 w-10 animate-spin text-indigo-500 dark:text-indigo-400" />
-                  <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">Loading expenses...</p>
+                  <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">{t("expenses.page.loadingExpenses", "Loading expenses...")}</p>
                 </div>
               ) : expenses.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-16">
                   <div className="rounded-full bg-slate-100 p-4 ring-1 ring-slate-200 dark:bg-slate-800 dark:ring-slate-700">
                     <Receipt className="h-8 w-8 text-slate-400 dark:text-slate-500" />
                   </div>
-                  <h3 className="mt-4 text-lg font-semibold text-slate-900 dark:text-white">No expenses found</h3>
-                  <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Get started by creating your first expense.</p>
+                  <h3 className="mt-4 text-lg font-semibold text-slate-900 dark:text-white">{t("expenses.page.emptyExpenses", "No expenses found")}</h3>
+                  <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{t("expenses.page.firstExpenseHint", "Get started by creating your first expense.")}</p>
                   <Button className="mt-5 bg-indigo-600 text-white hover:bg-indigo-700 dark:bg-indigo-600 dark:hover:bg-indigo-700" onClick={() => setShowCreateDialog(true)}>
                     <Plus className="mr-2 h-4 w-4" />
-                    Create First Expense
+                    {t("expenses.page.createFirstExpense", "Create First Expense")}
                   </Button>
                 </div>
               ) : (
@@ -678,7 +680,7 @@ export default function ExpensesListPage() {
                         <div className="flex items-start justify-between gap-3"><div className="min-w-0"><div className="flex items-center gap-2"><p className="truncate font-mono text-xs font-semibold text-indigo-600 dark:text-indigo-300">{expense.reference}</p>{expense.isRecurring && <Repeat className="h-3.5 w-3.5 shrink-0 text-purple-500"/>}</div><p className="mt-1 text-xs text-slate-500">{formatDate(expense.date)}</p></div>{getStatusBadge(expense.status)}</div>
                         <p className="mt-2 text-sm font-medium text-slate-900 dark:text-white">{expense.description}</p>
                         <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400"><span>{expense.account ? `${expense.account.code} · ${expense.account.name}` : 'No account'}</span>{expense.department && <Badge variant="outline">{expense.department.code}</Badge>}</div>
-                        <div className="mt-3 flex items-end justify-between gap-3 border-t border-slate-100 pt-3 dark:border-slate-800"><div><p className="text-xs text-slate-500">Total ({displayCurrency})</p><p className="text-base font-semibold dark:text-white">{formatDisplayCurrency(expense.totalAmountInRWF ?? expense.totalAmount * (expense.exchangeRate || 1))}</p><p className="mt-1 text-xs text-slate-500">{expense.currencyCode || 'RWF'}{expense.rraTaxCategory ? ` · ${expense.rraTaxCategory.replace(/_/g, ' ').toUpperCase()}` : ''}</p></div><div className="flex gap-2"><Button variant="outline" size="icon" className="h-10 w-10" onClick={() => navigate(`/expenses/${expense._id}`)} title="View"><Eye className="h-4 w-4"/></Button>{expense.status === 'pending' && <><Button variant="outline" size="icon" className="h-10 w-10" onClick={() => navigate(`/expenses/${expense._id}/edit`)} title="Edit"><Edit className="h-4 w-4"/></Button><Button variant="outline" size="icon" className="h-10 w-10 text-red-600" onClick={() => {setSelectedExpense(expense);setShowDeleteDialog(true);}} title="Delete"><Trash2 className="h-4 w-4"/></Button></>}</div></div>
+                        <div className="mt-3 flex items-end justify-between gap-3 border-t border-slate-100 pt-3 dark:border-slate-800"><div><p className="text-xs text-slate-500">Total ({displayCurrency})</p><p className="text-base font-semibold dark:text-white">{formatDisplayCurrency(expense.totalAmountInRWF ?? expense.totalAmount * (expense.exchangeRate || 1))}</p><p className="mt-1 text-xs text-slate-500">{expense.currencyCode || 'RWF'}{expense.rraTaxCategory ? ` · ${t(`expenses.page.taxCategory.${expense.rraTaxCategory}`, expense.rraTaxCategory.replace(/_/g, ' ').toUpperCase())}` : ''}</p></div><div className="flex gap-2"><Button variant="outline" size="icon" className="h-10 w-10" onClick={() => navigate(`/expenses/${expense._id}`)} title={t("expenses.page.view", "View")}><Eye className="h-4 w-4"/></Button>{expense.status === 'pending' && <><Button variant="outline" size="icon" className="h-10 w-10" onClick={() => navigate(`/expenses/${expense._id}/edit`)} title={t("expenses.page.edit", "Edit")}><Edit className="h-4 w-4"/></Button><Button variant="outline" size="icon" className="h-10 w-10 text-red-600" onClick={() => {setSelectedExpense(expense);setShowDeleteDialog(true);}} title={t("expenses.page.delete", "Delete")}><Trash2 className="h-4 w-4"/></Button></>}</div></div>
                       </div>
                     ))}
                   </div>
@@ -686,16 +688,16 @@ export default function ExpensesListPage() {
                     <Table className="min-w-[1120px]">
                       <TableHeader>
                         <TableRow className="border-b border-slate-200 bg-slate-50/50 hover:bg-slate-50/50 dark:border-slate-800 dark:bg-slate-900/50 dark:hover:bg-slate-900/50">
-                          <TableHead className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Reference</TableHead>
-                          <TableHead className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Date</TableHead>
-                          <TableHead className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Description</TableHead>
-                          <TableHead className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Account</TableHead>
-                          <TableHead className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Dept</TableHead>
-                          <TableHead className="text-center text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Curr</TableHead>
+                          <TableHead className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("expenses.page.reference", "Reference")}</TableHead>
+                          <TableHead className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("expenses.page.date", "Date")}</TableHead>
+                          <TableHead className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("expenses.page.description", "Description")}</TableHead>
+                          <TableHead className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("expenses.page.account", "Account")}</TableHead>
+                          <TableHead className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("expenses.page.departmentShort", "Dept")}</TableHead>
+                          <TableHead className="text-center text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("expenses.page.currencyShort", "Curr")}</TableHead>
                           <TableHead className="text-right text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Amount ({displayCurrency})</TableHead>
-                          <TableHead className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Tax</TableHead>
-                          <TableHead className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Status</TableHead>
-                          <TableHead className="text-right text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Actions</TableHead>
+                          <TableHead className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("expenses.page.tax", "Tax")}</TableHead>
+                          <TableHead className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("expenses.page.statusLabel", "Status")}</TableHead>
+                          <TableHead className="text-right text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("expenses.page.actions", "Actions")}</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
@@ -754,7 +756,7 @@ export default function ExpensesListPage() {
                                       : 'border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'
                                   }`}
                                 >
-                                  {expense.rraTaxCategory.replace(/_/g, ' ').toUpperCase()}
+                                  {t(`expenses.page.taxCategory.${expense.rraTaxCategory}`, expense.rraTaxCategory.replace(/_/g, ' ').toUpperCase())}
                                 </Badge>
                               ) : (
                                 '-'
@@ -805,7 +807,7 @@ export default function ExpensesListPage() {
                   {/* Pagination */}
                   <div className="flex items-center justify-between border-t border-slate-200 px-4 py-3 dark:border-slate-800">
                     <div className="text-xs text-slate-500 dark:text-slate-400">
-                      Showing <span className="font-medium text-slate-900 dark:text-white">{totalCount === 0 ? 0 : ((currentPage - 1) * limit) + 1}</span> to <span className="font-medium text-slate-900 dark:text-white">{Math.min(currentPage * limit, totalCount)}</span> of <span className="font-medium text-slate-900 dark:text-white">{totalCount}</span> expenses
+                      {t("expenses.page.showingExpenses", { start: totalCount === 0 ? 0 : ((currentPage - 1) * limit) + 1, end: Math.min(currentPage * limit, totalCount), count: totalCount })}
                     </div>
                     <div className="flex items-center gap-2">
                       <Button
@@ -837,7 +839,7 @@ export default function ExpensesListPage() {
                         }}
                       >
                         <SelectTrigger className="h-8 w-[80px] border-slate-200 bg-white text-xs dark:border-slate-700 dark:bg-slate-900">
-                          <SelectValue placeholder="Limit" />
+                          <SelectValue placeholder={t("expenses.page.limit", "Limit")} />
                         </SelectTrigger>
                         <SelectContent className="dark:bg-slate-800">
                           <SelectItem value="10">10</SelectItem>
@@ -864,24 +866,24 @@ export default function ExpensesListPage() {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-slate-900 dark:text-white">
               <Plus className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
-              Create New Expense
+              {t("expenses.page.createTitle", "Create New Expense")}
             </DialogTitle>
             <DialogDescription className="text-slate-500 dark:text-slate-400">
-              Record a new business expense. Fields marked with * are required.
+              {t("expenses.page.createDescription", "Record a new business expense. Fields marked with * are required.")}
             </DialogDescription>
           </DialogHeader>
           <div className="grid grid-cols-2 gap-4 py-4 max-h-[70vh] overflow-y-auto pr-2">
             <div className="space-y-2 col-span-2">
-              <Label className="text-sm font-medium text-slate-700 dark:text-slate-200">Description *</Label>
+              <Label className="text-sm font-medium text-slate-700 dark:text-slate-200">{t("expenses.page.descriptionRequired", "Description *")}</Label>
               <Input
-                placeholder="Enter expense description"
+                placeholder={t("expenses.page.descriptionPlaceholder", "Enter expense description")}
                 value={newExpenseForm.description}
                 onChange={(e) => setNewExpenseForm({ ...newExpenseForm, description: e.target.value })}
                 className="border-slate-200 bg-slate-50 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white"
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-sm font-medium text-slate-700 dark:text-slate-200">Currency *</Label>
+              <Label className="text-sm font-medium text-slate-700 dark:text-slate-200">{t("expenses.page.currencyRequired", "Currency *")}</Label>
               <DocumentCurrencySelect
                 value={newExpenseForm.currencyCode}
                 date={newExpenseForm.expenseDate}
@@ -895,7 +897,7 @@ export default function ExpensesListPage() {
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-sm font-medium text-slate-700 dark:text-slate-200">Amount (Net) *</Label>
+              <Label className="text-sm font-medium text-slate-700 dark:text-slate-200">{t("expenses.page.netAmountRequired", "Amount (Net) *")}</Label>
               <Input
                 type="number"
                 step="0.01"
@@ -915,7 +917,7 @@ export default function ExpensesListPage() {
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-sm font-medium text-slate-700 dark:text-slate-200">Tax Amount (Auto-calculated)</Label>
+              <Label className="text-sm font-medium text-slate-700 dark:text-slate-200">{t("expenses.page.taxAuto", "Tax Amount (Auto-calculated)")}</Label>
               <Input
                 type="number"
                 step="0.01"
@@ -926,7 +928,7 @@ export default function ExpensesListPage() {
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-sm font-medium text-slate-700 dark:text-slate-200">RRA Tax Category *</Label>
+              <Label className="text-sm font-medium text-slate-700 dark:text-slate-200">{t("expenses.page.rraTaxRequired", "RRA Tax Category *")}</Label>
               <Select
                 value={newExpenseForm.rraTaxCategory}
                 onValueChange={(value) => {
@@ -941,28 +943,28 @@ export default function ExpensesListPage() {
                 }}
               >
                 <SelectTrigger className="border-slate-200 bg-slate-50 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white">
-                  <SelectValue placeholder="Select tax category" />
+                  <SelectValue placeholder={t("expenses.page.selectTaxCategory", "Select tax category")} />
                 </SelectTrigger>
                 <SelectContent className="dark:bg-slate-800 max-h-72">
                   {rraTaxCategories.map((category) => (
                     <SelectItem key={category.value} value={category.value} className="dark:text-slate-200">
-                      {category.label}
+                      {t(`expenses.page.taxCategory.${category.value}`, category.label)}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-2">
-              <Label className="text-sm font-medium text-slate-700 dark:text-slate-200">Department (Optional)</Label>
+              <Label className="text-sm font-medium text-slate-700 dark:text-slate-200">{t("expenses.page.departmentOptional", "Department (Optional)")}</Label>
               <Select
                 value={newExpenseForm.departmentId || "_none"}
                 onValueChange={(value) => setNewExpenseForm({ ...newExpenseForm, departmentId: value === "_none" ? "" : value })}
               >
                 <SelectTrigger className="border-slate-200 bg-slate-50 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white">
-                  <SelectValue placeholder="Select department" />
+                  <SelectValue placeholder={t("expenses.page.selectDepartment", "Select department")} />
                 </SelectTrigger>
                 <SelectContent className="dark:bg-slate-800">
-                  <SelectItem value="_none" className="dark:text-slate-200">None</SelectItem>
+                  <SelectItem value="_none" className="dark:text-slate-200">{t("expenses.page.none", "None")}</SelectItem>
                   {departments.map((dept) => (
                     <SelectItem key={dept._id} value={dept._id} className="dark:text-slate-200">
                       {dept.code} - {dept.name}
@@ -972,25 +974,25 @@ export default function ExpensesListPage() {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label className="text-sm font-medium text-slate-700 dark:text-slate-200">Expense Account *</Label>
+              <Label className="text-sm font-medium text-slate-700 dark:text-slate-200">{t("expenses.page.expenseAccountRequired", "Expense Account *")}</Label>
               <Select
                 value={newExpenseForm.expenseAccountId}
                 onValueChange={(value) => setNewExpenseForm({ ...newExpenseForm, expenseAccountId: value })}
               >
                 <SelectTrigger className="border-slate-200 bg-slate-50 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white">
-                  <SelectValue placeholder="Select account" />
+                  <SelectValue placeholder={t("expenses.page.selectAccount", "Select account")} />
                 </SelectTrigger>
                 <SelectContent className="dark:bg-slate-800">
                   {expenseAccounts.map((account) => (
                     <SelectItem key={account._id} value={account._id} className="dark:text-slate-200">
-                      {account.code} - {account.name}
+                      {account.code} - {t(`expenses.page.accountTypes.${account.code}`, account.name)}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-2">
-              <Label className="text-sm font-medium text-slate-700 dark:text-slate-200">Budget (Optional)</Label>
+              <Label className="text-sm font-medium text-slate-700 dark:text-slate-200">{t("expenses.page.budgetOptional", "Budget (Optional)")}</Label>
               <Select
                 value={newExpenseForm.budgetId || "_none"}
                 onValueChange={(value) => {
@@ -1004,10 +1006,10 @@ export default function ExpensesListPage() {
                 }}
               >
                 <SelectTrigger className="border-slate-200 bg-slate-50 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white">
-                  <SelectValue placeholder="Select budget for tracking" />
+                  <SelectValue placeholder={t("expenses.page.selectBudget", "Select budget for tracking")} />
                 </SelectTrigger>
                 <SelectContent className="dark:bg-slate-800">
-                  <SelectItem value="_none" className="dark:text-slate-200">None</SelectItem>
+                  <SelectItem value="_none" className="dark:text-slate-200">{t("expenses.page.none", "None")}</SelectItem>
                   {budgets.map((budget) => (
                     <SelectItem key={budget._id} value={budget._id} className="dark:text-slate-200">
                       {budget.name} (${(budget.remaining || 0).toLocaleString()} left)
@@ -1018,7 +1020,7 @@ export default function ExpensesListPage() {
             </div>
             {newExpenseForm.budgetId && (
               <div className="space-y-2">
-                <Label className="text-sm font-medium text-slate-700 dark:text-slate-200">Budget Line *</Label>
+                <Label className="text-sm font-medium text-slate-700 dark:text-slate-200">{t("expenses.page.budgetLineRequired", "Budget Line *")}</Label>
                 <Select
                   value={newExpenseForm.budgetLineId || "_none"}
                   onValueChange={(value) => {
@@ -1032,10 +1034,10 @@ export default function ExpensesListPage() {
                   }}
                 >
                   <SelectTrigger className="border-slate-200 bg-slate-50 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white">
-                    <SelectValue placeholder="Select budget line" />
+                    <SelectValue placeholder={t("expenses.page.selectBudgetLine", "Select budget line")} />
                   </SelectTrigger>
                   <SelectContent className="dark:bg-slate-800">
-                    <SelectItem value="_none" className="dark:text-slate-200">None</SelectItem>
+                    <SelectItem value="_none" className="dark:text-slate-200">{t("expenses.page.none", "None")}</SelectItem>
                     {selectedBudgetLines.map((line) => (
                       <SelectItem key={line._id} value={line._id} className="dark:text-slate-200">
                         {getBudgetLineLabel(line)}
@@ -1046,34 +1048,34 @@ export default function ExpensesListPage() {
               </div>
             )}
             <div className="space-y-2">
-              <Label className="text-sm font-medium text-slate-700 dark:text-slate-200">Payment Method *</Label>
+              <Label className="text-sm font-medium text-slate-700 dark:text-slate-200">{t("expenses.page.paymentMethodRequired", "Payment Method *")}</Label>
               <Select
                 value={newExpenseForm.paymentMethod}
                 onValueChange={(value) => setNewExpenseForm({ ...newExpenseForm, paymentMethod: value })}
               >
                 <SelectTrigger className="border-slate-200 bg-slate-50 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white">
-                  <SelectValue placeholder="Select method" />
+                  <SelectValue placeholder={t("expenses.page.selectMethod", "Select method")} />
                 </SelectTrigger>
                 <SelectContent className="dark:bg-slate-800">
-                  <SelectItem value="bank" className="dark:text-slate-200">Bank</SelectItem>
-                  <SelectItem value="cash" className="dark:text-slate-200">Cash</SelectItem>
-                  <SelectItem value="bank_transfer" className="dark:text-slate-200">Bank Transfer</SelectItem>
-                  <SelectItem value="cheque" className="dark:text-slate-200">Cheque</SelectItem>
-                  <SelectItem value="mobile_money" className="dark:text-slate-200">Mobile Money</SelectItem>
-                  <SelectItem value="credit_card" className="dark:text-slate-200">Credit Card</SelectItem>
-                  <SelectItem value="petty_cash" className="dark:text-slate-200">Petty Cash</SelectItem>
-                  <SelectItem value="payable" className="dark:text-slate-200">Payable</SelectItem>
+                  <SelectItem value="bank" className="dark:text-slate-200">{t("expenses.page.bank", "Bank")}</SelectItem>
+                  <SelectItem value="cash" className="dark:text-slate-200">{t("expenses.page.cash", "Cash")}</SelectItem>
+                  <SelectItem value="bank_transfer" className="dark:text-slate-200">{t("expenses.page.bankTransfer", "Bank Transfer")}</SelectItem>
+                  <SelectItem value="cheque" className="dark:text-slate-200">{t("expenses.page.cheque", "Cheque")}</SelectItem>
+                  <SelectItem value="mobile_money" className="dark:text-slate-200">{t("expenses.page.mobileMoney", "Mobile Money")}</SelectItem>
+                  <SelectItem value="credit_card" className="dark:text-slate-200">{t("expenses.page.creditCard", "Credit Card")}</SelectItem>
+                  <SelectItem value="petty_cash" className="dark:text-slate-200">{t("expenses.page.pettyCash", "Petty Cash")}</SelectItem>
+                  <SelectItem value="payable" className="dark:text-slate-200">{t("expenses.page.payable", "Payable")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-2">
-              <Label className="text-sm font-medium text-slate-700 dark:text-slate-200">Bank Account</Label>
+              <Label className="text-sm font-medium text-slate-700 dark:text-slate-200">{t("expenses.page.bankAccount", "Bank Account")}</Label>
               <Select
                 value={newExpenseForm.bankAccountId}
                 onValueChange={(value) => setNewExpenseForm({ ...newExpenseForm, bankAccountId: value })}
               >
                 <SelectTrigger className="border-slate-200 bg-slate-50 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white">
-                  <SelectValue placeholder="Select bank account" />
+                  <SelectValue placeholder={t("expenses.page.selectBankAccount", "Select bank account")} />
                 </SelectTrigger>
                 <SelectContent className="dark:bg-slate-800">
                   {bankAccounts.map((account) => (
@@ -1085,7 +1087,7 @@ export default function ExpensesListPage() {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label className="text-sm font-medium text-slate-700 dark:text-slate-200">Expense Date *</Label>
+              <Label className="text-sm font-medium text-slate-700 dark:text-slate-200">{t("expenses.page.expenseDateRequired", "Expense Date *")}</Label>
               <Input
                 type="date"
                 value={newExpenseForm.expenseDate}
@@ -1094,23 +1096,23 @@ export default function ExpensesListPage() {
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-sm font-medium text-slate-700 dark:text-slate-200">Type</Label>
+              <Label className="text-sm font-medium text-slate-700 dark:text-slate-200">{t("expenses.page.type", "Type")}</Label>
               <Select
                 value={newExpenseForm.type}
                 onValueChange={(value) => setNewExpenseForm({ ...newExpenseForm, type: value })}
               >
                 <SelectTrigger className="border-slate-200 bg-slate-50 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white">
-                  <SelectValue placeholder="Select type" />
+                  <SelectValue placeholder={t("expenses.page.selectType", "Select type")} />
                 </SelectTrigger>
                 <SelectContent className="dark:bg-slate-800">
-                  <SelectItem value="salaries_wages" className="dark:text-slate-200">Salaries & Wages</SelectItem>
-                  <SelectItem value="rent" className="dark:text-slate-200">Rent</SelectItem>
-                  <SelectItem value="utilities" className="dark:text-slate-200">Utilities</SelectItem>
-                  <SelectItem value="transport_delivery" className="dark:text-slate-200">Transport & Delivery</SelectItem>
-                  <SelectItem value="marketing_advertising" className="dark:text-slate-200">Marketing & Advertising</SelectItem>
-                  <SelectItem value="other_expense" className="dark:text-slate-200">Other Expense</SelectItem>
-                  <SelectItem value="interest_income" className="dark:text-slate-200">Interest Income</SelectItem>
-                  <SelectItem value="other_income" className="dark:text-slate-200">Other Income</SelectItem>
+                  <SelectItem value="salaries_wages" className="dark:text-slate-200">{t("expenses.page.salariesWages", "Salaries & Wages")}</SelectItem>
+                  <SelectItem value="rent" className="dark:text-slate-200">{t("expenses.page.rent", "Rent")}</SelectItem>
+                  <SelectItem value="utilities" className="dark:text-slate-200">{t("expenses.page.utilities", "Utilities")}</SelectItem>
+                  <SelectItem value="transport_delivery" className="dark:text-slate-200">{t("expenses.page.transportDelivery", "Transport & Delivery")}</SelectItem>
+                  <SelectItem value="marketing_advertising" className="dark:text-slate-200">{t("expenses.page.marketingAdvertising", "Marketing & Advertising")}</SelectItem>
+                  <SelectItem value="other_expense" className="dark:text-slate-200">{t("expenses.page.otherExpense", "Other Expense")}</SelectItem>
+                  <SelectItem value="interest_income" className="dark:text-slate-200">{t("expenses.page.interestIncome", "Interest Income")}</SelectItem>
+                  <SelectItem value="other_income" className="dark:text-slate-200">{t("expenses.page.otherIncome", "Other Income")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -1125,43 +1127,43 @@ export default function ExpensesListPage() {
                 />
                 <Label htmlFor="isRecurring" className="flex items-center gap-2 cursor-pointer text-sm text-slate-700 dark:text-slate-200">
                   <Repeat className="h-4 w-4 text-purple-500 dark:text-purple-400" />
-                  Recurring Expense
+                  {t("expenses.page.recurringExpense", "Recurring Expense")}
                 </Label>
               </div>
               {newExpenseForm.isRecurring && (
                 <div className="ml-6 mt-2">
-                  <Label className="text-xs text-slate-500 dark:text-slate-400">Frequency</Label>
+                  <Label className="text-xs text-slate-500 dark:text-slate-400">{t("expenses.page.frequency", "Frequency")}</Label>
                   <Select
                     value={newExpenseForm.recurringFrequency}
                     onValueChange={(value) => setNewExpenseForm({ ...newExpenseForm, recurringFrequency: value })}
                   >
                     <SelectTrigger className="mt-1 w-full border-slate-200 bg-slate-50 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white">
-                      <SelectValue placeholder="Select frequency" />
+                      <SelectValue placeholder={t("expenses.page.selectFrequency", "Select frequency")} />
                     </SelectTrigger>
                     <SelectContent className="dark:bg-slate-800">
-                      <SelectItem value="daily" className="dark:text-slate-200">Daily</SelectItem>
-                      <SelectItem value="weekly" className="dark:text-slate-200">Weekly</SelectItem>
-                      <SelectItem value="monthly" className="dark:text-slate-200">Monthly</SelectItem>
-                      <SelectItem value="quarterly" className="dark:text-slate-200">Quarterly</SelectItem>
-                      <SelectItem value="yearly" className="dark:text-slate-200">Yearly</SelectItem>
+                      <SelectItem value="daily" className="dark:text-slate-200">{t("expenses.page.daily", "Daily")}</SelectItem>
+                      <SelectItem value="weekly" className="dark:text-slate-200">{t("expenses.page.weekly", "Weekly")}</SelectItem>
+                      <SelectItem value="monthly" className="dark:text-slate-200">{t("expenses.page.monthly", "Monthly")}</SelectItem>
+                      <SelectItem value="quarterly" className="dark:text-slate-200">{t("expenses.page.quarterly", "Quarterly")}</SelectItem>
+                      <SelectItem value="yearly" className="dark:text-slate-200">{t("expenses.page.yearly", "Yearly")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
               )}
             </div>
             <div className="space-y-2">
-              <Label className="text-sm font-medium text-slate-700 dark:text-slate-200">Reference</Label>
+              <Label className="text-sm font-medium text-slate-700 dark:text-slate-200">{t("expenses.page.reference", "Reference")}</Label>
               <Input
-                placeholder="Reference number"
+                placeholder={t("expenses.page.referencePlaceholder", "Reference number")}
                 value={newExpenseForm.reference}
                 onChange={(e) => setNewExpenseForm({ ...newExpenseForm, reference: e.target.value })}
                 className="border-slate-200 bg-slate-50 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white"
               />
             </div>
             <div className="space-y-2 col-span-2">
-              <Label className="text-sm font-medium text-slate-700 dark:text-slate-200">Notes</Label>
+              <Label className="text-sm font-medium text-slate-700 dark:text-slate-200">{t("expenses.page.notes", "Notes")}</Label>
               <Input
-                placeholder="Additional notes"
+                placeholder={t("expenses.page.additionalNotes", "Additional notes")}
                 value={newExpenseForm.notes}
                 onChange={(e) => setNewExpenseForm({ ...newExpenseForm, notes: e.target.value })}
                 className="border-slate-200 bg-slate-50 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white"
@@ -1170,7 +1172,7 @@ export default function ExpensesListPage() {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setShowCreateDialog(false)} className="border-slate-200 text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
-              Cancel
+              {t("expenses.page.cancel", "Cancel")}
             </Button>
             <Button onClick={handleCreateExpense} disabled={submitting} className="bg-indigo-600 text-white hover:bg-indigo-700 dark:bg-indigo-600 dark:hover:bg-indigo-700">
               {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
@@ -1186,15 +1188,15 @@ export default function ExpensesListPage() {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-slate-900 dark:text-white">
               <TriangleAlert className="h-5 w-5 text-red-600 dark:text-red-400" />
-              Cancel Expense
+              {t("expenses.page.cancelExpense", "Cancel Expense")}
             </DialogTitle>
             <DialogDescription className="text-slate-500 dark:text-slate-400">
-              Are you sure you want to cancel this expense? This action will reverse any associated journal entries.
+              {t("expenses.page.cancelExpenseConfirm", "Are you sure you want to cancel this expense? This action will reverse any associated journal entries.")}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" onClick={() => setShowDeleteDialog(false)} className="border-slate-200 text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
-              No, Keep It
+              {t("expenses.page.keepExpense", "No, Keep It")}
             </Button>
             <Button variant="destructive" onClick={handleDeleteExpense} disabled={submitting}>
               {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}

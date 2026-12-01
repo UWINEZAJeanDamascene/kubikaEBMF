@@ -3,23 +3,29 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ClipboardCheck, ClipboardList, FilePlus2, Pill, Printer, Search, Settings2, ShieldAlert, UserRound, X } from "lucide-react";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
-import { useAuth } from "@/contexts/AuthContext";
-import { PosTillLayout } from "@/app/pos-auth/PosTillLayout";
 import { usePosAuth } from "@/app/pos-auth/PosAuthProvider";
 import { buildPosAuthPath } from "@/app/pos-auth/posAuthNavigation";
 import {
   cancelPharmacyPrescription,
   createPharmacyPatient,
   createPharmacyPrescription,
-  getPharmacyDashboard,
+  getPharmacyPatientClinicalProfile,
   getPharmacyPrescriptionLabel,
+  getPharmacyPrescriptionScan,
+  getPharmacyPrescriptionSafetyCheck,
   holdPharmacyPrescription,
   listPharmacyPrescriptions,
+  listPharmacyDrugInteractionRules,
   requestPharmacyRefill,
   reviewPharmacyPrescription,
+  savePharmacyDrugInteractionRule,
+  updatePharmacyPatientClinicalProfile,
+  uploadPharmacyPrescriptionScan,
   searchPharmacyPrescriptionProducts,
   searchPharmacyPatients,
   type PharmacyMedicineRecord,
+  type PharmacyDrugInteractionRule,
+  type PharmacyPatientClinicalProfile,
   type PharmacyPatientRecord,
   type PharmacyPrescriptionRecord,
   type PharmacyPrescriptionLabel,
@@ -49,10 +55,14 @@ const fieldClass = "h-11 w-full rounded-lg border border-border bg-background px
 const textAreaClass = "min-h-20 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-cyan-600 focus:ring-2 focus:ring-cyan-600/20";
 const primaryButtonClass = "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-cyan-700 px-4 py-2 text-sm font-semibold text-white hover:bg-cyan-800 disabled:cursor-not-allowed disabled:opacity-50";
 const secondaryButtonClass = "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-border bg-background px-4 py-2 text-sm font-semibold text-foreground hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50";
+const dispensingLabelCopy = {
+  en: { patient: "Patient", prescription: "Prescription", fill: "Fill", prescriber: "Prescriber", dosage: "Dosage instructions (as prescribed)", quantity: "Quantity", pharmacist: "Pharmacist", keep: "Keep this label with the supplied medicine." },
+  fr: { patient: "Patient", prescription: "Ordonnance", fill: "Délivrance", prescriber: "Prescripteur", dosage: "Instructions de prise (selon l’ordonnance)", quantity: "Quantité", pharmacist: "Pharmacien", keep: "Conservez cette étiquette avec le médicament délivré." },
+  rw: { patient: "Umurwayi", prescription: "Ibaruwa y’imiti", fill: "Itangwa", prescriber: "Muganga wayanditse", dosage: "Uko umuti ukoreshwa (nk’uko byanditswe)", quantity: "Ingano", pharmacist: "Umufarumasiye", keep: "Bika iki kirango hamwe n’umuti watanzwe." },
+} as const;
 
 export default function PharmacyTillPage() {
-  const { binding, session, sessionToken, user, can, refreshSession } = usePosAuth();
-  const { hasPermission, user: appUser } = useAuth();
+  const { binding, session, sessionToken, can, refreshSession } = usePosAuth();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const enabled = Boolean(binding && sessionToken && session?.status === "active");
@@ -61,13 +71,6 @@ export default function PharmacyTillPage() {
   const canReview = can("pharmacy.dispensing.review");
   const canViewPatients = can("pharmacy.patient.view");
   const canSearchMedicines = can("pharmacy.till.sell");
-  const canOpenPharmacySetup = hasPermission("pos.admin:settings")
-    || ["admin", "manager", "store_manager", "owner"].some((role) => (
-      String(appUser?.role || "").toLowerCase() === role
-      || appUser?.roles?.some((assigned) => (
-        String(typeof assigned === "string" ? assigned : assigned?.name || "").toLowerCase() === role
-      ))
-    ));
   const [refreshingPermissions, setRefreshingPermissions] = useState(false);
   const [patientSearch, setPatientSearch] = useState("");
   const [patientDraftOpen, setPatientDraftOpen] = useState(false);
@@ -75,6 +78,13 @@ export default function PharmacyTillPage() {
   const [patientPhone, setPatientPhone] = useState("");
   const [patientBirthDate, setPatientBirthDate] = useState("");
   const [selectedPatient, setSelectedPatient] = useState<PharmacyPatientRecord | null>(null);
+  const [clinicalProfileDraft, setClinicalProfileDraft] = useState<Omit<PharmacyPatientClinicalProfile, "id"> | null>(null);
+  const [allergyName, setAllergyName] = useState("");
+  const [allergyReaction, setAllergyReaction] = useState("");
+  const [allergySeverity, setAllergySeverity] = useState<"UNKNOWN" | "MILD" | "MODERATE" | "SEVERE">("UNKNOWN");
+  const [currentMedicineName, setCurrentMedicineName] = useState("");
+  const [currentMedicineIngredients, setCurrentMedicineIngredients] = useState("");
+  const [interactionDraft, setInteractionDraft] = useState({ ingredientA: "", ingredientB: "", severity: "MODERATE" as PharmacyDrugInteractionRule["severity"], description: "", recommendedAction: "", sourceReference: "" });
   const [medicineSearch, setMedicineSearch] = useState("");
   const [selectedMedicine, setSelectedMedicine] = useState<PharmacyMedicineRecord | null>(null);
   const [dosageInstructions, setDosageInstructions] = useState("");
@@ -92,6 +102,7 @@ export default function PharmacyTillPage() {
   const [issueDate, setIssueDate] = useState(new Date().toISOString().slice(0, 10));
   const [expiryDate, setExpiryDate] = useState("");
   const [refillsAuthorized, setRefillsAuthorized] = useState("0");
+  const [prescriptionScan, setPrescriptionScan] = useState<File | null>(null);
   const [selectedPrescriptionId, setSelectedPrescriptionId] = useState<string | null>(null);
   const [reviewNote, setReviewNote] = useState("");
   const [actionReason, setActionReason] = useState("");
@@ -106,6 +117,7 @@ export default function PharmacyTillPage() {
   const [workflowError, setWorkflowError] = useState<unknown>(null);
   const [lineEntryError, setLineEntryError] = useState("");
   const [printLabel, setPrintLabel] = useState<PharmacyPrescriptionLabel | null>(null);
+  const [labelLanguage, setLabelLanguage] = useState<"en" | "fr" | "rw">("en");
 
   const refreshPharmacyPermissions = async () => {
     setRefreshingPermissions(true);
@@ -136,16 +148,44 @@ export default function PharmacyTillPage() {
     queryFn: () => searchPharmacyPrescriptionProducts(medicineSearch, binding!, sessionToken!),
     enabled: enabled && canSearchMedicines && medicineSearch.trim().length >= 2,
   });
-  const dashboardQuery = useQuery({
-    queryKey: ["pharmacyDashboard", binding?.companyId, registerKey],
-    queryFn: () => getPharmacyDashboard(binding!, sessionToken!),
-    enabled,
-  });
   const prescriptions = prescriptionsQuery.data || [];
   const selectedPrescription = useMemo(
     () => prescriptions.find((prescription) => prescription.id === selectedPrescriptionId) || null,
     [prescriptions, selectedPrescriptionId],
   );
+  const clinicalProfileQuery = useQuery({
+    queryKey: ["pharmacyPatientClinicalProfile", binding?.companyId, registerKey, selectedPatient?.id],
+    queryFn: () => getPharmacyPatientClinicalProfile(selectedPatient!.id, binding!, sessionToken!),
+    enabled: enabled && canReview && Boolean(selectedPatient),
+  });
+  const safetyCheckQuery = useQuery({
+    queryKey: ["pharmacyPrescriptionSafetyCheck", binding?.companyId, registerKey, selectedPrescription?.id],
+    queryFn: () => getPharmacyPrescriptionSafetyCheck(selectedPrescription!.id, binding!, sessionToken!),
+    enabled: enabled && canReview && Boolean(selectedPrescription),
+    retry: false,
+  });
+  const interactionRulesQuery = useQuery({
+    queryKey: ["pharmacyInteractionRules", binding?.companyId, registerKey],
+    queryFn: () => listPharmacyDrugInteractionRules(binding!, sessionToken!),
+    enabled: enabled && canReview,
+    retry: false,
+  });
+  const safetyAlerts = safetyCheckQuery.data?.alerts || [];
+  const safetyReviewCurrent = Boolean(
+    selectedPrescription?.currentFill?.safetyAcknowledgedAt
+    && selectedPrescription.currentFill.safetyCheckHash
+    && selectedPrescription.currentFill.safetyCheckHash === safetyCheckQuery.data?.checkHash,
+  );
+  const refreshSafetyReview = Boolean(
+    selectedPrescription?.currentFill
+    && ["approved", "partially_dispensed"].includes(selectedPrescription.currentFill.status)
+    && safetyCheckQuery.data
+    && !safetyReviewCurrent,
+  );
+  const clinicalProfile = clinicalProfileDraft || clinicalProfileQuery.data;
+  const editClinicalProfile = (change: Partial<Omit<PharmacyPatientClinicalProfile, "id">>) => {
+    if (clinicalProfile) setClinicalProfileDraft({ ...clinicalProfile, ...change });
+  };
   const controlledInSelection = Boolean(selectedPrescription?.lines.some(
     (line) => line.controlled && Number(dispenseValues[line.id]?.quantity || 0) > 0,
   ));
@@ -156,6 +196,18 @@ export default function PharmacyTillPage() {
   );
   const refreshPrescriptions = () => queryClient.invalidateQueries({
     queryKey: ["pharmacyPrescriptions", binding?.companyId, registerKey],
+  });
+
+  const scanUploadMutation = useMutation({
+    mutationFn: ({ prescriptionId, file }: { prescriptionId: string; file: File }) =>
+      uploadPharmacyPrescriptionScan(prescriptionId, file, binding!, sessionToken!),
+    onSuccess: async () => {
+      setPrescriptionScan(null);
+      setWorkflowError(null);
+      await refreshPrescriptions();
+      toast.success("Prescription scan attached securely.");
+    },
+    onError: setWorkflowError,
   });
 
   const patientMutation = useMutation({
@@ -174,6 +226,29 @@ export default function PharmacyTillPage() {
       setWorkflowError(null);
       await queryClient.invalidateQueries({ queryKey: ["pharmacyPatients", binding?.companyId, registerKey] });
       toast.success(`Patient profile ${patient.patientCode} created.`);
+    },
+    onError: setWorkflowError,
+  });
+  const clinicalProfileMutation = useMutation({
+    mutationFn: (profile: Omit<PharmacyPatientClinicalProfile, "id">) =>
+      updatePharmacyPatientClinicalProfile(selectedPatient!.id, profile, binding!, sessionToken!),
+    onSuccess: async () => {
+      setClinicalProfileDraft(null);
+      setWorkflowError(null);
+      await queryClient.invalidateQueries({ queryKey: ["pharmacyPatientClinicalProfile", binding?.companyId, registerKey, selectedPatient?.id] });
+      await queryClient.invalidateQueries({ queryKey: ["pharmacyPrescriptionSafetyCheck", binding?.companyId, registerKey] });
+      toast.success("Patient allergy and current-medicine history saved.");
+    },
+    onError: setWorkflowError,
+  });
+  const interactionRuleMutation = useMutation({
+    mutationFn: ({ rule, ruleId }: { rule: Omit<PharmacyDrugInteractionRule, "id">; ruleId?: string }) =>
+      savePharmacyDrugInteractionRule(rule, binding!, sessionToken!, ruleId),
+    onSuccess: async () => {
+      setInteractionDraft({ ingredientA: "", ingredientB: "", severity: "MODERATE", description: "", recommendedAction: "", sourceReference: "" });
+      await queryClient.invalidateQueries({ queryKey: ["pharmacyInteractionRules", binding?.companyId, registerKey] });
+      await queryClient.invalidateQueries({ queryKey: ["pharmacyPrescriptionSafetyCheck", binding?.companyId, registerKey] });
+      toast.success("Interaction rule saved with its source reference.");
     },
     onError: setWorkflowError,
   });
@@ -202,6 +277,15 @@ export default function PharmacyTillPage() {
       setExpiryDate("");
       setRefillsAuthorized("0");
       setWorkflowError(null);
+      const scanToUpload = prescriptionScan;
+      await refreshPrescriptions();
+      if (scanToUpload) {
+        try {
+          await scanUploadMutation.mutateAsync({ prescriptionId: prescription.id, file: scanToUpload });
+        } catch {
+          toast.error("Prescription saved, but its scan did not upload. Select the prescription and retry the attachment.");
+        }
+      }
       await refreshPrescriptions();
       toast.success("Prescription saved and sent for pharmacist review.");
     },
@@ -209,12 +293,13 @@ export default function PharmacyTillPage() {
   });
   const reviewMutation = useMutation({
     mutationFn: ({ prescriptionId, decision }: { prescriptionId: string; decision: "approve" | "reject" }) =>
-      reviewPharmacyPrescription(prescriptionId, decision, reviewNote, binding!, sessionToken!),
+      reviewPharmacyPrescription(prescriptionId, decision, reviewNote, binding!, sessionToken!, reviewNote),
     onSuccess: async (prescription) => {
       setSelectedPrescriptionId(prescription.id);
       setReviewNote("");
       setWorkflowError(null);
       await refreshPrescriptions();
+      await queryClient.invalidateQueries({ queryKey: ["pharmacyPrescriptionSafetyCheck", binding?.companyId, registerKey, prescription.id] });
       toast.success(prescription.status === "approved" ? "Pharmacist review recorded." : "Prescription rejection recorded.");
     },
     onError: setWorkflowError,
@@ -251,7 +336,7 @@ export default function PharmacyTillPage() {
     onError: setWorkflowError,
   });
   const labelMutation = useMutation({
-    mutationFn: () => getPharmacyPrescriptionLabel(selectedPrescription!.id, binding!, sessionToken!),
+    mutationFn: () => getPharmacyPrescriptionLabel(selectedPrescription!.id, binding!, sessionToken!, labelLanguage),
     onSuccess: (label) => {
       setPrintLabel(label);
       setWorkflowError(null);
@@ -298,6 +383,37 @@ export default function PharmacyTillPage() {
     prescriptionMutation.mutate();
   };
 
+  const downloadPrescriptionScan = async (prescription: PharmacyPrescriptionRecord) => {
+    try {
+      const blob = await getPharmacyPrescriptionScan(prescription.id, binding!, sessionToken!);
+      const objectUrl = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = objectUrl;
+      link.download = prescription.scan?.fileName || "prescription-scan";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+      setWorkflowError(null);
+    } catch (error) {
+      setWorkflowError(error);
+    }
+  };
+
+  const selectPrescriptionScan = (file: File | undefined) => {
+    if (!file) return;
+    if (!["application/pdf", "image/jpeg", "image/png"].includes(file.type)) {
+      setWorkflowError(new Error("Choose a PDF, JPEG, or PNG prescription scan."));
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      setWorkflowError(new Error("Prescription scans must be 10 MB or smaller."));
+      return;
+    }
+    setPrescriptionScan(file);
+    setWorkflowError(null);
+  };
+
   const selectMobileSection = (section: "capture" | "queue" | "review") => {
     setMobileSection(section);
     if (mobileScrollRef.current) mobileScrollRef.current.scrollTop = 0;
@@ -310,45 +426,47 @@ export default function PharmacyTillPage() {
 
   if (!enabled) {
     return (
-      <PosTillLayout>
-        <section
-          className="relative isolate mx-auto grid min-h-full w-full place-items-center overflow-hidden bg-slate-950 bg-cover bg-center bg-no-repeat p-4 text-center sm:p-6"
+      <section
+        className="relative isolate grid min-h-dvh w-full place-items-center overflow-hidden bg-slate-950 p-4 text-center sm:p-6"
+      >
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-cover bg-center bg-no-repeat"
           style={{
-            backgroundImage: "linear-gradient(rgba(4, 17, 41, 0.48), rgba(4, 17, 41, 0.62)), url('/images/pharmacy-session-background.png')",
+            backgroundImage: "linear-gradient(rgba(2, 6, 23, 0.48), rgba(2, 6, 23, 0.58)), url('/images/pharmacy-session-background.png')",
           }}
-        >
-          <div className="relative z-10 w-full max-w-2xl rounded-3xl border border-white/20 bg-white/90 p-6 text-slate-950 shadow-2xl shadow-slate-950/25 backdrop-blur-xl dark:bg-slate-950/80 dark:text-slate-50 sm:p-9">
-            <Pill className="mx-auto mb-4 h-10 w-10 text-cyan-700 dark:text-cyan-300" aria-hidden="true" />
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-cyan-800 dark:text-cyan-300">Pharmacy Till</p>
-            <h1 className="mt-2 text-xl font-bold">Pharmacy register session required</h1>
-            <p className="mt-2 text-sm text-slate-700 dark:text-slate-300">
-              Open a Pharmacy register session to review prescriptions, dispense medicines, and manage patient profiles.
-            </p>
-            <div className="mt-5 grid gap-3 sm:grid-cols-2">
-              <button
-                type="button"
-                onClick={() => navigate(buildPosAuthPath("/pos/pharmacy/till"))}
-                className={primaryButtonClass}
-              >
-                Open POS session
-              </button>
-              <button
-                type="button"
-                onClick={() => navigate("/pos/admin/pharmacy-setup")}
-                className={secondaryButtonClass}
-              >
-                <Settings2 className="h-4 w-4" aria-hidden="true" />
-                Open Pharmacy setup
-              </button>
-            </div>
+        />
+        <div className="absolute inset-0 bg-slate-950/10" aria-hidden="true" />
+        <div className="relative z-10 w-full max-w-2xl rounded-3xl border border-white/25 bg-white/90 p-6 text-slate-950 shadow-2xl shadow-slate-950/40 backdrop-blur-xl dark:bg-slate-950/80 dark:text-slate-50 sm:p-9">
+          <Pill className="mx-auto mb-4 h-10 w-10 text-cyan-700 dark:text-cyan-300" aria-hidden="true" />
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-cyan-800 dark:text-cyan-300">Pharmacy Till</p>
+          <h1 className="mt-2 text-xl font-bold">Pharmacy register session required</h1>
+          <p className="mt-2 text-sm text-slate-700 dark:text-slate-300">
+            Open a Pharmacy register session to review prescriptions, dispense medicines, and manage patient profiles.
+          </p>
+          <div className="mt-5 grid gap-3 sm:grid-cols-2">
+            <button
+              type="button"
+              onClick={() => navigate(buildPosAuthPath("/pos/pharmacy/till"))}
+              className={primaryButtonClass}
+            >
+              Open POS session
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate("/pos/admin/pharmacy-setup")}
+              className={secondaryButtonClass}
+            >
+              <Settings2 className="h-4 w-4" aria-hidden="true" />
+              Open Pharmacy setup
+            </button>
           </div>
-        </section>
-      </PosTillLayout>
+        </div>
+      </section>
     );
   }
 
   return (
-    <PosTillLayout>
       <main className="pharmacy-till-page min-h-0 flex flex-1 flex-col overflow-hidden">
         <div ref={mobileScrollRef} className="pharmacy-till-scroll min-h-0 flex-1 overflow-y-auto p-3 sm:p-5">
         <style>{`
@@ -360,28 +478,6 @@ export default function PharmacyTillPage() {
           }
         `}</style>
         <div className="flex w-full flex-col gap-4">
-          <section className="pharmacy-till-overview flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-cyan-200 bg-gradient-to-r from-cyan-50 to-white p-4 dark:border-cyan-900 dark:from-cyan-950/50 dark:to-card sm:p-5">
-            <div className="pharmacy-till-overview-identity flex min-w-0 items-center gap-3">
-              <span className="grid h-12 w-12 place-items-center rounded-xl bg-cyan-700 text-white"><Pill aria-hidden="true" /></span>
-              <div className="min-w-0">
-                <p className="text-xs font-bold uppercase tracking-wide text-cyan-800 dark:text-cyan-300">Pharmacy Till</p>
-                <h1 className="break-words text-xl font-bold">{dashboardQuery.data?.registerName || binding?.register.name || "Pharmacy register"}</h1>
-                <p className="text-sm text-muted-foreground">Prescription review, safe dispensing records, and patient profiles</p>
-              </div>
-            </div>
-            <div className="pharmacy-till-overview-actions flex flex-wrap items-center gap-2">
-              {canView && <span className="pharmacy-till-overview-badge rounded-full bg-cyan-100 px-3 py-1 text-xs font-semibold text-cyan-900 dark:bg-cyan-900/60 dark:text-cyan-100">{prescriptions.length} prescriptions</span>}
-              <span className="pharmacy-till-overview-badge rounded-full border border-border bg-background px-3 py-1 text-xs font-medium text-muted-foreground">{user?.name || "Cashier signed in"}</span>
-              {canOpenPharmacySetup && (
-                <button type="button" className={secondaryButtonClass} onClick={() => navigate("/pos/admin/pharmacy-setup")}>
-                  <Settings2 className="h-4 w-4" aria-hidden="true" />
-                  Open Pharmacy setup
-                </button>
-              )}
-              {canSearchMedicines && <button type="button" className={`${primaryButtonClass} pharmacy-till-overview-checkout`} onClick={() => navigate("/pos/pharmacy/checkout")}>Open Pharmacy checkout</button>}
-            </div>
-          </section>
-
           {workflowError !== null && (
             <section role="alert" className="rounded-xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-950 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-100">
               <div className="flex items-start justify-between gap-3">
@@ -422,9 +518,77 @@ export default function PharmacyTillPage() {
                     <div><h2 className="font-bold">Patient profile</h2><p className="text-sm text-muted-foreground">Profiles are private to this Pharmacy register.</p></div>
                   </div>
                   {selectedPatient ? (
-                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-cyan-200 bg-cyan-50/70 p-3 dark:border-cyan-900 dark:bg-cyan-950/30">
-                      <div><p className="font-semibold">{selectedPatient.fullName}</p><p className="text-xs text-muted-foreground">{selectedPatient.patientCode}{selectedPatient.phone ? ` · ${selectedPatient.phone}` : ""}</p></div>
-                      <button type="button" className={secondaryButtonClass} onClick={() => setSelectedPatient(null)}>Change patient</button>
+                    <div className="grid gap-3">
+                      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-cyan-200 bg-cyan-50/70 p-3 dark:border-cyan-900 dark:bg-cyan-950/30">
+                        <div><p className="font-semibold">{selectedPatient.fullName}</p><p className="text-xs text-muted-foreground">{selectedPatient.patientCode}{selectedPatient.phone ? ` · ${selectedPatient.phone}` : ""}</p></div>
+                        <button type="button" className={secondaryButtonClass} onClick={() => { setSelectedPatient(null); setClinicalProfileDraft(null); }}>Change patient</button>
+                      </div>
+                      {canReview && (
+                        <section className="grid gap-3 rounded-xl border border-amber-200 bg-amber-50/50 p-3 dark:border-amber-900 dark:bg-amber-950/20">
+                          <div>
+                            <h3 className="text-sm font-bold">Allergies and current medicines</h3>
+                            <p className="mt-1 text-xs text-muted-foreground">Record what the patient reports. Exact active-ingredient matches and configured interactions are checked during pharmacist review.</p>
+                          </div>
+                          {clinicalProfileQuery.isLoading ? <p role="status" className="text-xs text-muted-foreground">Loading private clinical history…</p>
+                            : clinicalProfileQuery.isError ? <p role="alert" className="text-xs text-destructive">Clinical history could not be loaded: {(clinicalProfileQuery.error as Error).message}</p>
+                              : clinicalProfile && (
+                                <>
+                                  <label className="text-xs font-semibold">Allergy history
+                                    <select className={`${fieldClass} mt-1`} value={clinicalProfile.allergyHistoryStatus} onChange={(event) => editClinicalProfile({ allergyHistoryStatus: event.target.value as PharmacyPatientClinicalProfile["allergyHistoryStatus"] })}>
+                                      <option value="UNKNOWN">Not reviewed</option><option value="NONE_KNOWN">No known medicine allergies</option><option value="RECORDED">Allergies recorded below</option>
+                                    </select>
+                                  </label>
+                                  <div className="grid gap-2">
+                                    {clinicalProfile.allergies.map((allergy, index) => (
+                                      <div key={allergy.id} className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border p-2 text-xs ${allergy.status === "INACTIVE" ? "border-border bg-muted/30 text-muted-foreground" : "border-rose-300 bg-rose-50 text-rose-950 dark:border-rose-900 dark:bg-rose-950/30 dark:text-rose-100"}`}>
+                                        <span><b>{allergy.allergen}</b> · {allergy.severity.toLowerCase()}{allergy.reaction ? ` · ${allergy.reaction}` : ""}{allergy.status === "INACTIVE" ? " · inactive" : allergy.status === "UNCONFIRMED" ? " · unconfirmed" : ""}</span>
+                                        {allergy.status !== "INACTIVE" && <button type="button" className="underline" onClick={() => editClinicalProfile({ allergies: clinicalProfile.allergies.map((entry, entryIndex) => entryIndex === index ? { ...entry, status: "INACTIVE" } : entry) })}>Mark inactive</button>}
+                                      </div>
+                                    ))}
+                                  </div>
+                                  <div className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
+                                    <input className={fieldClass} aria-label="Allergen or active ingredient" placeholder="Allergen / ingredient" value={allergyName} onChange={(event) => setAllergyName(event.target.value)} />
+                                    <input className={fieldClass} aria-label="Allergy reaction" placeholder="Reaction (optional)" value={allergyReaction} onChange={(event) => setAllergyReaction(event.target.value)} />
+                                    <button type="button" className={secondaryButtonClass} disabled={allergyName.trim().length < 2} onClick={() => {
+                                      editClinicalProfile({
+                                        allergies: [...clinicalProfile.allergies, { id: crypto.randomUUID().replaceAll("-", "").slice(0, 24), allergen: allergyName.trim(), reaction: allergyReaction.trim() || null, severity: allergySeverity, status: "ACTIVE" }],
+                                        allergyHistoryStatus: "RECORDED",
+                                      });
+                                      setAllergyName(""); setAllergyReaction(""); setAllergySeverity("UNKNOWN");
+                                    }}>Add allergy</button>
+                                    <select aria-label="Allergy severity" className={`${fieldClass} sm:col-span-3`} value={allergySeverity} onChange={(event) => setAllergySeverity(event.target.value as typeof allergySeverity)}>
+                                      <option value="UNKNOWN">Severity unknown</option><option value="MILD">Mild</option><option value="MODERATE">Moderate</option><option value="SEVERE">Severe</option>
+                                    </select>
+                                  </div>
+                                  <label className="text-xs font-semibold">Current medicine history
+                                    <select className={`${fieldClass} mt-1`} value={clinicalProfile.medicationHistoryStatus} onChange={(event) => editClinicalProfile({ medicationHistoryStatus: event.target.value as PharmacyPatientClinicalProfile["medicationHistoryStatus"] })}>
+                                      <option value="UNKNOWN">Not reviewed</option><option value="NONE_REPORTED">No current medicines reported</option><option value="RECORDED">Current medicines recorded below</option>
+                                    </select>
+                                  </label>
+                                  <div className="grid gap-2">
+                                    {clinicalProfile.currentMedications.map((medicine, index) => (
+                                      <div key={medicine.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-background p-2 text-xs">
+                                        <span><b>{medicine.name}</b> · {medicine.ingredients.map((ingredient) => ingredient.name).join(", ")}{medicine.status === "INACTIVE" ? " · inactive" : ""}</span>
+                                        {medicine.status === "ACTIVE" && <button type="button" className="underline" onClick={() => editClinicalProfile({ currentMedications: clinicalProfile.currentMedications.map((entry, entryIndex) => entryIndex === index ? { ...entry, status: "INACTIVE" } : entry) })}>Mark stopped</button>}
+                                      </div>
+                                    ))}
+                                  </div>
+                                  <div className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
+                                    <input className={fieldClass} aria-label="Current medicine name" placeholder="Medicine name" value={currentMedicineName} onChange={(event) => setCurrentMedicineName(event.target.value)} />
+                                    <input className={fieldClass} aria-label="Current medicine ingredients" placeholder="Active ingredient(s), comma separated" value={currentMedicineIngredients} onChange={(event) => setCurrentMedicineIngredients(event.target.value)} />
+                                    <button type="button" className={secondaryButtonClass} disabled={currentMedicineName.trim().length < 2 || !currentMedicineIngredients.trim()} onClick={() => {
+                                      const ingredients = currentMedicineIngredients.split(",").map((name) => ({ name: name.trim(), strength: "" })).filter((ingredient) => ingredient.name.length >= 2);
+                                      if (!ingredients.length) return;
+                                      editClinicalProfile({ currentMedications: [...clinicalProfile.currentMedications, { id: crypto.randomUUID().replaceAll("-", "").slice(0, 24), name: currentMedicineName.trim(), ingredients, status: "ACTIVE" }], medicationHistoryStatus: "RECORDED" });
+                                      setCurrentMedicineName(""); setCurrentMedicineIngredients("");
+                                    }}>Add medicine</button>
+                                  </div>
+                                  <button type="button" className={primaryButtonClass} disabled={clinicalProfileMutation.isPending || !clinicalProfileDraft} onClick={() => clinicalProfileMutation.mutate(clinicalProfileDraft!)}>{clinicalProfileMutation.isPending ? "Saving safety profile…" : "Save patient safety profile"}</button>
+                                  <p className="text-[11px] text-muted-foreground">This is a pharmacist decision aid, not a complete interaction database or a substitute for clinical references.</p>
+                                </>
+                              )}
+                        </section>
+                      )}
                     </div>
                   ) : (
                     <>
@@ -475,6 +639,33 @@ export default function PharmacyTillPage() {
                   )}
                 </section>
 
+                {canReview && (
+                  <section className="grid gap-3 rounded-2xl border border-violet-200 bg-violet-50/50 p-4 shadow-sm dark:border-violet-900 dark:bg-violet-950/20 sm:p-5">
+                    <div>
+                      <h2 className="font-bold">Interaction rule catalog</h2>
+                      <p className="mt-1 text-xs text-muted-foreground">Rules are tenant-managed. Add only clinically reviewed pairs and cite the source. The system does not ship a comprehensive interaction database.</p>
+                    </div>
+                    {interactionRulesQuery.isError && <p role="alert" className="text-sm text-destructive">Could not load interaction rules: {(interactionRulesQuery.error as Error).message}</p>}
+                    <form className="grid gap-2 sm:grid-cols-2" onSubmit={(event) => { event.preventDefault(); interactionRuleMutation.mutate({ rule: { ...interactionDraft, isActive: true } }); }}>
+                      <label className="text-xs font-semibold">Active ingredient A<input className={`${fieldClass} mt-1`} value={interactionDraft.ingredientA} onChange={(event) => setInteractionDraft((draft) => ({ ...draft, ingredientA: event.target.value }))} maxLength={160} required /></label>
+                      <label className="text-xs font-semibold">Active ingredient B<input className={`${fieldClass} mt-1`} value={interactionDraft.ingredientB} onChange={(event) => setInteractionDraft((draft) => ({ ...draft, ingredientB: event.target.value }))} maxLength={160} required /></label>
+                      <label className="text-xs font-semibold">Severity<select className={`${fieldClass} mt-1`} value={interactionDraft.severity} onChange={(event) => setInteractionDraft((draft) => ({ ...draft, severity: event.target.value as PharmacyDrugInteractionRule["severity"] }))}><option value="INFO">Information</option><option value="MODERATE">Moderate</option><option value="HIGH">High</option><option value="CONTRAINDICATED">Contraindicated</option></select></label>
+                      <label className="text-xs font-semibold">Clinical source reference<input className={`${fieldClass} mt-1`} value={interactionDraft.sourceReference} onChange={(event) => setInteractionDraft((draft) => ({ ...draft, sourceReference: event.target.value }))} placeholder="Guideline or product label URL / reference" maxLength={500} required /></label>
+                      <label className="text-xs font-semibold sm:col-span-2">Interaction warning<textarea className={`${textAreaClass} mt-1`} value={interactionDraft.description} onChange={(event) => setInteractionDraft((draft) => ({ ...draft, description: event.target.value }))} maxLength={500} minLength={8} required /></label>
+                      <label className="text-xs font-semibold sm:col-span-2">Recommended pharmacist action<textarea className={`${textAreaClass} mt-1`} value={interactionDraft.recommendedAction} onChange={(event) => setInteractionDraft((draft) => ({ ...draft, recommendedAction: event.target.value }))} maxLength={500} minLength={8} required /></label>
+                      <button type="submit" className={`${primaryButtonClass} sm:col-span-2`} disabled={interactionRuleMutation.isPending}>{interactionRuleMutation.isPending ? "Saving rule…" : "Save sourced interaction rule"}</button>
+                    </form>
+                    <div className="grid gap-2">
+                      {(interactionRulesQuery.data || []).map((rule) => (
+                        <article key={rule.id} className="rounded-lg border border-border bg-background p-3 text-xs">
+                          <div className="flex flex-wrap items-center justify-between gap-2"><b>{rule.ingredientA} + {rule.ingredientB} · {rule.severity}</b><button type="button" className="underline" onClick={() => interactionRuleMutation.mutate({ rule: { ...rule, isActive: !rule.isActive }, ruleId: rule.id })}>{rule.isActive ? "Deactivate" : "Reactivate"}</button></div>
+                          <p className="mt-1">{rule.description}</p><p className="mt-1 text-muted-foreground">Action: {rule.recommendedAction}</p><p className="mt-1 break-all text-muted-foreground">Source: {rule.sourceReference}</p>
+                        </article>
+                      ))}
+                    </div>
+                  </section>
+                )}
+
                 {canCapture && canViewPatients && (
                   <section data-pharmacy-mobile-panel="capture" className="rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5">
                     <div className="mb-4 flex items-center gap-3">
@@ -503,6 +694,12 @@ export default function PharmacyTillPage() {
                         </label>
                       </div>
 
+                      <label className="text-sm font-medium">Prescription scan (optional)
+                        <input className={`${fieldClass} mt-1 py-2`} type="file" accept="application/pdf,image/jpeg,image/png" onChange={(event) => selectPrescriptionScan(event.target.files?.[0])} />
+                        <span className="mt-1 block text-xs font-normal text-muted-foreground">PDF, JPEG, or PNG · maximum 10 MB · stored privately with this prescription</span>
+                        {prescriptionScan && <span className="mt-1 block text-xs text-cyan-800 dark:text-cyan-300">Selected: {prescriptionScan.name}</span>}
+                      </label>
+
                       <div className="rounded-xl border border-border bg-muted/20 p-3">
                         <h3 className="mb-2 text-sm font-semibold">Prescription lines</h3>
                         {draftLines.length > 0 && (
@@ -516,14 +713,28 @@ export default function PharmacyTillPage() {
                           </ul>
                         )}
                         <label className="text-sm font-medium">Search prescription medicine
-                          <input className={`${fieldClass} mt-1`} value={medicineSearch} onChange={(event) => { setMedicineSearch(event.target.value); setSelectedMedicine(null); }} placeholder="Search name, generic, SKU, or barcode" />
+                          <input className={`${fieldClass} mt-1`} value={medicineSearch} onChange={(event) => { setMedicineSearch(event.target.value); setSelectedMedicine(null); }} placeholder="Search name, ingredient, manufacturer, ATC, SKU, or barcode" />
                         </label>
                         {medicinesQuery.isError && <p role="alert" className="mt-2 text-sm text-rose-700">Medicine search failed: {(medicinesQuery.error as Error).message}</p>}
                         {(medicinesQuery.data || []).length > 0 && (
                           <div className="mt-2 max-h-48 overflow-y-auto rounded-lg border border-border bg-background">
                             {medicinesQuery.data?.map((medicine) => (
                               <button key={medicine.id} type="button" onClick={() => { setSelectedMedicine(medicine); setLineEntryError(""); }} className={`flex w-full items-center justify-between gap-3 border-b border-border px-3 py-2 text-left last:border-0 hover:bg-muted ${selectedMedicine?.id === medicine.id ? "bg-cyan-50 dark:bg-cyan-950/40" : ""}`}>
-                                <span><b className="block text-sm">{medicine.name} · {medicine.strength}</b><span className="text-xs text-muted-foreground">{medicine.genericName} · {medicine.dosageForm} · {medicine.sku}</span></span>
+                                <span>
+                                  <b className="block text-sm">{medicine.name} · {medicine.strength}</b>
+                                  <span className="text-xs text-muted-foreground">{medicine.genericName} · {medicine.dosageForm} · {medicine.sku}</span>
+                                  {(medicine.activeIngredients?.length || medicine.manufacturerName || medicine.atcCode) && (
+                                    <span className="mt-0.5 block text-[11px] text-muted-foreground">
+                                      {[
+                                        medicine.activeIngredients?.length
+                                          ? medicine.activeIngredients.map((ingredient) => `${ingredient.name} ${ingredient.strength}`).join(" + ")
+                                          : "",
+                                        medicine.manufacturerName,
+                                        medicine.atcCode ? `ATC ${medicine.atcCode}${medicine.atcName ? ` · ${medicine.atcName}` : ""}` : "",
+                                      ].filter(Boolean).join(" · ")}
+                                    </span>
+                                  )}
+                                </span>
                                 <span className={`rounded-full px-2 py-1 text-[10px] font-bold ${medicine.controlled ? "bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-200" : "bg-violet-100 text-violet-800 dark:bg-violet-950 dark:text-violet-200"}`}>{medicine.controlled ? "RESTRICTED" : "PRESCRIPTION"}</span>
                               </button>
                             ))}
@@ -598,6 +809,44 @@ export default function PharmacyTillPage() {
                       {selectedPrescription.currentFill?.holdReason && <p className="sm:col-span-2"><span className="text-muted-foreground">Hold reason:</span> {selectedPrescription.currentFill.holdReason}</p>}
                     </div>
 
+                    <section className="grid gap-2 rounded-xl border border-border p-3">
+                      <div>
+                        <h3 className="text-sm font-bold">Prescription document</h3>
+                        {selectedPrescription.scan ? (
+                          <p className="mt-1 text-xs text-muted-foreground">{selectedPrescription.scan.fileName} · {(selectedPrescription.scan.fileSize / (1024 * 1024)).toFixed(2)} MB</p>
+                        ) : <p className="mt-1 text-xs text-muted-foreground">No scan attached.</p>}
+                      </div>
+                      {selectedPrescription.scan && <button type="button" className={secondaryButtonClass} onClick={() => void downloadPrescriptionScan(selectedPrescription)}>Download scan for review</button>}
+                      {canCapture && (
+                        <>
+                          <label className="text-xs font-semibold">{selectedPrescription.scan ? "Replace scan" : "Attach scan"}
+                            <input className={`${fieldClass} mt-1 py-2 text-sm`} type="file" accept="application/pdf,image/jpeg,image/png" onChange={(event) => selectPrescriptionScan(event.target.files?.[0])} />
+                          </label>
+                          {prescriptionScan && <button type="button" className={primaryButtonClass} disabled={scanUploadMutation.isPending} onClick={() => scanUploadMutation.mutate({ prescriptionId: selectedPrescription.id, file: prescriptionScan })}>
+                            {scanUploadMutation.isPending ? "Uploading scan…" : "Save scan attachment"}
+                          </button>}
+                        </>
+                      )}
+                    </section>
+
+                    {canReview && (
+                      <section className="grid gap-3 rounded-xl border border-amber-300 bg-amber-50/70 p-3 dark:border-amber-900 dark:bg-amber-950/20">
+                        <div className="flex items-center gap-2"><ShieldAlert className="h-4 w-4 text-amber-700" /><h3 className="text-sm font-bold">Clinical safety prompts</h3></div>
+                        {safetyCheckQuery.isLoading ? <p role="status" className="text-xs text-muted-foreground">Checking patient allergies, current medicines, and configured interaction rules…</p>
+                          : safetyCheckQuery.isError ? <p role="alert" className="text-sm text-destructive">Safety check failed. Review and dispensing are blocked until the check succeeds: {(safetyCheckQuery.error as Error).message}</p>
+                            : safetyAlerts.length === 0 ? <p className="text-sm text-emerald-800 dark:text-emerald-200">No alerts matched the recorded patient history and configured interaction rules.</p>
+                              : <div className="grid gap-2">{safetyAlerts.map((alert, index) => (
+                                <article key={`${alert.code}-${alert.ruleId || ""}-${index}`} className={`rounded-lg border p-2 text-xs ${alert.severity === "CONTRAINDICATED" ? "border-rose-400 bg-rose-100 text-rose-950 dark:border-rose-900 dark:bg-rose-950/50 dark:text-rose-100" : "border-amber-300 bg-background text-foreground"}`}>
+                                  <p className="font-bold">{alert.severity}: {alert.title}</p><p className="mt-1">{alert.message}</p>
+                                  {alert.recommendedAction && <p className="mt-1"><b>Suggested pharmacist action:</b> {alert.recommendedAction}</p>}
+                                  {alert.sourceReference && <p className="mt-1 break-all text-muted-foreground">Source: {alert.sourceReference}</p>}
+                                </article>
+                              ))}</div>}
+                        {safetyCheckQuery.data?.coverageNote && <p className="text-[11px] text-muted-foreground">{safetyCheckQuery.data.coverageNote}</p>}
+                        {safetyReviewCurrent && <p role="status" className="text-xs font-semibold text-emerald-800 dark:text-emerald-200">A registered pharmacist acknowledged this current safety check.</p>}
+                      </section>
+                    )}
+
                     <div className="grid gap-2">
                       <h3 className="text-sm font-bold">Prescribed medicines</h3>
                       {selectedPrescription.lines.map((line) => {
@@ -638,14 +887,14 @@ export default function PharmacyTillPage() {
                       })}
                     </div>
 
-                    {canReview && selectedPrescription.currentFill && ["pending_review", "on_hold"].includes(selectedPrescription.currentFill.status) && (
+                    {canReview && selectedPrescription.currentFill && (["pending_review", "on_hold"].includes(selectedPrescription.currentFill.status) || refreshSafetyReview) && (
                       <div className="grid gap-3 rounded-xl border border-amber-200 bg-amber-50/70 p-3 dark:border-amber-900 dark:bg-amber-950/20">
-                        <h3 className="flex items-center gap-2 font-bold"><ShieldAlert className="h-4 w-4 text-amber-700" />Pharmacist review required</h3>
-                        <label className="text-sm font-medium">Review note (required when rejecting)
-                          <textarea className={`${textAreaClass} mt-1`} value={reviewNote} onChange={(event) => setReviewNote(event.target.value)} maxLength={500} placeholder="Record the review decision or reason for rejection" />
+                        <h3 className="flex items-center gap-2 font-bold"><ShieldAlert className="h-4 w-4 text-amber-700" />{refreshSafetyReview ? "Safety review must be refreshed" : "Pharmacist review required"}</h3>
+                        <label className="text-sm font-medium">Pharmacist acknowledgement / review note
+                          <textarea className={`${textAreaClass} mt-1`} value={reviewNote} onChange={(event) => setReviewNote(event.target.value)} maxLength={500} placeholder={safetyAlerts.length ? "Document why the alerts and history prompts were reviewed" : "Review note; required when rejecting"} />
                         </label>
                         <div className="flex flex-wrap gap-2">
-                          <button type="button" className={primaryButtonClass} disabled={reviewMutation.isPending} onClick={() => { if (window.confirm(`Approve prescription ${selectedPrescription.prescriptionNumber} for dispensing?`)) reviewMutation.mutate({ prescriptionId: selectedPrescription.id, decision: "approve" }); }}><ClipboardCheck className="h-4 w-4" />Approve for dispensing</button>
+                          <button type="button" className={primaryButtonClass} disabled={reviewMutation.isPending || safetyCheckQuery.isLoading || safetyCheckQuery.isError || (safetyAlerts.length > 0 && reviewNote.trim().length < 5)} onClick={() => { if (window.confirm(`${refreshSafetyReview ? "Acknowledge the current safety review for" : "Approve"} prescription ${selectedPrescription.prescriptionNumber}?`)) reviewMutation.mutate({ prescriptionId: selectedPrescription.id, decision: "approve" }); }}><ClipboardCheck className="h-4 w-4" />{refreshSafetyReview ? "Acknowledge safety review" : "Approve for dispensing"}</button>
                           <button type="button" className={secondaryButtonClass} disabled={reviewMutation.isPending} onClick={() => reviewMutation.mutate({ prescriptionId: selectedPrescription.id, decision: "reject" })}>Reject with note</button>
                         </div>
                       </div>
@@ -661,8 +910,9 @@ export default function PharmacyTillPage() {
                           </label>
                           <p className="text-xs text-rose-800 dark:text-rose-200">A different pharmacist from the reviewer must record this controlled dispense. The server verifies this and the Pharmacy authorization.</p>
                         </>}
+                        {!safetyReviewCurrent && <p className="text-xs font-semibold text-amber-900 dark:text-amber-200">A registered pharmacist must acknowledge the current safety check before checkout.</p>}
                         <p className="text-xs text-muted-foreground">Dispensing is recorded only when the Pharmacy sale completes, so payment, inventory, and prescription quantities stay together.</p>
-                        <button type="button" className={primaryButtonClass} disabled={!selectedPrescription.lines.some((line) => Number(dispenseValues[line.id]?.quantity || 0) > 0) || (controlledInSelection && controlledReference.trim().length < 3)} onClick={() => navigate("/pos/pharmacy/checkout", {
+                        <button type="button" className={primaryButtonClass} disabled={!safetyReviewCurrent || safetyCheckQuery.isLoading || safetyCheckQuery.isError || !selectedPrescription.lines.some((line) => Number(dispenseValues[line.id]?.quantity || 0) > 0) || (controlledInSelection && controlledReference.trim().length < 3)} onClick={() => navigate("/pos/pharmacy/checkout", {
                           state: {
                             prescriptionId: selectedPrescription.id,
                             patientId: selectedPrescription.patient.id,
@@ -691,7 +941,16 @@ export default function PharmacyTillPage() {
                       <button type="button" className={secondaryButtonClass} disabled={refillMutation.isPending} onClick={() => refillMutation.mutate()}>{refillMutation.isPending ? "Requesting refill…" : `Request refill (${selectedPrescription.refillsAuthorized - selectedPrescription.refillsUsed} remaining)`}</button>
                     )}
                     {canView && selectedPrescription.currentFill && ["partially_dispensed", "dispensed"].includes(selectedPrescription.currentFill.status) && (
-                      <button type="button" className={secondaryButtonClass} disabled={labelMutation.isPending} onClick={() => labelMutation.mutate()}><Printer className="h-4 w-4" />{labelMutation.isPending ? "Preparing label…" : "Print dispensing label"}</button>
+                      <div className="flex flex-wrap items-end gap-2">
+                        <label className="text-xs font-semibold">Label language
+                          <select aria-label="Label language" className={`${fieldClass} mt-1 min-w-44`} value={labelLanguage} onChange={(event) => setLabelLanguage(event.target.value as "en" | "fr" | "rw")}>
+                            <option value="en">English</option>
+                            <option value="fr">Français</option>
+                            <option value="rw">Kinyarwanda</option>
+                          </select>
+                        </label>
+                        <button type="button" className={secondaryButtonClass} disabled={labelMutation.isPending} onClick={() => labelMutation.mutate()}><Printer className="h-4 w-4" />{labelMutation.isPending ? "Preparing label…" : "Print dispensing label"}</button>
+                      </div>
                     )}
                   </div>
                 )}
@@ -701,17 +960,17 @@ export default function PharmacyTillPage() {
 
           {printLabel && (
             <section className="pharmacy-label-print" aria-label="Dispensing label preview">
-              <p style={{ fontWeight: 700, fontSize: "16px" }}>{printLabel.patientName} · {printLabel.patientCode}</p>
-              <p>Rx {printLabel.prescriptionNumber} · Fill {printLabel.fillNumber}</p>
-              <p>Prescriber: {printLabel.prescriberName}</p>
+              <p style={{ fontWeight: 700, fontSize: "16px" }}>{dispensingLabelCopy[printLabel.language].patient}: {printLabel.patientName} · {printLabel.patientCode}</p>
+              <p>{dispensingLabelCopy[printLabel.language].prescription}: {printLabel.prescriptionNumber} · {dispensingLabelCopy[printLabel.language].fill}: {printLabel.fillNumber}</p>
+              <p>{dispensingLabelCopy[printLabel.language].prescriber}: {printLabel.prescriberName}</p>
               <hr style={{ margin: "8px 0" }} />
               {printLabel.lines.map((line, index) => <div key={`${line.productName}-${index}`} style={{ marginBottom: "10px" }}>
                 <p style={{ fontWeight: 700 }}>{line.productName} · {line.strength} ({line.dosageForm})</p>
-                <p>{line.dosageInstructions}</p>
-                <p>Quantity: {line.quantity}</p>
+                <p><strong>{dispensingLabelCopy[printLabel.language].dosage}:</strong> {line.dosageInstructions}</p>
+                <p>{dispensingLabelCopy[printLabel.language].quantity}: {line.quantity}</p>
               </div>)}
-              {printLabel.responsiblePharmacistName && <p>Reviewed by: {printLabel.responsiblePharmacistName}</p>}
-              <small>Keep this label with the supplied medicine.</small>
+              {printLabel.responsiblePharmacistName && <p>{dispensingLabelCopy[printLabel.language].pharmacist}: {printLabel.responsiblePharmacistName}</p>}
+              <small>{dispensingLabelCopy[printLabel.language].keep}</small>
             </section>
           )}
         </div>
@@ -729,7 +988,6 @@ export default function PharmacyTillPage() {
             </button>
           </nav>
         )}
-      </main>
-    </PosTillLayout>
+        </main>
   );
 }

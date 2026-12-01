@@ -415,7 +415,7 @@ export default function LiabilityFormPage() {
         <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex items-center justify-center">
           <div className="flex flex-col items-center gap-3">
             <Loader2 className="h-8 w-8 animate-spin text-indigo-600 dark:text-indigo-400" />
-            <p className="text-sm text-slate-500 dark:text-slate-400">Loading form...</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">{t("liabilities.page.loadingForm", 'Loading form...')}</p>
           </div>
         </div>
       </Layout>
@@ -469,7 +469,7 @@ export default function LiabilityFormPage() {
                   </div>
                   <div>
                     <CardTitle className="text-base text-slate-900 dark:text-white">{t('liabilities.title')}</CardTitle>
-                    <CardDescription className="text-xs text-slate-500 dark:text-slate-400">Basic liability information</CardDescription>
+                    <CardDescription className="text-xs text-slate-500 dark:text-slate-400">{t("liabilities.page.basicInfo", 'Basic liability information')}</CardDescription>
                   </div>
                 </div>
               </CardHeader>
@@ -481,7 +481,7 @@ export default function LiabilityFormPage() {
                     disabled={isEditMode && hasTransactions}
                     value={formData.loanNumber}
                     onChange={(e) => handleChange('loanNumber', e.target.value)}
-                    placeholder="Auto-generated if empty"
+                    placeholder={t("liabilities.page.autoReference", 'Auto-generated if empty')}
                     className="dark:bg-slate-700 dark:text-white dark:border-slate-600"
                   />
                 </div>
@@ -493,7 +493,7 @@ export default function LiabilityFormPage() {
                     disabled={isEditMode && hasTransactions}
                     value={formData.name}
                     onChange={(e) => handleChange('name', e.target.value)}
-                    placeholder="Bank Loan"
+                    placeholder={t("liabilities.page.bankLoan", 'Bank Loan')}
                     required
                     className="dark:bg-slate-700 dark:text-white dark:border-slate-600"
                   />
@@ -507,12 +507,12 @@ export default function LiabilityFormPage() {
                     onValueChange={(value) => handleChange('loanType', value)}
                   >
                     <SelectTrigger className="dark:bg-slate-700 dark:text-white dark:border-slate-600">
-                      <SelectValue placeholder="Select type" />
+                      <SelectValue placeholder={t("liabilities.page.selectType", 'Select type')} />
                     </SelectTrigger>
                     <SelectContent className="dark:bg-slate-800">
                       <SelectItem value="loan">{t('liabilities.types.loan')}</SelectItem>
-                      <SelectItem value="short-term">Short-term</SelectItem>
-                      <SelectItem value="long-term">Long-term</SelectItem>
+                      <SelectItem value="short-term">{t("liabilities.page.shortTerm", 'Short-term')}</SelectItem>
+                      <SelectItem value="long-term">{t("liabilities.page.longTerm", 'Long-term')}</SelectItem>
                       <SelectItem value="hire_purchase">{t('liabilities.types.hire_purchase')}</SelectItem>
                       <SelectItem value="accrual">{t('liabilities.types.accrual')}</SelectItem>
                       <SelectItem value="other">{t('liabilities.types.other')}</SelectItem>
@@ -527,7 +527,7 @@ export default function LiabilityFormPage() {
                     disabled={isEditMode && hasTransactions}
                     value={formData.lenderName}
                     onChange={(e) => handleChange('lenderName', e.target.value)}
-                    placeholder="Bank Name"
+                    placeholder={t("liabilities.page.bankName", 'Bank Name')}
                     required
                     className="dark:bg-slate-700 dark:text-white dark:border-slate-600"
                   />
@@ -540,7 +540,7 @@ export default function LiabilityFormPage() {
                     disabled={isEditMode && hasTransactions}
                     value={formData.lenderContact}
                     onChange={(e) => handleChange('lenderContact', e.target.value)}
-                    placeholder="Contact person or phone"
+                    placeholder={t("liabilities.page.contact", 'Contact person or phone')}
                     className="dark:bg-slate-700 dark:text-white dark:border-slate-600"
                   />
                 </div>
@@ -555,8 +555,8 @@ export default function LiabilityFormPage() {
                     <Wallet className="h-4 w-4" />
                   </div>
                   <div>
-                    <CardTitle className="text-base text-slate-900 dark:text-white">Financial Details</CardTitle>
-                    <CardDescription className="text-xs text-slate-500 dark:text-slate-400">Loan amount and interest information</CardDescription>
+                    <CardTitle className="text-base text-slate-900 dark:text-white">{t("liabilities.page.financialDetails", 'Financial Details')}</CardTitle>
+                    <CardDescription className="text-xs text-slate-500 dark:text-slate-400">{t("liabilities.page.loanInterestInfo", 'Loan amount and interest information')}</CardDescription>
                   </div>
                 </div>
               </CardHeader>
@@ -569,7 +569,7 @@ export default function LiabilityFormPage() {
                     onValueChange={(value) => handleChange('liabilityAccountId', value)}
                   >
                     <SelectTrigger className="dark:bg-slate-700 dark:text-white dark:border-slate-600">
-                      <SelectValue placeholder="Select liability account" />
+                      <SelectValue placeholder={t("liabilities.page.selectLiabilityAccount", 'Select liability account')} />
                     </SelectTrigger>
                     <SelectContent className="dark:bg-slate-800">
                       {liabilityAccounts.map((account) => (
@@ -582,14 +582,14 @@ export default function LiabilityFormPage() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="bankAccountId" className="dark:text-slate-200">Deposit to Bank Account</Label>
+                  <Label htmlFor="bankAccountId" className="dark:text-slate-200">{t("liabilities.page.depositBank", 'Deposit to Bank Account')}</Label>
                   <Select 
                     value={formData.bankAccountId} 
                     disabled={isEditMode}
                     onValueChange={(value) => handleChange('bankAccountId', value)}
                   >
                     <SelectTrigger className="dark:bg-slate-700 dark:text-white dark:border-slate-600">
-                      <SelectValue placeholder="Select bank account" />
+                      <SelectValue placeholder={t("liabilities.page.selectBank", 'Select bank account')} />
                     </SelectTrigger>
                     <SelectContent className="dark:bg-slate-800">
                       {bankAccounts.map((account) => (
@@ -636,14 +636,14 @@ export default function LiabilityFormPage() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="interestExpenseAccountId" className="dark:text-slate-200">Interest Expense Account</Label>
+                  <Label htmlFor="interestExpenseAccountId" className="dark:text-slate-200">{t("liabilities.page.interestExpenseAccount", 'Interest Expense Account')}</Label>
                   <Select 
                     value={formData.interestExpenseAccountId} 
                     disabled={isEditMode && hasTransactions && hasRepaymentOrInterestActivity}
                     onValueChange={(value) => handleChange('interestExpenseAccountId', value)}
                   >
                     <SelectTrigger className="dark:bg-slate-700 dark:text-white dark:border-slate-600">
-                      <SelectValue placeholder="Select expense account" />
+                      <SelectValue placeholder={t("liabilities.page.selectExpense", 'Select expense account')} />
                     </SelectTrigger>
                     <SelectContent className="dark:bg-slate-800">
                       {expenseAccounts.map((account) => (
@@ -656,7 +656,7 @@ export default function LiabilityFormPage() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="durationMonths" className="dark:text-slate-200">Duration (months)</Label>
+                  <Label htmlFor="durationMonths" className="dark:text-slate-200">{t("liabilities.page.duration", 'Duration (months)')}</Label>
                   <Input 
                     id="durationMonths"
                     disabled={isEditMode && hasTransactions && hasRepaymentOrInterestActivity}
@@ -679,8 +679,8 @@ export default function LiabilityFormPage() {
                     <Calendar className="h-4 w-4" />
                   </div>
                   <div>
-                    <CardTitle className="text-base text-slate-900 dark:text-white">Dates</CardTitle>
-                    <CardDescription className="text-xs text-slate-500 dark:text-slate-400">Start and end dates for the liability</CardDescription>
+                    <CardTitle className="text-base text-slate-900 dark:text-white">{t("liabilities.page.dates", 'Dates')}</CardTitle>
+                    <CardDescription className="text-xs text-slate-500 dark:text-slate-400">{t("liabilities.page.dateRange", 'Start and end dates for the liability')}</CardDescription>
                   </div>
                 </div>
               </CardHeader>
@@ -699,7 +699,7 @@ export default function LiabilityFormPage() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="endDate" className="dark:text-slate-200">End Date</Label>
+                  <Label htmlFor="endDate" className="dark:text-slate-200">{t("liabilities.page.endDate", 'End Date')}</Label>
                   <Input 
                     id="endDate"
                     disabled={isEditMode && hasTransactions && hasRepaymentOrInterestActivity}
@@ -718,7 +718,7 @@ export default function LiabilityFormPage() {
                     onValueChange={(value) => handleChange('paymentTerms', value)}
                   >
                     <SelectTrigger className="dark:bg-slate-700 dark:text-white dark:border-slate-600">
-                      <SelectValue placeholder="Select payment terms" />
+                      <SelectValue placeholder={t("liabilities.page.paymentTerms", 'Select payment terms')} />
                     </SelectTrigger>
                     <SelectContent className="dark:bg-slate-800">
                       <SelectItem value="monthly">{t('liabilities.paymentTermOptions.monthly')}</SelectItem>
@@ -736,19 +736,19 @@ export default function LiabilityFormPage() {
                     disabled={isEditMode && hasTransactions}
                     value={formData.collateral}
                     onChange={(e) => handleChange('collateral', e.target.value)}
-                    placeholder="Collateral description"
+                    placeholder={t("liabilities.page.collateralDescription", 'Collateral description')}
                     className="dark:bg-slate-700 dark:text-white dark:border-slate-600"
                   />
                 </div>
 
                 <div className="space-y-2 md:col-span-2">
-                  <Label htmlFor="purpose" className="dark:text-slate-200">Purpose</Label>
+                  <Label htmlFor="purpose" className="dark:text-slate-200">{t("liabilities.page.purpose", 'Purpose')}</Label>
                   <Input 
                     id="purpose"
                     disabled={isEditMode && hasTransactions}
                     value={formData.purpose}
                     onChange={(e) => handleChange('purpose', e.target.value)}
-                    placeholder="Purpose of the loan"
+                    placeholder={t("liabilities.page.loanPurpose", 'Purpose of the loan')}
                     className="dark:bg-slate-700 dark:text-white dark:border-slate-600"
                   />
                 </div>
@@ -764,7 +764,7 @@ export default function LiabilityFormPage() {
                   </div>
                   <div>
                     <CardTitle className="text-base text-slate-900 dark:text-white">IFRS 7 Disclosure</CardTitle>
-                    <CardDescription className="text-xs text-slate-500 dark:text-slate-400">Financial instrument classification and covenant tracking</CardDescription>
+                    <CardDescription className="text-xs text-slate-500 dark:text-slate-400">{t("liabilities.page.instrumentClassification", 'Financial instrument classification and covenant tracking')}</CardDescription>
                   </div>
                 </div>
               </CardHeader>
@@ -777,14 +777,14 @@ export default function LiabilityFormPage() {
                     onValueChange={(value) => handleChange('classification', value)}
                   >
                     <SelectTrigger className="dark:bg-slate-700 dark:text-white dark:border-slate-600">
-                      <SelectValue placeholder="Select classification" />
+                      <SelectValue placeholder={t("liabilities.page.selectClassification", 'Select classification')} />
                     </SelectTrigger>
                     <SelectContent className="dark:bg-slate-800">
-                      <SelectItem value="bank_loan">Bank Loan</SelectItem>
-                      <SelectItem value="bond">Bond</SelectItem>
+                      <SelectItem value="bank_loan">{t("liabilities.page.bankLoanType", 'Bank Loan')}</SelectItem>
+                      <SelectItem value="bond">{t("liabilities.page.bond", 'Bond')}</SelectItem>
                       <SelectItem value="finance_lease">Finance Lease (IFRS 16)</SelectItem>
                       <SelectItem value="related_party">Related Party (IAS 24)</SelectItem>
-                      <SelectItem value="other">Other</SelectItem>
+                      <SelectItem value="other">{t("liabilities.page.other", 'Other')}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -819,12 +819,12 @@ export default function LiabilityFormPage() {
                 {/* Security Description (only if secured) */}
                 {formData.isSecured && (
                   <div className="space-y-2 md:col-span-2">
-                    <Label htmlFor="securityDescription" className="dark:text-slate-200">Security/Collateral Description</Label>
+                    <Label htmlFor="securityDescription" className="dark:text-slate-200">{t("liabilities.page.securityDescription", 'Security/Collateral Description')}</Label>
                     <Input
                       id="securityDescription"
                       value={formData.securityDescription}
                       onChange={(e) => handleChange('securityDescription', e.target.value)}
-                      placeholder="e.g., Property mortgage, equipment pledge, etc."
+                      placeholder={t("liabilities.page.securityPlaceholder", 'e.g., Property mortgage, equipment pledge, etc.')}
                       className="dark:bg-slate-700 dark:text-white dark:border-slate-600"
                     />
                   </div>
@@ -848,12 +848,12 @@ export default function LiabilityFormPage() {
                 {formData.hasCovenants && (
                   <>
                     <div className="space-y-2 md:col-span-2">
-                      <Label htmlFor="covenantDetails" className="dark:text-slate-200">Covenant Details</Label>
+                      <Label htmlFor="covenantDetails" className="dark:text-slate-200">{t("liabilities.page.covenantDetails", 'Covenant Details')}</Label>
                       <Input
                         id="covenantDetails"
                         value={formData.covenantDetails}
                         onChange={(e) => handleChange('covenantDetails', e.target.value)}
-                        placeholder="e.g., Debt/EBITDA < 3.0, Current Ratio > 1.5"
+                        placeholder={t("liabilities.page.covenantPlaceholder", 'e.g., Debt/EBITDA < 3.0, Current Ratio > 1.5')}
                         className="dark:bg-slate-700 dark:text-white dark:border-slate-600"
                       />
                     </div>
@@ -895,38 +895,38 @@ export default function LiabilityFormPage() {
                   </div>
                   <div>
                     <CardTitle className="text-base text-slate-900 dark:text-white">IFRS 9 - Financial Instruments</CardTitle>
-                    <CardDescription className="text-xs text-slate-500 dark:text-slate-400">Impairment (ECL model) and classification</CardDescription>
+                    <CardDescription className="text-xs text-slate-500 dark:text-slate-400">{t("liabilities.page.impairmentClassification", 'Impairment (ECL model) and classification')}</CardDescription>
                   </div>
                 </div>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="ifrs9Classification" className="dark:text-slate-200">Classification</Label>
+                    <Label htmlFor="ifrs9Classification" className="dark:text-slate-200">{t("liabilities.page.classification", 'Classification')}</Label>
                     <Select
                       value={formData.ifrs9Classification}
                       onValueChange={(value) => handleChange('ifrs9Classification', value)}
                     >
                       <SelectTrigger className="dark:bg-slate-700 dark:text-white dark:border-slate-600">
-                        <SelectValue placeholder="Select classification" />
+                        <SelectValue placeholder={t("liabilities.page.selectClassification", 'Select classification')} />
                       </SelectTrigger>
                       <SelectContent className="dark:bg-slate-800">
-                        <SelectItem value="amortized_cost">Amortized Cost</SelectItem>
-                        <SelectItem value="fvoci">FVOCI (Fair Value OCI)</SelectItem>
-                        <SelectItem value="fvtpl">FVTPL (Fair Value P&L)</SelectItem>
+                        <SelectItem value="amortized_cost">{t("liabilities.page.amortizedCost", 'Amortized Cost')}</SelectItem>
+                        <SelectItem value="fvoci">{t("liabilities.page.fvoci", 'FVOCI (Fair Value OCI)')}</SelectItem>
+                        <SelectItem value="fvtpl">{t("liabilities.page.fvtpl", 'FVTPL (Fair Value P&L)')}</SelectItem>
                       </SelectContent>
                     </Select>
                     <p className="text-xs text-slate-500">IFRS 9 business model classification</p>
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="impairmentStage" className="dark:text-slate-200">Impairment Stage (ECL)</Label>
+                    <Label htmlFor="impairmentStage" className="dark:text-slate-200">{t("liabilities.page.impairmentStage", 'Impairment Stage (ECL)')}</Label>
                     <Select
                       value={formData.impairmentStage}
                       onValueChange={(value) => handleChange('impairmentStage', value)}
                     >
                       <SelectTrigger className="dark:bg-slate-700 dark:text-white dark:border-slate-600">
-                        <SelectValue placeholder="Select stage" />
+                        <SelectValue placeholder={t("liabilities.page.selectStage", 'Select stage')} />
                       </SelectTrigger>
                       <SelectContent className="dark:bg-slate-800">
                         <SelectItem value="stage_1">Stage 1 - 12-month ECL</SelectItem>
@@ -934,11 +934,11 @@ export default function LiabilityFormPage() {
                         <SelectItem value="stage_3">Stage 3 - Credit-impaired</SelectItem>
                       </SelectContent>
                     </Select>
-                    <p className="text-xs text-slate-500">Expected Credit Loss stage</p>
+                    <p className="text-xs text-slate-500">{t("liabilities.page.eclStageHelp", 'Expected Credit Loss stage')}</p>
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="eclProvision" className="dark:text-slate-200">ECL Provision</Label>
+                    <Label htmlFor="eclProvision" className="dark:text-slate-200">{t("liabilities.page.eclProvision", 'ECL Provision')}</Label>
                     <Input
                       id="eclProvision"
                       type="number"
@@ -947,11 +947,11 @@ export default function LiabilityFormPage() {
                       placeholder="0.00"
                       className="dark:bg-slate-700 dark:text-white dark:border-slate-600"
                     />
-                    <p className="text-xs text-slate-500">Expected Credit Loss provision amount</p>
+                    <p className="text-xs text-slate-500">{t("liabilities.page.eclProvisionHelp", 'Expected Credit Loss provision amount')}</p>
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="daysPastDue" className="dark:text-slate-200">Days Past Due (DPD)</Label>
+                    <Label htmlFor="daysPastDue" className="dark:text-slate-200">{t("liabilities.page.daysPastDue", 'Days Past Due (DPD)')}</Label>
                     <Input
                       id="daysPastDue"
                       type="number"
@@ -960,7 +960,7 @@ export default function LiabilityFormPage() {
                       placeholder="0"
                       className="dark:bg-slate-700 dark:text-white dark:border-slate-600"
                     />
-                    <p className="text-xs text-slate-500">Days since last payment</p>
+                    <p className="text-xs text-slate-500">{t("liabilities.page.daysSincePayment", 'Days since last payment')}</p>
                   </div>
 
                   <div className="space-y-2">
@@ -1010,21 +1010,21 @@ export default function LiabilityFormPage() {
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="forbearanceStatus" className="dark:text-slate-200">Forbearance Status</Label>
+                    <Label htmlFor="forbearanceStatus" className="dark:text-slate-200">{t("liabilities.page.forbearanceStatus", 'Forbearance Status')}</Label>
                     <Select
                       value={formData.forbearanceStatus}
                       onValueChange={(value) => handleChange('forbearanceStatus', value)}
                     >
                       <SelectTrigger className="dark:bg-slate-700 dark:text-white dark:border-slate-600">
-                        <SelectValue placeholder="Select status" />
+                        <SelectValue placeholder={t("liabilities.page.selectStatus", 'Select status')} />
                       </SelectTrigger>
                       <SelectContent className="dark:bg-slate-800">
-                        <SelectItem value="none">None</SelectItem>
-                        <SelectItem value="temporary">Temporary</SelectItem>
-                        <SelectItem value="permanent">Permanent</SelectItem>
+                        <SelectItem value="none">{t("liabilities.page.none", 'None')}</SelectItem>
+                        <SelectItem value="temporary">{t("liabilities.page.temporary", 'Temporary')}</SelectItem>
+                        <SelectItem value="permanent">{t("liabilities.page.permanent", 'Permanent')}</SelectItem>
                       </SelectContent>
                     </Select>
-                    <p className="text-xs text-slate-500">Restructuring/forbearance status</p>
+                    <p className="text-xs text-slate-500">{t("liabilities.page.forbearanceHelp", 'Restructuring/forbearance status')}</p>
                   </div>
                 </div>
 
@@ -1062,8 +1062,8 @@ export default function LiabilityFormPage() {
                       <Calculator className="h-4 w-4" />
                     </div>
                     <div>
-                      <CardTitle className="text-base text-slate-900 dark:text-white">Payment Schedule Preview</CardTitle>
-                      <CardDescription className="text-xs text-slate-500 dark:text-slate-400">Based on your loan parameters (updated automatically)</CardDescription>
+                      <CardTitle className="text-base text-slate-900 dark:text-white">{t("liabilities.page.schedulePreview", 'Payment Schedule Preview')}</CardTitle>
+                      <CardDescription className="text-xs text-slate-500 dark:text-slate-400">{t("liabilities.page.scheduleBasedOn", 'Based on your loan parameters (updated automatically)')}</CardDescription>
                     </div>
                   </div>
                 </CardHeader>
@@ -1101,17 +1101,17 @@ export default function LiabilityFormPage() {
 
                   {/* Interest Method */}
                   <div className="space-y-2">
-                    <Label htmlFor="interestMethod" className="text-sm font-medium text-slate-700 dark:text-slate-200">Interest Calculation Method</Label>
+                    <Label htmlFor="interestMethod" className="text-sm font-medium text-slate-700 dark:text-slate-200">{t("liabilities.page.interestMethod", 'Interest Calculation Method')}</Label>
                     <Select
                       value={formData.interestMethod}
                       onValueChange={(value) => handleChange('interestMethod', value)}
                     >
                       <SelectTrigger className="w-full md:w-[300px] dark:bg-slate-700 dark:text-white dark:border-slate-600">
-                        <SelectValue placeholder="Select method" />
+                        <SelectValue placeholder={t("liabilities.page.selectMethod", 'Select method')} />
                       </SelectTrigger>
                       <SelectContent className="dark:bg-slate-800">
-                        <SelectItem value="simple">Simple Interest</SelectItem>
-                        <SelectItem value="compound">Compound (Amortized)</SelectItem>
+                        <SelectItem value="simple">{t("liabilities.page.simpleInterest", 'Simple Interest')}</SelectItem>
+                        <SelectItem value="compound">{t("liabilities.page.compoundInterest", 'Compound (Amortized)')}</SelectItem>
                       </SelectContent>
                     </Select>
                     <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -1126,8 +1126,8 @@ export default function LiabilityFormPage() {
                     <div className="space-y-2 p-3 xl:hidden">
                       {paymentSchedule.schedule.slice(0, 6).map((payment) => (
                         <div key={payment.paymentNumber} className="rounded-xl border border-slate-200 p-3 dark:border-slate-700">
-                          <div className="flex items-start justify-between gap-3"><div><p className="text-sm font-semibold dark:text-white">Payment {payment.paymentNumber}</p><p className="mt-1 text-xs text-slate-500">{payment.paymentDate}</p></div><div className="text-right"><p className="text-xs text-slate-500">Payment</p><p className="text-sm font-semibold dark:text-white">{formatCurrency(payment.totalPayment)}</p></div></div>
-                          <div className="mt-3 grid grid-cols-2 gap-2 border-t border-slate-100 pt-2 text-xs dark:border-slate-800"><div className="text-slate-500">Principal<p className="mt-1 font-medium text-slate-800 dark:text-slate-200">{formatCurrency(payment.principalPortion)}</p></div><div className="text-slate-500">Interest<p className="mt-1 font-medium text-slate-800 dark:text-slate-200">{formatCurrency(payment.interestPortion)}</p></div><div className="col-span-2 text-slate-500">Remaining balance<p className="mt-1 font-medium text-slate-800 dark:text-slate-200">{formatCurrency(payment.remainingBalance)}</p></div></div>
+                          <div className="flex items-start justify-between gap-3"><div><p className="text-sm font-semibold dark:text-white">Payment {payment.paymentNumber}</p><p className="mt-1 text-xs text-slate-500">{payment.paymentDate}</p></div><div className="text-right"><p className="text-xs text-slate-500">{t("liabilities.page.payment", 'Payment')}</p><p className="text-sm font-semibold dark:text-white">{formatCurrency(payment.totalPayment)}</p></div></div>
+                          <div className="mt-3 grid grid-cols-2 gap-2 border-t border-slate-100 pt-2 text-xs dark:border-slate-800"><div className="text-slate-500">{t("liabilities.page.principal", 'Principal')}<p className="mt-1 font-medium text-slate-800 dark:text-slate-200">{formatCurrency(payment.principalPortion)}</p></div><div className="text-slate-500">{t("liabilities.page.interest", 'Interest')}<p className="mt-1 font-medium text-slate-800 dark:text-slate-200">{formatCurrency(payment.interestPortion)}</p></div><div className="col-span-2 text-slate-500">{t("liabilities.page.remainingBalance", 'Remaining balance')}<p className="mt-1 font-medium text-slate-800 dark:text-slate-200">{formatCurrency(payment.remainingBalance)}</p></div></div>
                         </div>
                       ))}
                     </div>
@@ -1136,11 +1136,11 @@ export default function LiabilityFormPage() {
                       <TableHeader>
                         <TableRow className="bg-slate-50/50 hover:bg-slate-50/50 dark:bg-slate-900/50 dark:hover:bg-slate-900/50">
                           <TableHead className="text-xs font-medium text-slate-500 dark:text-slate-400">#</TableHead>
-                          <TableHead className="text-xs font-medium text-slate-500 dark:text-slate-400">Date</TableHead>
-                          <TableHead className="text-xs font-medium text-slate-500 dark:text-slate-400">Principal</TableHead>
-                          <TableHead className="text-xs font-medium text-slate-500 dark:text-slate-400">Interest</TableHead>
-                          <TableHead className="text-xs font-medium text-slate-500 dark:text-slate-400">Payment</TableHead>
-                          <TableHead className="text-xs font-medium text-slate-500 dark:text-slate-400">Balance</TableHead>
+                          <TableHead className="text-xs font-medium text-slate-500 dark:text-slate-400">{t("liabilities.page.date", 'Date')}</TableHead>
+                          <TableHead className="text-xs font-medium text-slate-500 dark:text-slate-400">{t("liabilities.page.principal", 'Principal')}</TableHead>
+                          <TableHead className="text-xs font-medium text-slate-500 dark:text-slate-400">{t("liabilities.page.interest", 'Interest')}</TableHead>
+                          <TableHead className="text-xs font-medium text-slate-500 dark:text-slate-400">{t("liabilities.page.payment", 'Payment')}</TableHead>
+                          <TableHead className="text-xs font-medium text-slate-500 dark:text-slate-400">{t("liabilities.page.balance", 'Balance')}</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
@@ -1173,7 +1173,7 @@ export default function LiabilityFormPage() {
                 <CardContent className="py-8 flex items-center justify-center">
                   <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400">
                     <Loader2 className="h-4 w-4 animate-spin text-indigo-600 dark:text-indigo-400" />
-                    <span>Calculating payment schedule...</span>
+                    <span>{t("liabilities.page.calculatingSchedule", 'Calculating payment schedule...')}</span>
                   </div>
                 </CardContent>
               </Card>

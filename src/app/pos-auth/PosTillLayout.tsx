@@ -1,7 +1,7 @@
 import { createContext, useEffect, useState, type ReactNode } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { AppWindow, ArrowLeft, ArrowRight, LockKeyhole, LogOut, Store, Wifi, WifiOff } from "lucide-react";
+import { AppWindow, ArrowLeft, ArrowRight, LockKeyhole, LogOut, ShoppingCart, Store, Wifi, WifiOff } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { usePosAuth } from "./PosAuthProvider";
@@ -24,12 +24,12 @@ import "./pos-till-density.css";
 export const PosTillQuickActionsSlotContext = createContext<HTMLDivElement | null>(null);
 export const PosTillHeaderWarehouseSlotContext = createContext<HTMLDivElement | null>(null);
 
-export function PosTillLayout({ children }: { children: ReactNode }) {
+export function PosTillLayout({ children, embedded = false }: { children: ReactNode; embedded?: boolean }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
   const queryClient = useQueryClient();
-  const { binding, session, user, lock } = usePosAuth();
+  const { binding, session, user, lock, can } = usePosAuth();
   const shift = useShift();
   const online = usePosOnlineStatus();
   const [locking, setLocking] = useState(false);
@@ -46,11 +46,12 @@ export function PosTillLayout({ children }: { children: ReactNode }) {
   const isTill = location.pathname === "/pos/till";
   const isSharedReceiptRoute = location.pathname.startsWith("/pos/till/receipt/");
   const isRestaurantReports = location.pathname === "/pos/restaurant/reports";
+  const isPharmacyReports = location.pathname === "/pos/pharmacy/reports";
   const isRestaurantPosRoute = location.pathname.startsWith("/pos/restaurant/");
   const isPharmacyPosRoute = location.pathname.startsWith("/pos/pharmacy/");
   const isPharmacyCheckoutRoute = location.pathname === "/pos/pharmacy/checkout";
   const isPharmacyDeskRoute = location.pathname === "/pos/pharmacy/till";
-  const useCompactTillShell = isTill || isPharmacyCheckoutRoute || isPharmacyDeskRoute;
+  const useCompactTillShell = isTill || isPharmacyCheckoutRoute || (isPharmacyDeskRoute && !embedded);
   const isRetailPosRoute = (location.pathname === "/pos/till" || location.pathname.startsWith("/pos/till/"))
     && !isSharedReceiptRoute;
   const registerType = String(
@@ -207,13 +208,13 @@ export function PosTillLayout({ children }: { children: ReactNode }) {
   }, [binding, shiftReminder?.key, shiftReminder?.minutesRemaining, shiftReminder?.status, t, user]);
 
   if (binding?.deviceId && !liveRegisterLookupComplete) {
-    return <div className="pos-page flex h-dvh items-center justify-center bg-background text-foreground" role="status">Checking till configuration…</div>;
+    return <div className={`pos-page flex ${embedded ? "h-full min-h-0" : "h-dvh"} items-center justify-center bg-background text-foreground`} role="status">Checking till configuration…</div>;
   }
   if (isWrongTillRoute) return <Navigate to={configuredTillPath} replace />;
 
   return (
     <div
-      className={`pos-page flex h-dvh min-h-0 flex-col overflow-hidden bg-background text-foreground${useCompactTillShell ? " pos-till-density" : ""}`}
+      className={`pos-page flex ${embedded ? "h-full" : "h-dvh"} min-h-0 flex-col overflow-hidden bg-background text-foreground${useCompactTillShell ? " pos-till-density" : ""}`}
     >
       <header className={`pos-till-header z-20 shrink-0 border-b border-border bg-card shadow-sm${!session ? " pos-till-header-no-session" : ""}${isPharmacyCheckoutRoute && session?.status === "active" ? " pos-till-header-has-warehouse" : ""}`}>
         <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
@@ -240,8 +241,8 @@ export function PosTillLayout({ children }: { children: ReactNode }) {
           </button>
           <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-amber-400 text-amber-950" aria-hidden="true"><Store className="h-5 w-5" /></span>
           <div className="min-w-0">
-            <p className="pos-till-register-name truncate text-sm font-bold leading-tight">{isRestaurantReports ? t("restaurantReports.title") : binding?.register.name || t("posTill.title", { defaultValue: "POS till" })}</p>
-            <p className="pos-till-register-branch truncate text-xs text-muted-foreground">{isRestaurantReports ? t("restaurantReports.eyebrow") : binding?.register.branchName || t("posTill.branchNotSet", { defaultValue: "Branch not set" })}</p>
+            <p className="pos-till-register-name truncate text-sm font-bold leading-tight">{isRestaurantReports ? t("restaurantReports.title") : isPharmacyReports ? "Pharmacy reports" : binding?.register.name || t("posTill.title", { defaultValue: "POS till" })}</p>
+            <p className="pos-till-register-branch truncate text-xs text-muted-foreground">{isRestaurantReports ? t("restaurantReports.eyebrow") : isPharmacyReports ? "Operations overview" : binding?.register.branchName || t("posTill.branchNotSet", { defaultValue: "Branch not set" })}</p>
           </div>
         </div>
 
@@ -249,7 +250,7 @@ export function PosTillLayout({ children }: { children: ReactNode }) {
           <div ref={setHeaderWarehouseSlot} className="pos-till-header-warehouse-slot" />
         )}
 
-        {!isSetup && !isRestaurantReports && (
+        {!isSetup && !isRestaurantReports && !isPharmacyReports && (
           <div className="pos-till-header-actions">
             <div className="pos-till-header-status-controls">
               <div className="pos-till-header-status">
@@ -284,6 +285,19 @@ export function PosTillLayout({ children }: { children: ReactNode }) {
                   aria-label={t("posShift.returnToTill", { defaultValue: "Return to till" })}
                 >
                   <span className="pos-till-control-label">{t("posShift.returnToTill", { defaultValue: "Return to till" })}</span><ArrowRight className="h-4 w-4" />
+                </button>
+              )}
+              {isPharmacyDeskRoute && session?.status === "active" && can("pharmacy.till.sell") && (
+                <button
+                  type="button"
+                  onClick={() => navigate("/pos/pharmacy/checkout")}
+                  className="inline-flex h-9 shrink-0 items-center gap-2 rounded-lg bg-cyan-700 px-3 text-xs font-semibold text-white hover:bg-cyan-800"
+                  aria-label="Open Pharmacy checkout"
+                  title="Open Pharmacy checkout"
+                >
+                  <ShoppingCart className="h-4 w-4" aria-hidden="true" />
+                  <span className="hidden sm:inline">Open Pharmacy checkout</span>
+                  <span className="sm:hidden">Checkout</span>
                 </button>
               )}
               {session?.status === "active" && !isSessionEntry && (

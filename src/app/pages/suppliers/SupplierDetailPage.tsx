@@ -144,15 +144,16 @@ export default function SupplierDetailPage() {
   };
 
   const getPaymentTermsLabel = (terms: string) => {
-    const labels: Record<string, string> = {
-      cash: 'Cash',
-      credit_7: 'Credit 7 Days',
-      credit_15: 'Credit 15 Days',
-      credit_30: 'Credit 30 Days',
-      credit_45: 'Credit 45 Days',
-      credit_60: 'Credit 60 Days',
+    const keys: Record<string, string> = {
+      cash: 'suppliers.cash',
+      credit_7: 'suppliers.credit7',
+      credit_15: 'suppliers.credit15',
+      credit_30: 'suppliers.credit30',
+      credit_45: 'suppliers.credit45',
+      credit_60: 'suppliers.credit60',
     };
-    return labels[terms] || terms;
+    const key = keys[terms];
+    return key ? t(key, terms) : terms;
   };
 
   const toneClass: Record<string, string> = {

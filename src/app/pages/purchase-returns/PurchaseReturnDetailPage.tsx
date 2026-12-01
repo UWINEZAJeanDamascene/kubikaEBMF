@@ -149,7 +149,7 @@ export default function PurchaseReturnDetailPage() {
       const response = await purchaseReturnsApi.getById(id);
       if (response.success) setPurchaseReturn(response.data as PurchaseReturnDetail);
     } catch (err: any) {
-      setError(err.message || "Failed to fetch purchase return");
+      setError(err.message || t("purchaseReturns.fetchFailed", "Failed to load supplier return."));
     } finally {
       setLoading(false);
     }
@@ -167,7 +167,7 @@ export default function PurchaseReturnDetailPage() {
       await purchaseReturnsApi.confirm(id, sendEmail);
       fetchPurchaseReturn();
     } catch (err: any) {
-      setError(err.message || "Failed to confirm purchase return");
+      setError(err.message || t("purchaseReturns.confirmFailed", "Failed to confirm supplier return."));
     } finally {
       setConfirming(false);
     }
@@ -411,7 +411,7 @@ export default function PurchaseReturnDetailPage() {
                       {purchaseReturn.warehouse?.code && <p className="text-xs text-slate-500 dark:text-slate-400">{purchaseReturn.warehouse.code}</p>}
                     </div>
                     <div className="space-y-2">
-                      <p className="text-xs font-medium uppercase text-slate-500 dark:text-slate-400">Source</p>
+                      <p className="text-xs font-medium uppercase text-slate-500 dark:text-slate-400">{t("purchaseReturns.source", "Source")}</p>
                       <p className="text-sm text-slate-900 dark:text-white">{purchaseReturn.grn?.referenceNo || purchaseReturn.purchase?.purchaseNumber || "Direct purchase"}</p>
                     </div>
                     <div className="space-y-2">
@@ -594,18 +594,18 @@ export default function PurchaseReturnDetailPage() {
                   </CardHeader>
                   <CardContent className="space-y-2 text-sm">
                     <div className="flex justify-between text-slate-600 dark:text-slate-300">
-                      <span>Refund Method</span>
-                      <span className="font-medium capitalize text-slate-900 dark:text-white">{purchaseReturn.refundMethod.replace("_", " ")}</span>
+                      <span>{t("purchaseReturns.refundMethod", "Refund method")}</span>
+                      <span className="font-medium capitalize text-slate-900 dark:text-white">{t(`purchaseReturns.refundMethods.${purchaseReturn.refundMethod}`, purchaseReturn.refundMethod)}</span>
                     </div>
                     {purchaseReturn.refundedAt && (
                       <div className="flex justify-between text-slate-600 dark:text-slate-300">
-                        <span>Refunded At</span>
+                        <span>{t("purchaseReturns.refundedAt", "Refunded at")}</span>
                         <span className="font-medium text-slate-900 dark:text-white">{formatDate(purchaseReturn.refundedAt)}</span>
                       </div>
                     )}
                     {purchaseReturn.bankRefundReference && (
                       <div className="flex justify-between text-slate-600 dark:text-slate-300">
-                        <span>Reference</span>
+                        <span>{t("purchaseReturns.reference", "Reference")}</span>
                         <span className="font-medium text-slate-900 dark:text-white">{purchaseReturn.bankRefundReference}</span>
                       </div>
                     )}
@@ -625,7 +625,7 @@ export default function PurchaseReturnDetailPage() {
           </DialogHeader>
           <div className="space-y-4 py-4">
             <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-slate-600 dark:text-slate-300">Refund Method</Label>
+              <Label className="text-xs font-medium text-slate-600 dark:text-slate-300">{t('purchaseReturns.refundMethod', 'Refund method')}</Label>
               <Select value={refundMethod} onValueChange={(v: any) => setRefundMethod(v)}>
                 <SelectTrigger className="h-9 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white">
                   <SelectValue />
@@ -633,17 +633,17 @@ export default function PurchaseReturnDetailPage() {
                 <SelectContent>
                   <SelectItem value="credit">
                     <span className="flex items-center gap-2">
-                      <FileText className="h-4 w-4 text-slate-500" /> Credit to Supplier Account
+                      <FileText className="h-4 w-4 text-slate-500" /> {t("purchaseReturns.refundMethods.credit", "Credit to supplier account")}
                     </span>
                   </SelectItem>
                   <SelectItem value="bank_transfer">
                     <span className="flex items-center gap-2">
-                      <Building2 className="h-4 w-4 text-slate-500" /> Bank Transfer
+                      <Building2 className="h-4 w-4 text-slate-500" /> {t("purchaseReturns.refundMethods.bank_transfer", "Bank transfer")}
                     </span>
                   </SelectItem>
                   <SelectItem value="cash">
                     <span className="flex items-center gap-2">
-                      <Wallet className="h-4 w-4 text-slate-500" /> Cash
+                      <Wallet className="h-4 w-4 text-slate-500" /> {t("purchaseReturns.refundMethods.cash", "Cash")}
                     </span>
                   </SelectItem>
                 </SelectContent>
@@ -652,10 +652,10 @@ export default function PurchaseReturnDetailPage() {
 
             {refundMethod === "bank_transfer" && (
               <div className="space-y-1.5">
-                <Label className="text-xs font-medium text-slate-600 dark:text-slate-300">Bank Account</Label>
+                <Label className="text-xs font-medium text-slate-600 dark:text-slate-300">{t('purchaseReturns.bankAccount', 'Bank account')}</Label>
                 <Select value={bankAccountId} onValueChange={setBankAccountId}>
                   <SelectTrigger className="h-9 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white">
-                    <SelectValue placeholder="Select bank account" />
+                    <SelectValue placeholder={t('purchaseReturns.selectBankAccount', 'Select a bank account')} />
                   </SelectTrigger>
                   <SelectContent>
                     {bankAccounts.map((acc) => (
@@ -667,12 +667,12 @@ export default function PurchaseReturnDetailPage() {
             )}
 
             <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-slate-600 dark:text-slate-300">Reference (Optional)</Label>
-              <Input value={refundReference} onChange={(e) => setRefundReference(e.target.value)} placeholder="Enter reference number" className="h-9 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white" />
+              <Label className="text-xs font-medium text-slate-600 dark:text-slate-300">{t('purchaseReturns.referenceOptional', 'Reference (optional)')}</Label>
+              <Input value={refundReference} onChange={(e) => setRefundReference(e.target.value)} placeholder={t('purchaseReturns.referencePlaceholder', 'Enter reference number')} className="h-9 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white" />
             </div>
 
             <div className="rounded-lg bg-slate-50 p-3 dark:bg-slate-900">
-              <div className="text-xs text-slate-500 dark:text-slate-400">Refund Amount</div>
+              <div className="text-xs text-slate-500 dark:text-slate-400">{t("purchaseReturns.refundAmount", "Refund amount")}</div>
               <div className="text-xl font-bold text-slate-900 dark:text-white">{formatCurrency(purchaseReturn?.totalAmount || 0)}</div>
             </div>
           </div>

@@ -392,7 +392,7 @@ export function BudgetImportDialog({ open, onOpenChange, onSuccess }: BudgetImpo
           <CardContent className="py-0 space-y-2">
             {validationData.errors.slice(0, 5).map((error, idx) => (
               <div key={idx} className="text-sm p-2 bg-red-50 rounded">
-                <span className="font-medium">Row {error.row}:</span> {error.message}
+                <span className="font-medium">{t("budgetUi.row")} {error.row}:</span> {error.message}
               </div>
             ))}
             {validationData.errors.length > 5 && (
@@ -415,7 +415,7 @@ export function BudgetImportDialog({ open, onOpenChange, onSuccess }: BudgetImpo
           <CardContent className="py-0 space-y-2">
             {validationData.warnings.slice(0, 3).map((warning, idx) => (
               <div key={idx} className="text-sm p-2 bg-yellow-50 rounded">
-                <span className="font-medium">Row {warning.row}:</span> {warning.message}
+                <span className="font-medium">{t("budgetUi.row")} {warning.row}:</span> {warning.message}
               </div>
             ))}
             {validationData.warnings.length > 3 && (

@@ -6,8 +6,10 @@ import {
   CircleAlert,
   CircleDollarSign,
   Clock3,
+  Download,
   FileText,
   LoaderCircle,
+  Printer,
   RefreshCw,
   ReceiptText,
   Store,
@@ -18,6 +20,7 @@ import {
   Wine,
   type LucideIcon,
 } from "lucide-react";
+import { saveAs } from "file-saver";
 import { useTranslation } from "react-i18next";
 import { usePosAuth } from "@/app/pos-auth/PosAuthProvider";
 import { useAuth } from "@/contexts/AuthContext";
@@ -36,23 +39,49 @@ import {
   type RestaurantReportType,
   type RestaurantWaiterTipBalance,
 } from "@/services/posAuthService";
+import {
+  getRestaurantOfflineValue,
+  saveRestaurantOfflineValue,
+} from "./restaurantOfflineCache";
 
 const REPORTS: Array<{ type: RestaurantReportType; label: string; icon: LucideIcon }> = [
   { type: "sales-by-item", label: "salesByItem", icon: TrendingUp },
+  { type: "sales-by-category", label: "salesByCategory", icon: Utensils },
+  { type: "sales-by-payment-method", label: "salesByPaymentMethod", icon: Banknote },
   { type: "open-orders", label: "openOrders", icon: Utensils },
   { type: "service-charges", label: "serviceCharges", icon: Banknote },
   { type: "tips", label: "tips", icon: CircleDollarSign },
   { type: "voids", label: "voids", icon: CircleAlert },
+  { type: "comps", label: "comps", icon: CircleAlert },
   { type: "shifts", label: "shifts", icon: CalendarDays },
   { type: "sales-by-hour", label: "salesByHour", icon: Clock3 },
   { type: "waiter-performance", label: "waiterPerformance", icon: Users },
   { type: "promotion-effectiveness", label: "promotionEffectiveness", icon: Tag },
   { type: "recipe-consumption", label: "recipeConsumption", icon: ChefHat },
   { type: "bar-measures", label: "barMeasures", icon: Wine },
-  { type: "item-margin", label: "itemMargin", icon: CircleDollarSign },
+  { type: "item-margin", label: "grossMarginByItem", icon: CircleDollarSign },
 ];
 
 const ADVANCED_COLUMNS: Partial<Record<RestaurantReportType, Array<{ key: string; label: string; format?: "money" | "percent" }>>> = {
+  "sales-by-category": [
+    { key: "name", label: "category" },
+    { key: "quantity", label: "quantity" },
+    { key: "sales", label: "sales", format: "money" },
+  ],
+  "sales-by-payment-method": [
+    { key: "name", label: "paymentMethod" },
+    { key: "paymentCount", label: "paymentCount" },
+    { key: "invoiceCount", label: "invoiceCount" },
+    { key: "sales", label: "sales", format: "money" },
+  ],
+  comps: [
+    { key: "name", label: "item" },
+    { key: "quantity", label: "quantity" },
+    { key: "waivedSubtotal", label: "compValue", format: "money" },
+    { key: "reason", label: "reason" },
+    { key: "requestedByName", label: "requestedBy" },
+    { key: "approvedByName", label: "approvedBy" },
+  ],
   "sales-by-hour": [
     { key: "hour", label: "hour" },
     { key: "invoiceCount", label: "invoiceCount" },
@@ -91,8 +120,8 @@ const ADVANCED_COLUMNS: Partial<Record<RestaurantReportType, Array<{ key: string
     { key: "quantity", label: "quantity" },
     { key: "netSales", label: "netSales", format: "money" },
     { key: "cost", label: "cost", format: "money" },
-    { key: "margin", label: "margin", format: "money" },
-    { key: "marginPct", label: "marginPct", format: "percent" },
+    { key: "margin", label: "grossMargin", format: "money" },
+    { key: "marginPct", label: "grossMarginPct", format: "percent" },
   ],
   tips: [
     { key: "collected", label: "tipsCollected", format: "money" },
@@ -130,7 +159,11 @@ export default function RestaurantReportsPage() {
   const [registersLoading, setRegistersLoading] = useState(true);
   const [registersError, setRegistersError] = useState("");
   const [report, setReport] = useState<RestaurantReport | null>(null);
+  const [reportFromCache, setReportFromCache] = useState(false);
+  const [reportCacheSavedAt, setReportCacheSavedAt] = useState<string | null>(null);
+  const [offlineCacheError, setOfflineCacheError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const [error, setError] = useState("");
   const [waiterTipBalances, setWaiterTipBalances] = useState<RestaurantWaiterTipBalance[]>([]);
   const [tipPayoutWaiterId, setTipPayoutWaiterId] = useState("");
@@ -141,6 +174,21 @@ export default function RestaurantReportsPage() {
   const [tipActionMessage, setTipActionMessage] = useState("");
   const [tipReversalAmounts, setTipReversalAmounts] = useState<Record<string, string>>({});
   const [tipReversalReasons, setTipReversalReasons] = useState<Record<string, string>>({});
+  const [networkAvailable, setNetworkAvailable] = useState(() => (
+    typeof navigator === "undefined" || navigator.onLine
+  ));
+
+  useEffect(() => {
+    const updateNetworkState = () => setNetworkAvailable(
+      typeof navigator === "undefined" || navigator.onLine,
+    );
+    window.addEventListener("online", updateNetworkState);
+    window.addEventListener("offline", updateNetworkState);
+    return () => {
+      window.removeEventListener("online", updateNetworkState);
+      window.removeEventListener("offline", updateNetworkState);
+    };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -154,17 +202,41 @@ export default function RestaurantReportsPage() {
     }
 
     setRegistersLoading(true);
-    void getRestaurantReportRegisters(accessToken, companyId)
-      .then((result) => {
+    const loadRegisters = async () => {
+      try {
+        let result: RestaurantReportRegister[];
+        if (typeof navigator !== "undefined" && !navigator.onLine) {
+          const cached = binding
+            ? await getRestaurantOfflineValue<RestaurantReportRegister[]>(binding, "report-registers")
+            : null;
+          if (!cached) throw new Error(t("restaurantReports.offlineRegistersUnavailable", {
+            defaultValue: "No saved Restaurant report registers are available on this device.",
+          }));
+          result = cached.value;
+        } else {
+          result = await getRestaurantReportRegisters(accessToken, companyId);
+          if (binding) {
+            try {
+              await saveRestaurantOfflineValue(binding, "report-registers", result);
+            } catch (cacheError: unknown) {
+              if (active) setOfflineCacheError(errorText(
+                cacheError,
+                "Report registers could not be cached for offline use.",
+              ));
+            }
+          }
+        }
         if (!active) return;
         setRegisters(result);
         const boundRegisterId = binding?.register.id;
         setRegisterId(result.find((register) => register.id === boundRegisterId)?.id || result[0]?.id || "");
-      })
-      .catch((loadError: unknown) => {
+      } catch (loadError: unknown) {
         if (active) setRegistersError(errorText(loadError, t("restaurantReports.registersLoadFailed")));
-      })
-      .finally(() => { if (active) setRegistersLoading(false); });
+      } finally {
+        if (active) setRegistersLoading(false);
+      }
+    };
+    void loadRegisters();
 
     return () => { active = false; };
   }, [accessToken, binding?.register.id, companyId, t]);
@@ -174,14 +246,45 @@ export default function RestaurantReportsPage() {
     setLoading(true);
     setError("");
     setReport(null);
+    setReportFromCache(false);
+    setReportCacheSavedAt(null);
     try {
-      setReport(await getRestaurantReport(type, from, to, registerId, accessToken, companyId));
+      if (typeof navigator !== "undefined" && !navigator.onLine) {
+        const cached = binding
+          ? await getRestaurantOfflineValue<RestaurantReport>(
+            binding,
+            `report-${registerId}-${type}-${from}-${to}`,
+          )
+          : null;
+        if (!cached) {
+          throw new Error(t("restaurantReports.offlineReportUnavailable", {
+            defaultValue: "No saved copy of this report is available on this device.",
+          }));
+        }
+        setReport(cached.value);
+        setReportFromCache(true);
+        setReportCacheSavedAt(cached.savedAt);
+      } else {
+        const result = await getRestaurantReport(type, from, to, registerId, accessToken, companyId);
+        setReport(result);
+        if (binding) {
+          try {
+            await saveRestaurantOfflineValue(binding, `report-${registerId}-${type}-${from}-${to}`, result);
+            setOfflineCacheError("");
+          } catch (cacheError: unknown) {
+            setOfflineCacheError(errorText(
+              cacheError,
+              "This report could not be cached for offline use.",
+            ));
+          }
+        }
+      }
     } catch (loadError) {
       setError(errorText(loadError, t("restaurantReports.loadFailed")));
     } finally {
       setLoading(false);
     }
-  }, [accessToken, companyId, from, registerId, registers, t, to, type]);
+  }, [accessToken, binding, companyId, from, registerId, registers, t, to, type]);
 
   useEffect(() => {
     if (!registersLoading && registerId) void loadReport();
@@ -207,6 +310,12 @@ export default function RestaurantReportsPage() {
   };
 
   const submitTipPayout = async () => {
+    if (!networkAvailable) {
+      setTipActionError(t("restaurantReports.offlineTipActionsUnavailable", {
+        defaultValue: "Tip payouts and reversals require a server connection.",
+      }));
+      return;
+    }
     if (!binding || !sessionToken || !tipPayoutWaiterId) return;
     setTipPayoutBusy(true);
     setTipActionError("");
@@ -231,6 +340,12 @@ export default function RestaurantReportsPage() {
   };
 
   const submitTipReversal = async (tipId: string) => {
+    if (!networkAvailable) {
+      setTipActionError(t("restaurantReports.offlineTipActionsUnavailable", {
+        defaultValue: "Tip payouts and reversals require a server connection.",
+      }));
+      return;
+    }
     if (!binding || !sessionToken) return;
     setTipPayoutBusy(true);
     setTipActionError("");
@@ -253,6 +368,66 @@ export default function RestaurantReportsPage() {
     }
   };
 
+  const selectedRegister = registers.find((register) => register.id === registerId);
+
+  const exportToExcel = async () => {
+    if (!report) return;
+    setExporting(true);
+    setError("");
+    try {
+      const ExcelJS = await import("exceljs");
+      const workbook = new ExcelJS.Workbook();
+      const reportLabel = t(`restaurantReports.${REPORTS.find((entry) => entry.type === report.type)?.label || report.type}`);
+      const summary = workbook.addWorksheet("Summary");
+      summary.addRows([
+        [t("restaurantReports.report"), reportLabel],
+        [t("restaurantReports.register"), selectedRegister ? `${selectedRegister.name} (${selectedRegister.code})` : ""],
+        [t("restaurantReports.from"), report.from.slice(0, 10)],
+        [t("restaurantReports.to"), report.to.slice(0, 10)],
+        ...Object.entries(report)
+          .filter(([key, value]) => !["type", "from", "to"].includes(key)
+            && (value == null || ["string", "number", "boolean"].includes(typeof value)))
+          .map(([key, value]) => [t(`restaurantReports.${key}`), value ?? ""]),
+      ]);
+      const rows = exportRows(report);
+      const details = workbook.addWorksheet("Details");
+      if (rows.length) {
+        const headers = [...new Set(rows.flatMap((row) => Object.keys(row)))];
+        details.addRow(headers.map((key) => exportColumnLabel(report.type, key, t)));
+        for (const row of rows) {
+          details.addRow(headers.map((key) => excelCell(row[key])));
+        }
+        details.getRow(1).font = { bold: true };
+        details.views = [{ state: "frozen", ySplit: 1 }];
+        details.columns = headers.map((header) => ({
+          width: Math.min(Math.max(header.length + 2, 14), 36),
+        }));
+      } else {
+        details.addRow([t("restaurantReports.noRows")]);
+      }
+      summary.getColumn(1).width = 28;
+      summary.getColumn(2).width = 36;
+      const buffer = await workbook.xlsx.writeBuffer();
+      const filename = `restaurant-${report.type}-${report.from.slice(0, 10)}-to-${report.to.slice(0, 10)}.xlsx`;
+      saveAs(new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), filename);
+    } catch (exportError) {
+      setError(errorText(exportError, t("restaurantReports.exportFailed")));
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  const printReport = () => {
+    if (!report) return;
+    const previousTitle = document.title;
+    document.title = `restaurant-${report.type}-${report.from.slice(0, 10)}-to-${report.to.slice(0, 10)}`;
+    try {
+      window.print();
+    } finally {
+      document.title = previousTitle;
+    }
+  };
+
   const dateFilters = type !== "open-orders";
   const advancedColumns = ADVANCED_COLUMNS[type];
   const advancedRows: RestaurantAdvancedReportRow[] = report?.type === "sales-by-hour"
@@ -262,6 +437,13 @@ export default function RestaurantReportsPage() {
       : report?.rows || [];
   return (
     <main className="restaurant-reports-page mx-auto grid w-full max-w-[1480px] gap-5 px-3 py-4 text-foreground sm:gap-6 sm:px-5 sm:py-6 lg:px-8 lg:py-8">
+      <style>{`@media print {
+        @page { margin: 12mm; }
+        body * { visibility: hidden !important; }
+        .restaurant-reports-page, .restaurant-reports-page * { visibility: visible !important; }
+        .restaurant-reports-page { position: absolute !important; inset: 0 !important; width: 100% !important; max-width: none !important; padding: 0 !important; }
+        .restaurant-report-controls, .restaurant-report-tabs, .restaurant-report-actions { display: none !important; }
+      }`}</style>
       <header className="relative isolate overflow-hidden rounded-[1.75rem] border border-border bg-gradient-to-br from-card via-card to-amber-500/5 p-5 text-card-foreground shadow-sm sm:p-7 lg:p-8">
         <div className="pointer-events-none absolute -right-10 -top-20 -z-10 size-64 rounded-full bg-primary/10 blur-3xl" />
         <div className="flex items-start gap-4 sm:items-center">
@@ -295,7 +477,7 @@ export default function RestaurantReportsPage() {
         <>
           <div className="-mx-3 overflow-x-auto px-3 sm:mx-0 sm:px-0">
             <nav
-              className="flex w-max min-w-full gap-2 rounded-2xl border border-border bg-card/80 p-1.5 shadow-sm sm:min-w-0 sm:w-fit"
+              className="restaurant-report-tabs flex w-max min-w-full gap-2 rounded-2xl border border-border bg-card/80 p-1.5 shadow-sm sm:min-w-0 sm:w-fit"
               aria-label={t("restaurantReports.title")}
               role="tablist"
             >
@@ -323,7 +505,7 @@ export default function RestaurantReportsPage() {
             </nav>
           </div>
 
-          <section aria-label={t("restaurantReports.filters")} className="rounded-3xl border border-border bg-card p-4 shadow-sm sm:p-5">
+          <section aria-label={t("restaurantReports.filters")} className="restaurant-report-controls rounded-3xl border border-border bg-card p-4 shadow-sm sm:p-5">
             <div className={`grid gap-3 ${dateFilters ? "sm:grid-cols-2 xl:grid-cols-[minmax(0,1.4fr)_repeat(2,minmax(0,1fr))_auto]" : "sm:grid-cols-[minmax(0,1fr)_auto]"}`}>
               <label className="grid min-w-0 gap-1.5 text-sm font-semibold">
                 {t("restaurantReports.register")}
@@ -377,12 +559,61 @@ export default function RestaurantReportsPage() {
             </div>
           </section>
 
+          {report && reportFromCache && (
+            <aside role="status" className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-300/30 dark:bg-amber-300/10 dark:text-amber-100">
+              {t("restaurantReports.cachedReportNotice", {
+                defaultValue: "Offline copy — this report is not current.",
+              })}
+              {reportCacheSavedAt
+                ? ` ${t("restaurantReports.cachedReportUpdatedAt", { defaultValue: "Last updated" })} ${new Date(reportCacheSavedAt).toLocaleString()}.`
+                : ""}
+            </aside>
+          )}
+
+          {offlineCacheError && (
+            <StateMessage icon={CircleAlert} role="alert" tone="error" text={offlineCacheError} />
+          )}
+
           {error && <StateMessage icon={CircleAlert} role="alert" tone="error" text={error} />}
 
           {loading && !report ? (
             <ReportLoading text={t("restaurantReports.loading")} />
           ) : report ? (
             <section role="tabpanel" className="grid min-w-0 gap-5 sm:gap-6">
+              <p className="text-sm text-muted-foreground">
+                {t("restaurantReports.register")}: {selectedRegister
+                  ? `${selectedRegister.name} (${selectedRegister.code})`
+                  : registerId}
+                {" · "}
+                {t("restaurantReports.from")} {report.from.slice(0, 10)} — {t("restaurantReports.to")} {report.to.slice(0, 10)}
+              </p>
+              <div className="restaurant-report-actions flex flex-wrap justify-end gap-2">
+                <Button type="button" variant="outline" onClick={printReport} className="min-h-10 rounded-xl">
+                  <Printer className="mr-2 size-4" />
+                  {t("restaurantReports.exportPdf")}
+                </Button>
+                <Button type="button" onClick={() => void exportToExcel()} disabled={exporting} className="min-h-10 rounded-xl">
+                  {exporting ? <LoaderCircle className="mr-2 size-4 animate-spin" /> : <Download className="mr-2 size-4" />}
+                  {exporting ? t("restaurantReports.exporting") : t("restaurantReports.exportExcel")}
+                </Button>
+              </div>
+              {report.type === "comps" && (
+                <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-3">
+                  <Summary icon={CircleAlert} tone="amber" label={t("restaurantReports.compCount")} value={String(report.count || 0)} />
+                  <Summary icon={Utensils} tone="blue" label={t("restaurantReports.quantity")} value={String(report.totalQuantity || 0)} />
+                  <Summary icon={CircleDollarSign} tone="violet" label={t("restaurantReports.compValue")} value={money(report.totalValue)} />
+                </div>
+              )}
+              {report.type === "item-margin" && (
+                <aside
+                  aria-label={t("restaurantReports.costingUnavailableTitle")}
+                  className="grid gap-2 rounded-2xl border border-amber-300/70 bg-amber-50/80 p-4 text-sm leading-6 text-amber-950 dark:border-amber-300/20 dark:bg-amber-300/10 dark:text-amber-100"
+                >
+                  <p>{t("restaurantReports.grossMarginScope")}</p>
+                  <p>{t("restaurantReports.laborUnavailable")}</p>
+                  <p>{t("restaurantReports.profitUnavailable")}</p>
+                </aside>
+              )}
               {report.type === "sales-by-item" && (
                 <>
                   <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-4">
@@ -636,7 +867,8 @@ export default function RestaurantReportsPage() {
                       </div>
                       <Button
                         type="button"
-                        disabled={tipPayoutBusy
+                        disabled={!networkAvailable
+                          || tipPayoutBusy
                           || !tipPayoutWaiterId
                           || Number(tipPayoutAmount) <= 0
                           || tipPayoutReason.trim().length < 10
@@ -710,7 +942,7 @@ export default function RestaurantReportsPage() {
                               <Button
                                 type="button"
                                 variant="outline"
-                                disabled={tipPayoutBusy || Number(tipReversalAmounts[tip.id] ?? tip.availableToReverse) <= 0 || (tipReversalReasons[tip.id] || "").trim().length < 10}
+                                disabled={!networkAvailable || tipPayoutBusy || Number(tipReversalAmounts[tip.id] ?? tip.availableToReverse) <= 0 || (tipReversalReasons[tip.id] || "").trim().length < 10}
                                 onClick={() => void submitTipReversal(tip.id)}
                                 className="min-h-10 rounded-lg"
                               >
@@ -812,6 +1044,67 @@ export default function RestaurantReportsPage() {
 
 function orderName(order: NonNullable<RestaurantReport["orders"]>[number], t: (key: string) => string) {
   return order.tableName || order.tabName || t(`posShift.restaurantKinds.${order.orderKind}`);
+}
+
+function exportRows(report: RestaurantReport): Array<Record<string, unknown>> {
+  if (report.type === "sales-by-item") return report.items || [];
+  if (report.type === "open-orders") return (report.orders || []).map((row) => ({ ...row }));
+  if (report.type === "service-charges") return report.overrides || [];
+  if (report.type === "tips") {
+    return [
+      ...(report.tips || []).map((row) => ({ recordType: "capture", ...row })),
+      ...(report.payouts || []).map((row) => ({ recordType: "payout", ...row })),
+      ...(report.reversals || []).map((row) => ({ recordType: "reversal", ...row })),
+    ];
+  }
+  if (report.type === "voids") return report.voids || [];
+  if (report.type === "shifts") {
+    return (report.shifts || []).map((shift) => ({
+      id: shift.id,
+      shiftNumber: shift.shiftNumber,
+      status: shift.status,
+      openedAt: shift.openedAt,
+      closedAt: shift.closedAt,
+      expectedCash: shift.expectedCash,
+      countedCash: shift.countedCash,
+      difference: shift.difference,
+      zNumber: shift.zReport?.zNumber,
+      sales: shift.zReport?.sales?.total,
+      tenderTotals: shift.zReport?.tenderTotals,
+    }));
+  }
+  if (report.type === "sales-by-hour") return report.hours || [];
+  return report.rows || [];
+}
+
+function exportColumnLabel(
+  type: RestaurantReportType,
+  key: string,
+  t: (key: string) => string,
+): string {
+  if (key === "name") {
+    const label = type === "sales-by-category"
+      ? "category"
+      : type === "sales-by-payment-method"
+        ? "paymentMethod"
+        : "item";
+    return t(`restaurantReports.${label}`);
+  }
+  const labelByKey: Record<string, string> = {
+    approvedByName: "approvedBy",
+    requestedByName: "requestedBy",
+    waivedSubtotal: "compValue",
+    margin: "grossMargin",
+    marginPct: "grossMarginPct",
+  };
+  return t(`restaurantReports.${labelByKey[key] || key}`);
+}
+
+function excelCell(value: unknown): string | number | boolean | null {
+  if (value == null) return null;
+  if (value instanceof Date) return value.toISOString();
+  if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") return value;
+  return JSON.stringify(value) ?? String(value);
 }
 
 function Summary({

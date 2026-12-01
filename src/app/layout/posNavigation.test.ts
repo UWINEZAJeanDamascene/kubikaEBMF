@@ -43,4 +43,15 @@ describe('POS navigation split', () => {
     expect(getSectionEntryPath(restaurant!, [restaurant!.items[4]])).toBe('/pos/restaurant/orders');
     expect(backOffice?.items.some((item) => item.href === '/pos/admin/restaurant-setup')).toBe(false);
   });
+
+  it('exposes the Pharmacy Till page as the Pharmacy section entry', () => {
+    const pharmacy = APP_SECTIONS.find((section) => section.id === 'pharmacy-till');
+    const tillItem = pharmacy?.items.find((item) => item.href === pharmacy.overviewPath);
+
+    expect(pharmacy?.overviewPath).toBe('/pos/pharmacy/till');
+    expect(tillItem).toMatchObject({
+      nameKey: 'nav.labelPharmacyTill',
+      href: '/pos/pharmacy/till',
+    });
+  });
 });

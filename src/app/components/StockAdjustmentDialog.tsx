@@ -20,7 +20,7 @@ import {
 } from "@/app/components/ui/select";
 import { Badge } from "@/app/components/ui/badge";
 import { Loader2, Package, TrendingUp, TrendingDown, AlertTriangle } from "lucide-react";
-import { stockApi, productsApi, warehousesApi } from "@/lib/api";
+import { stockApi, productsApi, stockBatchApi, warehousesApi, type StockBatch } from "@/lib/api";
 import { TRANSACTIONAL_STALE_TIME } from "@/lib/hooks/useListQuery";
 import { toast } from "sonner";
 
@@ -30,6 +30,8 @@ interface Product {
   sku: string;
   currentStock?: number;
   unitCost?: number;
+  trackingType?: string;
+  trackBatch?: boolean;
 }
 
 interface Warehouse {
@@ -65,6 +67,7 @@ export function StockAdjustmentDialog({
   const [form, setForm] = useState({
     product: preselectedProductId || "",
     warehouse: "",
+    batchId: "",
     type: "in" as "in" | "out",
     quantity: "",
     unitCost: "",
@@ -99,6 +102,27 @@ export function StockAdjustmentDialog({
   });
   const warehouses = warehousesQuery.data ?? [];
   const fetchingData = productsQuery.isPending || warehousesQuery.isPending;
+  const selectedProduct = products.find((p) => p._id === form.product);
+  const requiresBatch = selectedProduct?.trackingType === "batch" || selectedProduct?.trackBatch === true;
+  const batchesQuery = useQuery({
+    queryKey: ["stock-batches", "adjustment", form.product, form.warehouse],
+    queryFn: async (): Promise<StockBatch[]> => {
+      const response = await stockBatchApi.getAll({
+        product: form.product,
+        warehouse: form.warehouse,
+        limit: 100,
+      });
+      if (!response.success) throw new Error(t("stockAdjustment.batchesLoadFailed"));
+      return response.data || [];
+    },
+    enabled: open && requiresBatch && Boolean(form.product && form.warehouse),
+    staleTime: TRANSACTIONAL_STALE_TIME,
+  });
+  const batches = (batchesQuery.data || []).filter((batch) => (
+    Number(batch.qtyOnHand || 0) > Number(batch.reservedQuantity || 0)
+    && (form.type === "out" || (!batch.isQuarantined && batch.recallStatus === "active" && (!batch.expiryDate || Date.parse(batch.expiryDate) > Date.now())))
+    && (form.reason !== "expired" || Boolean(batch.expiryDate && Date.parse(batch.expiryDate) <= Date.now()))
+  ));
 
   useEffect(() => {
     if (open && !form.warehouse && warehouses.length) {
@@ -106,10 +130,8 @@ export function StockAdjustmentDialog({
     }
   }, [open, form.warehouse, warehouses]);
 
-  const selectedProduct = products.find((p) => p._id === form.product);
-
   const adjustmentMutation = useMutation({
-    mutationFn: async (input: { product: string; warehouse?: string; quantity: number; type: "in" | "out"; reason: string; referenceNumber: string; notes?: string }) => {
+    mutationFn: async (input: { product: string; warehouse?: string; batchId?: string; quantity: number; type: "in" | "out"; reason: string; referenceNumber: string; notes?: string }) => {
       const response = await stockApi.adjustStock({ ...input, reason: input.reason as any });
       if (!response.success) throw new Error(t("stockAdjustment.error"));
       return response;
@@ -154,7 +176,8 @@ export function StockAdjustmentDialog({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!form.product || !form.quantity || !form.reason || !form.referenceNumber.trim()) {
+    if (!form.product || !form.quantity || !form.reason || !form.referenceNumber.trim()
+      || (requiresBatch && !form.batchId)) {
       toast.error(t("stockAdjustment.validationError", "Please fill in all required fields"));
       return;
     }
@@ -172,6 +195,7 @@ export function StockAdjustmentDialog({
       await adjustmentMutation.mutateAsync({
         product: form.product,
         warehouse: form.warehouse || undefined,
+        ...(form.batchId ? { batchId: form.batchId } : {}),
         quantity,
         type,
         reason: form.reason as any,
@@ -179,7 +203,7 @@ export function StockAdjustmentDialog({
         notes: form.notes || undefined,
       });
       toast.success(t("stockAdjustment.success", "Stock adjusted successfully"));
-      setForm({ product: "", warehouse: warehouses[0]?._id || "", type: "in", quantity: "", unitCost: "", reason: "correction", referenceNumber: "", notes: "" });
+      setForm({ product: "", warehouse: warehouses[0]?._id || "", batchId: "", type: "in", quantity: "", unitCost: "", reason: "correction", referenceNumber: "", notes: "" });
       onOpenChange(false);
       onSuccess?.();
     } catch {
@@ -207,7 +231,7 @@ export function StockAdjustmentDialog({
             <Select
               value={form.product}
               onValueChange={(value) =>
-                setForm({ ...form, product: value, unitCost: selectedProduct?.unitCost?.toString() || "" })
+                setForm({ ...form, product: value, batchId: "", unitCost: products.find((product) => product._id === value)?.unitCost?.toString() || "" })
               }
               disabled={!!preselectedProductId || fetchingData}
             >
@@ -251,7 +275,7 @@ export function StockAdjustmentDialog({
               </Label>
               <Select
                 value={form.warehouse}
-                onValueChange={(value) => setForm({ ...form, warehouse: value })}
+                onValueChange={(value) => setForm({ ...form, warehouse: value, batchId: "" })}
               >
                 <SelectTrigger className="dark:bg-slate-800 dark:border-slate-600 dark:text-white">
                   <SelectValue placeholder={t("stockAdjustment.selectWarehouse", "Select warehouse")} />
@@ -309,6 +333,36 @@ export function StockAdjustmentDialog({
             </div>
           </div>
 
+          {requiresBatch && (
+            <div className="space-y-2">
+              <Label htmlFor="adjustment-batch" className="dark:text-slate-200">
+                {t("stockAdjustment.batch")}<span className="ml-1 text-red-500">*</span>
+              </Label>
+              <Select value={form.batchId} onValueChange={(batchId) => setForm({ ...form, batchId })}>
+                <SelectTrigger id="adjustment-batch" className="dark:bg-slate-800 dark:border-slate-600 dark:text-white">
+                  <SelectValue placeholder={batchesQuery.isPending ? t("stockAdjustment.loadingBatches") : t("stockAdjustment.selectBatch")} />
+                </SelectTrigger>
+                <SelectContent className="dark:bg-slate-800 dark:border-slate-600">
+                  {batches.map((batch) => (
+                    <SelectItem key={batch._id} value={batch._id} className="dark:text-slate-200">
+                      {batch.batchNo} · {t("stockAdjustment.batchOnHand", { quantity: batch.qtyOnHand })}
+                      {batch.expiryDate ? ` · ${t("stockAdjustment.batchExpires", { date: new Date(batch.expiryDate).toLocaleDateString() })}` : ""}
+                      {batch.isQuarantined ? ` · ${t("stockAdjustment.quarantined")}` : ""}
+                      {batch.recallStatus === "recalled" ? ` · ${t("stockAdjustment.recalled")}` : ""}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {batchesQuery.isError && <p role="alert" className="text-sm text-destructive">{batchesQuery.error.message}</p>}
+              {!batchesQuery.isPending && !batchesQuery.isError && batches.length === 0 && (
+                <p className="text-sm text-muted-foreground">
+                  {form.reason === "expired" ? t("stockAdjustment.noExpiredBatches") : t("stockAdjustment.noAvailableBatches")}
+                </p>
+              )}
+              <p className="text-xs text-muted-foreground">{t("stockAdjustment.batchAdjustmentHelp")}</p>
+            </div>
+          )}
+
           {/* Quantity */}
           <div className="space-y-2">
             <Label htmlFor="quantity" className="dark:text-slate-200">
@@ -336,7 +390,7 @@ export function StockAdjustmentDialog({
             </Label>
             <Select
               value={form.reason}
-              onValueChange={(value) => setForm({ ...form, reason: value })}
+              onValueChange={(value) => setForm({ ...form, reason: value, batchId: "" })}
             >
               <SelectTrigger className="dark:bg-slate-800 dark:border-slate-600 dark:text-white">
                 <SelectValue placeholder={t("stockAdjustment.selectReason", "Select reason")} />

@@ -6,6 +6,7 @@ export type RestaurantBillPreviewItem = {
   taxRate: string | null;
   modifiers: Array<{ priceAdjustment: string }>;
   promotionSnapshot?: { unitPrice?: string | number | null } | null;
+  seatNumber?: number | null;
   status: "unsent" | "sent" | "voided";
 };
 
@@ -17,7 +18,7 @@ export type RestaurantBillSplitEstimate = {
   hasFractionalRwf: boolean;
 };
 
-type SplitType = "single" | "item" | "equal" | "amount";
+type SplitType = "single" | "item" | "seat" | "equal" | "amount";
 
 function roundMoney(value: number) {
   return Math.round((value + Number.EPSILON) * 100) / 100;
@@ -141,6 +142,41 @@ export function estimateRestaurantBillSplit(
       itemAssignmentsComplete: true,
       customSharesValid,
       hasFractionalRwf: !wholeRwfTotal,
+    };
+  }
+
+  if (splitType === "seat") {
+    const amounts = new Map<number, number>();
+    let itemAssignmentsComplete = true;
+    let hasFractionalRwf = false;
+    for (const item of sentItems) {
+      if (!Number.isInteger(item.seatNumber) || Number(item.seatNumber) < 1 || Number(item.seatNumber) > guestCount) {
+        itemAssignmentsComplete = false;
+        continue;
+      }
+      const amount = lineTotal(item, item.quantity);
+      if (amount == null) {
+        itemAssignmentsComplete = false;
+        continue;
+      }
+      const seatNumber = Number(item.seatNumber);
+      amounts.set(seatNumber, roundMoney((amounts.get(seatNumber) || 0) + amount));
+      if (!Number.isSafeInteger(amount)) hasFractionalRwf = true;
+    }
+    if (amounts.size < 2) itemAssignmentsComplete = false;
+    const guestAmounts = [...amounts.entries()]
+      .sort(([left], [right]) => left - right)
+      .map(([guestNumber, amount]) => ({ guestNumber, amount }));
+    const totalAmount = itemAssignmentsComplete
+      ? roundMoney(guestAmounts.reduce((sum, guest) => sum + guest.amount, 0))
+      : fullTotal;
+    if (!Number.isSafeInteger(totalAmount)) hasFractionalRwf = true;
+    return {
+      totalAmount,
+      guestAmounts,
+      itemAssignmentsComplete,
+      customSharesValid: true,
+      hasFractionalRwf,
     };
   }
 

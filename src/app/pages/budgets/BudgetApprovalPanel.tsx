@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState, useEffect } from "react";
 import { budgetsApi, type BudgetApproval, type BudgetWorkflowConfig } from "@/lib/api";
 import { Button } from "@/app/components/ui/button";
@@ -20,6 +21,7 @@ interface BudgetApprovalPanelProps {
 }
 
 export function BudgetApprovalPanel({ budgetId, budgetStatus, budgetAmount, departmentId, onApprovalChange }: BudgetApprovalPanelProps) {
+  const { t } = useTranslation();
   const currentUserId = useAuthStore(state => state.user?._id || state.user?.id || "");
   const [approvals, setApprovals] = useState<BudgetApproval[]>([]);
   const [loading, setLoading] = useState(true);
@@ -287,12 +289,12 @@ export function BudgetApprovalPanel({ budgetId, budgetStatus, budgetAmount, depa
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 dark:bg-emerald-950/50">
             <FileCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
           </div>
-          <h3 className="text-base font-semibold text-slate-900 dark:text-white">Approval Workflow</h3>
+          <h3 className="text-base font-semibold text-slate-900 dark:text-white">{t("budgetUi.approval_workflow")}</h3>
         </div>
         {canSubmit && (
           <Button onClick={() => setShowSubmitDialog(true)} size="sm" className="shrink-0 gap-2">
             <Clock className="h-4 w-4" />
-            Submit for Approval
+            {t("budgetUi.submit_for_approval")}
           </Button>
         )}
       </div>
@@ -303,26 +305,26 @@ export function BudgetApprovalPanel({ budgetId, budgetStatus, budgetAmount, depa
             {!workflowChecked ? (
               <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
                 <Loader2 className="h-4 w-4 animate-spin" />
-                Checking matching workflow...
+                {t("budgetUi.checking_matching_workflow")}
               </div>
             ) : workflowMatch ? (
               <div className="space-y-1">
                 <div className="text-sm font-medium text-slate-900 dark:text-white flex items-center gap-2">
                   <GitPullRequest className="h-4 w-4 text-blue-500" />
-                  Matched workflow: {workflowMatch.name}
+                  {t("budgetUi.matched_workflow")} {workflowMatch.name}
                 </div>
                 <div className="text-xs text-slate-500 dark:text-slate-400">
-                  {workflowMatch.steps.length} approval step{workflowMatch.steps.length !== 1 ? "s" : ""} will be copied when this budget is submitted.
+                  {workflowMatch.steps.length} {t("budgetUi.approval_step")}{workflowMatch.steps.length !== 1 ? "s" : ""} {t("budgetUi.will_be_copied_when_this_budget_is_submitted")}
                 </div>
               </div>
             ) : (
               <div className="space-y-1">
                 <div className="text-sm font-medium text-amber-600 dark:text-amber-400 flex items-center gap-2">
                   <AlertCircle className="h-4 w-4" />
-                  No configured workflow matches this budget
+                  {t("budgetUi.no_configured_workflow_matches_this_budget")}
                 </div>
                 <div className="text-xs text-slate-500 dark:text-slate-400">
-                  Submitting will use the system fallback approval steps. Create a matching workflow in Budget Workflow Settings for controlled routing.
+                  {t("budgetUi.submitting_will_use_the_system_fallback_approval_steps_create_a_matching_workflow_in_budget_workflow_settings_for_controlled_routing")}
                 </div>
               </div>
             )}
@@ -336,7 +338,7 @@ export function BudgetApprovalPanel({ budgetId, budgetStatus, budgetAmount, depa
           <CardHeader className="pb-3">
             <CardTitle className="text-base flex items-center gap-2 text-slate-900 dark:text-white">
               <Clock className="h-4 w-4 text-amber-500" />
-              Current Approval Status
+              {t("budgetUi.current_approval_status")}
               {getStatusBadge(pendingApproval.status)}
             </CardTitle>
           </CardHeader>
@@ -344,46 +346,46 @@ export function BudgetApprovalPanel({ budgetId, budgetStatus, budgetAmount, depa
             <div className="space-y-4">
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Progress</span>
+                  <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{t("budgetUi.progress")}</span>
                   <span className="text-xs font-medium text-slate-900 dark:text-white">
-                    Step {pendingApproval.current_step} of {pendingApproval.total_steps}
+                    {t("budgetUi.step")} {pendingApproval.current_step} of {pendingApproval.total_steps}
                   </span>
                 </div>
                 <Progress value={(pendingApproval.current_step / pendingApproval.total_steps) * 100} className="h-2" />
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="rounded-lg bg-white p-3 border border-slate-100 dark:bg-slate-900 dark:border-slate-800">
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Current Step</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{t("budgetUi.current_step")}</p>
                   <p className="text-sm font-medium text-slate-900 dark:text-white mt-0.5">
                     {currentApprovalStep?.step_name || "Unknown"}
                   </p>
                 </div>
                 <div className="rounded-lg bg-white p-3 border border-slate-100 dark:bg-slate-900 dark:border-slate-800">
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Who can approve this step?</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{t("budgetUi.who_can_approve_this_step")}</p>
                   <p className="text-sm font-medium text-slate-900 dark:text-white mt-0.5">
                     {describeApprover(currentApprovalStep)}
                   </p>
                 </div>
                 <div className="rounded-lg bg-white p-3 border border-slate-100 dark:bg-slate-900 dark:border-slate-800">
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Requested By</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{t("budgetUi.requested_by")}</p>
                   <p className="text-sm font-medium text-slate-900 dark:text-white mt-0.5">
                     {typeof pendingApproval.requested_by === "object" ? pendingApproval.requested_by.name : "-"}
                   </p>
                 </div>
                 <div className="rounded-lg bg-white p-3 border border-slate-100 dark:bg-slate-900 dark:border-slate-800">
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Requested At</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{t("budgetUi.requested_at")}</p>
                   <p className="text-sm font-medium text-slate-900 dark:text-white mt-0.5">{formatDate(pendingApproval.requested_at)}</p>
                 </div>
                 {pendingApproval.request_comments && (
                   <div className="rounded-lg bg-white p-3 border border-slate-100 dark:bg-slate-900 dark:border-slate-800 sm:col-span-2">
-                    <p className="text-xs text-slate-500 dark:text-slate-400">Comments</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{t("budgetUi.comments")}</p>
                     <p className="text-sm text-slate-700 dark:text-slate-300 mt-0.5">{pendingApproval.request_comments}</p>
                   </div>
                 )}
               </div>
               {isRequester && (
                 <div role="alert" className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200">
-                  You submitted this budget, so you cannot approve it. A different user must approve it. {describeApprover(currentApprovalStep)}
+                  {t("budgetUi.you_submitted_this_budget_so_you_cannot_approve_it_a_different_user_must_approve_it")} {describeApprover(currentApprovalStep)}
                 </div>
               )}
               {approvalError && (
@@ -403,7 +405,7 @@ export function BudgetApprovalPanel({ budgetId, budgetStatus, budgetAmount, depa
                   className="gap-2"
                 >
                   <CheckCircle className="h-4 w-4" />
-                  Approve
+                  {t("budgetUi.approve")}
                 </Button>
                 <Button
                   size="sm"
@@ -416,7 +418,7 @@ export function BudgetApprovalPanel({ budgetId, budgetStatus, budgetAmount, depa
                   className="gap-2"
                 >
                   <AlertCircle className="h-4 w-4" />
-                  Request Changes
+                  {t("budgetUi.request_changes")}
                 </Button>
                 <Button
                   size="sm"
@@ -429,7 +431,7 @@ export function BudgetApprovalPanel({ budgetId, budgetStatus, budgetAmount, depa
                   className="gap-2"
                 >
                   <XCircle className="h-4 w-4" />
-                  Reject
+                  {t("budgetUi.reject")}
                 </Button>
               </div>
             </div>
@@ -437,11 +439,11 @@ export function BudgetApprovalPanel({ budgetId, budgetStatus, budgetAmount, depa
         </Card>
       ) : changesRequestedApproval ? (
         <Card className="overflow-hidden border-orange-200 bg-orange-50/30 shadow-sm dark:border-orange-900/40 dark:bg-orange-950/20">
-          <CardHeader className="pb-3"><CardTitle className="flex items-center gap-2 text-base text-slate-900 dark:text-white"><AlertCircle className="h-4 w-4 text-orange-500" />Changes Requested {getStatusBadge("changes_requested")}</CardTitle></CardHeader>
+          <CardHeader className="pb-3"><CardTitle className="flex items-center gap-2 text-base text-slate-900 dark:text-white"><AlertCircle className="h-4 w-4 text-orange-500" />{t("budgetUi.changes_requested")} {getStatusBadge("changes_requested")}</CardTitle></CardHeader>
           <CardContent className="space-y-3">
             <p className="text-sm text-slate-700 dark:text-slate-300">{latestChangeRequestAction?.comments || "Review the approval history for requested changes."}</p>
-            {budgetStatus === "draft" && String(changesRequesterId || "") === String(currentUserId) && <Button size="sm" onClick={() => handleResubmit(changesRequestedApproval)} disabled={submitting}>{submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin"/>}Resubmit for Approval</Button>}
-            {budgetStatus === "draft" && String(changesRequesterId || "") !== String(currentUserId) && <p className="text-xs text-slate-500">Waiting for the original requester to revise and resubmit this budget.</p>}
+            {budgetStatus === "draft" && String(changesRequesterId || "") === String(currentUserId) && <Button size="sm" onClick={() => handleResubmit(changesRequestedApproval)} disabled={submitting}>{submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin"/>}{t("budgetUi.resubmit_for_approval")}</Button>}
+            {budgetStatus === "draft" && String(changesRequesterId || "") !== String(currentUserId) && <p className="text-xs text-slate-500">{t("budgetUi.waiting_for_the_original_requester_to_revise_and_resubmit_this_budget")}</p>}
           </CardContent>
         </Card>
       ) : (
@@ -454,7 +456,7 @@ export function BudgetApprovalPanel({ budgetId, budgetStatus, budgetAmount, depa
                 </div>
                 <p className="mt-4 text-sm font-medium text-slate-900 dark:text-white">{approvalLoadError}</p>
                 <Button variant="outline" size="sm" className="mt-3" onClick={fetchApprovals}>
-                  Retry
+                  {t("budgetUi.retry")}
                 </Button>
               </>
             ) : (
@@ -462,9 +464,9 @@ export function BudgetApprovalPanel({ budgetId, budgetStatus, budgetAmount, depa
                 <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 dark:bg-emerald-950/50">
                   <CheckCircle2 className="h-6 w-6 text-emerald-500 dark:text-emerald-400" />
                 </div>
-                <p className="mt-4 text-sm font-medium text-slate-900 dark:text-white">No pending approvals</p>
+                <p className="mt-4 text-sm font-medium text-slate-900 dark:text-white">{t("budgetUi.no_pending_approvals")}</p>
                 {budgetStatus === "approved" && (
-                  <p className="mt-1 text-xs text-emerald-600 dark:text-emerald-400">This budget has been approved</p>
+                  <p className="mt-1 text-xs text-emerald-600 dark:text-emerald-400">{t("budgetUi.this_budget_has_been_approved")}</p>
                 )}
               </>
             )}
@@ -478,7 +480,7 @@ export function BudgetApprovalPanel({ budgetId, budgetStatus, budgetAmount, depa
           <CardHeader className="pb-3">
             <CardTitle className="text-base text-slate-900 dark:text-white flex items-center gap-2">
               <History className="h-4 w-4 text-slate-500" />
-              Approval History
+              {t("budgetUi.approval_history")}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -530,25 +532,25 @@ export function BudgetApprovalPanel({ budgetId, budgetStatus, budgetAmount, depa
       <Dialog open={showSubmitDialog} onOpenChange={setShowSubmitDialog}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Submit for Approval</DialogTitle>
+            <DialogTitle>{t("budgetUi.submit_for_approval")}</DialogTitle>
             <DialogDescription>
-              Submit this budget for multi-level approval workflow.
+              {t("budgetUi.submit_this_budget_for_multi_level_approval_workflow")}
             </DialogDescription>
           </DialogHeader>
           <div className="py-4">
             <Textarea
-              placeholder="Optional comments for approvers..."
+              placeholder={t("budgetUi.optional_comments_for_approvers")}
               value={comments}
               onChange={(e) => setComments(e.target.value)}
             />
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setShowSubmitDialog(false)}>
-              Cancel
+              {t("budgetUi.cancel")}
             </Button>
             <Button onClick={handleSubmitForApproval} disabled={submitting}>
               {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Submit
+              {t("budgetUi.submit")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -556,9 +558,9 @@ export function BudgetApprovalPanel({ budgetId, budgetStatus, budgetAmount, depa
 
       <Dialog open={showChangesDialog} onOpenChange={setShowChangesDialog}>
         <DialogContent>
-          <DialogHeader><DialogTitle>Request Budget Changes</DialogTitle><DialogDescription>Explain what must be revised. The request will return to draft for its requester.</DialogDescription></DialogHeader>
-          <div className="py-4"><Textarea placeholder="Changes required..." value={changesRequired} onChange={event => setChangesRequired(event.target.value)}/></div>
-          <DialogFooter><Button variant="outline" onClick={() => setShowChangesDialog(false)}>Cancel</Button><Button onClick={handleRequestChanges} disabled={submitting || !changesRequired.trim()}>{submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin"/>}Request Changes</Button></DialogFooter>
+          <DialogHeader><DialogTitle>{t("budgetUi.request_budget_changes")}</DialogTitle><DialogDescription>{t("budgetUi.explain_what_must_be_revised_the_request_will_return_to_draft_for_its_requester")}</DialogDescription></DialogHeader>
+          <div className="py-4"><Textarea placeholder={t("budgetUi.changes_required")} value={changesRequired} onChange={event => setChangesRequired(event.target.value)}/></div>
+          <DialogFooter><Button variant="outline" onClick={() => setShowChangesDialog(false)}>{t("budgetUi.cancel")}</Button><Button onClick={handleRequestChanges} disabled={submitting || !changesRequired.trim()}>{submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin"/>}{t("budgetUi.request_changes")}</Button></DialogFooter>
         </DialogContent>
       </Dialog>
 
@@ -566,9 +568,9 @@ export function BudgetApprovalPanel({ budgetId, budgetStatus, budgetAmount, depa
       <Dialog open={showApproveDialog} onOpenChange={setShowApproveDialog}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Approve Step</DialogTitle>
+            <DialogTitle>{t("budgetUi.approve_step")}</DialogTitle>
             <DialogDescription>
-              Approve the current step in the approval workflow.
+              {t("budgetUi.approve_the_current_step_in_the_approval_workflow")}
             </DialogDescription>
           </DialogHeader>
           <div className="py-4">
@@ -578,18 +580,18 @@ export function BudgetApprovalPanel({ budgetId, budgetStatus, budgetAmount, depa
               </div>
             )}
             <Textarea
-              placeholder="Optional comments..."
+              placeholder={t("budgetUi.optional_comments")}
               value={comments}
               onChange={(e) => setComments(e.target.value)}
             />
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setShowApproveDialog(false)}>
-              Cancel
+              {t("budgetUi.cancel")}
             </Button>
             <Button onClick={handleApprove} disabled={submitting}>
               {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Approve
+              {t("budgetUi.approve")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -599,25 +601,25 @@ export function BudgetApprovalPanel({ budgetId, budgetStatus, budgetAmount, depa
       <Dialog open={showRejectDialog} onOpenChange={setShowRejectDialog}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Reject Approval</DialogTitle>
+            <DialogTitle>{t("budgetUi.reject_approval")}</DialogTitle>
             <DialogDescription>
-              Reject this approval and provide a reason.
+              {t("budgetUi.reject_this_approval_and_provide_a_reason")}
             </DialogDescription>
           </DialogHeader>
           <div className="py-4">
             <Textarea
-              placeholder="Reason for rejection..."
+              placeholder={t("budgetUi.reason_for_rejection")}
               value={rejectReason}
               onChange={(e) => setRejectReason(e.target.value)}
             />
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setShowRejectDialog(false)}>
-              Cancel
+              {t("budgetUi.cancel")}
             </Button>
             <Button variant="destructive" onClick={handleReject} disabled={submitting || !rejectReason}>
               {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Reject
+              {t("budgetUi.reject")}
             </Button>
           </DialogFooter>
         </DialogContent>

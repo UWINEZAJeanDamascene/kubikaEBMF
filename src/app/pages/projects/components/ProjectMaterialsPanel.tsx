@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
 import { projectsApi, productsApi, warehousesApi, type Project, type ProjectBudgetSummary } from "@/lib/api";
 import { Button } from "@/app/components/ui/button";
@@ -22,6 +23,7 @@ const relationId = (value: any): string => typeof value === "string" ? value : S
 const ACTIVE_BUDGET_STATUSES = new Set(["approved", "locked", "closed"]);
 
 export default function ProjectMaterialsPanel({ project }: { project: Project }) {
+  const { t } = useTranslation();
   const [rows, setRows] = useState<any[]>([]);
   const [products, setProducts] = useState<any[]>([]);
   const [warehouses, setWarehouses] = useState<any[]>([]);
@@ -71,11 +73,11 @@ export default function ProjectMaterialsPanel({ project }: { project: Project })
       planned_quantity: Number(line.planned_quantity),
       budget_line_id: line.budget_line_id || undefined,
     })).filter((line) => line.product_id && line.warehouse_id && line.planned_quantity > 0);
-    if (!lines.length) { toast.error("Choose a material, warehouse, and planned quantity"); return; }
+    if (!lines.length) { toast.error(t("projectUi.choose_a_material_warehouse_and_planned_quantity")); return; }
     setBusyAction("create");
     try {
       await projectsApi.createMaterialRequisition(project._id, { lines, required_date: requiredDate || null, notes });
-      toast.success("Material plan created"); setDraft([newLine()]); setNotes(""); setRequiredDate(""); await refresh();
+      toast.success(t("projectUi.material_plan_created")); setDraft([newLine()]); setNotes(""); setRequiredDate(""); await refresh();
     } catch (error: any) { toast.error(error?.message || "Could not create material plan"); }
     finally { setBusyAction(null); }
   };
@@ -140,7 +142,7 @@ export default function ProjectMaterialsPanel({ project }: { project: Project })
   };
 
   const reconcileBudgetActuals = async () => {
-    if (busyAction || !window.confirm("Reconcile already-issued materials to approved project budget lines? This corrects missing or mismatched budget actuals and does not change stock.")) return;
+    if (busyAction || !window.confirm(t("projectUi.reconcile_already_issued_materials_to_approved_project_budget_lines_this_corrects_missing_or_mismatched_budget_actuals_and_does_not_change_stock"))) return;
     setBusyAction("reconcile");
     try {
       const result = await projectsApi.reconcileMaterialBudgetActuals(project._id);
@@ -169,18 +171,18 @@ export default function ProjectMaterialsPanel({ project }: { project: Project })
   };
 
   return <div className="space-y-5">
-    <div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0"><h3 className="font-semibold">Material planning & requisitions</h3><p className="text-sm text-muted-foreground">Plan materials by task and reserve stock. Issues debit COGS and credit inventory, update budget actuals, and returns post the matching reversal.</p></div><div className="flex flex-wrap gap-2"><Button className="min-h-10 shrink-0" variant="outline" size="sm" onClick={() => void reconcileBudgetActuals()} disabled={loading || !!busyAction}>{busyAction === "reconcile" && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}{busyAction === "reconcile" ? "Reconciling..." : "Reconcile prior issues"}</Button><Button className="min-h-10 shrink-0" variant="outline" size="sm" onClick={() => void refresh()} disabled={loading || !!busyAction}>{loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}Refresh</Button></div></div>
+    <div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0"><h3 className="font-semibold">{t("projectUi.material_planning_requisitions")}</h3><p className="text-sm text-muted-foreground">{t("projectUi.plan_materials_by_task_and_reserve_stock_issues_debit_cogs_and_credit_inventory_update_budget_actuals_and_returns_post_the_matching_reversal")}</p></div><div className="flex flex-wrap gap-2"><Button className="min-h-10 shrink-0" variant="outline" size="sm" onClick={() => void reconcileBudgetActuals()} disabled={loading || !!busyAction}>{busyAction === "reconcile" && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}{busyAction === "reconcile" ? "Reconciling..." : "Reconcile prior issues"}</Button><Button className="min-h-10 shrink-0" variant="outline" size="sm" onClick={() => void refresh()} disabled={loading || !!busyAction}>{loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}{t("projectUi.refresh")}</Button></div></div>
     <div className="space-y-3 rounded-lg border p-4">
-      <p className="text-xs text-muted-foreground">Select a budget line for each material if its product COGS account differs from the account on your project budget. Only approved, locked, or closed project budget lines are available.</p>
+      <p className="text-xs text-muted-foreground">{t("projectUi.material_budget_help")}</p>
       {draft.map((line, index) => <div key={index} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-        <div><Label>Material</Label><Select value={line.product_id} onValueChange={(value) => setDraft((all) => all.map((item, i) => i === index ? { ...item, product_id: value } : item))}><SelectTrigger><SelectValue placeholder="Select product" /></SelectTrigger><SelectContent>{products.map((item) => <SelectItem key={item._id || item.id} value={item._id || item.id}>{item.name} {item.sku ? `(${item.sku})` : ""}</SelectItem>)}</SelectContent></Select></div>
-        <div><Label>Warehouse</Label><Select value={line.warehouse_id} onValueChange={(value) => setDraft((all) => all.map((item, i) => i === index ? { ...item, warehouse_id: value } : item))}><SelectTrigger><SelectValue placeholder="Select warehouse" /></SelectTrigger><SelectContent>{warehouses.map((item) => <SelectItem key={item._id || item.id} value={item._id || item.id}>{item.name}</SelectItem>)}</SelectContent></Select></div>
-        <div><Label>Task (optional)</Label><Select value={line.task_id || "none"} onValueChange={(value) => setDraft((all) => all.map((item, i) => i === index ? { ...item, task_id: value === "none" ? "" : value } : item))}><SelectTrigger><SelectValue placeholder="Project level" /></SelectTrigger><SelectContent><SelectItem value="none">Project level</SelectItem>{tasks.map((task) => <SelectItem key={task._id} value={task._id}>{task.wbs_code} · {task.name}</SelectItem>)}</SelectContent></Select></div>
-        <div><Label>Planned quantity</Label><Input type="number" min="0.0001" step="0.0001" value={line.planned_quantity} onChange={(event) => setDraft((all) => all.map((item, i) => i === index ? { ...item, planned_quantity: event.target.value } : item))} /></div>
-        <div><Label>Budget line (optional)</Label><Select value={line.budget_line_id || "__auto__"} onValueChange={(value) => setDraft((all) => all.map((item, i) => i === index ? { ...item, budget_line_id: value === "__auto__" ? "" : value } : item))}><SelectTrigger><SelectValue placeholder="Auto-match by COGS" /></SelectTrigger><SelectContent><SelectItem value="__auto__">Auto-match by COGS account</SelectItem>{getBudgetLinesForTask(line.task_id).map((budgetLine) => <SelectItem key={budgetLine._id} value={budgetLine._id}>{getBudgetLineLabel(budgetLine)}</SelectItem>)}</SelectContent></Select>{getBudgetLinesForTask(line.task_id).length ? !line.budget_line_id && <p className="mt-1 text-xs text-muted-foreground">Select a line to allocate actual costs when the product account differs.</p> : <p className="mt-1 text-xs text-muted-foreground">No approved budget lines are linked to this project/task. Create or approve one from the Budget Lines tab.</p>}</div>
+        <div><Label>{t("projectUi.material")}</Label><Select value={line.product_id} onValueChange={(value) => setDraft((all) => all.map((item, i) => i === index ? { ...item, product_id: value } : item))}><SelectTrigger><SelectValue placeholder={t("projectUi.select_product")} /></SelectTrigger><SelectContent>{products.map((item) => <SelectItem key={item._id || item.id} value={item._id || item.id}>{item.name} {item.sku ? `(${item.sku})` : ""}</SelectItem>)}</SelectContent></Select></div>
+        <div><Label>{t("projectUi.warehouse")}</Label><Select value={line.warehouse_id} onValueChange={(value) => setDraft((all) => all.map((item, i) => i === index ? { ...item, warehouse_id: value } : item))}><SelectTrigger><SelectValue placeholder={t("projectUi.select_warehouse")} /></SelectTrigger><SelectContent>{warehouses.map((item) => <SelectItem key={item._id || item.id} value={item._id || item.id}>{item.name}</SelectItem>)}</SelectContent></Select></div>
+        <div><Label>{t("projectUi.task_optional")}</Label><Select value={line.task_id || "none"} onValueChange={(value) => setDraft((all) => all.map((item, i) => i === index ? { ...item, task_id: value === "none" ? "" : value } : item))}><SelectTrigger><SelectValue placeholder={t("projectUi.project_level")} /></SelectTrigger><SelectContent><SelectItem value="none">{t("projectUi.project_level")}</SelectItem>{tasks.map((task) => <SelectItem key={task._id} value={task._id}>{task.wbs_code} · {task.name}</SelectItem>)}</SelectContent></Select></div>
+        <div><Label>{t("projectUi.planned_quantity")}</Label><Input type="number" min="0.0001" step="0.0001" value={line.planned_quantity} onChange={(event) => setDraft((all) => all.map((item, i) => i === index ? { ...item, planned_quantity: event.target.value } : item))} /></div>
+        <div><Label>{t("projectUi.budget_line_optional")}</Label><Select value={line.budget_line_id || "__auto__"} onValueChange={(value) => setDraft((all) => all.map((item, i) => i === index ? { ...item, budget_line_id: value === "__auto__" ? "" : value } : item))}><SelectTrigger><SelectValue placeholder="Auto-match by COGS" /></SelectTrigger><SelectContent><SelectItem value="__auto__">{t("projectUi.auto_match_by_cogs_account")}</SelectItem>{getBudgetLinesForTask(line.task_id).map((budgetLine) => <SelectItem key={budgetLine._id} value={budgetLine._id}>{getBudgetLineLabel(budgetLine)}</SelectItem>)}</SelectContent></Select>{getBudgetLinesForTask(line.task_id).length ? !line.budget_line_id && <p className="mt-1 text-xs text-muted-foreground">{t("projectUi.select_a_line_to_allocate_actual_costs_when_the_product_account_differs")}</p> : <p className="mt-1 text-xs text-muted-foreground">{t("projectUi.no_approved_budget_lines_are_linked_to_this_project_task_create_or_approve_one_from_the_budget_lines_tab")}</p>}</div>
       </div>)}
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3"><div><Label>Required date</Label><Input type="date" value={requiredDate} onChange={(event) => setRequiredDate(event.target.value)} /></div><div className="sm:col-span-2 xl:col-span-2"><Label>Notes</Label><Input value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="Purpose or delivery notes" /></div></div>
-      <div className="grid gap-2 sm:flex"><Button className="min-h-11 w-full sm:w-auto" variant="outline" disabled={!!busyAction} onClick={() => setDraft((all) => [...all, newLine()])}><Plus className="mr-2 h-4 w-4" />Add material</Button><Button className="min-h-11 w-full sm:w-auto" onClick={() => void create()} disabled={!!busyAction}>{busyAction === "create" && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}{busyAction === "create" ? "Creating plan..." : "Create material plan"}</Button></div>
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3"><div><Label>{t("projectUi.required_date")}</Label><Input type="date" value={requiredDate} onChange={(event) => setRequiredDate(event.target.value)} /></div><div className="sm:col-span-2 xl:col-span-2"><Label>{t("projectUi.notes")}</Label><Input value={notes} onChange={(event) => setNotes(event.target.value)} placeholder={t("projectUi.purpose_or_delivery_notes")} /></div></div>
+      <div className="grid gap-2 sm:flex"><Button className="min-h-11 w-full sm:w-auto" variant="outline" disabled={!!busyAction} onClick={() => setDraft((all) => [...all, newLine()])}><Plus className="mr-2 h-4 w-4" />{t("projectUi.add_material")}</Button><Button className="min-h-11 w-full sm:w-auto" onClick={() => void create()} disabled={!!busyAction}>{busyAction === "create" && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}{busyAction === "create" ? "Creating plan..." : "Create material plan"}</Button></div>
     </div>
     <div className="space-y-3">{rows.map((requisition) => {
       const approveKey = `approve:${requisition.id}`;
@@ -189,7 +191,7 @@ export default function ProjectMaterialsPanel({ project }: { project: Project })
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><div><h4 className="font-semibold">{requisition.requisitionNo}</h4><p className="text-xs text-muted-foreground">{requisition.status} · {requisition.requiredDate ? new Date(requisition.requiredDate).toLocaleDateString() : "No required date"}</p></div><div className="flex gap-2">
           {requisition.status === "planned" && <Button size="sm" disabled={!!busyAction} onClick={() => void runRequisitionAction(approveKey, () => projectsApi.approveMaterialRequisition(project._id, requisition.id), "Stock reserved for requisition", "Could not approve requisition")}>{busyAction === approveKey && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}{busyAction === approveKey ? "Reserving..." : "Approve & reserve"}</Button>}
           {["planned", "approved", "partially_issued"].includes(requisition.status) && <Button size="sm" variant="destructive" disabled={!!busyAction} onClick={() => void runRequisitionAction(cancelKey, () => projectsApi.cancelMaterialRequisition(project._id, requisition.id), "Material requisition cancelled", "Could not cancel requisition")}>{busyAction === cancelKey && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}{busyAction === cancelKey ? "Cancelling..." : "Cancel"}</Button>}
-          <Button size="sm" variant="outline" className="text-destructive hover:text-destructive" disabled={!!busyAction} onClick={() => setDeleteTarget(requisition)}><Trash2 className="mr-1.5 h-4 w-4" />Delete</Button>
+          <Button size="sm" variant="outline" className="text-destructive hover:text-destructive" disabled={!!busyAction} onClick={() => setDeleteTarget(requisition)}><Trash2 className="mr-1.5 h-4 w-4" />{t("projectUi.delete")}</Button>
         </div></div>
         <div className="space-y-2">{requisition.lines.map((line: any) => {
           const currentlyIssued = Math.max(0, Number(line.issuedQuantity) - Number(line.returnedQuantity));
@@ -200,7 +202,7 @@ export default function ProjectMaterialsPanel({ project }: { project: Project })
           const issueKey = `issue:${line.id}`;
           const returnKey = `return:${line.id}`;
           return <div key={line.id} className="flex flex-wrap items-center justify-between gap-3 rounded border p-3 text-sm">
-            <div><div className="font-medium">{line.product?.name || line.productId} · {currentlyIssued} currently issued / {Number(line.plannedQuantity)} planned</div><div className="text-xs text-muted-foreground">{line.warehouse?.name || line.warehouseId}{line.task ? ` · ${line.task.wbsCode} ${line.task.name}` : ""} · {Number(line.returnedQuantity)} returned</div>{trackingLabel && <div className="mt-1 text-xs text-muted-foreground">{allocations[0]?.kind === "serial" ? "Serials" : "Batches"}: {trackingLabel}</div>}</div>
+            <div><div className="font-medium">{line.product?.name || line.productId} · {currentlyIssued} {t("projectUi.currently_issued")} {Number(line.plannedQuantity)} {t("projectUi.planned")}</div><div className="text-xs text-muted-foreground">{line.warehouse?.name || line.warehouseId}{line.task ? ` · ${line.task.wbsCode} ${line.task.name}` : ""} · {Number(line.returnedQuantity)} {t("projectUi.returned")}</div>{trackingLabel && <div className="mt-1 text-xs text-muted-foreground">{allocations[0]?.kind === "serial" ? "Serials" : "Batches"}: {trackingLabel}</div>}</div>
             <div className="flex gap-2">
               {["approved", "partially_issued", "issued"].includes(requisition.status) && unissued > 0 && <Button size="sm" variant="outline" disabled={!!busyAction} onClick={() => openQuantityDialog(issueKey, (qty) => projectsApi.issueProjectMaterial(project._id, requisition.id, line.id, qty), "Issue", unissued)}>{busyAction === issueKey && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}{busyAction === issueKey ? "Issuing..." : "Issue"}</Button>}
               {unreturned > 0 && Number(line.issuedQuantity) > 0 && <Button size="sm" variant="outline" disabled={!!busyAction} onClick={() => openQuantityDialog(returnKey, (qty) => projectsApi.returnProjectMaterial(project._id, requisition.id, line.id, qty), "Return", unreturned)}>{busyAction === returnKey && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}{busyAction === returnKey ? "Returning..." : "Return"}</Button>}
@@ -208,7 +210,7 @@ export default function ProjectMaterialsPanel({ project }: { project: Project })
           </div>;
         })}</div>
       </div>;
-    })}{!loading && !rows.length && <p className="py-5 text-center text-sm text-muted-foreground">No project material plans yet.</p>}</div>
+    })}{!loading && !rows.length && <p className="py-5 text-center text-sm text-muted-foreground">{t("projectUi.no_project_material_plans_yet")}</p>}</div>
     <Dialog
       open={Boolean(quantityAction)}
       onOpenChange={(open) => {
@@ -222,11 +224,11 @@ export default function ProjectMaterialsPanel({ project }: { project: Project })
         <DialogHeader>
           <DialogTitle>{quantityAction ? `${quantityAction.title} material` : "Material quantity"}</DialogTitle>
           <DialogDescription>
-            Enter the quantity to {quantityAction?.title.toLowerCase()}. Maximum available: {quantityAction?.maximum}.
+            {t("projectUi.enter_the_quantity_to")} {quantityAction?.title.toLowerCase()}{t("projectUi.maximum_available")} {quantityAction?.maximum}.
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-2">
-          <Label htmlFor="material-quantity">Quantity</Label>
+          <Label htmlFor="material-quantity">{t("projectUi.quantity")}</Label>
           <Input
             id="material-quantity"
             type="number"
@@ -245,7 +247,7 @@ export default function ProjectMaterialsPanel({ project }: { project: Project })
           {quantityError && <p id="material-quantity-error" className="text-sm text-destructive">{quantityError}</p>}
         </div>
         <DialogFooter>
-          <Button type="button" variant="outline" disabled={!!busyAction} onClick={() => { setQuantityAction(null); setQuantityError(""); }}>Cancel</Button>
+          <Button type="button" variant="outline" disabled={!!busyAction} onClick={() => { setQuantityAction(null); setQuantityError(""); }}>{t("projectUi.cancel")}</Button>
           <Button type="button" disabled={!quantityAction || !!busyAction} onClick={() => void submitQuantityAction()}>
             {busyAction && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             {busyAction ? quantityAction?.title === "Issue" ? "Issuing..." : "Returning..." : quantityAction?.title}
@@ -256,7 +258,7 @@ export default function ProjectMaterialsPanel({ project }: { project: Project })
     <Dialog open={Boolean(deleteTarget)} onOpenChange={(open) => { if (!open && !busyAction) setDeleteTarget(null); }}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Delete material requisition?</DialogTitle>
+          <DialogTitle>{t("projectUi.delete_material_requisition")}</DialogTitle>
           <DialogDescription>
             {deleteTarget?.lines?.some((line: any) => Number(line.issuedQuantity) > 0 || Number(line.returnedQuantity) > 0)
               ? "This requisition has stock movement history. It will be archived and hidden from this panel; inventory, budget, journal, and audit history will be preserved."
@@ -264,7 +266,7 @@ export default function ProjectMaterialsPanel({ project }: { project: Project })
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
-          <Button type="button" variant="outline" disabled={!!busyAction} onClick={() => setDeleteTarget(null)}>Keep requisition</Button>
+          <Button type="button" variant="outline" disabled={!!busyAction} onClick={() => setDeleteTarget(null)}>{t("projectUi.keep_requisition")}</Button>
           <Button type="button" variant="destructive" disabled={!deleteTarget || !!busyAction} onClick={() => void deleteRequisition()}>
             {busyAction?.startsWith("delete:") && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             {busyAction?.startsWith("delete:") ? "Deleting..." : "Delete"}

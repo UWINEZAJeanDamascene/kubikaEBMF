@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState, useEffect } from "react";
 import { budgetsApi, BudgetRevision } from "@/lib/api";
 import { Button } from "@/app/components/ui/button";
@@ -16,6 +17,7 @@ interface BudgetRevisionPanelProps {
 }
 
 export function BudgetRevisionPanel({ budgetId }: BudgetRevisionPanelProps) {
+  const { t } = useTranslation();
   const [revisions, setRevisions] = useState<BudgetRevision[]>([]);
   const [stats, setStats] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -161,12 +163,12 @@ export function BudgetRevisionPanel({ budgetId }: BudgetRevisionPanelProps) {
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-50 dark:bg-slate-900/50">
             <History className="h-4 w-4 text-slate-600 dark:text-slate-400" />
           </div>
-          <h3 className="text-base font-semibold text-slate-900 dark:text-white">Revision History</h3>
+          <h3 className="text-base font-semibold text-slate-900 dark:text-white">{t("budgetUi.revision_history")}</h3>
         </div>
         <div className="flex gap-2">
           <Button variant="outline" size="sm" onClick={() => setShowCompareDialog(true)} className="gap-2">
             <GitCompare className="h-4 w-4" />
-            Compare
+            {t("budgetUi.compare")}
           </Button>
         </div>
       </div>
@@ -211,7 +213,7 @@ export function BudgetRevisionPanel({ budgetId }: BudgetRevisionPanelProps) {
         <CardHeader className="pb-2">
           <CardTitle className="text-base text-slate-900 dark:text-white flex items-center gap-2">
             <GitCommit className="h-4 w-4 text-slate-500" />
-            Recent Changes
+            {t("budgetUi.recent_changes")}
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -220,7 +222,7 @@ export function BudgetRevisionPanel({ budgetId }: BudgetRevisionPanelProps) {
               <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-slate-50 dark:bg-slate-900/50">
                 <History className="h-6 w-6 text-slate-400 dark:text-slate-500" />
               </div>
-              <p className="mt-4 text-sm font-medium text-slate-900 dark:text-white">No revision history yet</p>
+              <p className="mt-4 text-sm font-medium text-slate-900 dark:text-white">{t("budgetUi.no_revision_history_yet")}</p>
             </div>
           ) : (
             <div className="space-y-2">
@@ -237,7 +239,7 @@ export function BudgetRevisionPanel({ budgetId }: BudgetRevisionPanelProps) {
                       {getChangeTypeBadge(revision.change_type)}
                       <span className="text-sm font-medium text-slate-900 dark:text-white">{revision.description}</span>
                       {revision.rolled_back && (
-                        <Badge variant="outline" className="border-0 bg-red-50 text-red-700 ring-1 ring-red-100 text-xs font-medium dark:bg-red-950/40 dark:text-red-300 dark:ring-red-900/40">Rolled Back</Badge>
+                        <Badge variant="outline" className="border-0 bg-red-50 text-red-700 ring-1 ring-red-100 text-xs font-medium dark:bg-red-950/40 dark:text-red-300 dark:ring-red-900/40">{t("budgetUi.rolled_back")}</Badge>
                       )}
                     </div>
                     <div className="flex items-center gap-4">
@@ -263,7 +265,7 @@ export function BudgetRevisionPanel({ budgetId }: BudgetRevisionPanelProps) {
                       <div className="space-y-3">
                         {revision.field_changes.length > 0 && (
                           <div>
-                            <h4 className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-2">Field Changes</h4>
+                            <h4 className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-2">{t("budgetUi.field_changes")}</h4>
                             <div className="space-y-1.5">
                               {revision.field_changes.slice(0, 5).map((change, idx) => (
                                 <div key={idx} className="flex items-center gap-2 text-sm p-2 rounded-md border border-slate-100 bg-white dark:bg-slate-900 dark:border-slate-800">
@@ -280,7 +282,7 @@ export function BudgetRevisionPanel({ budgetId }: BudgetRevisionPanelProps) {
                               ))}
                               {revision.field_changes.length > 5 && (
                                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                                  +{revision.field_changes.length - 5} more changes
+                                  +{revision.field_changes.length - 5} {t("budgetUi.more_changes")}
                                 </p>
                               )}
                             </div>
@@ -295,7 +297,7 @@ export function BudgetRevisionPanel({ budgetId }: BudgetRevisionPanelProps) {
                               setShowDetailDialog(true);
                             }}
                           >
-                            View Details
+                            {t("budgetUi.view_details")}
                           </Button>
                           {!revision.rolled_back && (
                             <Button
@@ -308,7 +310,7 @@ export function BudgetRevisionPanel({ budgetId }: BudgetRevisionPanelProps) {
                               className="gap-2 text-red-600 border-red-200 hover:bg-red-50 hover:text-red-700 dark:border-red-900/40 dark:text-red-400 dark:hover:bg-red-950/50"
                             >
                               <RotateCcw className="h-3 w-3" />
-                              Rollback
+                              {t("budgetUi.rollback")}
                             </Button>
                           )}
                         </div>
@@ -326,38 +328,38 @@ export function BudgetRevisionPanel({ budgetId }: BudgetRevisionPanelProps) {
       <Dialog open={showDetailDialog} onOpenChange={setShowDetailDialog}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle>Revision #{selectedRevision?.revision_number} Details</DialogTitle>
+            <DialogTitle>{t("budgetUi.revision")}{selectedRevision?.revision_number} {t("budgetUi.details")}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-4">
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label className="text-sm text-muted-foreground">Change Type</Label>
+                <Label className="text-sm text-muted-foreground">{t("budgetUi.change_type")}</Label>
                 <div className="mt-1">{selectedRevision && getChangeTypeBadge(selectedRevision.change_type)}</div>
               </div>
               <div>
-                <Label className="text-sm text-muted-foreground">Changed By</Label>
+                <Label className="text-sm text-muted-foreground">{t("budgetUi.changed_by")}</Label>
                 <p className="mt-1">
                   {typeof selectedRevision?.changed_by === "object" ? selectedRevision.changed_by.name : "-"}
                 </p>
               </div>
               <div>
-                <Label className="text-sm text-muted-foreground">Changed At</Label>
+                <Label className="text-sm text-muted-foreground">{t("budgetUi.changed_at")}</Label>
                 <p className="mt-1">{formatDate(selectedRevision?.changed_at || "")}</p>
               </div>
               <div>
-                <Label className="text-sm text-muted-foreground">Amount Impact</Label>
+                <Label className="text-sm text-muted-foreground">{t("budgetUi.amount_impact")}</Label>
                 <p className="mt-1">{selectedRevision?.amount_impact?.toLocaleString() || 0}</p>
               </div>
             </div>
             {selectedRevision?.comments && (
               <div>
-                <Label className="text-sm text-muted-foreground">Comments</Label>
+                <Label className="text-sm text-muted-foreground">{t("budgetUi.comments")}</Label>
                 <p className="mt-1 text-sm">{selectedRevision.comments}</p>
               </div>
             )}
             {selectedRevision?.field_changes && selectedRevision.field_changes.length > 0 && (
               <div>
-                <Label className="text-sm text-muted-foreground">All Field Changes</Label>
+                <Label className="text-sm text-muted-foreground">{t("budgetUi.all_field_changes")}</Label>
                 <div className="mt-2 space-y-1 max-h-60 overflow-y-auto">
                   {selectedRevision.field_changes.map((change, idx) => (
                     <div key={idx} className="flex items-center gap-2 text-sm p-2 border rounded">
@@ -379,9 +381,9 @@ export function BudgetRevisionPanel({ budgetId }: BudgetRevisionPanelProps) {
       <Dialog open={showRollbackDialog} onOpenChange={setShowRollbackDialog}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Rollback to Revision #{selectedRevision?.revision_number}</DialogTitle>
+            <DialogTitle>{t("budgetUi.rollback_to_revision")}{selectedRevision?.revision_number}</DialogTitle>
             <DialogDescription>
-              This will restore the budget to the state at this revision. This action cannot be undone.
+              {t("budgetUi.this_will_restore_the_budget_to_the_state_at_this_revision_this_action_cannot_be_undone")}
             </DialogDescription>
           </DialogHeader>
           <div className="py-4">
@@ -393,12 +395,12 @@ export function BudgetRevisionPanel({ budgetId }: BudgetRevisionPanelProps) {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setShowRollbackDialog(false)}>
-              Cancel
+              {t("budgetUi.cancel")}
             </Button>
             <Button variant="destructive" onClick={handleRollback} disabled={submitting || !rollbackReason}>
               {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               <RotateCcw className="mr-2 h-4 w-4" />
-              Rollback
+              {t("budgetUi.rollback")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -408,12 +410,12 @@ export function BudgetRevisionPanel({ budgetId }: BudgetRevisionPanelProps) {
       <Dialog open={showCompareDialog} onOpenChange={setShowCompareDialog}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle>Compare Revisions</DialogTitle>
+            <DialogTitle>{t("budgetUi.compare_revisions")}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-4">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label>First Revision</Label>
+                <Label>{t("budgetUi.first_revision")}</Label>
                 <Select
                   value={compareRev1?.toString() || ""}
                   onValueChange={(v: string) => setCompareRev1(parseInt(v))}
@@ -431,7 +433,7 @@ export function BudgetRevisionPanel({ budgetId }: BudgetRevisionPanelProps) {
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label>Second Revision</Label>
+                <Label>{t("budgetUi.second_revision")}</Label>
                 <Select
                   value={compareRev2?.toString() || ""}
                   onValueChange={(v: string) => setCompareRev2(parseInt(v))}
@@ -452,14 +454,14 @@ export function BudgetRevisionPanel({ budgetId }: BudgetRevisionPanelProps) {
             <Button onClick={handleCompare} disabled={submitting || !compareRev1 || !compareRev2} className="w-full">
               {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               <GitCompare className="mr-2 h-4 w-4" />
-              Compare
+              {t("budgetUi.compare")}
             </Button>
             {comparisonResult && (
               <div className="border rounded-lg p-4 mt-4">
-                <h4 className="font-medium mb-2">Differences</h4>
+                <h4 className="font-medium mb-2">{t("budgetUi.differences")}</h4>
                 <div className="space-y-1 max-h-60 overflow-y-auto">
                   {comparisonResult.differences.length === 0 ? (
-                    <p className="text-sm text-muted-foreground">No differences found</p>
+                    <p className="text-sm text-muted-foreground">{t("budgetUi.no_differences_found")}</p>
                   ) : (
                     comparisonResult.differences.map((diff: any, idx: number) => (
                       <div key={idx} className="flex items-center gap-2 text-sm p-2 border rounded">

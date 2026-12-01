@@ -85,6 +85,9 @@ import authService from "@/services/authService";
 import { usersApi } from "@/lib/api";
 import { useCompanyStore } from "@/store/companyStore";
 import { useAuthStore } from "@/store/authStore";
+import { useRestaurantConfiguration } from "@/app/pos-auth/useRestaurantConfiguration";
+import { usePharmacyConfiguration } from "@/app/pos-auth/usePharmacyConfiguration";
+import { isPosSectionConfigured } from "./sectionConfiguration";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -122,7 +125,6 @@ export interface NavItem {
   featureKey?: string; // maps to backend FEATURE_KEYS for plan-based visibility
   moduleNames?: string[]; // maps to subscription plan display modules for item-level visibility
   moduleCode?: string;
-  allowSandboxSetup?: boolean;
   legacyRoles?: string[]; // built-in role access retained while older role grants are migrated
   disabled?: boolean;
 }
@@ -626,6 +628,15 @@ const restaurantTillNav: NavSection = {
       moduleNames: ["POS", "Invoices"],
     },
     {
+      nameKey: "nav.restaurantGrillDisplay",
+      href: "/pos/restaurant/display/grill",
+      icon: ChefHat,
+      permission: "pos.till:sell",
+      legacyRoles: POS_TILL_LEGACY_ROLES,
+      featureKey: "sales",
+      moduleNames: ["POS", "Invoices"],
+    },
+    {
       nameKey: "nav.posRestaurantSetup",
       href: "/pos/admin/restaurant-setup",
       icon: Settings2,
@@ -647,9 +658,18 @@ const pharmacyTillNav: NavSection = {
   icon: Pill,
   items: [
     {
-      nameKey: "nav.pharmacyTill",
+      nameKey: "nav.labelPharmacyTill",
       href: "/pos/pharmacy/till",
       icon: Pill,
+      permission: "pos.till:sell",
+      legacyRoles: POS_TILL_LEGACY_ROLES,
+      featureKey: "sales",
+      moduleNames: ["POS", "Invoices"],
+    },
+    {
+      nameKey: "nav.pharmacyReports",
+      href: "/pos/pharmacy/reports",
+      icon: BarChart3,
       permission: "pos.till:sell",
       legacyRoles: POS_TILL_LEGACY_ROLES,
       featureKey: "sales",
@@ -1029,7 +1049,6 @@ const systemNav: NavSection = {
       icon: LayoutDashboard,
       permission: "ebm:read",
       moduleCode: "fiscal.ebm",
-      allowSandboxSetup: true,
     },
     {
       nameKey: "nav.currencySettings",
@@ -1125,6 +1144,8 @@ export function useVisibleAppSections(): VisibleAppSection[] {
   const { user, hasPermission: checkPermission } = useAuth();
   const company = useCompanyStore((state) => state.company);
   const { data: capabilities } = useEffectiveCapabilities();
+  const restaurantConfigured = useRestaurantConfiguration().data === true;
+  const pharmacyConfigured = usePharmacyConfiguration().data === true;
 
   return useMemo(() => {
     const planModules = expandPlanModules(company?.subscription_modules);
@@ -1147,8 +1168,7 @@ export function useVisibleAppSections(): VisibleAppSection[] {
     };
     const hasModuleCapability = (item: NavItem) =>
       !item.moduleCode
-      || isModuleEnabled(capabilities, item.moduleCode)
-      || (item.allowSandboxSetup === true && capabilities?.sandboxSetupAllowed === true);
+      || isModuleEnabled(capabilities, item.moduleCode);
     const canAccessNavItem = (item: NavItem) =>
       item.href === "/my-payroll" ||
       checkPermission(item.permission) ||
@@ -1181,8 +1201,11 @@ export function useVisibleAppSections(): VisibleAppSection[] {
         items,
         allowedItems: items.filter(canAccessNavItem),
       };
-    }).filter(({ items }) => items.length > 0);
-  }, [capabilities, company, checkPermission, user]);
+    }).filter(({ section, items }) => (
+      items.length > 0
+      && isPosSectionConfigured(section.id, { restaurantConfigured, pharmacyConfigured })
+    ));
+  }, [capabilities, company, checkPermission, pharmacyConfigured, restaurantConfigured, user]);
 }
 
 // ── Props ─────────────────────────────────────────────────────────────────────
@@ -1445,7 +1468,14 @@ export function Sidebar({
   ) => {
     const label = compactLabel || (
       item.href === section.overviewPath
-        ? t(section.id === "reports" ? "nav.reportsHub" : "nav.overview", { defaultValue: "Overview" })
+        ? t(
+          section.id === "reports"
+            ? "nav.reportsHub"
+            : section.id === "pharmacy-till"
+              ? "nav.labelPharmacyTill"
+              : "nav.overview",
+          { defaultValue: "Overview" },
+        )
         : t(compact && item.shortNameKey ? item.shortNameKey : item.nameKey)
     );
     const sharedClassName = cn(

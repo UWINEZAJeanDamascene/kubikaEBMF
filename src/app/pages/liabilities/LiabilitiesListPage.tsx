@@ -149,7 +149,7 @@ export default function LiabilitiesListPage() {
                 <div className="flex items-start justify-between">
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                      Total Liabilities
+                      {t("liabilities.page.totalLiabilities", "Total Liabilities")}
                     </p>
                     <p className="mt-2 text-3xl font-bold text-slate-950 dark:text-white">{liabilities.length}</p>
                     <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
@@ -172,7 +172,7 @@ export default function LiabilitiesListPage() {
                     </p>
                     <p className="mt-2 text-3xl font-bold text-slate-950 dark:text-white">{formatCurrency(totalPrincipal)}</p>
                     <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                      Original borrowed
+                      {t("liabilities.page.originalBorrowed", "Original borrowed")}
                     </p>
                   </div>
                   <div className="rounded-lg bg-emerald-50 p-2 text-emerald-600 ring-1 ring-emerald-100 dark:bg-emerald-950/30 dark:text-emerald-400 dark:ring-emerald-900/40">
@@ -191,7 +191,7 @@ export default function LiabilitiesListPage() {
                     </p>
                     <p className="mt-2 text-3xl font-bold text-rose-600 dark:text-rose-400">{formatCurrency(totalOutstanding)}</p>
                     <p className="mt-1 text-xs text-rose-600/70 dark:text-rose-400/70">
-                      Remaining to repay
+                      {t("liabilities.page.remainingToRepay", "Remaining to repay")}
                     </p>
                   </div>
                   <div className="rounded-lg bg-rose-50 p-2 text-rose-600 ring-1 ring-rose-100 dark:bg-rose-950/30 dark:text-rose-400 dark:ring-rose-900/40">
@@ -206,7 +206,7 @@ export default function LiabilitiesListPage() {
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
                     <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                      Repayment Progress
+                      {t("liabilities.page.repaymentProgress", "Repayment Progress")}
                     </p>
                     <p className="mt-2 text-3xl font-bold text-slate-950 dark:text-white">
                       {avgProgress.toFixed(1)}%
@@ -254,14 +254,14 @@ export default function LiabilitiesListPage() {
           <Card className="overflow-hidden border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
             <CardContent className="p-0">
               <div className="space-y-3 p-3 xl:hidden">
-                {loading ? Array.from({ length: 3 }).map((_, i) => <div key={i} className="h-36 animate-pulse rounded-xl bg-slate-100 dark:bg-slate-800" />) : liabilities.length === 0 ? <div className="rounded-xl border border-dashed border-slate-300 px-5 py-10 text-center dark:border-slate-700"><Scale className="mx-auto h-8 w-8 text-slate-400"/><p className="mt-2 text-sm font-medium dark:text-white">{t('liabilities.noLiabilities')}</p><Button variant="outline" size="sm" className="mt-4 min-h-10" onClick={() => navigate('/liabilities/new')}><Plus className="mr-2 h-4 w-4"/>Add Liability</Button></div> : liabilities.map((liability) => {
+                {loading ? Array.from({ length: 3 }).map((_, i) => <div key={i} className="h-36 animate-pulse rounded-xl bg-slate-100 dark:bg-slate-800" />) : liabilities.length === 0 ? <div className="rounded-xl border border-dashed border-slate-300 px-5 py-10 text-center dark:border-slate-700"><Scale className="mx-auto h-8 w-8 text-slate-400"/><p className="mt-2 text-sm font-medium dark:text-white">{t('liabilities.noLiabilities')}</p><Button variant="outline" size="sm" className="mt-4 min-h-10" onClick={() => navigate('/liabilities/new')}><Plus className="mr-2 h-4 w-4"/>{t("liabilities.page.addLiability", 'Add Liability')}</Button></div> : liabilities.map((liability) => {
                   const progress = getRepaymentProgress(liability);
                   return <div key={liability._id} className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900">
                     <div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="font-mono text-xs font-semibold text-indigo-600 dark:text-indigo-300">{liability.loanNumber}</p><p className="mt-1 text-sm font-semibold text-slate-900 dark:text-white">{liability.name}</p><p className="mt-0.5 text-xs text-slate-500">{liability.lenderName}</p></div>{getStatusBadge(liability.status)}</div>
                     <p className="mt-2 text-xs text-slate-500">{(liability as any).loanType ? t(`liabilities.types.${liability.loanType}`) : t(`liabilities.types.${liability.type || 'other'}`)}</p>
-                    <div className="mt-3 grid grid-cols-2 gap-3 border-t border-slate-100 pt-3 dark:border-slate-800"><div><p className="text-xs text-slate-500">Principal</p><p className="mt-1 text-sm font-medium dark:text-slate-200">{formatCurrency(liability.originalAmount)}</p></div><div><p className="text-xs text-slate-500">Outstanding</p><p className="mt-1 text-sm font-semibold text-rose-600 dark:text-rose-400">{formatCurrency(liability.outstandingBalance)}</p></div></div>
-                    <div className="mt-3"><div className="flex justify-between text-xs text-slate-500"><span>Repayment progress</span><span>{progress.toFixed(0)}%</span></div><div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"><div className={`h-full rounded-full ${getProgressColor(progress)}`} style={{width: `${progress}%`}} /></div></div>
-                    <div className="mt-3 grid grid-cols-3 gap-2 border-t border-slate-100 pt-2 dark:border-slate-800"><Button variant="outline" size="sm" className="min-h-11 px-1" onClick={() => navigate(`/liabilities/${liability._id}`)}><Eye className="mr-1 h-4 w-4"/>View</Button><Button variant="outline" size="sm" className="min-h-11 px-1" onClick={() => navigate(`/liabilities/${liability._id}?action=repayment`)}><RefreshCcw className="mr-1 h-4 w-4"/>Pay</Button><Button variant="outline" size="sm" className="min-h-11 px-1" onClick={() => navigate(`/liabilities/${liability._id}?action=interest`)}><TrendingUp className="mr-1 h-4 w-4"/>Interest</Button></div>
+                    <div className="mt-3 grid grid-cols-2 gap-3 border-t border-slate-100 pt-3 dark:border-slate-800"><div><p className="text-xs text-slate-500">{t("liabilities.page.principal", 'Principal')}</p><p className="mt-1 text-sm font-medium dark:text-slate-200">{formatCurrency(liability.originalAmount)}</p></div><div><p className="text-xs text-slate-500">{t("liabilities.page.outstanding", 'Outstanding')}</p><p className="mt-1 text-sm font-semibold text-rose-600 dark:text-rose-400">{formatCurrency(liability.outstandingBalance)}</p></div></div>
+                    <div className="mt-3"><div className="flex justify-between text-xs text-slate-500"><span>{t("liabilities.page.progress", 'Repayment progress')}</span><span>{progress.toFixed(0)}%</span></div><div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"><div className={`h-full rounded-full ${getProgressColor(progress)}`} style={{width: `${progress}%`}} /></div></div>
+                    <div className="mt-3 grid grid-cols-3 gap-2 border-t border-slate-100 pt-2 dark:border-slate-800"><Button variant="outline" size="sm" className="min-h-11 px-1" onClick={() => navigate(`/liabilities/${liability._id}`)}><Eye className="mr-1 h-4 w-4"/>{t("liabilities.page.view", 'View')}</Button><Button variant="outline" size="sm" className="min-h-11 px-1" onClick={() => navigate(`/liabilities/${liability._id}?action=repayment`)}><RefreshCcw className="mr-1 h-4 w-4"/>{t("liabilities.page.pay", 'Pay')}</Button><Button variant="outline" size="sm" className="min-h-11 px-1" onClick={() => navigate(`/liabilities/${liability._id}?action=interest`)}><TrendingUp className="mr-1 h-4 w-4"/>{t("liabilities.page.interest", 'Interest')}</Button></div>
                   </div>;
                 })}
               </div>
@@ -269,14 +269,14 @@ export default function LiabilitiesListPage() {
                 <Table>
                   <TableHeader>
                     <TableRow className="border-slate-100 bg-slate-50/50 hover:bg-slate-50/50 dark:border-slate-800 dark:bg-slate-900/50">
-                      <TableHead className="w-[140px] text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Reference</TableHead>
-                      <TableHead className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Name / Lender</TableHead>
-                      <TableHead className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Type</TableHead>
-                      <TableHead className="text-right text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Principal</TableHead>
-                      <TableHead className="text-right text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Outstanding</TableHead>
+                      <TableHead className="w-[140px] text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("liabilities.page.reference", 'Reference')}</TableHead>
+                      <TableHead className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("liabilities.page.nameLender", 'Name / Lender')}</TableHead>
+                      <TableHead className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("liabilities.page.type", 'Type')}</TableHead>
+                      <TableHead className="text-right text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("liabilities.page.principal", 'Principal')}</TableHead>
+                      <TableHead className="text-right text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("liabilities.page.outstanding", 'Outstanding')}</TableHead>
                       <TableHead className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Progress</TableHead>
-                      <TableHead className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Status</TableHead>
-                      <TableHead className="w-[120px] text-right text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Actions</TableHead>
+                      <TableHead className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("liabilities.page.status", 'Status')}</TableHead>
+                      <TableHead className="w-[120px] text-right text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("liabilities.page.actions", 'Actions')}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -304,7 +304,7 @@ export default function LiabilitiesListPage() {
                               {t('liabilities.noLiabilities')}
                             </h3>
                             <p className="mt-1 max-w-sm text-sm text-slate-500 dark:text-slate-400">
-                              No liabilities found. Create a new liability to start tracking your borrowings and repayments.
+                              {t("liabilities.page.emptyHint", "No liabilities found. Create a new liability to start tracking your borrowings and repayments.")}
                             </p>
                             <Button
                               variant="outline"
@@ -369,7 +369,7 @@ export default function LiabilitiesListPage() {
                                     e.stopPropagation();
                                     navigate(`/liabilities/${liability._id}`);
                                   }}
-                                  title="View"
+                                  title={t("liabilities.page.view", 'View')}
                                 >
                                   <Eye className="h-4 w-4" />
                                 </Button>
@@ -393,7 +393,7 @@ export default function LiabilitiesListPage() {
                                     e.stopPropagation();
                                     navigate(`/liabilities/${liability._id}?action=interest`);
                                   }}
-                                  title="Interest"
+                                  title={t("liabilities.page.interest", 'Interest')}
                                 >
                                   <TrendingUp className="h-4 w-4" />
                                 </Button>

@@ -375,7 +375,7 @@ export default function AssetDetailPage() {
             <div className="rounded-xl bg-white p-4 shadow-sm dark:bg-slate-900/70">
               <Loader2 className="h-8 w-8 animate-spin text-indigo-600 dark:text-indigo-400" />
             </div>
-            <p className="text-sm font-medium text-slate-500 dark:text-slate-400">Loading asset details...</p>
+            <p className="text-sm font-medium text-slate-500 dark:text-slate-400">{t("assets.page.loading", 'Loading asset details...')}</p>
           </div>
         </div>
       </Layout>
@@ -391,7 +391,7 @@ export default function AssetDetailPage() {
               <Package className="h-8 w-8 text-slate-400 dark:text-slate-500" />
             </div>
             <h2 className="text-lg font-semibold text-slate-900 dark:text-white">{t("assets.errors.notFound")}</h2>
-            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">The asset you are looking for could not be found.</p>
+            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{t("assets.page.notFound", 'The asset you are looking for could not be found.')}</p>
             <Button variant="outline" size="sm" className="mt-4 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800" onClick={() => navigate("/assets")}>
               <ArrowLeft className="mr-1 h-4 w-4" />
               Back to Assets
@@ -461,7 +461,7 @@ export default function AssetDetailPage() {
               <CardContent className="p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Purchase Cost</p>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("assets.page.purchaseCost", 'Purchase Cost')}</p>
                     <p className="mt-2 text-2xl font-bold text-slate-950 dark:text-white">{formatCurrency(asset.purchaseCost)}</p>
                   </div>
                   <div className="rounded-lg bg-emerald-50 p-2.5 text-emerald-700 ring-1 ring-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-300 dark:ring-emerald-900/60">
@@ -474,7 +474,7 @@ export default function AssetDetailPage() {
               <CardContent className="p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Accumulated Depreciation</p>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("assets.page.accumulatedDepreciation", "Accumulated Depreciation")}</p>
                     <p className="mt-2 text-2xl font-bold text-red-600 dark:text-red-400">{formatCurrency(asset.accumulatedDepreciation)}</p>
                   </div>
                   <div className="rounded-lg bg-red-50 p-2.5 text-red-700 ring-1 ring-red-100 dark:bg-red-950/40 dark:text-red-300 dark:ring-red-900/60">
@@ -487,7 +487,7 @@ export default function AssetDetailPage() {
               <CardContent className="p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Net Book Value</p>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("assets.page.netBookValue", "Net Book Value")}</p>
                     <p className="mt-2 text-2xl font-bold text-blue-600 dark:text-blue-400">{formatCurrency(asset.netBookValue)}</p>
                   </div>
                   <div className="rounded-lg bg-blue-50 p-2.5 text-blue-700 ring-1 ring-blue-100 dark:bg-blue-950/40 dark:text-blue-300 dark:ring-blue-900/60">
@@ -500,8 +500,8 @@ export default function AssetDetailPage() {
               <CardContent className="p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Useful Life</p>
-                    <p className="mt-2 text-2xl font-bold text-slate-950 dark:text-white">{asset.usefulLifeMonths} <span className="text-base font-normal text-slate-500 dark:text-slate-400">months</span></p>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("assets.page.usefulLife", 'Useful Life')}</p>
+                    <p className="mt-2 text-2xl font-bold text-slate-950 dark:text-white">{asset.usefulLifeMonths} <span className="text-base font-normal text-slate-500 dark:text-slate-400">{t("assets.page.months", 'months')}</span></p>
                   </div>
                   <div className="rounded-lg bg-indigo-50 p-2.5 text-indigo-700 ring-1 ring-indigo-100 dark:bg-indigo-950/40 dark:text-indigo-300 dark:ring-indigo-900/60">
                     <Layers className="h-4 w-4" />
@@ -708,8 +708,8 @@ export default function AssetDetailPage() {
                   <div className="space-y-2 xl:hidden">
                     {schedule.map((item) => (
                       <div key={item.period} className="rounded-xl border border-slate-200 p-3 dark:border-slate-700">
-                        <div className="flex items-start justify-between gap-3"><div><p className="text-sm font-semibold dark:text-white">{item.label}</p><p className="mt-1 text-xs text-slate-500">{formatDate(item.date)}</p></div><p className="text-right text-xs text-slate-500">Closing NBV<br/><span className="text-sm font-semibold text-slate-900 dark:text-white">{formatCurrency(item.closingNBV)}</span></p></div>
-                        <div className="mt-3 grid grid-cols-2 gap-2 border-t border-slate-100 pt-2 text-xs dark:border-slate-800"><div className="text-slate-500">Opening NBV <p className="mt-1 font-medium text-slate-800 dark:text-slate-200">{formatCurrency(item.openingNBV)}</p></div><div className="text-slate-500">Depreciation <p className="mt-1 font-medium text-slate-800 dark:text-slate-200">{formatCurrency(item.depreciation)}</p></div></div>
+                        <div className="flex items-start justify-between gap-3"><div><p className="text-sm font-semibold dark:text-white">{item.label}</p><p className="mt-1 text-xs text-slate-500">{formatDate(item.date)}</p></div><p className="text-right text-xs text-slate-500">{t("assets.page.closingNBV", 'Closing NBV')}<br/><span className="text-sm font-semibold text-slate-900 dark:text-white">{formatCurrency(item.closingNBV)}</span></p></div>
+                        <div className="mt-3 grid grid-cols-2 gap-2 border-t border-slate-100 pt-2 text-xs dark:border-slate-800"><div className="text-slate-500">{t("assets.page.openingNBV", "Opening net book value")} <p className="mt-1 font-medium text-slate-800 dark:text-slate-200">{formatCurrency(item.openingNBV)}</p></div><div className="text-slate-500">{t("assets.page.depreciation", "Depreciation")} <p className="mt-1 font-medium text-slate-800 dark:text-slate-200">{formatCurrency(item.depreciation)}</p></div></div>
                       </div>
                     ))}
                   </div>
@@ -763,7 +763,7 @@ export default function AssetDetailPage() {
                   <div className="space-y-2 xl:hidden">
                     {depreciationEntries.map((entry) => (
                       <div key={entry._id} className="rounded-xl border border-slate-200 p-3 dark:border-slate-700">
-                        <div className="flex items-start justify-between gap-3"><div><p className="text-sm font-semibold dark:text-white">{formatDate(entry.periodDate)}</p><p className="mt-1 text-xs text-slate-500">Posted {formatDate(entry.createdAt)}</p></div><p className="text-right text-xs text-slate-500">Depreciation<br/><span className="text-sm font-semibold text-slate-900 dark:text-white">{formatCurrency(entry.depreciationAmount)}</span></p></div>
+                        <div className="flex items-start justify-between gap-3"><div><p className="text-sm font-semibold dark:text-white">{formatDate(entry.periodDate)}</p><p className="mt-1 text-xs text-slate-500">{t("assets.page.posted", "Posted")} {formatDate(entry.createdAt)}</p></div><p className="text-right text-xs text-slate-500">{t("assets.page.depreciation", 'Depreciation')}<br/><span className="text-sm font-semibold text-slate-900 dark:text-white">{formatCurrency(entry.depreciationAmount)}</span></p></div>
                         <div className="mt-3 grid grid-cols-2 gap-2 border-t border-slate-100 pt-2 text-xs dark:border-slate-800"><div className="text-slate-500">Accumulated after <p className="mt-1 font-medium text-slate-800 dark:text-slate-200">{formatCurrency(entry.accumulatedAfter)}</p></div><div className="text-slate-500">NBV after <p className="mt-1 font-medium text-slate-800 dark:text-slate-200">{formatCurrency(entry.netBookValueAfter)}</p></div></div>
                       </div>
                     ))}
@@ -814,7 +814,7 @@ export default function AssetDetailPage() {
                 {statusHistory.length === 0 ? (
                   <div className="flex min-h-[200px] flex-col items-center justify-center rounded-xl p-8 text-center">
                     <History className="mb-2 h-8 w-8 text-slate-300 dark:text-slate-600" />
-                    <p className="text-sm font-medium text-slate-500 dark:text-slate-400">No status history recorded yet</p>
+                    <p className="text-sm font-medium text-slate-500 dark:text-slate-400">{t("assets.page.noStatusHistory", 'No status history recorded yet')}</p>
                   </div>
                 ) : (
                   <>
@@ -831,11 +831,11 @@ export default function AssetDetailPage() {
                     <Table>
                       <TableHeader>
                         <TableRow className="bg-slate-50 dark:bg-slate-900/60">
-                          <TableHead className="text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-300">Date</TableHead>
-                          <TableHead className="text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-300">From</TableHead>
-                          <TableHead className="text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-300">To</TableHead>
-                          <TableHead className="text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-300">Changed By</TableHead>
-                          <TableHead className="text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-300">Reason</TableHead>
+                          <TableHead className="text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-300">{t("assets.page.date", 'Date')}</TableHead>
+                          <TableHead className="text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-300">{t("assets.page.from", 'From')}</TableHead>
+                          <TableHead className="text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-300">{t("assets.page.to", 'To')}</TableHead>
+                          <TableHead className="text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-300">{t("assets.page.changedBy", 'Changed By')}</TableHead>
+                          <TableHead className="text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-300">{t("assets.page.reason", 'Reason')}</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody className="divide-y dark:divide-slate-800">
@@ -898,25 +898,25 @@ export default function AssetDetailPage() {
                 <div className="rounded-lg bg-amber-50 p-2 text-amber-700 ring-1 ring-amber-100 dark:bg-amber-950/40 dark:text-amber-300 dark:ring-amber-900/60">
                   <RefreshCw className="h-4 w-4" />
                 </div>
-                <DialogTitle className="text-lg dark:text-white">Change Asset Status</DialogTitle>
+                <DialogTitle className="text-lg dark:text-white">{t("assets.page.changeStatus", 'Change Asset Status')}</DialogTitle>
               </div>
               <DialogDescription className="dark:text-slate-400">Transition asset from {asset.status.replace("_", " ")} to a new status</DialogDescription>
             </DialogHeader>
             <div className="space-y-4 py-4">
               <div className="space-y-2">
-                <Label className="text-sm font-medium dark:text-slate-200">New Status</Label>
+                <Label className="text-sm font-medium dark:text-slate-200">{t("assets.page.newStatus", 'New Status')}</Label>
                 <select className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200" value={statusForm.toStatus} onChange={(e) => setStatusForm({ ...statusForm, toStatus: e.target.value })}>
-                  <option value="">Select new status...</option>
+                  <option value="">{t("assets.page.selectStatus", 'Select new status...')}</option>
                   {getValidTransitions(asset.status).map((t) => (<option key={t.value} value={t.value}>{t.label}</option>))}
                 </select>
               </div>
               <div className="space-y-2">
-                <Label className="text-sm font-medium dark:text-slate-200">Reason</Label>
-                <Input value={statusForm.reason} onChange={(e) => setStatusForm({ ...statusForm, reason: e.target.value })} placeholder="e.g., Scheduled maintenance, Seasonal idle" className="dark:bg-slate-900 dark:text-white dark:border-slate-700" />
+                <Label className="text-sm font-medium dark:text-slate-200">{t("assets.page.reason", 'Reason')}</Label>
+                <Input value={statusForm.reason} onChange={(e) => setStatusForm({ ...statusForm, reason: e.target.value })} placeholder={t("assets.page.statusPlaceholder", "e.g., Scheduled maintenance, seasonal idle")} className="dark:bg-slate-900 dark:text-white dark:border-slate-700" />
               </div>
               <div className="space-y-2">
                 <Label className="text-sm font-medium dark:text-slate-200">Notes</Label>
-                <Input value={statusForm.notes} onChange={(e) => setStatusForm({ ...statusForm, notes: e.target.value })} placeholder="Additional details..." className="dark:bg-slate-900 dark:text-white dark:border-slate-700" />
+                <Input value={statusForm.notes} onChange={(e) => setStatusForm({ ...statusForm, notes: e.target.value })} placeholder={t("assets.page.additionalDetails", "Additional details...")} className="dark:bg-slate-900 dark:text-white dark:border-slate-700" />
               </div>
             </div>
             <DialogFooter className="gap-2">
@@ -943,17 +943,17 @@ export default function AssetDetailPage() {
                 </div>
                 <DialogTitle className="text-lg dark:text-white">{t("assets.dialogs.dispose.title")}</DialogTitle>
               </div>
-              <DialogDescription className="dark:text-slate-400">Record asset disposal with complete financial details</DialogDescription>
+              <DialogDescription className="dark:text-slate-400">{t("assets.page.disposalDescription", 'Record asset disposal with complete financial details')}</DialogDescription>
             </DialogHeader>
             <div className="flex-1 space-y-4 overflow-y-auto overscroll-contain px-6 py-4 [scrollbar-width:thin] [scrollbar-color:#64748b_transparent]">
               <div className="space-y-2">
-                <Label className="text-sm font-medium dark:text-slate-200">Disposal Method</Label>
+                <Label className="text-sm font-medium dark:text-slate-200">{t("assets.page.disposalMethod", 'Disposal Method')}</Label>
                 <select className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200" value={disposalForm.disposalMethod} onChange={(e) => setDisposalForm({ ...disposalForm, disposalMethod: e.target.value })}>
-                  <option value="sale">Sale (Sold to third party)</option>
-                  <option value="scrap">Scrap (No proceeds)</option>
-                  <option value="donation">Donation (Given away)</option>
-                  <option value="trade_in">Trade-in (Exchanged)</option>
-                  <option value="theft_loss">Theft/Loss (Insurance claim)</option>
+                  <option value="sale">{t("assets.page.sale", 'Sale (Sold to third party)')}</option>
+                  <option value="scrap">{t("assets.page.scrap", 'Scrap (No proceeds)')}</option>
+                  <option value="donation">{t("assets.page.donation", 'Donation (Given away)')}</option>
+                  <option value="trade_in">{t("assets.page.tradeIn", 'Trade-in (Exchanged)')}</option>
+                  <option value="theft_loss">{t("assets.page.theftLoss", 'Theft/Loss (Insurance claim)')}</option>
                 </select>
               </div>
               <div className="space-y-2">
@@ -962,25 +962,25 @@ export default function AssetDetailPage() {
               </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
-                  <Label className="text-sm font-medium dark:text-slate-200">Gross Proceeds</Label>
+                  <Label className="text-sm font-medium dark:text-slate-200">{t("assets.page.grossProceeds", 'Gross Proceeds')}</Label>
                   <Input type="number" min="0" step="0.01" value={disposalForm.disposalProceeds} onChange={(e) => setDisposalForm({ ...disposalForm, disposalProceeds: parseFloat(e.target.value) || 0 })} className="dark:bg-slate-900 dark:text-white dark:border-slate-700" />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-sm font-medium dark:text-slate-200">Disposal Costs</Label>
+                  <Label className="text-sm font-medium dark:text-slate-200">{t("assets.page.disposalCosts", 'Disposal Costs')}</Label>
                   <Input type="number" min="0" step="0.01" value={disposalForm.disposalCosts} onChange={(e) => setDisposalForm({ ...disposalForm, disposalCosts: parseFloat(e.target.value) || 0 })} className="dark:bg-slate-900 dark:text-white dark:border-slate-700" />
                 </div>
               </div>
               <div className="rounded-lg border border-slate-100 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900/50">
                 <div className="flex flex-col justify-between gap-1 text-sm text-slate-600 sm:flex-row dark:text-slate-300">
-                  <span>Net Proceeds:</span>
+                  <span>{t("assets.page.netProceeds", 'Net Proceeds:')}</span>
                   <span className="font-semibold text-slate-900 dark:text-white">{formatCurrency(Number(disposalForm.disposalProceeds || 0) - Number(disposalForm.disposalCosts || 0))}</span>
                 </div>
                 <div className="mt-1 flex flex-col justify-between gap-1 text-sm text-slate-600 sm:flex-row dark:text-slate-300">
-                  <span>Current Book Value:</span>
+                  <span>{t("assets.page.currentBookValue", 'Current Book Value:')}</span>
                   <span className="font-semibold text-slate-900 dark:text-white">{formatCurrency(asset.netBookValue)}</span>
                 </div>
                 <div className="mt-2 flex flex-col justify-between gap-1 border-t border-slate-200 pt-2 text-sm sm:flex-row dark:border-slate-800">
-                  <span className="text-slate-600 dark:text-slate-300">Expected Gain/Loss:</span>
+                  <span className="text-slate-600 dark:text-slate-300">{t("assets.page.expectedGainLoss", 'Expected Gain/Loss:')}</span>
                   {(() => {
                     const proceeds = Number(disposalForm.disposalProceeds || 0);
                     const costs = Number(disposalForm.disposalCosts || 0);
@@ -1014,20 +1014,20 @@ export default function AssetDetailPage() {
               </div>
               {disposalForm.disposalProceeds > 0 && (
                 <div className="space-y-2">
-                  <Label className="text-sm font-medium dark:text-slate-200">Deposit Proceeds to Bank Account</Label>
+                  <Label className="text-sm font-medium dark:text-slate-200">{t("assets.page.depositProceeds", 'Deposit Proceeds to Bank Account')}</Label>
                   <select className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200" value={disposalForm.bankAccountId} onChange={(e) => setDisposalForm({ ...disposalForm, bankAccountId: e.target.value })}>
-                    <option value="">Select bank account...</option>
+                    <option value="">{t("assets.page.selectBank", 'Select bank account...')}</option>
                     {bankAccounts.map((acc: any) => (<option key={acc._id} value={acc._id}>{acc.name} (Bal: {formatCurrency(acc.cachedBalance || 0)})</option>))}
                   </select>
                 </div>
               )}
               <div className="space-y-2">
-                <Label className="text-sm font-medium dark:text-slate-200">RRA Disposal Auth Number (Optional)</Label>
+                <Label className="text-sm font-medium dark:text-slate-200">{t("assets.page.rraAuth", 'RRA Disposal Auth Number (Optional)')}</Label>
                 <Input value={disposalForm.disposalAuthNumber} onChange={(e) => setDisposalForm({ ...disposalForm, disposalAuthNumber: e.target.value })} placeholder="e.g., RRA-2024-001234" className="dark:bg-slate-900 dark:text-white dark:border-slate-700" />
               </div>
               <div className="space-y-2">
                 <Label className="text-sm font-medium dark:text-slate-200">Notes</Label>
-                <Input value={disposalForm.notes} onChange={(e) => setDisposalForm({ ...disposalForm, notes: e.target.value })} placeholder="Additional disposal details..." className="dark:bg-slate-900 dark:text-white dark:border-slate-700" />
+                <Input value={disposalForm.notes} onChange={(e) => setDisposalForm({ ...disposalForm, notes: e.target.value })} placeholder={t("assets.page.disposalNotes", "Additional disposal details...")} className="dark:bg-slate-900 dark:text-white dark:border-slate-700" />
               </div>
             </div>
             <DialogFooter className="shrink-0 flex-col gap-2 border-t border-slate-200 px-6 py-4 sm:flex-row dark:border-slate-800">

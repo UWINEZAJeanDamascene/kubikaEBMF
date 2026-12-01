@@ -11,6 +11,10 @@ import {
   savePosPaymentAdminSettings,
   saveSessionToken,
   updateRestaurantInventorySettings,
+  getPharmacyColdStorageUnits,
+  createPharmacyColdStorageUnit,
+  recordPharmacyTemperature,
+  resolvePharmacyTemperatureExcursion,
   POS_SESSION_INVALIDATED_EVENT,
   POS_SESSION_REFRESHED_EVENT,
   type PosDeviceBinding,
@@ -64,6 +68,43 @@ describe("POS authentication service requests", () => {
     expect(String(fetchMock.mock.calls[0][0])).toMatch(/\/pos\/restaurant\/setup\/inventory-settings$/);
     expect(fetchMock.mock.calls[0][1].method).toBe("PUT");
     expect(JSON.parse(fetchMock.mock.calls[0][1].body as string)).toEqual(settings);
+  });
+
+  it("uses the Pharmacy cold-chain setup, reading, and review routes with company context", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({ success: true, data: { warehouses: [], units: [], unit: {}, log: {}, quarantinedBatchCount: 0, releasedBatchCount: 0 } }),
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    const unit = {
+      warehouseId: "warehouse-1",
+      code: "PHARM-FRIDGE-1",
+      name: "Dispensing refrigerator",
+      minimumTemperatureC: 2,
+      maximumTemperatureC: 8,
+      maximumLogIntervalMinutes: 60,
+    };
+
+    await getPharmacyColdStorageUnits("app-token", "company-1");
+    await createPharmacyColdStorageUnit(unit, "app-token", "company-1");
+    await recordPharmacyTemperature("unit-1", { temperatureC: 11, note: "Door open" }, "app-token", "company-1");
+    await resolvePharmacyTemperatureExcursion("unit-1", "Reviewed affected medicine stock", "app-token", "company-1");
+
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+    const calls = fetchMock.mock.calls as Array<[string, RequestInit]>;
+    expect(calls.map(([url, request]) => [url, request.method])).toEqual([
+      [expect.stringMatching(/\/pos\/admin\/pharmacy\/cold-chain\/units$/), "GET"],
+      [expect.stringMatching(/\/pos\/admin\/pharmacy\/cold-chain\/units$/), "POST"],
+      [expect.stringMatching(/\/pos\/admin\/pharmacy\/cold-chain\/units\/unit-1\/temperature-logs$/), "POST"],
+      [expect.stringMatching(/\/pos\/admin\/pharmacy\/cold-chain\/units\/unit-1\/resolve-excursion$/), "POST"],
+    ]);
+    for (const [, request] of calls) {
+      expect(request.headers).toMatchObject({ Authorization: "Bearer app-token", "X-Company-Id": "company-1" });
+    }
+    expect(JSON.parse(String(calls[1][1].body))).toEqual(unit);
+    expect(JSON.parse(String(calls[2][1].body))).toEqual({ temperatureC: 11, note: "Door open" });
+    expect(JSON.parse(String(calls[3][1].body))).toEqual({ reason: "Reviewed affected medicine stock" });
   });
 
   it("restores a paired device credential from encrypted persistent storage after session storage is cleared", async () => {

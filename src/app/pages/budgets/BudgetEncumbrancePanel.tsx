@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState, useEffect } from "react";
 import { budgetsApi, BudgetLine, Encumbrance } from "@/lib/api";
 import { Button } from "@/app/components/ui/button";
@@ -63,6 +64,7 @@ export function BudgetEncumbrancePanel({
   budgetStatus,
   canUpdate,
 }: BudgetEncumbrancePanelProps) {
+  const { t } = useTranslation();
   const [encumbrances, setEncumbrances] = useState<Encumbrance[]>([]);
   const [summary, setSummary] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -298,7 +300,7 @@ export function BudgetEncumbrancePanel({
             <CardContent className="p-5">
               <div className="flex items-start justify-between">
                 <div>
-                  <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Original Encumbrances</p>
+                  <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("budgetUi.original_encumbrances")}</p>
                   <p className="mt-1 text-2xl font-bold tracking-tight text-slate-950 dark:text-white">{formatCurrency(summaryOriginalEncumbered)}</p>
                 </div>
                 <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-50 dark:bg-amber-950/50">
@@ -311,7 +313,7 @@ export function BudgetEncumbrancePanel({
             <CardContent className="p-5">
               <div className="flex items-start justify-between">
                 <div>
-                  <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Open Commitments</p>
+                  <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("budgetUi.open_commitments")}</p>
                   <p className="mt-1 text-2xl font-bold tracking-tight text-blue-600 dark:text-blue-400">{formatCurrency(summaryOpenCommitted)}</p>
                 </div>
                 <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-950/50">
@@ -324,7 +326,7 @@ export function BudgetEncumbrancePanel({
             <CardContent className="p-5">
               <div className="flex items-start justify-between">
                 <div>
-                  <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Liquidated to Actual</p>
+                  <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("budgetUi.liquidated_to_actual")}</p>
                   <p className="mt-1 text-2xl font-bold tracking-tight text-red-600 dark:text-red-400">{formatCurrency(liquidatedAmount)}</p>
                 </div>
                 <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-red-50 dark:bg-red-950/50">
@@ -337,7 +339,7 @@ export function BudgetEncumbrancePanel({
             <CardContent className="p-5">
               <div className="flex items-start justify-between">
                 <div>
-                  <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Active Encumbrances</p>
+                  <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("budgetUi.active_encumbrances")}</p>
                   <p className="mt-1 text-2xl font-bold tracking-tight text-slate-950 dark:text-white">{summaryActiveCount}</p>
                 </div>
                 <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50 dark:bg-emerald-950/50">
@@ -355,7 +357,7 @@ export function BudgetEncumbrancePanel({
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 dark:bg-amber-950/50">
             <Lock className="h-4 w-4 text-amber-600 dark:text-amber-400" />
           </div>
-          <h3 className="text-base font-semibold text-slate-900 dark:text-white">Budget Encumbrances</h3>
+          <h3 className="text-base font-semibold text-slate-900 dark:text-white">{t("budgetUi.budget_encumbrances")}</h3>
           {encumbrances.length > 0 && (
             <Badge variant="outline" className="border-slate-200 bg-slate-50 text-xs text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">{encumbrances.length}</Badge>
           )}
@@ -363,7 +365,7 @@ export function BudgetEncumbrancePanel({
         {canCreateEncumbrance && (
           <Button onClick={() => setShowCreateDialog(true)} size="sm" className="shrink-0 gap-2">
             <Lock className="h-4 w-4" />
-            Reserve Budget
+            {t("budgetUi.reserve_budget")}
           </Button>
         )}
       </div>
@@ -375,10 +377,10 @@ export function BudgetEncumbrancePanel({
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-slate-50 dark:bg-slate-900/50">
               <Lock className="h-6 w-6 text-slate-400 dark:text-slate-500" />
             </div>
-            <p className="mt-4 text-sm font-medium text-slate-900 dark:text-white">No budget encumbrances yet</p>
+            <p className="mt-4 text-sm font-medium text-slate-900 dark:text-white">{t("budgetUi.no_budget_encumbrances_yet")}</p>
             {canCreateEncumbrance && (
               <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                Click "Reserve Budget" to commit budget for upcoming expenses
+                {t("budgetUi.click_reserve_budget_to_commit_budget_for_upcoming_expenses")}
               </p>
             )}
           </CardContent>
@@ -386,18 +388,18 @@ export function BudgetEncumbrancePanel({
       ) : (
         <Card className="overflow-hidden border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
           <CardContent className="p-0">
-            <div className="space-y-3 p-3 xl:hidden">{encumbrances.map((enc) => <article key={enc._id} className="rounded-xl border border-slate-200 p-3 dark:border-slate-800"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="flex items-center gap-1.5 text-sm font-semibold"><FileText className="h-3.5 w-3.5 shrink-0 text-slate-400"/><span className="truncate">{enc.source_number}</span></p><p className="mt-1 text-xs text-muted-foreground">{enc.source_type.replace("_", " ")} · {formatDate(enc.encumbrance_date)}</p><p className="mt-1 break-words text-xs text-muted-foreground">{enc.description}</p></div>{getStatusBadge(enc.status)}</div><p className="mt-2 text-xs text-muted-foreground">{typeof enc.account_id === "object" ? `${enc.account_id.code} · ${enc.account_id.name}` : enc.account_id}</p><div className="mt-3 grid grid-cols-3 gap-2 border-t pt-3 text-xs dark:border-slate-800"><span className="text-muted-foreground">Original<b className="mt-1 block text-sm text-foreground">{formatCurrency(enc.encumbered_amount)}</b></span><span className="text-muted-foreground">Liquidated<b className="mt-1 block text-sm text-foreground">{formatCurrency(enc.liquidated_amount)}</b></span><span className="text-muted-foreground">Open<b className="mt-1 block text-sm text-foreground">{formatCurrency(enc.remaining_amount)}</b></span></div>{["active", "partially_liquidated"].includes(enc.status) && canUpdate && <Button className="mt-3 min-h-10 w-full" variant="outline" onClick={() => { setSelectedEncumbrance(enc); setShowReleaseDialog(true); }} disabled={submitting}><Unlock className="mr-2 h-4 w-4"/>Release commitment</Button>}</article>)}</div>
+            <div className="space-y-3 p-3 xl:hidden">{encumbrances.map((enc) => <article key={enc._id} className="rounded-xl border border-slate-200 p-3 dark:border-slate-800"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="flex items-center gap-1.5 text-sm font-semibold"><FileText className="h-3.5 w-3.5 shrink-0 text-slate-400"/><span className="truncate">{enc.source_number}</span></p><p className="mt-1 text-xs text-muted-foreground">{enc.source_type.replace("_", " ")} · {formatDate(enc.encumbrance_date)}</p><p className="mt-1 break-words text-xs text-muted-foreground">{enc.description}</p></div>{getStatusBadge(enc.status)}</div><p className="mt-2 text-xs text-muted-foreground">{typeof enc.account_id === "object" ? `${enc.account_id.code} · ${enc.account_id.name}` : enc.account_id}</p><div className="mt-3 grid grid-cols-3 gap-2 border-t pt-3 text-xs dark:border-slate-800"><span className="text-muted-foreground">{t("budgetUi.original")}<b className="mt-1 block text-sm text-foreground">{formatCurrency(enc.encumbered_amount)}</b></span><span className="text-muted-foreground">{t("budgetUi.liquidated")}<b className="mt-1 block text-sm text-foreground">{formatCurrency(enc.liquidated_amount)}</b></span><span className="text-muted-foreground">{t("budgetUi.open")}<b className="mt-1 block text-sm text-foreground">{formatCurrency(enc.remaining_amount)}</b></span></div>{["active", "partially_liquidated"].includes(enc.status) && canUpdate && <Button className="mt-3 min-h-10 w-full" variant="outline" onClick={() => { setSelectedEncumbrance(enc); setShowReleaseDialog(true); }} disabled={submitting}><Unlock className="mr-2 h-4 w-4"/>{t("budgetUi.release_commitment")}</Button>}</article>)}</div>
             <div className="hidden overflow-x-auto xl:block"><Table>
               <TableHeader>
                 <TableRow className="bg-slate-50/70 hover:bg-slate-50/70 dark:bg-slate-900/50 dark:hover:bg-slate-900/50">
-                  <TableHead className="text-xs font-medium text-slate-500 dark:text-slate-400">Source</TableHead>
-                  <TableHead className="text-xs font-medium text-slate-500 dark:text-slate-400">Account</TableHead>
-                  <TableHead className="text-xs font-medium text-slate-500 dark:text-slate-400 text-right">Original</TableHead>
-                  <TableHead className="text-xs font-medium text-slate-500 dark:text-slate-400 text-right">Liquidated</TableHead>
-                  <TableHead className="text-xs font-medium text-slate-500 dark:text-slate-400 text-right">Open</TableHead>
-                  <TableHead className="text-xs font-medium text-slate-500 dark:text-slate-400">Status</TableHead>
-                  <TableHead className="text-xs font-medium text-slate-500 dark:text-slate-400">Created</TableHead>
-                  <TableHead className="text-xs font-medium text-slate-500 dark:text-slate-400 text-right">Actions</TableHead>
+                  <TableHead className="text-xs font-medium text-slate-500 dark:text-slate-400">{t("budgetUi.source")}</TableHead>
+                  <TableHead className="text-xs font-medium text-slate-500 dark:text-slate-400">{t("budgetUi.account")}</TableHead>
+                  <TableHead className="text-xs font-medium text-slate-500 dark:text-slate-400 text-right">{t("budgetUi.original")}</TableHead>
+                  <TableHead className="text-xs font-medium text-slate-500 dark:text-slate-400 text-right">{t("budgetUi.liquidated")}</TableHead>
+                  <TableHead className="text-xs font-medium text-slate-500 dark:text-slate-400 text-right">{t("budgetUi.open")}</TableHead>
+                  <TableHead className="text-xs font-medium text-slate-500 dark:text-slate-400">{t("budgetUi.status")}</TableHead>
+                  <TableHead className="text-xs font-medium text-slate-500 dark:text-slate-400">{t("budgetUi.created")}</TableHead>
+                  <TableHead className="text-xs font-medium text-slate-500 dark:text-slate-400 text-right">{t("budgetUi.actions")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -450,7 +452,7 @@ export function BudgetEncumbrancePanel({
                               setShowReleaseDialog(true);
                             }}
                             disabled={submitting}
-                            title="Release Encumbrance"
+                            title={t("budgetUi.release_encumbrance")}
                             className="h-8 w-8 text-amber-600 hover:bg-amber-50 hover:text-amber-700 dark:text-amber-400 dark:hover:bg-amber-950/50"
                           >
                             <Unlock className="h-4 w-4" />
@@ -458,7 +460,7 @@ export function BudgetEncumbrancePanel({
                         )}
                         {!["active", "partially_liquidated"].includes(enc.status) && (
                           <span className="text-xs text-slate-400 dark:text-slate-500">
-                            No open commitment
+                            {t("budgetUi.no_open_commitment")}
                           </span>
                         )}
                       </div>
@@ -475,35 +477,35 @@ export function BudgetEncumbrancePanel({
       <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>Reserve Budget (Create Encumbrance)</DialogTitle>
+            <DialogTitle>{t("budgetUi.reserve_budget_create_encumbrance")}</DialogTitle>
             <DialogDescription>
-              Commit budget for upcoming expenses. This reserves the amount so it cannot be spent elsewhere.
+              {t("budgetUi.commit_budget_for_upcoming_expenses_this_reserves_the_amount_so_it_cannot_be_spent_elsewhere")}
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4 py-4">
             {/* Source Type */}
             <div className="space-y-2">
-              <Label>Source Type *</Label>
+              <Label>{t("budgetUi.source_type")}</Label>
               <Select
                 value={sourceType}
                 onValueChange={(v) => setSourceType(v as any)}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Select source type" />
+                  <SelectValue placeholder={t("budgetUi.select_source_type")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="purchase_order">Purchase Order</SelectItem>
-                  <SelectItem value="goods_received_note">Goods Received Note</SelectItem>
-                  <SelectItem value="expense_request">Expense Request</SelectItem>
-                  <SelectItem value="manual">Manual Entry</SelectItem>
+                  <SelectItem value="purchase_order">{t("budgetUi.purchase_order")}</SelectItem>
+                  <SelectItem value="goods_received_note">{t("budgetUi.goods_received_note")}</SelectItem>
+                  <SelectItem value="expense_request">{t("budgetUi.expense_request")}</SelectItem>
+                  <SelectItem value="manual">{t("budgetUi.manual_entry")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
 
             {/* Source Number */}
             <div className="space-y-2">
-              <Label>Source Number *</Label>
+              <Label>{t("budgetUi.source_number")}</Label>
               <Input
                 value={sourceNumber}
                 onChange={(e) => setSourceNumber(e.target.value)}
@@ -513,7 +515,7 @@ export function BudgetEncumbrancePanel({
 
             {/* Budget Line */}
             <div className="space-y-2">
-              <Label>Budget Line *</Label>
+              <Label>{t("budgetUi.budget_line")}</Label>
               <Select value={budgetLineId} onValueChange={setBudgetLineId}>
                 <SelectTrigger>
                   <SelectValue placeholder="Select budget line" />
@@ -535,7 +537,7 @@ export function BudgetEncumbrancePanel({
                     return (
                       <SelectItem key={line._id} value={line._id}>
                         {account?.code || ""} - {account?.name || "Unknown"}
-                        {project ? ` - ${project}` : ""} ({formatCurrency(available)} available)
+                        {project ? ` - ${project}` : ""} ({formatCurrency(available)} {t("budgetUi.available")}
                       </SelectItem>
                     );
                   })}
@@ -543,14 +545,14 @@ export function BudgetEncumbrancePanel({
               </Select>
               {budgetLineId && (
                 <p className="text-xs text-muted-foreground">
-                  Selected: {getLineLabel(budgetLineId)}
+                  {t("budgetUi.selected")} {getLineLabel(budgetLineId)}
                 </p>
               )}
             </div>
 
             {/* Amount */}
             <div className="space-y-2">
-              <Label>Amount to Reserve *</Label>
+              <Label>{t("budgetUi.amount_to_reserve")}</Label>
               <Input
                 type="number"
                 value={amount}
@@ -562,7 +564,7 @@ export function BudgetEncumbrancePanel({
 
             {/* Description */}
             <div className="space-y-2">
-              <Label>Description *</Label>
+              <Label>{t("budgetUi.description")}</Label>
               <Input
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
@@ -572,7 +574,7 @@ export function BudgetEncumbrancePanel({
 
             {/* Expected Liquidation Date */}
             <div className="space-y-2">
-              <Label>Expected Payment Date</Label>
+              <Label>{t("budgetUi.expected_payment_date")}</Label>
               <Input
                 type="date"
                 value={expectedDate}
@@ -582,11 +584,11 @@ export function BudgetEncumbrancePanel({
 
             {/* Notes */}
             <div className="space-y-2">
-              <Label>Notes</Label>
+              <Label>{t("budgetUi.notes")}</Label>
               <Textarea
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder="Additional notes..."
+                placeholder={t("budgetUi.additional_notes")}
                 rows={2}
               />
             </div>
@@ -594,14 +596,14 @@ export function BudgetEncumbrancePanel({
 
           <DialogFooter>
             <Button variant="outline" onClick={() => setShowCreateDialog(false)}>
-              Cancel
+              {t("budgetUi.cancel")}
             </Button>
             <Button
               onClick={handleCreateEncumbrance}
               disabled={submitting || !budgetLineId || !sourceNumber || !amount || !description}
             >
               {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Reserve Budget
+              {t("budgetUi.reserve_budget")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -611,9 +613,9 @@ export function BudgetEncumbrancePanel({
       <Dialog open={showReleaseDialog} onOpenChange={setShowReleaseDialog}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Release Encumbrance</DialogTitle>
+            <DialogTitle>{t("budgetUi.release_encumbrance")}</DialogTitle>
             <DialogDescription>
-              Release the remaining committed budget. This will free up the reserved amount.
+              {t("budgetUi.release_the_remaining_committed_budget_this_will_free_up_the_reserved_amount")}
             </DialogDescription>
           </DialogHeader>
 
@@ -628,7 +630,7 @@ export function BudgetEncumbrancePanel({
 
           <DialogFooter>
             <Button variant="outline" onClick={() => setShowReleaseDialog(false)}>
-              Cancel
+              {t("budgetUi.cancel")}
             </Button>
             <Button
               variant="destructive"
@@ -636,7 +638,7 @@ export function BudgetEncumbrancePanel({
               disabled={submitting || !releaseReason}
             >
               {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Release
+              {t("budgetUi.release")}
             </Button>
           </DialogFooter>
         </DialogContent>

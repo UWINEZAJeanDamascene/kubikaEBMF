@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useLocation } from "react-router";
-import { grnApi, purchaseOrdersApi, warehousesApi, tillApi } from "@/lib/api";
+import { grnApi, purchaseOrdersApi, warehousesApi } from "@/lib/api";
 import { Layout } from "../../layout/Layout";
 import {
   ArrowLeft,
@@ -39,6 +39,7 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import type { ProductUnitOption } from "@/lib/productUnits";
 import { useCurrency } from "@/contexts/CurrencyContext";
+import { usePharmacyConfiguration } from "@/app/pos-auth/usePharmacyConfiguration";
 
 /* ═══════════════════════════════════════════════════════════════
    TYPES
@@ -64,6 +65,9 @@ interface PurchaseOrder {
       sku: string;
       unit?: string;
       trackingType?: "none" | "batch" | "serial";
+      trackBatch?: boolean;
+      trackSerialNumbers?: boolean;
+      customFields?: { pharmacy?: unknown };
     };
     qtyOrdered: number;
     qtyReceived: number;
@@ -100,6 +104,7 @@ interface GRNLine {
   purchaseOrderLine: string;
   purchaseUnitSnapshot?: ProductUnitOption;
   trackingType?: "none" | "batch" | "serial";
+  isPharmacyMedicine?: boolean;
   batchNo?: string;
   lotNo?: string;
   manufactureDate?: string;
@@ -129,7 +134,7 @@ export default function GRNCreatePage() {
   const [receivedDate, setReceivedDate] = useState<string>(new Date().toISOString().split("T")[0]);
 
   const [lines, setLines] = useState<GRNLine[]>([]);
-  const [pharmacyMode, setPharmacyMode] = useState(false);
+  const pharmacyMode = usePharmacyConfiguration().data === true;
 
   // Freight state
   const [freightCarrier, setFreightCarrier] = useState<string>("");
@@ -183,19 +188,6 @@ export default function GRNCreatePage() {
     ? selectedPO.warehouse.name
     : undefined;
 
-  useEffect(() => {
-    let active = true;
-    void tillApi.listRegisters()
-      .then((response) => {
-        if (active) setPharmacyMode((response.data || []).some((register) =>
-          String(register.systemTillType || "retail").toLowerCase() === "pharmacy"));
-      })
-      .catch(() => {
-        if (active) setPharmacyMode(false);
-      });
-    return () => { active = false; };
-  }, []);
-
   /* ── PO select ── */
   const handlePOSelect = useCallback(async (poId: string) => {
     setSelectedPOId(poId);
@@ -241,7 +233,11 @@ export default function GRNCreatePage() {
         // before the form could render.
         const grnLines: GRNLine[] = po.lines.map((line: any) => {
             const trackingType: "none" | "batch" | "serial" =
-              line.product?.trackingType || "none";
+              line.product?.trackingType === "serial" || line.product?.trackSerialNumbers
+                ? "serial"
+                : line.product?.trackingType === "batch" || line.product?.trackBatch
+                  ? "batch"
+                  : "none";
             return {
               product: line.product._id,
               productName: line.product.name,
@@ -255,15 +251,16 @@ export default function GRNCreatePage() {
               purchaseOrderLine: line._id,
               purchaseUnitSnapshot: line.purchaseUnitSnapshot,
               trackingType,
+              isPharmacyMedicine: Boolean(line.product?.customFields?.pharmacy),
             };
         });
         setLines(grnLines);
       } else {
-        toast.error("Failed to load purchase order details");
+        toast.error(t("grn.loadPurchaseOrderFailed", "Failed to load purchase order details"));
       }
     } catch (error) {
       console.error("Failed to fetch PO details:", error);
-      toast.error(error instanceof Error ? error.message : "Failed to load purchase order details");
+      toast.error(error instanceof Error ? error.message : t("grn.loadPurchaseOrderFailed", "Failed to load purchase order details"));
     } finally {
       setLoading(false);
     }
@@ -359,7 +356,12 @@ export default function GRNCreatePage() {
     if (confirmImmediately) {
       for (const line of lines.filter((l) => l.trackingType === "batch" && l.qtyReceived > 0)) {
         if (!line.batchNo || line.batchNo.trim() === "") {
-          alert(`Batch number required for product ${line.productName || line.productSku || line.product}`);
+          alert(t("grn.batchRequired", "A batch number is required for {{product}}.", { product: line.productName || line.productSku || line.product }));
+          setSaving(false);
+          return;
+        }
+        if (line.isPharmacyMedicine && !line.expiryDate) {
+          alert(`An expiry date is required for Pharmacy batch ${line.batchNo}.`);
           setSaving(false);
           return;
         }
@@ -368,7 +370,7 @@ export default function GRNCreatePage() {
         const serialCount = line.serialNumbers?.length || 0;
         const baseQuantity = line.qtyReceived * (line.purchaseUnitSnapshot?.baseQuantity || 1);
         if (!Number.isInteger(baseQuantity) || serialCount !== baseQuantity) {
-          alert(`Serial numbers for ${line.productName || line.productSku || line.product}: entered ${serialCount}, need ${baseQuantity} base-unit serial number(s).`);
+          alert(t("grn.serialCountRequired", "Enter {{expected}} serial number(s) for {{product}}. You entered {{entered}}.", { product: line.productName || line.productSku || line.product, expected: baseQuantity, entered: serialCount }));
           setSaving(false);
           return;
         }
@@ -392,7 +394,7 @@ export default function GRNCreatePage() {
         }));
 
       if (validLines.length === 0) {
-        alert("Please enter at least one qty received");
+        alert(t("grn.qtyRequired", "Enter a received quantity for at least one item."));
         setSaving(false);
         return;
       }
@@ -421,11 +423,11 @@ export default function GRNCreatePage() {
         if (confirmImmediately && grnId) await grnApi.confirm(grnId);
         navigate("/grn");
       } else {
-        toast.error("Failed to create GRN");
+        toast.error(t("grn.createFailed", "Failed to create the goods received note"));
       }
     } catch (error) {
       console.error("Failed to create GRN:", error);
-      toast.error(error instanceof Error ? error.message : "Failed to create GRN");
+      toast.error(error instanceof Error ? error.message : t("grn.createFailed", "Failed to create the goods received note"));
     } finally {
       setSaving(false);
     }
@@ -499,9 +501,9 @@ export default function GRNCreatePage() {
                   <CardContent>
                     {pharmacyMode && (
                       <div className="mb-3 grid gap-2 rounded-lg border border-cyan-200 bg-cyan-50 p-3 text-sm dark:border-cyan-900 dark:bg-cyan-950/20 md:grid-cols-3">
-                        <div><p className="text-xs text-slate-500">Lines ordered</p><b>{lines.length}</b></div>
-                        <div><p className="text-xs text-slate-500">Total quantity received</p><b>{lines.reduce((sum, line) => sum + (Number(line.qtyReceived) || 0), 0)}</b></div>
-                        <div><p className="text-xs text-slate-500">Needs attention</p><b>{lines.filter((line) => Number(line.qtyReceived) !== Math.max(0, line.qtyOrdered - line.qtyPreviouslyReceived)).length}</b></div>
+                        <div><p className="text-xs text-slate-500">{t('grn.linesOrdered', 'Order lines')}</p><b>{lines.length}</b></div>
+                        <div><p className="text-xs text-slate-500">{t('grn.totalQuantityReceived', 'Total quantity received')}</p><b>{lines.reduce((sum, line) => sum + (Number(line.qtyReceived) || 0), 0)}</b></div>
+                        <div><p className="text-xs text-slate-500">{t('grn.needsAttention', 'Lines needing attention')}</p><b>{lines.filter((line) => Number(line.qtyReceived) !== Math.max(0, line.qtyOrdered - line.qtyPreviouslyReceived)).length}</b></div>
                       </div>
                     )}
                     <div className="space-y-3 xl:hidden">
@@ -524,7 +526,7 @@ export default function GRNCreatePage() {
                             <TableHead className="text-right text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">{t("grn.unitCost", "Unit")}</TableHead>
                             <TableHead className="text-right text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">{t("grn.lineTotal", "Total")}</TableHead>
                             {lines.some((l) => l.trackingType === "batch") && <TableHead className="text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">{t("grn.batchNo", "Batch")}</TableHead>}
-                            {pharmacyMode && lines.some((l) => l.trackingType === "batch") && <TableHead className="text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Lot</TableHead>}
+                            {pharmacyMode && lines.some((l) => l.trackingType === "batch") && <TableHead className="text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">{t('grn.lot', 'Batch / lot')}</TableHead>}
                             {lines.some((l) => l.trackingType === "batch") && <TableHead className="text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">{t("grn.mfgDate", "Mfg")}</TableHead>}
                             {lines.some((l) => l.trackingType === "batch") && <TableHead className="text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">{t("grn.expDate", "Exp")}</TableHead>}
                             {lines.some((l) => l.trackingType === "serial") && <TableHead className="text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">{t("grn.serialNumbers", "Serials")}</TableHead>}
@@ -589,6 +591,7 @@ export default function GRNCreatePage() {
                                       <Input
                                         type="date"
                                         value={line.expiryDate || ""}
+                                        required={line.isPharmacyMedicine === true}
                                         onChange={(e) => handleLineChange(index, "expiryDate", e.target.value)}
                                         className="w-24 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white"
                                       />

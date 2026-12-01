@@ -28,6 +28,7 @@ const { mockAuth, mockApi, mockLib, mockOffline, mockCatalog } = vi.hoisted(() =
     getCurrentShift: vi.fn(),
     getLegacyTillActive: vi.fn(),
     listPharmacyPrescriptions: vi.fn(),
+    listPharmacyCheckoutBatches: vi.fn(),
     searchPharmacyCheckoutProducts: vi.fn(),
     searchPharmacyCheckoutCustomers: vi.fn(),
     searchPharmacyPatients: vi.fn(),
@@ -146,6 +147,12 @@ const otcMedicine = {
   trackingType: "none" as const,
   pharmacy: {
     genericName: "Paracetamol",
+    brandName: "Pain Relief",
+    manufacturerName: "Example Labs",
+    activeIngredients: [{ name: "Paracetamol", strength: "500 mg" }],
+    atcCode: "N02BE01",
+    atcName: "Anilides",
+    atcLevel: "Chemical substance",
     strength: "500mg",
     dosageForm: "tablet",
     prescriptionStatus: "OTC" as const,
@@ -153,7 +160,7 @@ const otcMedicine = {
   },
 };
 
-function renderPage() {
+function renderPage(initialPath = "/pos/pharmacy/checkout") {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
@@ -168,7 +175,7 @@ function renderPage() {
   document.body.append(globalHeader);
 
   return render(
-    <MemoryRouter initialEntries={["/pos/pharmacy/checkout"]}>
+    <MemoryRouter initialEntries={[initialPath]}>
       <QueryClientProvider client={queryClient}>
         <PosTillQuickActionsSlotContext.Provider value={headerActions}>
           <PosTillHeaderWarehouseSlotContext.Provider value={warehouseSlot}>
@@ -253,6 +260,9 @@ describe("Pharmacy checkout", () => {
         paymentFlow: "LEGACY",
         receiptNumbers: ["PH-2026-00001"],
         productCount: 1,
+        pharmacySellingUnitsByProduct: {
+          "medicine-1": [{ code: "base", label: "tablet", baseQuantity: 1, priceRwf: 1000, priceTiers: [] }],
+        },
         serialNumbersByProduct: {},
         batchesByProduct: {},
         transfersByProduct: {},
@@ -313,6 +323,7 @@ describe("Pharmacy checkout", () => {
       fiscalQrCodeDataUrl: null,
       fiscalError: null,
     });
+    mockApi.searchPharmacyCheckoutProducts.mockReset();
     mockApi.searchPharmacyCheckoutProducts.mockResolvedValue({
       products: [otcMedicine],
       pagination: { limit: 50, hasMore: false, nextCursor: null },
@@ -336,6 +347,16 @@ describe("Pharmacy checkout", () => {
   });
 
   it("completes an OTC sale through the Pharmacy checkout endpoint", async () => {
+    mockApi.searchPharmacyCheckoutProducts.mockResolvedValue({
+      products: [{ ...otcMedicine, trackingType: "batch" }],
+      pagination: { limit: 50, hasMore: false, nextCursor: null },
+    });
+    mockApi.listPharmacyCheckoutBatches.mockResolvedValue([{
+      id: "batch-early",
+      batchNo: "LOT-1",
+      availableQuantity: 30,
+      expiryDate: "2027-01-01T00:00:00.000Z",
+    }]);
     renderPage();
 
     const checkoutHeader = screen.getByRole("banner");
@@ -343,8 +364,10 @@ describe("Pharmacy checkout", () => {
     expect(within(screen.getByTestId("pharmacy-global-header")).getByLabelText("Stock location")).toBeTruthy();
     expect(await screen.findByText("Pharmacy medicine shelf")).toBeTruthy();
     expect(await screen.findByText("Paracetamol 500mg")).toBeTruthy();
+    expect(await screen.findByText(/Paracetamol 500 mg · Example Labs · ATC N02BE01 · Anilides/)).toBeTruthy();
     expect(await screen.findByText("(available 30)")).toBeTruthy();
     fireEvent.click(await screen.findByRole("button", { name: "Add to sale" }));
+    expect(await screen.findByText("Automatic FEFO allocation")).toBeTruthy();
 
     await waitFor(() => {
       expect(screen.getByRole("button", { name: "Complete Pharmacy sale" }).hasAttribute("disabled")).toBe(false);
@@ -367,6 +390,8 @@ describe("Pharmacy checkout", () => {
       "session-token",
       "pharmacy-checkout-test-key",
     );
+    const submittedSale = mockApi.createPharmacyCheckoutSale.mock.calls[mockApi.createPharmacyCheckoutSale.mock.calls.length - 1]?.[0];
+    expect(submittedSale?.items[0]).not.toHaveProperty("batchAllocations");
     expect(await screen.findByText("Fiscal receipt: not required")).toBeTruthy();
 
     const printSpy = vi.spyOn(window, "print").mockImplementation(() => {});
@@ -381,6 +406,52 @@ describe("Pharmacy checkout", () => {
     expect(printSpy).not.toHaveBeenCalled();
     expect(document.querySelector(".pharmacy-print-receipt")).toBeNull();
     printSpy.mockRestore();
+  });
+
+  it("sells mixed Pharmacy units while sending pack quantity and price and base-unit quantity separately", async () => {
+    mockApi.searchPharmacyCheckoutProducts.mockResolvedValue({
+      products: [{
+        ...otcMedicine,
+        sellingPrice: 100,
+        currentStock: 60,
+        pharmacy: {
+          ...otcMedicine.pharmacy,
+          sellingUnits: [
+            { code: "base", label: "tablet", baseQuantity: 1, priceRwf: 100, priceTiers: [], customerGroupPrices: [] },
+            { code: "box", label: "Box", baseQuantity: 24, priceRwf: 2208, priceTiers: [], customerGroupPrices: [] },
+          ],
+        },
+      }],
+      pagination: { limit: 50, hasMore: false, nextCursor: null },
+    });
+    renderPage();
+
+    const unitPicker = await screen.findByRole("combobox", { name: "Selling unit for Paracetamol 500mg" });
+    fireEvent.change(unitPicker, { target: { value: "box" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add Box" }));
+    fireEvent.change(unitPicker, { target: { value: "base" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add to sale" }));
+
+    fireEvent.click(await screen.findByRole("button", { name: "Sale, 2 items" }));
+    expect((await screen.findAllByText(/Box · 24 tablet/)).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole("spinbutton", { name: "Quantity" })).toHaveLength(2);
+    fireEvent.click(screen.getByRole("button", { name: "Complete Pharmacy sale" }));
+    const paymentDialog = await screen.findByRole("dialog", { name: "Payment" });
+    fireEvent.click(within(paymentDialog).getByRole("button", { name: "Confirm payment & complete sale" }));
+
+    await waitFor(() => {
+      expect(mockApi.createPharmacyCheckoutSale).toHaveBeenCalledWith(
+        expect.objectContaining({
+          items: expect.arrayContaining([
+            expect.objectContaining({ productId: "medicine-1", quantity: 1, salesUnitCode: "box", unitPrice: 2208 }),
+            expect.objectContaining({ productId: "medicine-1", quantity: 1, unitPrice: 100 }),
+          ]),
+        }),
+        mockAuth.binding,
+        "session-token",
+        "pharmacy-checkout-test-key",
+      );
+    });
   });
 
   it("adds repeated medicine-card clicks to the same cart quantity", async () => {
@@ -476,6 +547,7 @@ describe("Pharmacy checkout", () => {
         patient: { id: "patient-1", fullName: "Patient One", patientCode: "P-1" },
       }],
     });
+
     mockApi.createPharmacyInsuranceClaim.mockResolvedValue({
       claim: { id: "claim-recovered-1", claimNumber: "IC-RECOVERED-1" },
     });
@@ -507,6 +579,17 @@ describe("Pharmacy checkout", () => {
         "session-token",
       );
     });
+  });
+
+  it("opens insurance claims when navigated from the Pharmacy reports alert", async () => {
+    mockApi.listPharmacyInsuranceClaims.mockResolvedValue({ claims: [] });
+    renderPage("/pos/pharmacy/checkout?open=insuranceClaims");
+
+    expect(await screen.findByRole("dialog", { name: "Insurance claims" })).toBeTruthy();
+    await waitFor(() => expect(mockApi.listPharmacyInsuranceClaims).toHaveBeenCalledWith(
+      mockAuth.binding,
+      "session-token",
+    ));
   });
 
   it("shows a live X-report from the More screen without closing the shift", async () => {
@@ -584,6 +667,96 @@ describe("Pharmacy checkout", () => {
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Payment" })).toBeNull());
   });
 
+  it("queues configured Pharmacy pack sales offline using base-stock conversion", async () => {
+    const packedMedicine = {
+      ...otcMedicine,
+      pharmacy: {
+        ...otcMedicine.pharmacy,
+        sellingUnits: [
+          { code: "base", label: "tablet", baseQuantity: 1, priceRwf: 1000, priceTiers: [], customerGroupPrices: [] },
+          {
+            code: "box",
+            label: "Box of 10",
+            baseQuantity: 10,
+            priceRwf: 9000,
+            priceTiers: [],
+            customerGroupPrices: [],
+          },
+        ],
+      },
+    };
+    mockApi.searchPharmacyCheckoutProducts.mockResolvedValue({
+      products: [packedMedicine],
+      pagination: { limit: 50, hasMore: false, nextCursor: null },
+    });
+    mockLib.issueOfflineSnapshot.mockResolvedValue({
+      success: true,
+      data: {
+        capability: "signed-pharmacy-capability",
+        issuedAt: new Date().toISOString(),
+        expiresAt: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
+        queueLimit: 50000,
+        maxHours: 1,
+        offlinePolicy: {
+          enabled: true,
+          requiresFiscalSubmission: false,
+          provisionalFiscalReceiptsAllowed: false,
+          maxHours: 1,
+          maxSales: 10,
+          maxSingleSaleRwf: 10000,
+          maxTotalValueRwf: 50000,
+          actions: {},
+        },
+        offlineActionCaps: {},
+        offlineManagerApproval: { enabled: false, caps: {} },
+        paymentFlow: "LEGACY",
+        receiptNumbers: ["PH-2026-00001"],
+        productCount: 1,
+        pharmacySellingUnitsByProduct: {
+          "medicine-1": [
+            { code: "base", label: "tablet", baseQuantity: 1, priceRwf: 1000, priceTiers: [] },
+            { code: "box", label: "Box of 10", baseQuantity: 10, priceRwf: 9000, priceTiers: [] },
+          ],
+        },
+        serialNumbersByProduct: {},
+        batchesByProduct: {},
+        transfersByProduct: {},
+      },
+    });
+    renderPage();
+    expect(await screen.findByText("Paracetamol 500mg")).toBeTruthy();
+    await waitFor(() => expect(mockLib.issueOfflineSnapshot).toHaveBeenCalled());
+    Object.defineProperty(navigator, "onLine", { configurable: true, value: false });
+    window.dispatchEvent(new Event("offline"));
+    fireEvent.change(screen.getByLabelText("Selling unit for Paracetamol 500mg"), { target: { value: "box" } });
+    fireEvent.click(await screen.findByRole("button", { name: "Add Box of 10" }));
+    fireEvent.click(screen.getByRole("button", { name: "Complete Pharmacy sale" }));
+    const paymentDialog = await screen.findByRole("dialog", { name: "Payment" });
+    const confirmPayment = within(paymentDialog).getByRole("button", { name: "Confirm payment & complete sale" });
+    await waitFor(() => expect(confirmPayment.hasAttribute("disabled")).toBe(false));
+    fireEvent.click(confirmPayment);
+
+    await waitFor(() => expect(mockOffline.queueOfflinePosSale).toHaveBeenCalled());
+    const queuedSale = mockOffline.queueOfflinePosSale.mock.calls[0][0];
+    expect(queuedSale.requestData.items).toEqual([expect.objectContaining({
+      productId: "medicine-1",
+      quantity: 1,
+      salesUnitCode: "box",
+      unitPrice: 9000,
+      catalogUnitPrice: 9000,
+    })]);
+    expect(queuedSale.receiptSnapshot.items).toEqual([expect.objectContaining({
+      quantity: 1,
+      unitPrice: 9000,
+      description: "Paracetamol 500mg · Box of 10",
+    })]);
+    expect(mockCatalog.writePosCatalogSnapshot).toHaveBeenCalledWith(
+      "company-1",
+      "warehouse-1",
+      expect.objectContaining({ products: [expect.objectContaining({ currentStock: 20 })] }),
+    );
+  });
+
   it("holds a sale and recalls it from the shared top header", async () => {
     renderPage();
 
@@ -595,6 +768,7 @@ describe("Pharmacy checkout", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Add to sale" }));
     fireEvent.click(holdButton);
     expect(await screen.findByText("No medicines added")).toBeTruthy();
+    expect(document.querySelector(".pharmacy-checkout-sale-panel")?.classList.contains("pharmacy-checkout-sale-panel-empty")).toBe(true);
 
     const heldSalesButton = within(globalHeader).getByRole("button", { name: "Held sales (1)" });
     fireEvent.click(heldSalesButton);
@@ -606,6 +780,7 @@ describe("Pharmacy checkout", () => {
       expect(screen.getAllByText("Paracetamol 500mg")).toHaveLength(2);
       expect(within(globalHeader).getByRole("button", { name: "Held sales (0)" })).toBeTruthy();
     });
+    expect(document.querySelector(".pharmacy-checkout-sale-panel")?.classList.contains("pharmacy-checkout-sale-panel-empty")).toBe(false);
   });
 
   it("loads the next page of medicines from the catalog", async () => {

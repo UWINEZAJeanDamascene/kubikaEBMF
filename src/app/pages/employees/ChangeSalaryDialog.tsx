@@ -15,6 +15,7 @@ import { Label } from "@/app/components/ui/label";
 import { Separator } from "@/app/components/ui/separator";
 import { toast } from "sonner";
 import { TrendingUp, Calculator, Loader2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 interface ChangeSalaryDialogProps {
   open: boolean;
@@ -44,6 +45,7 @@ export default function ChangeSalaryDialog({
   employeeId,
   currentSalary,
 }: ChangeSalaryDialogProps) {
+  const { t } = useTranslation();
   const changeSalaryMutation = useChangeSalary();
 
   const [basicSalary, setBasicSalary] = useState("");
@@ -128,11 +130,11 @@ export default function ChangeSalaryDialog({
   const handleSubmit = () => {
     const basic = parseFloat(basicSalary);
     if (!basic || basic < 0) {
-      toast.error("Basic salary is required and must be non-negative");
+      toast.error(t("employees.salaryDialog.basicRequired"));
       return;
     }
     if (!effectiveDate) {
-      toast.error("Effective date is required");
+      toast.error(t("employees.salaryDialog.dateRequired"));
       return;
     }
 
@@ -152,11 +154,11 @@ export default function ChangeSalaryDialog({
       },
       {
         onSuccess: () => {
-          toast.success("Salary updated successfully");
+          toast.success(t("employees.salaryDialog.updated"));
           onOpenChange(false);
         },
         onError: (err: any) => {
-          toast.error(err.message || "Failed to update salary");
+          toast.error(err.message || t("employees.salaryDialog.updateFailed"));
         },
       }
     );
@@ -168,11 +170,10 @@ export default function ChangeSalaryDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-slate-950 dark:text-white">
             <TrendingUp className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
-            Change Salary
+            {t("employees.salaryDialog.title")}
           </DialogTitle>
           <DialogDescription>
-            Create a new salary record. The old salary will be closed and a new
-            active salary row will be created.
+            {t("employees.salaryDialog.description")}
           </DialogDescription>
         </DialogHeader>
 
@@ -182,7 +183,7 @@ export default function ChangeSalaryDialog({
             <div className="flex items-center gap-3 rounded-lg bg-slate-50 p-3 dark:bg-slate-900">
               <div className="flex-1">
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Current Gross
+                  {t("employees.salaryDialog.currentGross")}
                 </p>
                 <p className="text-sm font-semibold text-slate-900 dark:text-white">
                   RWF {formatNumber(currentGross)}
@@ -191,7 +192,7 @@ export default function ChangeSalaryDialog({
               <TrendingUp className="h-4 w-4 text-slate-400" />
               <div className="flex-1 text-right">
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  New Gross
+                  {t("employees.salaryDialog.newGross")}
                 </p>
                 <p className="text-sm font-semibold text-slate-900 dark:text-white">
                   RWF {formatNumber(newGross)}
@@ -215,7 +216,7 @@ export default function ChangeSalaryDialog({
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                Agreed Hours per Week (optional)
+                {t("employees.salaryDialog.hoursPerWeek")}
               </Label>
               <Input
                 type="number"
@@ -224,12 +225,12 @@ export default function ChangeSalaryDialog({
                 step="0.01"
                 value={agreedWeeklyHours}
                 onChange={(e) => setAgreedWeeklyHours(e.target.value)}
-                placeholder="Use company standard if blank"
+                placeholder={t("employees.salaryDialog.companyHours")}
               />
             </div>
             <div className="space-y-1.5">
               <Label className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                Optional Manual Project Rate (RWF/hour)
+                {t("employees.salaryDialog.manualRate")}
               </Label>
               <Input
                 type="number"
@@ -237,7 +238,7 @@ export default function ChangeSalaryDialog({
                 step="0.0001"
                 value={manualHourlyRate}
                 onChange={(e) => setManualHourlyRate(e.target.value)}
-                placeholder="Use only when company basis is manual"
+                placeholder={t("employees.salaryDialog.manualBasis")}
               />
             </div>
           </div>
@@ -245,19 +246,19 @@ export default function ChangeSalaryDialog({
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                Basic Salary <span className="text-red-500">*</span>
+                {t("employees.salaryDialog.basicSalary")} <span className="text-red-500">*</span>
               </Label>
               <Input
                 type="number"
                 min={0}
                 value={basicSalary}
                 onChange={(e) => setBasicSalary(e.target.value)}
-                placeholder="e.g. 600000"
+                placeholder="600000"
               />
             </div>
             <div className="space-y-1.5">
               <Label className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                Transport Allowance
+                {t("employees.salaryDialog.transport")}
               </Label>
               <Input
                 type="number"
@@ -269,7 +270,7 @@ export default function ChangeSalaryDialog({
             </div>
             <div className="space-y-1.5">
               <Label className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                Housing Allowance
+                {t("employees.salaryDialog.housing")}
               </Label>
               <Input
                 type="number"
@@ -281,7 +282,7 @@ export default function ChangeSalaryDialog({
             </div>
             <div className="space-y-1.5">
               <Label className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                Other Allowances
+                {t("employees.salaryDialog.otherAllowances")}
               </Label>
               <Input
                 type="number"
@@ -296,7 +297,7 @@ export default function ChangeSalaryDialog({
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                Effective Date <span className="text-red-500">*</span>
+                {t("employees.salaryDialog.effectiveDate")} <span className="text-red-500">*</span>
               </Label>
               <Input
                 type="date"
@@ -306,12 +307,12 @@ export default function ChangeSalaryDialog({
             </div>
             <div className="space-y-1.5">
               <Label className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                Reason
+                {t("employees.salaryDialog.reason")}
               </Label>
               <Input
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
-                placeholder="e.g. Annual raise"
+                placeholder={t("employees.salaryDialog.annualRaise")}
               />
             </div>
           </div>
@@ -323,18 +324,18 @@ export default function ChangeSalaryDialog({
               <div className="rounded-lg bg-slate-50 p-3 dark:bg-slate-900">
                 <div className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
                   <Calculator className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-                  Payroll Preview
+                  {t("employees.salaryDialog.payrollPreview")}
                 </div>
                 <div className="mt-2 space-y-1 text-sm">
                   <div className="flex justify-between">
                     <span className="text-slate-500 dark:text-slate-400">
-                      Gross
+                      {t("employees.salaryDialog.gross")}
                     </span>
                     <span className="font-medium">RWF {formatNumber(calcPreview.grossSalary)}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-slate-500 dark:text-slate-400">
-                      PAYE
+                      {t("employees.salaryDialog.paye")}
                     </span>
                     <span className="font-medium text-red-600 dark:text-red-400">
                       -RWF {formatNumber(calcPreview.deductions.paye)}
@@ -343,22 +344,22 @@ export default function ChangeSalaryDialog({
                   {/* RSSB Employee */}
                   <div className="mt-1 space-y-0.5 rounded bg-slate-100/50 p-1.5 dark:bg-slate-800/50">
                     <div className="flex justify-between text-xs">
-                      <span className="text-slate-500 dark:text-slate-400">RSSB Pension (6%)</span>
+                      <span className="text-slate-500 dark:text-slate-400">{t("employees.salaryDialog.rssbPension")}</span>
                       <span className="text-red-500 dark:text-red-400">-RWF {formatNumber(calcPreview.deductions.rssbEmployeePension || 0)}</span>
                     </div>
                     <div className="flex justify-between text-xs">
-                      <span className="text-slate-500 dark:text-slate-400">RSSB Maternity (0.3%)</span>
+                      <span className="text-slate-500 dark:text-slate-400">{t("employees.salaryDialog.rssbMaternity")}</span>
                       <span className="text-red-500 dark:text-red-400">-RWF {formatNumber(calcPreview.deductions.rssbEmployeeMaternity || 0)}</span>
                     </div>
                   </div>
                   {/* RSSB Employer */}
                   <div className="mt-1 space-y-0.5 rounded bg-slate-100/50 p-1.5 dark:bg-slate-800/50">
                     <div className="flex justify-between text-xs">
-                      <span className="text-slate-500 dark:text-slate-400">Emp. Pension (6%)</span>
+                      <span className="text-slate-500 dark:text-slate-400">{t("employees.salaryDialog.employerPension")}</span>
                       <span className="text-slate-600 dark:text-slate-400">RWF {formatNumber(calcPreview.contributions.rssbEmployerPension || 0)}</span>
                     </div>
                     <div className="flex justify-between text-xs">
-                      <span className="text-slate-500 dark:text-slate-400">Emp. Maternity (0.3%)</span>
+                      <span className="text-slate-500 dark:text-slate-400">{t("employees.salaryDialog.employerMaternity")}</span>
                       <span className="text-slate-600 dark:text-slate-400">RWF {formatNumber(calcPreview.contributions.rssbEmployerMaternity || 0)}</span>
                     </div>
                     <div className="flex justify-between text-xs">
@@ -368,20 +369,20 @@ export default function ChangeSalaryDialog({
                   </div>
                   {calcPreview.deductions.healthInsurance > 0 && (
                     <div className="flex justify-between">
-                      <span className="text-slate-500 dark:text-slate-400">Health Insurance</span>
+                      <span className="text-slate-500 dark:text-slate-400">{t("employees.salaryDialog.healthInsurance")}</span>
                       <span className="font-medium text-red-600 dark:text-red-400">-RWF {formatNumber(calcPreview.deductions.healthInsurance)}</span>
                     </div>
                   )}
                   {calcPreview.deductions.loanDeductions > 0 && (
                     <div className="flex justify-between">
-                      <span className="text-slate-500 dark:text-slate-400">Loan Repayments</span>
+                      <span className="text-slate-500 dark:text-slate-400">{t("employees.salaryDialog.loanRepayments")}</span>
                       <span className="font-medium text-red-600 dark:text-red-400">-RWF {formatNumber(calcPreview.deductions.loanDeductions)}</span>
                     </div>
                   )}
                   <div className="border-t border-slate-200 pt-1 dark:border-slate-700">
                     <div className="flex justify-between">
                       <span className="font-semibold text-slate-900 dark:text-white">
-                        Net Pay
+                        {t("employees.salaryDialog.netPay")}
                       </span>
                       <span className="font-bold text-emerald-600 dark:text-emerald-400">
                         RWF {formatNumber(calcPreview.netPay)}
@@ -389,7 +390,7 @@ export default function ChangeSalaryDialog({
                     </div>
                   </div>
                   <div className="flex justify-between text-xs text-slate-400 dark:text-slate-500">
-                    <span>Total Employer Cost</span>
+                    <span>{t("employees.salaryDialog.employerCost")}</span>
                     <span>RWF {formatNumber(calcPreview.contributions.totalEmployerCost || 0)}</span>
                   </div>
                 </div>
@@ -400,7 +401,7 @@ export default function ChangeSalaryDialog({
 
         <DialogFooter className="gap-2 sm:justify-end">
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancel
+            {t("employees.salaryDialog.cancel")}
           </Button>
           <Button
             onClick={handleSubmit}
@@ -411,7 +412,7 @@ export default function ChangeSalaryDialog({
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
             )}
             <TrendingUp className="mr-2 h-4 w-4" />
-            Update Salary
+            {t("employees.salaryDialog.update")}
           </Button>
         </DialogFooter>
       </DialogContent>

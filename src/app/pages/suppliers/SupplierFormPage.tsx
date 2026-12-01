@@ -325,22 +325,22 @@ export default function SupplierFormPage() {
                           </SelectTrigger>
                           <SelectContent className="border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
                             <SelectItem value="cash" className="dark:text-slate-200">
-                              Cash
+                              {t('suppliers.cash', 'Cash')}
                             </SelectItem>
                             <SelectItem value="credit_7" className="dark:text-slate-200">
-                              Credit 7 Days
+                              {t('suppliers.credit7', 'Credit 7 Days')}
                             </SelectItem>
                             <SelectItem value="credit_15" className="dark:text-slate-200">
-                              Credit 15 Days
+                              {t('suppliers.credit15', 'Credit 15 Days')}
                             </SelectItem>
                             <SelectItem value="credit_30" className="dark:text-slate-200">
-                              Credit 30 Days
+                              {t('suppliers.credit30', 'Credit 30 Days')}
                             </SelectItem>
                             <SelectItem value="credit_45" className="dark:text-slate-200">
-                              Credit 45 Days
+                              {t('suppliers.credit45', 'Credit 45 Days')}
                             </SelectItem>
                             <SelectItem value="credit_60" className="dark:text-slate-200">
-                              Credit 60 Days
+                              {t('suppliers.credit60', 'Credit 60 Days')}
                             </SelectItem>
                           </SelectContent>
                         </Select>

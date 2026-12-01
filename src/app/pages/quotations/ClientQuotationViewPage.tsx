@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { quotationsApi, clientsApi } from '@/lib/api';
@@ -78,6 +79,7 @@ interface Quotation {
 }
 
 export default function ClientQuotationViewPage() {
+  const { t } = useTranslation();
   const { formatCurrency } = useCurrency();
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
@@ -110,7 +112,7 @@ export default function ClientQuotationViewPage() {
       }
     } catch (error) {
       console.error('Failed to fetch quotation:', error);
-      toast.error('Failed to load quotation details');
+      toast.error(t('quotation.public.loadFailed'));
     } finally {
       setLoading(false);
     }
@@ -131,23 +133,23 @@ export default function ClientQuotationViewPage() {
   const handleAccept = async () => {
     if (!quotation) return;
     if (quotation.status !== 'sent') {
-      toast.error('Quotation must be sent before it can be accepted');
+      toast.error(t('quotation.public.mustBeSent'));
       return;
     }
     setProcessing(true);
     try {
       const response = await quotationsApi.accept(quotation._id);
       if (response.success) {
-        toast.success('Quotation accepted successfully');
+        toast.success(t('quotation.public.acceptedSuccess'));
         // Update status locally first (optimistic update)
         setQuotation(prev => prev ? { ...prev, status: 'accepted', acceptedDate: new Date().toISOString() } : null);
         // Trigger notification
         await sendNotification('accepted');
       } else {
-        toast.error('Failed to accept quotation: ' + (response as any).message || 'Unknown error');
+        toast.error(`${t('quotation.public.acceptFailed')}: ${(response as any).message || t('quotation.public.unknownError')}`);
       }
     } catch (error: any) {
-      toast.error('Failed to accept quotation: ' + (error.message || 'Network error'));
+      toast.error(`${t('quotation.public.acceptFailed')}: ${error.message || t('quotation.public.networkError')}`);
     } finally {
       setProcessing(false);
     }
@@ -156,7 +158,7 @@ export default function ClientQuotationViewPage() {
   const handleReject = async () => {
     if (!quotation || !rejectionReason.trim()) return;
     if (quotation.status !== 'sent') {
-      toast.error('Only sent quotations can be rejected');
+      toast.error(t('quotation.public.onlySentCanReject'));
       return;
     }
     setProcessing(true);
@@ -164,7 +166,7 @@ export default function ClientQuotationViewPage() {
       // Use the updated reject API with reason
       const response = await quotationsApi.reject(quotation._id, rejectionReason.trim());
       if (response.success) {
-        toast.success('Quotation rejected');
+        toast.success(t('quotation.public.rejectedSuccess'));
         // Update status and reason locally first (optimistic update)
         setQuotation(prev => prev ? { ...prev, status: 'rejected', rejectionDate: new Date().toISOString(), rejectionReason: rejectionReason.trim() } : null);
         // Trigger notification
@@ -172,10 +174,10 @@ export default function ClientQuotationViewPage() {
         setShowRejectDialog(false);
         setRejectionReason('');
       } else {
-        toast.error('Failed to reject quotation: ' + (response as any).message || 'Unknown error');
+        toast.error(`${t('quotation.public.rejectFailed')}: ${(response as any).message || t('quotation.public.unknownError')}`);
       }
     } catch (error: any) {
-      toast.error('Failed to reject quotation: ' + (error.message || 'Network error'));
+      toast.error(`${t('quotation.public.rejectFailed')}: ${error.message || t('quotation.public.networkError')}`);
     } finally {
       setProcessing(false);
     }
@@ -244,11 +246,11 @@ export default function ClientQuotationViewPage() {
           <div className="mx-auto max-w-5xl 2xl:max-w-[1400px]">
             <div className="flex min-h-[400px] flex-col items-center justify-center rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900/70">
               <Receipt className="mb-3 h-12 w-12 text-slate-300 dark:text-slate-600" />
-              <h3 className="text-lg font-semibold text-slate-900 dark:text-white">Quotation not found</h3>
-              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">The quotation you are looking for does not exist or has been removed.</p>
+              <h3 className="text-lg font-semibold text-slate-900 dark:text-white">{t('quotation.public.notFoundTitle')}</h3>
+              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{t('quotation.public.notFoundBody')}</p>
               <Button variant="outline" className="mt-4 dark:border-slate-700 dark:text-slate-200" onClick={() => navigate('/')}>
                 <ArrowLeft className="mr-2 h-4 w-4" />
-                Go Back
+                {t('quotation.public.goBack')}
               </Button>
             </div>
           </div>
@@ -279,7 +281,7 @@ export default function ClientQuotationViewPage() {
                   </Badge>
                 </div>
                 <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-                  Review your quotation details and take action if required.
+                  {t('quotation.public.reviewHint')}
                 </p>
                 <div className="mt-3 flex flex-wrap items-center gap-2">
                   <Badge variant="secondary" className="dark:bg-slate-800 dark:text-slate-300">
@@ -298,7 +300,7 @@ export default function ClientQuotationViewPage() {
                 <div className="mt-5 flex flex-wrap gap-2">
                   <Button variant="outline" size="sm" onClick={() => navigate(-1)} className="h-9 gap-2 dark:border-slate-700 dark:text-slate-200">
                     <ArrowLeft className="h-4 w-4" />
-                    Back
+                    {t('quotation.public.back')}
                   </Button>
                   {canTakeAction && (
                     <>
@@ -310,7 +312,7 @@ export default function ClientQuotationViewPage() {
                         className="h-9 gap-2 border-red-200 text-red-700 hover:bg-red-50 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-950/20"
                       >
                         <Ban className="h-4 w-4" />
-                        Reject
+                        {t('quotation.public.reject')}
                       </Button>
                       <Button
                         size="sm"
@@ -326,7 +328,7 @@ export default function ClientQuotationViewPage() {
                 </div>
               </div>
               <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-950/40">
-                <p className="text-xs text-slate-500 dark:text-slate-400">Total Amount</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">{t('quotation.public.totalAmount')}</p>
                 <p className="mt-1 text-2xl font-bold text-emerald-600 dark:text-emerald-400">{formatCurrency(quotation.totalAmount)}</p>
                 <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">{quotation.currency}</p>
               </div>
@@ -342,9 +344,9 @@ export default function ClientQuotationViewPage() {
                     <Send className="h-5 w-5" />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <h3 className="text-base font-semibold text-indigo-900 dark:text-indigo-300">Action Required</h3>
+                    <h3 className="text-base font-semibold text-indigo-900 dark:text-indigo-300">{t('quotation.public.actionRequired')}</h3>
                     <p className="text-sm text-indigo-700/80 dark:text-indigo-400/80">
-                      This quotation is awaiting your response. Please review the details below and accept or reject it.
+                      {t('quotation.public.awaitingResponse')}
                     </p>
                   </div>
                   <div className="flex gap-2">
@@ -356,7 +358,7 @@ export default function ClientQuotationViewPage() {
                       className="border-red-200 text-red-700 hover:bg-red-50 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-950/20"
                     >
                       <XCircle className="mr-1 h-4 w-4" />
-                      Reject
+                      {t('quotation.public.reject')}
                     </Button>
                     <Button
                       size="sm"
@@ -382,9 +384,9 @@ export default function ClientQuotationViewPage() {
                     <BadgeCheck className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
                   </div>
                   <div className="min-w-0">
-                    <h3 className="text-base font-semibold text-emerald-900 dark:text-emerald-400">Quotation Accepted</h3>
+                    <h3 className="text-base font-semibold text-emerald-900 dark:text-emerald-400">{t('quotation.public.acceptedTitle')}</h3>
                     <p className="text-sm text-emerald-700/80 dark:text-emerald-400/80">
-                      You accepted this quotation on {formatDate(quotation.acceptedDate || new Date().toISOString())}
+                      {t('quotation.public.acceptedOn', { date: formatDate(quotation.acceptedDate || new Date().toISOString()) })}
                     </p>
                   </div>
                 </div>
@@ -399,13 +401,13 @@ export default function ClientQuotationViewPage() {
                     <Ban className="h-5 w-5 text-red-600 dark:text-red-400" />
                   </div>
                   <div className="min-w-0">
-                    <h3 className="text-base font-semibold text-red-900 dark:text-red-400">Quotation Rejected</h3>
+                    <h3 className="text-base font-semibold text-red-900 dark:text-red-400">{t('quotation.public.rejectedTitle')}</h3>
                     <p className="text-sm text-red-700/80 dark:text-red-400/80">
-                      Rejected on {formatDate(quotation.rejectionDate || new Date().toISOString())}
+                      {t('quotation.public.rejectedOn', { date: formatDate(quotation.rejectionDate || new Date().toISOString()) })}
                     </p>
                     {quotation.rejectionReason && (
                       <div className="mt-3 rounded-md border border-red-200 bg-white p-3 dark:border-red-800 dark:bg-slate-900">
-                        <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-red-700 dark:text-red-400">Your Reason</p>
+                        <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-red-700 dark:text-red-400">{t('quotation.public.yourReason')}</p>
                         <p className="text-sm leading-relaxed text-slate-800 dark:text-slate-200">{quotation.rejectionReason}</p>
                       </div>
                     )}
@@ -425,7 +427,7 @@ export default function ClientQuotationViewPage() {
                     <div className="flex h-8 w-8 items-center justify-center rounded-md bg-blue-50 text-blue-700 ring-1 ring-blue-100 dark:bg-blue-950/40 dark:text-blue-300 dark:ring-blue-900/60">
                       <FileText className="h-4 w-4" />
                     </div>
-                    <CardTitle className="text-base font-semibold text-slate-900 dark:text-white">Quotation Details</CardTitle>
+                    <CardTitle className="text-base font-semibold text-slate-900 dark:text-white">{t('quotation.public.details')}</CardTitle>
                   </div>
                 </CardHeader>
                 <CardContent className="space-y-4 p-5">
@@ -433,28 +435,28 @@ export default function ClientQuotationViewPage() {
                     <div className="flex items-center gap-3 rounded-lg border border-slate-100 bg-slate-50/50 p-3 dark:border-slate-800 dark:bg-slate-900/40">
                       <User className="h-4 w-4 text-slate-500 dark:text-slate-400" />
                       <div>
-                        <p className="text-xs text-slate-500 dark:text-slate-400">Client</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">{t('quotation.public.client')}</p>
                         <p className="text-sm font-semibold text-slate-950 dark:text-white">{quotation.client?.name || clientName}</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-3 rounded-lg border border-slate-100 bg-slate-50/50 p-3 dark:border-slate-800 dark:bg-slate-900/40">
                       <DollarSign className="h-4 w-4 text-slate-500 dark:text-slate-400" />
                       <div>
-                        <p className="text-xs text-slate-500 dark:text-slate-400">Currency</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">{t('quotation.public.currency')}</p>
                         <p className="text-sm font-semibold text-slate-950 dark:text-white">{quotation.currency}</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-3 rounded-lg border border-slate-100 bg-slate-50/50 p-3 dark:border-slate-800 dark:bg-slate-900/40">
                       <CalendarDays className="h-4 w-4 text-slate-500 dark:text-slate-400" />
                       <div>
-                        <p className="text-xs text-slate-500 dark:text-slate-400">Quotation Date</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">{t('quotation.public.quotationDate')}</p>
                         <p className="text-sm font-semibold text-slate-950 dark:text-white">{formatDate(quotation.quotationDate)}</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-3 rounded-lg border border-slate-100 bg-slate-50/50 p-3 dark:border-slate-800 dark:bg-slate-900/40">
                       <Clock className="h-4 w-4 text-slate-500 dark:text-slate-400" />
                       <div>
-                        <p className="text-xs text-slate-500 dark:text-slate-400">Expiry Date</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">{t('quotation.public.expiryDate')}</p>
                         <p className="text-sm font-semibold text-slate-950 dark:text-white">{formatDate(quotation.expiryDate)}</p>
                       </div>
                     </div>
@@ -469,24 +471,24 @@ export default function ClientQuotationViewPage() {
                     <div className="flex h-8 w-8 items-center justify-center rounded-md bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-300 dark:ring-emerald-900/60">
                       <Package className="h-4 w-4" />
                     </div>
-                    <CardTitle className="text-base font-semibold text-slate-900 dark:text-white">Line Items</CardTitle>
+                    <CardTitle className="text-base font-semibold text-slate-900 dark:text-white">{t('quotation.public.lineItems')}</CardTitle>
                   </div>
                 </CardHeader>
                 <CardContent className="p-0">
                   <div className="space-y-3 p-3 xl:hidden">
-                    {quotation.lines?.map((line, index) => <article key={line._id || index} className="rounded-lg border border-slate-200 p-3 dark:border-slate-700 dark:bg-slate-900"><h3 className="font-medium text-slate-950 dark:text-white">{line.productName || line.product?.name}</h3><p className="text-xs text-slate-500">{line.productSku || line.product?.sku}</p><p className="mt-2 text-sm text-slate-600 dark:text-slate-300">{line.description || '—'}</p><dl className="mt-3 grid grid-cols-2 gap-3 border-t border-slate-200 pt-3 text-xs dark:border-slate-700"><div><dt className="text-slate-500">Qty</dt><dd>{line.qty}</dd></div><div><dt className="text-slate-500">Unit price</dt><dd>{formatCurrency(line.unitPrice)}</dd></div><div><dt className="text-slate-500">Discount</dt><dd>{line.discountPercent}%</dd></div><div><dt className="text-slate-500">Tax</dt><dd>{line.taxRate}%</dd></div></dl><p className="mt-2 text-right font-semibold">{formatCurrency(line.lineTotal)}</p></article>)}
+                    {quotation.lines?.map((line, index) => <article key={line._id || index} className="rounded-lg border border-slate-200 p-3 dark:border-slate-700 dark:bg-slate-900"><h3 className="font-medium text-slate-950 dark:text-white">{line.productName || line.product?.name}</h3><p className="text-xs text-slate-500">{line.productSku || line.product?.sku}</p><p className="mt-2 text-sm text-slate-600 dark:text-slate-300">{line.description || '—'}</p><dl className="mt-3 grid grid-cols-2 gap-3 border-t border-slate-200 pt-3 text-xs dark:border-slate-700"><div><dt className="text-slate-500">{t('quotation.public.qty')}</dt><dd>{line.qty}</dd></div><div><dt className="text-slate-500">{t('quotation.public.unitPrice')}</dt><dd>{formatCurrency(line.unitPrice)}</dd></div><div><dt className="text-slate-500">{t('quotation.public.discount')}</dt><dd>{line.discountPercent}%</dd></div><div><dt className="text-slate-500">{t('quotation.public.tax')}</dt><dd>{line.taxRate}%</dd></div></dl><p className="mt-2 text-right font-semibold">{formatCurrency(line.lineTotal)}</p></article>)}
                   </div>
                   <div className="hidden overflow-x-auto xl:block">
                     <Table>
                       <TableHeader>
                         <TableRow className="bg-slate-50/70 hover:bg-slate-50/70 dark:bg-slate-900/50 dark:hover:bg-slate-900/50">
-                          <TableHead className="text-slate-600 dark:text-slate-400">Product</TableHead>
-                          <TableHead className="text-slate-600 dark:text-slate-400">Description</TableHead>
-                          <TableHead className="text-right text-slate-600 dark:text-slate-400">Qty</TableHead>
-                          <TableHead className="text-right text-slate-600 dark:text-slate-400">Unit Price</TableHead>
-                          <TableHead className="text-right text-slate-600 dark:text-slate-400">Disc %</TableHead>
-                          <TableHead className="text-right text-slate-600 dark:text-slate-400">Tax %</TableHead>
-                          <TableHead className="text-right text-slate-600 dark:text-slate-400">Total</TableHead>
+                          <TableHead className="text-slate-600 dark:text-slate-400">{t('quotation.public.product')}</TableHead>
+                          <TableHead className="text-slate-600 dark:text-slate-400">{t('quotation.public.description')}</TableHead>
+                          <TableHead className="text-right text-slate-600 dark:text-slate-400">{t('quotation.public.qty')}</TableHead>
+                          <TableHead className="text-right text-slate-600 dark:text-slate-400">{t('quotation.public.unitPrice')}</TableHead>
+                          <TableHead className="text-right text-slate-600 dark:text-slate-400">{t('quotation.public.discountShort')}</TableHead>
+                          <TableHead className="text-right text-slate-600 dark:text-slate-400">{t('quotation.public.taxRate')}</TableHead>
+                          <TableHead className="text-right text-slate-600 dark:text-slate-400">{t('quotation.public.total')}</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
@@ -518,7 +520,7 @@ export default function ClientQuotationViewPage() {
                       <div className="flex h-8 w-8 items-center justify-center rounded-md bg-amber-50 text-amber-700 ring-1 ring-amber-100 dark:bg-amber-950/40 dark:text-amber-300 dark:ring-amber-900/60">
                         <Info className="h-4 w-4" />
                       </div>
-                      <CardTitle className="text-base font-semibold text-slate-900 dark:text-white">Notes</CardTitle>
+                      <CardTitle className="text-base font-semibold text-slate-900 dark:text-white">{t('quotation.public.notes')}</CardTitle>
                     </div>
                   </CardHeader>
                   <CardContent className="p-5">
@@ -537,20 +539,20 @@ export default function ClientQuotationViewPage() {
                     <div className="flex h-8 w-8 items-center justify-center rounded-md bg-violet-50 text-violet-700 ring-1 ring-violet-100 dark:bg-violet-950/40 dark:text-violet-300 dark:ring-violet-900/60">
                       <Calculator className="h-4 w-4" />
                     </div>
-                    <CardTitle className="text-base font-semibold text-slate-900 dark:text-white">Summary</CardTitle>
+                    <CardTitle className="text-base font-semibold text-slate-900 dark:text-white">{t('quotation.public.summary')}</CardTitle>
                   </div>
                 </CardHeader>
                 <CardContent className="space-y-4 p-5">
                   <div className="flex justify-between text-sm text-slate-700 dark:text-slate-300">
-                    <span>Subtotal</span>
+                    <span>{t('quotation.public.subtotal')}</span>
                     <span className="font-medium">{formatCurrency(quotation.subtotal)}</span>
                   </div>
                   <div className="flex justify-between text-sm text-slate-700 dark:text-slate-300">
-                    <span>Tax</span>
+                    <span>{t('quotation.public.tax')}</span>
                     <span className="font-medium">{formatCurrency(quotation.taxAmount)}</span>
                   </div>
                   <div className="flex justify-between border-t border-slate-100 pt-4 text-lg font-bold dark:border-slate-800">
-                    <span className="text-slate-950 dark:text-white">Total</span>
+                    <span className="text-slate-950 dark:text-white">{t('quotation.public.total')}</span>
                     <span className="text-emerald-700 dark:text-emerald-400">{formatCurrency(quotation.totalAmount)}</span>
                   </div>
                 </CardContent>
@@ -559,7 +561,7 @@ export default function ClientQuotationViewPage() {
               {/* Validity */}
               <Card className="overflow-hidden border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
                 <CardHeader className="border-b border-slate-100 bg-slate-50/60 dark:border-slate-800 dark:bg-slate-900/50">
-                  <CardTitle className="text-base font-semibold text-slate-900 dark:text-white">Validity</CardTitle>
+                  <CardTitle className="text-base font-semibold text-slate-900 dark:text-white">{t('quotation.public.validity')}</CardTitle>
                 </CardHeader>
                 <CardContent className="p-5">
                   <p className="text-sm text-slate-600 dark:text-slate-400">
@@ -568,7 +570,7 @@ export default function ClientQuotationViewPage() {
                   {new Date(quotation.expiryDate) < new Date() && quotation.status === 'sent' && (
                     <div className="mt-3 rounded-md border border-amber-200 bg-amber-50 p-3 dark:border-amber-800 dark:bg-amber-950/20">
                       <p className="text-sm text-amber-800 dark:text-amber-400">
-                        This quotation has expired. Please contact us for an updated quotation.
+                        {t('quotation.public.expired')}
                       </p>
                     </div>
                   )}
@@ -582,22 +584,22 @@ export default function ClientQuotationViewPage() {
         <Dialog open={showRejectDialog} onOpenChange={setShowRejectDialog}>
           <DialogContent className="dark:bg-slate-900 dark:border-slate-800">
             <DialogHeader>
-              <DialogTitle className="dark:text-white">Reject Quotation</DialogTitle>
+              <DialogTitle className="dark:text-white">{t('quotation.public.rejectDialogTitle')}</DialogTitle>
               <DialogDescription className="dark:text-slate-400">
-                Please provide a reason for rejecting this quotation. This will help us understand your needs better.
+                {t('quotation.public.rejectDialogDescription')}
               </DialogDescription>
             </DialogHeader>
             <div className="py-4">
               <Textarea
                 value={rejectionReason}
                 onChange={(e) => setRejectionReason(e.target.value)}
-                placeholder="Enter your reason for rejection..."
+                placeholder={t('quotation.public.rejectReasonPlaceholder')}
                 className="min-h-[100px] bg-white text-slate-900 ring-1 ring-slate-200 dark:bg-slate-900 dark:text-white dark:ring-slate-700"
               />
             </div>
             <DialogFooter>
               <Button variant="outline" onClick={() => setShowRejectDialog(false)} disabled={processing} className="dark:border-slate-700 dark:text-slate-200">
-                Cancel
+                {t('quotation.public.cancel')}
               </Button>
               <Button
                 variant="destructive"
@@ -606,7 +608,7 @@ export default function ClientQuotationViewPage() {
               >
                 {processing && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 <XCircle className="mr-2 h-4 w-4" />
-                Reject Quotation
+                {t('quotation.public.rejectQuotation')}
               </Button>
             </DialogFooter>
           </DialogContent>

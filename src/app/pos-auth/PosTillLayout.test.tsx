@@ -15,6 +15,7 @@ const { posAuth, shift, toast, queryClient, offlineQueue, queueExport } = vi.hoi
       name: "Aline",
       shiftSchedule: null as { weekdays: number[]; startTime: string; endTime: string } | null,
     },
+    can: vi.fn((_permission: string) => false),
     lock: vi.fn(),
   },
   shift: { loading: false, shift: { id: "shift-1" } },
@@ -89,6 +90,7 @@ describe("POS till shell", () => {
     posAuth.binding.register.systemTillType = "retail";
     posAuth.session = { status: "active" };
     posAuth.user = { id: "cashier-1", name: "Aline", shiftSchedule: null };
+    posAuth.can.mockReset().mockReturnValue(false);
     toast.info.mockClear();
     toast.warning.mockClear();
     shift.loading = false;
@@ -145,6 +147,23 @@ describe("POS till shell", () => {
     expect(warehouseSlot).toBeTruthy();
     expect(document.querySelector(".pos-till-header")?.contains(warehouseSlot)).toBe(true);
     expect(warehouseSlot?.querySelector("[data-testid='pharmacy-warehouse-slot-content']")).toBeTruthy();
+  });
+
+  it("places Pharmacy checkout next to Lock for users with Pharmacy selling permission", () => {
+    posAuth.binding.register.systemTillType = "pharmacy";
+    posAuth.can.mockReturnValue(true);
+    render(
+      <MemoryRouter initialEntries={["/pos/pharmacy/till"]}>
+        <PosTillLayout><CurrentPath /></PosTillLayout>
+      </MemoryRouter>,
+    );
+
+    const checkout = screen.getByRole("button", { name: "Open Pharmacy checkout" }) as HTMLButtonElement;
+    const controls = document.querySelector(".pos-till-header-controls");
+    expect(controls?.contains(checkout)).toBe(true);
+    expect(controls?.querySelector('[aria-label="Lock register"]')).toBeTruthy();
+    fireEvent.click(checkout);
+    expect(screen.getByTestId("current-path").textContent).toBe("/pos/pharmacy/checkout");
   });
 
   it("places Pharmacy desk navigation before Apps in the top bar", async () => {
@@ -282,6 +301,25 @@ describe("POS till shell", () => {
     expect(scrollContainer?.classList.contains("min-h-0")).toBe(true);
     expect(scrollContainer?.classList.contains("flex-1")).toBe(true);
     expect(scrollContainer?.classList.contains("overflow-y-auto")).toBe(true);
+  });
+
+  it("supports embedding the Pharmacy Till shell inside the app sidebar frame", () => {
+    posAuth.binding.register.systemTillType = "pharmacy";
+
+    render(
+      <MemoryRouter initialEntries={["/pos/pharmacy/till"]}>
+        <PosTillLayout embedded>
+          <div>Pharmacy desk content</div>
+        </PosTillLayout>
+      </MemoryRouter>,
+    );
+
+    const shell = document.querySelector(".pos-page");
+    expect(shell?.className).toContain("h-full");
+    expect(shell?.className).not.toContain("h-dvh");
+    expect(shell?.className).not.toContain("pos-till-density");
+    expect(screen.getByText("Pharmacy desk content")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Back to POS apps" })).toBeTruthy();
   });
 
   it("allows Restaurant registers to open shared POS receipt routes", () => {

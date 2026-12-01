@@ -34,8 +34,10 @@ import { Textarea } from '@/app/components/ui/textarea';
 import { Label } from '@/app/components/ui/label';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
+import { useTranslation } from 'react-i18next';
 
 export default function JournalEntryDetailPage() {
+  const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [entry, setEntry] = useState<JournalEntry | null>(null);
@@ -57,7 +59,7 @@ export default function JournalEntryDetailPage() {
       const response = await journalEntriesApi.getById(id!);
       if (response.success) setEntry(response.data);
     } catch (error: any) {
-      toast.error(error.message || 'Failed to load entry');
+      toast.error(error.message || t('journalPage.fetchError', 'Failed to load journal entries'));
     } finally {
       setLoading(false);
     }
@@ -68,11 +70,11 @@ export default function JournalEntryDetailPage() {
     setActionLoading(true);
     try {
       await journalEntriesApi.post(entry._id);
-      toast.success('Entry posted successfully');
+      toast.success(t('journalPage.postSuccess', 'Journal entry posted successfully'));
       setPostDialogOpen(false);
       fetchEntry();
     } catch (error: any) {
-      toast.error(error.message || 'Failed to post entry');
+      toast.error(error.message || t('journalPage.postError', 'Failed to post journal entry'));
     } finally {
       setActionLoading(false);
     }
@@ -83,11 +85,11 @@ export default function JournalEntryDetailPage() {
     setActionLoading(true);
     try {
       await journalEntriesApi.void(entry._id);
-      toast.success('Entry voided');
+      toast.success(t('journalPage.voidSuccess', 'Journal entry voided'));
       setVoidDialogOpen(false);
       fetchEntry();
     } catch (error: any) {
-      toast.error(error.message || 'Failed to void entry');
+      toast.error(error.message || t('journalPage.voidDetailError', 'Failed to void journal entry'));
     } finally {
       setActionLoading(false);
     }
@@ -98,7 +100,7 @@ export default function JournalEntryDetailPage() {
     setActionLoading(true);
     try {
       const response = await journalEntriesApi.reverse(entry._id, reverseReason);
-      toast.success('Reversal entry created');
+      toast.success(t('journalPage.reverseSuccess', 'Reversal journal entry created'));
       setReverseDialogOpen(false);
       if (response.data?._id) {
         navigate(`/journal/${response.data._id}`);
@@ -106,7 +108,7 @@ export default function JournalEntryDetailPage() {
         fetchEntry();
       }
     } catch (error: any) {
-      toast.error(error.message || 'Failed to reverse entry');
+      toast.error(error.message || t('journalPage.reverseError', 'Failed to reverse journal entry'));
     } finally {
       setActionLoading(false);
     }
@@ -114,11 +116,11 @@ export default function JournalEntryDetailPage() {
 
   const getStatusBadge = (status: string) => {
     switch (status) {
-      case 'posted': return <Badge className="bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400">Posted</Badge>;
-      case 'draft': return <Badge className="bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400">Draft</Badge>;
-      case 'voided': return <Badge className="bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400">Voided</Badge>;
-      case 'reversed': return <Badge className="bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300">Reversed</Badge>;
-      default: return <Badge>{status}</Badge>;
+      case 'posted': return <Badge className="bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400">{t('journalPage.statuses.posted', 'Posted')}</Badge>;
+      case 'draft': return <Badge className="bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400">{t('journalPage.statuses.draft', 'Draft')}</Badge>;
+      case 'voided': return <Badge className="bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400">{t('journalPage.statuses.voided', 'Voided')}</Badge>;
+      case 'reversed': return <Badge className="bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300">{t('journalPage.statuses.reversed', 'Reversed')}</Badge>;
+      default: return <Badge>{t(`journalPage.statuses.${status}`, status)}</Badge>;
     }
   };
 
@@ -136,9 +138,9 @@ export default function JournalEntryDetailPage() {
     return (
       <Layout>
         <div className="text-center py-24 dark:bg-slate-900 min-h-screen">
-          <p className="text-slate-500 dark:text-slate-400">Journal entry not found</p>
+          <p className="text-slate-500 dark:text-slate-400">{t('journalPage.detailNotFound', 'Journal entry not found')}</p>
           <Button variant="outline" className="mt-4 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700" onClick={() => navigate('/journal')}>
-            <ArrowLeft className="h-4 w-4 mr-2" /> Back to Journal
+            <ArrowLeft className="h-4 w-4 mr-2" /> {t('journalPage.backToJournal', 'Back to journal entries')}
           </Button>
         </div>
       </Layout>
@@ -167,18 +169,18 @@ export default function JournalEntryDetailPage() {
             {entry.status === 'draft' && (
               <Button onClick={() => setPostDialogOpen(true)} className="dark:bg-primary dark:text-primary-foreground">
                 <CheckCircle className="h-4 w-4 mr-2" />
-                Post Entry
+                {t('journalPage.postAction', 'Post entry')}
               </Button>
             )}
             {entry.status === 'posted' && (
               <>
                 <Button variant="outline" onClick={() => setReverseDialogOpen(true)} className="dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700">
                   <RotateCcw className="h-4 w-4 mr-2" />
-                  Reverse
+                  {t('journalPage.reverseAction', 'Reverse entry')}
                 </Button>
                 <Button variant="destructive" onClick={() => setVoidDialogOpen(true)}>
                   <XCircle className="h-4 w-4 mr-2" />
-                  Void
+                  {t('journalPage.voidAction', 'Void entry')}
                 </Button>
               </>
             )}
@@ -189,20 +191,20 @@ export default function JournalEntryDetailPage() {
         <div className="grid grid-cols-2 gap-3 xl:grid-cols-4 xl:gap-4">
           <Card className="dark:bg-slate-800">
             <CardContent className="pt-4">
-              <p className="text-xs text-slate-500 dark:text-slate-400">Entry Number</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">{t('journalPage.entryNumberLabel', 'Entry number')}</p>
               <p className="font-mono font-semibold dark:text-white">{entry.entryNumber}</p>
             </CardContent>
           </Card>
           <Card className="dark:bg-slate-800">
             <CardContent className="pt-4">
-              <p className="text-xs text-slate-500 dark:text-slate-400">Date</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">{t('journalPage.date', 'Date')}</p>
               <p className="font-semibold dark:text-white">{format(new Date(entry.date), 'dd MMM yyyy')}</p>
             </CardContent>
           </Card>
           <Card className="dark:bg-slate-800">
             <CardContent className="pt-4">
-              <p className="text-xs text-slate-500 dark:text-slate-400">Source</p>
-              <p className="font-semibold dark:text-white">{(entry as any).sourceType || 'manual'}</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">{t('journalPage.sourceLabel', 'Source')}</p>
+              <p className="font-semibold dark:text-white">{t(`journalPage.sources.${(entry as any).sourceType || 'manual'}`, (entry as any).sourceType || 'manual')}</p>
               {(entry as any).sourceReference && (
                 <p className="text-xs text-slate-400 dark:text-slate-500">{(entry as any).sourceReference}</p>
               )}
@@ -210,7 +212,7 @@ export default function JournalEntryDetailPage() {
           </Card>
           <Card className="dark:bg-slate-800">
             <CardContent className="pt-4">
-              <p className="text-xs text-slate-500 dark:text-slate-400">Status</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">{t('journalPage.statusLabel', 'Status')}</p>
               <p>{getStatusBadge(entry.status)}</p>
             </CardContent>
           </Card>
@@ -219,11 +221,11 @@ export default function JournalEntryDetailPage() {
         {/* Journal Lines */}
         <Card className="dark:bg-slate-800">
           <CardHeader>
-            <CardTitle className="dark:text-white">Journal Lines</CardTitle>
+            <CardTitle className="dark:text-white">{t('journalPage.journalLinesLabel', 'Journal lines')}</CardTitle>
             <CardDescription className="dark:text-slate-400">
-              Total Debit: {entry.totalDebit.toLocaleString()} | Total Credit: {entry.totalCredit.toLocaleString()}
+              {t('journalPage.totalDebitText', 'Total debit')}: {entry.totalDebit.toLocaleString()} | {t('journalPage.totalCreditText', 'Total credit')}: {entry.totalCredit.toLocaleString()}
               {Math.abs(entry.totalDebit - entry.totalCredit) < 0.01 && (
-                <Badge className="ml-2 bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400">Balanced</Badge>
+                <Badge className="ml-2 bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400">{t('journalPage.balancedBadge', 'Balanced')}</Badge>
               )}
             </CardDescription>
           </CardHeader>
@@ -233,21 +235,21 @@ export default function JournalEntryDetailPage() {
                 <div key={idx} className="rounded-xl border border-slate-200 p-3 dark:border-slate-700">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0"><p className="font-mono text-xs text-slate-500">{line.accountCode}</p><p className="mt-1 text-sm font-semibold dark:text-white">{line.accountName}</p><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{line.description || "—"}</p></div>
-                    <div className="shrink-0 text-right text-sm"><p className="text-slate-500">Debit</p><p className="font-mono font-medium dark:text-white">{line.debit > 0 ? line.debit.toLocaleString() : "—"}</p><p className="mt-2 text-slate-500">Credit</p><p className="font-mono font-medium dark:text-white">{line.credit > 0 ? line.credit.toLocaleString() : "—"}</p></div>
+                    <div className="shrink-0 text-right text-sm"><p className="text-slate-500">{t('journalPage.debit', 'Debit')}</p><p className="font-mono font-medium dark:text-white">{line.debit > 0 ? line.debit.toLocaleString() : "—"}</p><p className="mt-2 text-slate-500">{t('journalPage.credit', 'Credit')}</p><p className="font-mono font-medium dark:text-white">{line.credit > 0 ? line.credit.toLocaleString() : "—"}</p></div>
                   </div>
                 </div>
               ))}
-              <div className="flex justify-between rounded-lg bg-slate-50 p-3 text-sm font-semibold dark:bg-slate-900"><span>Total</span><span className="text-right">Dr {entry.totalDebit.toLocaleString()}<br/>Cr {entry.totalCredit.toLocaleString()}</span></div>
+              <div className="flex justify-between rounded-lg bg-slate-50 p-3 text-sm font-semibold dark:bg-slate-900"><span>{t('journalPage.totalLabel', 'Total')}</span><span className="text-right">{t('journalPage.debit', 'Debit')} {entry.totalDebit.toLocaleString()}<br/>{t('journalPage.credit', 'Credit')} {entry.totalCredit.toLocaleString()}</span></div>
             </div>
             <div className="hidden overflow-x-auto xl:block">
             <Table>
               <TableHeader>
                 <TableRow className="dark:bg-slate-700/50 dark:border-slate-600">
-                  <TableHead className="dark:text-slate-200">Account Code</TableHead>
-                  <TableHead className="dark:text-slate-200">Account Name</TableHead>
-                  <TableHead className="dark:text-slate-200">Description</TableHead>
-                  <TableHead className="text-right dark:text-slate-200">Debit</TableHead>
-                  <TableHead className="text-right dark:text-slate-200">Credit</TableHead>
+                  <TableHead className="dark:text-slate-200">{t('journalPage.accountCode', 'Account code')}</TableHead>
+                  <TableHead className="dark:text-slate-200">{t('journalPage.accountName', 'Account name')}</TableHead>
+                  <TableHead className="dark:text-slate-200">{t('journalPage.description', 'Description')}</TableHead>
+                  <TableHead className="text-right dark:text-slate-200">{t('journalPage.debit', 'Debit')}</TableHead>
+                  <TableHead className="text-right dark:text-slate-200">{t('journalPage.credit', 'Credit')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -267,7 +269,7 @@ export default function JournalEntryDetailPage() {
               </TableBody>
               <TableFooter>
                 <TableRow className="font-bold bg-slate-50 dark:bg-slate-700/50 dark:border-slate-600">
-                  <TableCell colSpan={3} className="dark:text-white">Total</TableCell>
+                  <TableCell colSpan={3} className="dark:text-white">{t('journalPage.totalLabel', 'Total')}</TableCell>
                   <TableCell className="text-right font-mono dark:text-white">{entry.totalDebit.toLocaleString()}</TableCell>
                   <TableCell className="text-right font-mono dark:text-white">{entry.totalCredit.toLocaleString()}</TableCell>
                 </TableRow>
@@ -280,7 +282,7 @@ export default function JournalEntryDetailPage() {
         {/* Metadata */}
         {entry.notes && (
           <Card className="dark:bg-slate-800">
-            <CardHeader><CardTitle className="dark:text-white">Notes</CardTitle></CardHeader>
+            <CardHeader><CardTitle className="dark:text-white">{t('journalPage.notesLabel', 'Notes')}</CardTitle></CardHeader>
             <CardContent><p className="text-sm dark:text-slate-300">{entry.notes}</p></CardContent>
           </Card>
         )}
@@ -289,16 +291,16 @@ export default function JournalEntryDetailPage() {
         <Dialog open={postDialogOpen} onOpenChange={setPostDialogOpen}>
           <DialogContent className="dark:bg-slate-800">
             <DialogHeader>
-              <DialogTitle className="dark:text-white">Post Journal Entry</DialogTitle>
+              <DialogTitle className="dark:text-white">{t('journalPage.postTitle', 'Post journal entry')}</DialogTitle>
               <DialogDescription className="dark:text-slate-400">
-                Posting will finalize this entry and update all account balances. This cannot be undone (use Reverse instead).
+                {t('journalPage.postDescription', 'Posting will finalize this entry and update all account balances. This cannot be undone (use Reverse instead).')}
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>
-              <Button variant="outline" onClick={() => setPostDialogOpen(false)} className="dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700">Cancel</Button>
+              <Button variant="outline" onClick={() => setPostDialogOpen(false)} className="dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700">{t('journalPage.cancel', 'Cancel')}</Button>
               <Button onClick={handlePost} disabled={actionLoading} className="dark:bg-primary dark:text-primary-foreground">
                 {actionLoading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <CheckCircle className="h-4 w-4 mr-2" />}
-                Post Entry
+                {t('journalPage.postAction', 'Post entry')}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -308,16 +310,16 @@ export default function JournalEntryDetailPage() {
         <Dialog open={voidDialogOpen} onOpenChange={setVoidDialogOpen}>
           <DialogContent className="dark:bg-slate-800">
             <DialogHeader>
-              <DialogTitle className="dark:text-white">Void Journal Entry</DialogTitle>
+              <DialogTitle className="dark:text-white">{t('journalPage.voidDetailTitle', 'Void journal entry')}</DialogTitle>
               <DialogDescription className="dark:text-slate-400">
-                Voiding will reverse all account balance adjustments for this entry.
+                {t('journalPage.voidDetailDescription', 'Voiding will reverse all account balance adjustments for this entry.')}
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>
-              <Button variant="outline" onClick={() => setVoidDialogOpen(false)} className="dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700">Cancel</Button>
+              <Button variant="outline" onClick={() => setVoidDialogOpen(false)} className="dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700">{t('journalPage.cancel', 'Cancel')}</Button>
               <Button variant="destructive" onClick={handleVoid} disabled={actionLoading}>
                 {actionLoading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <XCircle className="h-4 w-4 mr-2" />}
-                Void Entry
+                {t('journalPage.voidAction', 'Void entry')}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -327,26 +329,26 @@ export default function JournalEntryDetailPage() {
         <Dialog open={reverseDialogOpen} onOpenChange={setReverseDialogOpen}>
           <DialogContent className="dark:bg-slate-800">
             <DialogHeader>
-              <DialogTitle className="dark:text-white">Reverse Journal Entry</DialogTitle>
+              <DialogTitle className="dark:text-white">{t('journalPage.reverseTitle', 'Reverse journal entry')}</DialogTitle>
               <DialogDescription className="dark:text-slate-400">
-                This will create a new entry that reverses all debits and credits.
+                {t('journalPage.reverseDescription', 'This will create a new entry that reverses all debits and credits.')}
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-2">
-              <Label htmlFor="reason" className="dark:text-slate-200">Reason for reversal</Label>
+              <Label htmlFor="reason" className="dark:text-slate-200">{t('journalPage.reason', 'Reason for reversal')}</Label>
               <Textarea
                 id="reason"
                 value={reverseReason}
                 onChange={(e) => setReverseReason(e.target.value)}
-                placeholder="Optional reason..."
+                placeholder={t('journalPage.optionalReason', 'Optional reason...')}
                 className="dark:bg-slate-700 dark:text-white dark:border-slate-600"
               />
             </div>
             <DialogFooter>
-              <Button variant="outline" onClick={() => setReverseDialogOpen(false)} className="dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700">Cancel</Button>
+              <Button variant="outline" onClick={() => setReverseDialogOpen(false)} className="dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700">{t('journalPage.cancel', 'Cancel')}</Button>
               <Button onClick={handleReverse} disabled={actionLoading} className="dark:bg-primary dark:text-primary-foreground">
                 {actionLoading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <RotateCcw className="h-4 w-4 mr-2" />}
-                Reverse Entry
+                {t('journalPage.reverseAction', 'Reverse entry')}
               </Button>
             </DialogFooter>
           </DialogContent>

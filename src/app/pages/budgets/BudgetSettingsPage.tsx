@@ -95,20 +95,20 @@ interface WorkflowConfig {
 }
 
 const WORKFLOW_TYPES = [
-  { value: 'budget_creation', label: 'Budget Creation' },
-  { value: 'budget_transfer', label: 'Budget Transfer' },
-  { value: 'budget_adjustment', label: 'Budget Adjustment' },
-  { value: 'encumbrance', label: 'Encumbrance' },
-  { value: 'expense', label: 'Expense' },
-  { value: 'all', label: 'All Types' },
+  { value: 'budget_creation', labelKey: 'workflow_type_budget_creation' },
+  { value: 'budget_transfer', labelKey: 'workflow_type_budget_transfer' },
+  { value: 'budget_adjustment', labelKey: 'workflow_type_budget_adjustment' },
+  { value: 'encumbrance', labelKey: 'workflow_type_encumbrance' },
+  { value: 'expense', labelKey: 'workflow_type_expense' },
+  { value: 'all', labelKey: 'workflow_type_all' },
 ];
 
 const APPROVER_TYPES = [
-  { value: 'user', label: 'Specific User' },
-  { value: 'role', label: 'Role-based' },
-  { value: 'department_head', label: 'Department Head' },
-  { value: 'any_manager', label: 'Any Manager' },
-  { value: 'specific_user', label: 'Named User' },
+  { value: 'user', labelKey: 'approver_type_user' },
+  { value: 'role', labelKey: 'approver_type_role' },
+  { value: 'department_head', labelKey: 'approver_type_department_head' },
+  { value: 'any_manager', labelKey: 'approver_type_any_manager' },
+  { value: 'specific_user', labelKey: 'approver_type_named_user' },
 ];
 
 const defaultStep = (): WorkflowStep => ({
@@ -176,7 +176,7 @@ export default function BudgetSettingsPage() {
       const response = await budgetsApi.getWorkflowConfigs() as any;
       setConfigs(response.data || []);
     } catch (err: any) {
-      toast.error(err.message || 'Failed to load workflow configurations');
+      toast.error(err.message || t("budgetUi.failed_to_load_workflow_configurations"));
     } finally {
       setLoading(false);
     }
@@ -187,7 +187,7 @@ export default function BudgetSettingsPage() {
       const response = await accessApi.getRoles() as { success: boolean; data?: Array<{ name: string }> };
       setAvailableApproverRoles((response.data || []).map(role => role.name).filter(Boolean));
     } catch (err: any) {
-      toast.error(err.message || 'Failed to load roles for budget approvers');
+      toast.error(err.message || t("budgetUi.failed_to_load_budget_approver_roles"));
     }
   };
 
@@ -292,9 +292,9 @@ export default function BudgetSettingsPage() {
   };
 
   const handleCreate = async () => {
-    if (!formName.trim()) { toast.error('Workflow name is required'); return; }
-    if (formSteps.length === 0) { toast.error('At least one approval step is required'); return; }
-    if (formSteps.some(s => !s.step_name.trim())) { toast.error('All steps must have a name'); return; }
+    if (!formName.trim()) { toast.error(t("budgetUi.workflow_name_required")); return; }
+    if (formSteps.length === 0) { toast.error(t("budgetUi.at_least_one_approval_step_required")); return; }
+    if (formSteps.some(s => !s.step_name.trim())) { toast.error(t("budgetUi.every_approval_step_needs_a_name")); return; }
 
     setActionLoading('create');
     try {
@@ -311,11 +311,11 @@ export default function BudgetSettingsPage() {
         priority: parseInt(formPriority) || 0,
         settings: formSettings,
       });
-      toast.success('Workflow configuration created');
+      toast.success(t("budgetUi.workflow_configuration_created"));
       closeDrawer();
       fetchConfigs();
     } catch (err: any) {
-      toast.error(err.message || 'Failed to create workflow configuration');
+      toast.error(err.message || t("budgetUi.failed_to_create_workflow_configuration"));
     } finally {
       setActionLoading(null);
     }
@@ -323,9 +323,9 @@ export default function BudgetSettingsPage() {
 
   const handleUpdate = async () => {
     if (!selectedConfig) return;
-    if (!formName.trim()) { toast.error('Workflow name is required'); return; }
-    if (formSteps.length === 0) { toast.error('At least one approval step is required'); return; }
-    if (formSteps.some(s => !s.step_name.trim())) { toast.error('All steps must have a name'); return; }
+    if (!formName.trim()) { toast.error(t("budgetUi.workflow_name_required")); return; }
+    if (formSteps.length === 0) { toast.error(t("budgetUi.at_least_one_approval_step_required")); return; }
+    if (formSteps.some(s => !s.step_name.trim())) { toast.error(t("budgetUi.every_approval_step_needs_a_name")); return; }
 
     setActionLoading('update');
     try {
@@ -342,11 +342,11 @@ export default function BudgetSettingsPage() {
         priority: parseInt(formPriority) || 0,
         settings: formSettings,
       });
-      toast.success('Workflow configuration updated');
+      toast.success(t("budgetUi.workflow_configuration_updated"));
       closeDrawer();
       fetchConfigs();
     } catch (err: any) {
-      toast.error(err.message || 'Failed to update workflow configuration');
+      toast.error(err.message || t("budgetUi.failed_to_update_workflow_configuration"));
     } finally {
       setActionLoading(null);
     }
@@ -362,12 +362,12 @@ export default function BudgetSettingsPage() {
     setActionLoading(configToDelete._id);
     try {
       await budgetsApi.deleteWorkflowConfig(configToDelete._id);
-      toast.success('Workflow configuration deleted');
+      toast.success(t("budgetUi.workflow_configuration_deleted"));
       setDeleteDialogOpen(false);
       setConfigToDelete(null);
       fetchConfigs();
     } catch (err: any) {
-      toast.error(err.message || 'Failed to delete workflow configuration');
+      toast.error(err.message || t("budgetUi.failed_to_delete_workflow_configuration"));
     } finally {
       setActionLoading(null);
     }
@@ -377,10 +377,10 @@ export default function BudgetSettingsPage() {
     setActionLoading(`default-${config._id}`);
     try {
       await budgetsApi.setDefaultWorkflowConfig(config._id);
-      toast.success('Workflow set as default');
+      toast.success(t("budgetUi.workflow_set_as_default"));
       fetchConfigs();
     } catch (err: any) {
-      toast.error(err.message || 'Failed to set default workflow');
+      toast.error(err.message || t("budgetUi.failed_to_set_default_workflow"));
     } finally {
       setActionLoading(null);
     }
@@ -397,10 +397,10 @@ export default function BudgetSettingsPage() {
       }) as any;
       setTestResult(response.data?.workflow || null);
       if (!response.data?.workflow) {
-        toast.info('No matching workflow found for the given criteria');
+        toast.info(t("budgetUi.no_matching_workflow_for_given_criteria"));
       }
     } catch (err: any) {
-      toast.error(err.message || 'Failed to test workflow match');
+      toast.error(err.message || t("budgetUi.failed_to_test_workflow_match"));
     } finally {
       setTestLoading(false);
     }
@@ -409,11 +409,13 @@ export default function BudgetSettingsPage() {
   const formatCurrency = useFormatCurrency();
 
   const getWorkflowTypeLabel = (type: string) => {
-    return WORKFLOW_TYPES.find(t => t.value === type)?.label || type;
+    const workflowType = WORKFLOW_TYPES.find(item => item.value === type);
+    return workflowType ? t(`budgetUi.${workflowType.labelKey}`) : type;
   };
 
   const getApproverTypeLabel = (type: string) => {
-    return APPROVER_TYPES.find(t => t.value === type)?.label || type;
+    const approverType = APPROVER_TYPES.find(item => item.value === type);
+    return approverType ? t(`budgetUi.${approverType.labelKey}`) : type;
   };
 
   // Metrics
@@ -435,20 +437,20 @@ export default function BudgetSettingsPage() {
                     <Settings className="h-5 w-5" />
                   </div>
                   <h1 className="text-2xl font-bold tracking-tight text-slate-950 dark:text-white sm:text-3xl">
-                    Budget Workflow Settings
+                    {t("budgetUi.budget_workflow_settings")}
                   </h1>
                 </div>
                 <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-                  Configure multi-level approval workflows for budgets, transfers, and expenses.
+                  {t("budgetUi.configure_multi_level_approval_workflows_for_budgets_transfers_and_expenses")}
                 </p>
                 <div className="mt-3 flex flex-wrap items-center gap-2">
                   <Badge variant="secondary" className="dark:bg-slate-800 dark:text-slate-300">
                     <BarChart3 className="mr-1 h-3 w-3" />
-                    {totalConfigs} workflows
+                    {totalConfigs} {t("budgetUi.workflows")}
                   </Badge>
                   <Badge variant="secondary" className="dark:bg-slate-800 dark:text-slate-300">
                     <Zap className="mr-1 h-3 w-3" />
-                    {activeConfigs} active
+                    {activeConfigs} {t("budgetUi.active")}
                   </Badge>
                 </div>
                 <div className="mt-5 flex flex-wrap gap-2">
@@ -457,7 +459,7 @@ export default function BudgetSettingsPage() {
                     className="h-10 gap-2 bg-violet-600 hover:bg-violet-700 dark:bg-violet-600 dark:hover:bg-violet-500"
                   >
                     <Plus className="h-4 w-4" />
-                    Create Workflow
+                    {t("budgetUi.create_workflow")}
                   </Button>
                   <Button
                     variant="outline"
@@ -465,7 +467,7 @@ export default function BudgetSettingsPage() {
                     className="h-10 gap-2 dark:border-slate-700 dark:text-slate-200"
                   >
                     <Play className="h-4 w-4" />
-                    Test Match
+                    {t("budgetUi.test_match")}
                   </Button>
                   <Button
                     variant="outline"
@@ -474,25 +476,25 @@ export default function BudgetSettingsPage() {
                     className="h-10 gap-2 dark:border-slate-700 dark:text-slate-200"
                   >
                     <ArrowLeft className="h-4 w-4" />
-                    Back
+                    {t("budgetUi.back")}
                   </Button>
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-3 rounded-lg border border-slate-200 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-950/40">
                 <div className="rounded-lg bg-white p-3 shadow-sm dark:bg-slate-900">
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Total Workflows</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{t("budgetUi.total_workflows")}</p>
                   <p className="mt-1 text-lg font-bold text-slate-950 dark:text-white">{totalConfigs}</p>
                 </div>
                 <div className="rounded-lg bg-white p-3 shadow-sm dark:bg-slate-900">
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Active</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{t("budgetUi.active")}</p>
                   <p className="mt-1 text-lg font-bold text-emerald-600 dark:text-emerald-400">{activeConfigs}</p>
                 </div>
                 <div className="rounded-lg bg-white p-3 shadow-sm dark:bg-slate-900">
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Default Set</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{t("budgetUi.default_set")}</p>
                   <p className="mt-1 text-lg font-bold text-amber-600 dark:text-amber-400">{defaultConfigs}</p>
                 </div>
                 <div className="rounded-lg bg-white p-3 shadow-sm dark:bg-slate-900">
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Total Steps</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{t("budgetUi.total_steps")}</p>
                   <p className="mt-1 text-lg font-bold text-violet-600 dark:text-violet-400">{totalSteps}</p>
                 </div>
               </div>
@@ -524,56 +526,56 @@ export default function BudgetSettingsPage() {
                   <CardContent className="p-5">
                     <div className="flex items-start justify-between gap-4">
                       <div className="min-w-0">
-                        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Total Workflows</p>
+                        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("budgetUi.total_workflows")}</p>
                         <p className="mt-3 text-2xl font-bold text-slate-950 dark:text-white">{totalConfigs}</p>
                       </div>
                       <div className="rounded-lg bg-violet-50 p-2.5 text-violet-700 ring-1 ring-violet-100 dark:bg-violet-950/40 dark:text-violet-300 dark:ring-violet-900/60">
                         <Layers className="h-5 w-5" />
                       </div>
                     </div>
-                    <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">Configured approval flows</p>
+                    <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">{t("budgetUi.configured_approval_flows")}</p>
                   </CardContent>
                 </Card>
                 <Card className="overflow-hidden border-slate-200/80 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
                   <CardContent className="p-5">
                     <div className="flex items-start justify-between gap-4">
                       <div className="min-w-0">
-                        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Active</p>
+                        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("budgetUi.active")}</p>
                         <p className="mt-3 text-2xl font-bold text-emerald-600 dark:text-emerald-400">{activeConfigs}</p>
                       </div>
                       <div className="rounded-lg bg-emerald-50 p-2.5 text-emerald-700 ring-1 ring-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-300 dark:ring-emerald-900/60">
                         <Zap className="h-5 w-5" />
                       </div>
                     </div>
-                    <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">Currently in use</p>
+                    <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">{t("budgetUi.currently_in_use")}</p>
                   </CardContent>
                 </Card>
                 <Card className="overflow-hidden border-slate-200/80 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
                   <CardContent className="p-5">
                     <div className="flex items-start justify-between gap-4">
                       <div className="min-w-0">
-                        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Default</p>
+                        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("budgetUi.default")}</p>
                         <p className="mt-3 text-2xl font-bold text-amber-600 dark:text-amber-400">{defaultConfigs}</p>
                       </div>
                       <div className="rounded-lg bg-amber-50 p-2.5 text-amber-700 ring-1 ring-amber-100 dark:bg-amber-950/40 dark:text-amber-300 dark:ring-amber-900/60">
                         <Star className="h-5 w-5" />
                       </div>
                     </div>
-                    <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">Auto-assigned workflows</p>
+                    <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">{t("budgetUi.auto_assigned_workflows")}</p>
                   </CardContent>
                 </Card>
                 <Card className="overflow-hidden border-slate-200/80 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
                   <CardContent className="p-5">
                     <div className="flex items-start justify-between gap-4">
                       <div className="min-w-0">
-                        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Total Steps</p>
+                        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("budgetUi.total_steps")}</p>
                         <p className="mt-3 text-2xl font-bold text-blue-600 dark:text-blue-400">{totalSteps}</p>
                       </div>
                       <div className="rounded-lg bg-blue-50 p-2.5 text-blue-700 ring-1 ring-blue-100 dark:bg-blue-950/40 dark:text-blue-300 dark:ring-blue-900/60">
                         <Users className="h-5 w-5" />
                       </div>
                     </div>
-                    <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">Approval steps across all flows</p>
+                    <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">{t("budgetUi.approval_steps_across_all_flows")}</p>
                   </CardContent>
                 </Card>
               </>
@@ -586,7 +588,7 @@ export default function BudgetSettingsPage() {
               <div className="relative max-w-md">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                 <Input
-                  placeholder="Search workflows..."
+                  placeholder={t("budgetUi.search_workflows")}
                   value={searchTerm}
                   onChange={e => setSearchTerm(e.target.value)}
                   className="h-10 pl-10 bg-white text-slate-900 ring-1 ring-slate-200 dark:bg-slate-900 dark:text-white dark:ring-slate-700"
@@ -603,11 +605,11 @@ export default function BudgetSettingsPage() {
           ) : filteredConfigs.length === 0 ? (
             <div className="text-center py-16 rounded-xl border border-dashed border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-900/50">
               <GitBranch className="h-12 w-12 text-slate-300 mx-auto mb-4 dark:text-slate-600" />
-              <h3 className="text-lg font-medium mb-2 text-slate-900 dark:text-white">No workflow configurations</h3>
-              <p className="text-slate-500 mb-4 dark:text-slate-400">Create your first approval workflow to get started</p>
+              <h3 className="text-lg font-medium mb-2 text-slate-900 dark:text-white">{t("budgetUi.no_workflow_configurations")}</h3>
+              <p className="text-slate-500 mb-4 dark:text-slate-400">{t("budgetUi.create_your_first_approval_workflow_to_get_started")}</p>
               <Button onClick={openCreate} className="gap-2 bg-violet-600 hover:bg-violet-700">
                 <Plus className="h-4 w-4" />
-                Create Workflow
+                {t("budgetUi.create_workflow")}
               </Button>
             </div>
           ) : (
@@ -635,11 +637,11 @@ export default function BudgetSettingsPage() {
                         {config.is_default && (
                           <Badge className="text-xs bg-violet-600 text-white shrink-0">
                             <Star className="h-3 w-3 mr-1" />
-                            Default
+                            {t("budgetUi.default")}
                           </Badge>
                         )}
                         {!config.is_active && (
-                          <Badge variant="destructive" className="text-xs shrink-0">Inactive</Badge>
+                          <Badge variant="destructive" className="text-xs shrink-0">{t("budgetUi.inactive")}</Badge>
                         )}
                       </div>
                       <div className="flex gap-1 shrink-0">
@@ -650,7 +652,7 @@ export default function BudgetSettingsPage() {
                             className="h-8 w-8 p-0"
                             onClick={() => handleSetDefault(config)}
                             disabled={actionLoading === `default-${config._id}`}
-                            title="Set as default"
+                            title={t("budgetUi.set_as_default")}
                           >
                             {actionLoading === `default-${config._id}` ? (
                               <Loader2 className="h-4 w-4 animate-spin" />
@@ -664,7 +666,7 @@ export default function BudgetSettingsPage() {
                           size="sm"
                           className="h-8 w-8 p-0"
                           onClick={() => openEdit(config)}
-                          title="Edit"
+                          title={t("budgetUi.edit")}
                         >
                           <Edit2 className="h-4 w-4 text-slate-600 dark:text-slate-300" />
                         </Button>
@@ -673,7 +675,7 @@ export default function BudgetSettingsPage() {
                           size="sm"
                           className="h-8 w-8 p-0 text-red-600 hover:text-red-700 dark:text-red-400"
                           onClick={() => openDeleteDialog(config)}
-                          title="Delete"
+                          title={t("budgetUi.delete")}
                         >
                           <Trash2 className="h-4 w-4" />
                         </Button>
@@ -693,14 +695,14 @@ export default function BudgetSettingsPage() {
                       </Badge>
                       <Badge variant="outline" className="text-xs dark:border-slate-700 dark:text-slate-300">
                         <Building2 className="h-3 w-3 mr-1" />
-                        {config.department_scope === 'all' ? 'All Departments' : 'Specific'}
+                        {config.department_scope === 'all' ? t("budgetUi.all_departments") : t("budgetUi.specific_departments")}
                       </Badge>
                     </div>
 
                     {/* Steps Preview */}
                     <div className="space-y-2 rounded-lg border border-slate-100 bg-slate-50/50 p-3 dark:border-slate-800 dark:bg-slate-900/50">
                       <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                        {config.steps.length} approval step{config.steps.length !== 1 ? 's' : ''}
+                        {t("budgetUi.approval_steps_count", { count: config.steps.length })}
                       </div>
                       <div className="space-y-2">
                         {config.steps.slice(0, 3).map((step, i) => (
@@ -714,7 +716,7 @@ export default function BudgetSettingsPage() {
                         ))}
                         {config.steps.length > 3 && (
                           <div className="text-[10px] text-slate-400 pl-7 dark:text-slate-500">
-                            +{config.steps.length - 3} more steps
+                            +{config.steps.length - 3} {t("budgetUi.more_steps")}
                           </div>
                         )}
                       </div>
@@ -722,7 +724,7 @@ export default function BudgetSettingsPage() {
 
                     {/* Usage Stats */}
                     <div className="flex items-center justify-between text-[10px] font-medium uppercase tracking-wider text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800 dark:text-slate-500">
-                      <span>Used {config.usage_count} times</span>
+                      <span>{t("budgetUi.used")} {config.usage_count} {t("budgetUi.times")}</span>
                       <span className="text-slate-300 dark:text-slate-600">{new Date(config.updatedAt).toLocaleDateString()}</span>
                     </div>
                   </CardContent>
@@ -740,12 +742,9 @@ export default function BudgetSettingsPage() {
                     <Info className="h-5 w-5" />
                   </div>
                   <div>
-                    <h3 className="text-sm font-semibold text-slate-950 dark:text-white">How It Works</h3>
+                    <h3 className="text-sm font-semibold text-slate-950 dark:text-white">{t("budgetUi.how_it_works")}</h3>
                     <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-                      Budget workflows define multi-step approval chains for budget creation, transfers, adjustments, and expenses.
-                      When a user submits a budget request, the system automatically routes it through the configured approvers.
-                      Each step can require a specific role (e.g., Finance Manager, CFO) or department head.
-                      Set amount ranges and department scope so the right workflow matches each request.
+                      {t("budgetUi.budget_workflow_explanation")}
                     </p>
                   </div>
                 </div>
@@ -758,12 +757,9 @@ export default function BudgetSettingsPage() {
                     <Lightbulb className="h-5 w-5" />
                   </div>
                   <div>
-                    <h3 className="text-sm font-semibold text-slate-950 dark:text-white">Configuration Tips</h3>
+                    <h3 className="text-sm font-semibold text-slate-950 dark:text-white">{t("budgetUi.configuration_tips")}</h3>
                     <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-                      1. Create one workflow per budget type (creation, transfer, expense). 2. Use priority to control which
-                      workflow is picked when multiple match. 3. Set a default workflow so requests always have a fallback.
-                      4. Use amount ranges to escalate large budgets to higher approvers. 5. Enable notifications so requesters
-                      get updates at each step. Use Test Match to verify your setup before going live.
+                      {t("budgetUi.budget_workflow_configuration_tips")}
                     </p>
                   </div>
                 </div>
@@ -788,8 +784,8 @@ export default function BudgetSettingsPage() {
                         </h2>
                         <p className="text-sm text-slate-500 dark:text-slate-400">
                           {drawerMode === 'create'
-                            ? 'Define a new multi-level approval workflow'
-                            : `Editing: ${selectedConfig?.name}`}
+                            ? t("budgetUi.define_new_approval_workflow")
+                            : `${t("budgetUi.editing_workflow")}: ${selectedConfig?.name}`}
                         </p>
                       </div>
                       <Button variant="ghost" size="sm" onClick={closeDrawer} className="dark:text-slate-300"><X className="h-4 w-4" /></Button>
@@ -798,47 +794,47 @@ export default function BudgetSettingsPage() {
                     <div className="flex-1 overflow-y-auto p-6 space-y-6">
                       {/* Basic Info */}
                       <div className="space-y-4">
-                        <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Basic Info</h3>
+                        <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">{t("budgetUi.basic_info")}</h3>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                           <div className="space-y-2 md:col-span-2">
-                            <Label className="text-slate-700 dark:text-slate-300">Workflow Name *</Label>
+                            <Label className="text-slate-700 dark:text-slate-300">{t("budgetUi.workflow_name")}</Label>
                             <Input
                               value={formName}
                               onChange={e => setFormName(e.target.value)}
-                              placeholder="e.g., Standard Budget Approval"
+                              placeholder={t("budgetUi.workflow_name_example")}
                               className="dark:bg-slate-900 dark:text-white dark:border-slate-700"
                             />
                           </div>
                           <div className="space-y-2 md:col-span-2">
-                            <Label className="text-slate-700 dark:text-slate-300">Description</Label>
+                            <Label className="text-slate-700 dark:text-slate-300">{t("budgetUi.description")}</Label>
                             <Textarea
                               value={formDescription}
                               onChange={e => setFormDescription(e.target.value)}
-                              placeholder="What this workflow is used for..."
+                              placeholder={t("budgetUi.workflow_description_placeholder")}
                               rows={2}
                               className="dark:bg-slate-900 dark:text-white dark:border-slate-700"
                             />
                           </div>
                           <div className="space-y-2">
-                            <Label className="text-slate-700 dark:text-slate-300">Workflow Type</Label>
+                            <Label className="text-slate-700 dark:text-slate-300">{t("budgetUi.workflow_type")}</Label>
                             <Select value={formWorkflowType} onValueChange={v => setFormWorkflowType(v as any)}>
                               <SelectTrigger className="dark:bg-slate-900 dark:text-white dark:border-slate-700">
                                 <SelectValue />
                               </SelectTrigger>
                               <SelectContent className="dark:bg-slate-900 dark:border-slate-700">
-                                {WORKFLOW_TYPES.map(t => (
-                                  <SelectItem key={t.value} value={t.value} className="dark:text-slate-300 dark:focus:bg-slate-800">{t.label}</SelectItem>
+                                {WORKFLOW_TYPES.map(workflowType => (
+                                  <SelectItem key={workflowType.value} value={workflowType.value} className="dark:text-slate-300 dark:focus:bg-slate-800">{t(`budgetUi.${workflowType.labelKey}`)}</SelectItem>
                                 ))}
                               </SelectContent>
                             </Select>
                           </div>
                           <div className="space-y-2">
-                            <Label className="text-slate-700 dark:text-slate-300">Priority</Label>
+                            <Label className="text-slate-700 dark:text-slate-300">{t("budgetUi.priority")}</Label>
                             <Input
                               type="number"
                               value={formPriority}
                               onChange={e => setFormPriority(e.target.value)}
-                              placeholder="Higher = preferred"
+                              placeholder={t("budgetUi.higher_priority_is_preferred")}
                               className="dark:bg-slate-900 dark:text-white dark:border-slate-700"
                             />
                           </div>
@@ -847,10 +843,10 @@ export default function BudgetSettingsPage() {
 
                       {/* Amount Range */}
                       <div className="space-y-4">
-                        <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Amount Range</h3>
+                        <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">{t("budgetUi.amount_range")}</h3>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                           <div className="space-y-2">
-                            <Label className="text-slate-700 dark:text-slate-300">Minimum Amount</Label>
+                            <Label className="text-slate-700 dark:text-slate-300">{t("budgetUi.minimum_amount")}</Label>
                             <Input
                               type="number"
                               value={formMinAmount}
@@ -860,12 +856,12 @@ export default function BudgetSettingsPage() {
                             />
                           </div>
                           <div className="space-y-2">
-                            <Label className="text-slate-700 dark:text-slate-300">Maximum Amount (empty = no limit)</Label>
+                            <Label className="text-slate-700 dark:text-slate-300">{t("budgetUi.maximum_amount_empty_no_limit")}</Label>
                             <Input
                               type="number"
                               value={formMaxAmount}
                               onChange={e => setFormMaxAmount(e.target.value)}
-                              placeholder="No limit"
+                              placeholder={t("budgetUi.no_limit")}
                               className="dark:bg-slate-900 dark:text-white dark:border-slate-700"
                             />
                           </div>
@@ -874,17 +870,17 @@ export default function BudgetSettingsPage() {
 
                       {/* Department Scope & Default */}
                       <div className="space-y-4">
-                        <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Scope & Defaults</h3>
+                        <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">{t("budgetUi.scope_defaults")}</h3>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                           <div className="space-y-2">
-                            <Label className="text-slate-700 dark:text-slate-300">Department Scope</Label>
+                            <Label className="text-slate-700 dark:text-slate-300">{t("budgetUi.department_scope")}</Label>
                             <Select value={formDepartmentScope} onValueChange={v => setFormDepartmentScope(v as any)}>
                               <SelectTrigger className="dark:bg-slate-900 dark:text-white dark:border-slate-700">
                                 <SelectValue />
                               </SelectTrigger>
                               <SelectContent className="dark:bg-slate-900 dark:border-slate-700">
-                                <SelectItem value="all" className="dark:text-slate-300 dark:focus:bg-slate-800">All Departments</SelectItem>
-                                <SelectItem value="specific" className="dark:text-slate-300 dark:focus:bg-slate-800">Specific Departments</SelectItem>
+                                <SelectItem value="all" className="dark:text-slate-300 dark:focus:bg-slate-800">{t("budgetUi.all_departments")}</SelectItem>
+                                <SelectItem value="specific" className="dark:text-slate-300 dark:focus:bg-slate-800">{t("budgetUi.specific_departments")}</SelectItem>
                               </SelectContent>
                             </Select>
                           </div>
@@ -895,7 +891,7 @@ export default function BudgetSettingsPage() {
                               onCheckedChange={setFormIsDefault}
                             />
                             <Label htmlFor="is-default" className="cursor-pointer text-slate-700 dark:text-slate-300">
-                              Set as default workflow for this type
+                              {t("budgetUi.set_as_default_workflow_for_this_type")}
                             </Label>
                           </div>
                         </div>
@@ -904,10 +900,10 @@ export default function BudgetSettingsPage() {
                       {/* Steps */}
                       <div className="space-y-4">
                         <div className="flex items-center justify-between">
-                          <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Approval Steps</h3>
+                          <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">{t("budgetUi.approval_steps")}</h3>
                           <Button variant="outline" size="sm" onClick={handleAddStep} className="gap-2 dark:border-slate-700 dark:text-slate-200">
                             <Plus className="h-4 w-4" />
-                            Add Step
+                            {t("budgetUi.add_step")}
                           </Button>
                         </div>
 
@@ -926,7 +922,7 @@ export default function BudgetSettingsPage() {
                                         {step.step_number}
                                       </div>
                                       <span className="font-medium text-slate-900 dark:text-white">
-                                        {step.step_name || `Step ${step.step_number}`}
+                                        {step.step_name || `${t("budgetUi.step")} ${step.step_number}`}
                                       </span>
                                       <span className="text-xs text-slate-400 dark:text-slate-500">
                                         ({getApproverTypeLabel(step.approver_type)})
@@ -955,16 +951,16 @@ export default function BudgetSettingsPage() {
                                   <div className="p-4 space-y-4 bg-white dark:bg-slate-950">
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                       <div className="space-y-2">
-                                        <Label className="text-slate-700 dark:text-slate-300">Step Name *</Label>
+                                        <Label className="text-slate-700 dark:text-slate-300">{t("budgetUi.step_name")}</Label>
                                         <Input
                                           value={step.step_name}
                                           onChange={e => handleStepChange(index, 'step_name', e.target.value)}
-                                          placeholder="e.g., Department Manager Approval"
+                                          placeholder={t("budgetUi.approval_step_name_example")}
                                           className="dark:bg-slate-900 dark:text-white dark:border-slate-700"
                                         />
                                       </div>
                                       <div className="space-y-2">
-                                        <Label className="text-slate-700 dark:text-slate-300">Approver Type</Label>
+                                        <Label className="text-slate-700 dark:text-slate-300">{t("budgetUi.approver_type")}</Label>
                                         <Select
                                           value={step.approver_type}
                                           onValueChange={v => handleStepChange(index, 'approver_type', v)}
@@ -973,8 +969,8 @@ export default function BudgetSettingsPage() {
                                             <SelectValue />
                                           </SelectTrigger>
                                           <SelectContent className="dark:bg-slate-900 dark:border-slate-700">
-                                            {APPROVER_TYPES.map(t => (
-                                              <SelectItem key={t.value} value={t.value} className="dark:text-slate-300 dark:focus:bg-slate-800">{t.label}</SelectItem>
+                                            {APPROVER_TYPES.map(approverType => (
+                                              <SelectItem key={approverType.value} value={approverType.value} className="dark:text-slate-300 dark:focus:bg-slate-800">{t(`budgetUi.${approverType.labelKey}`)}</SelectItem>
                                             ))}
                                           </SelectContent>
                                         </Select>
@@ -983,7 +979,7 @@ export default function BudgetSettingsPage() {
 
                                     {step.approver_type === 'role' && (
                                       <div className="space-y-2">
-                                        <Label className="text-slate-700 dark:text-slate-300">Approver Role</Label>
+                                        <Label className="text-slate-700 dark:text-slate-300">{t("budgetUi.approver_role")}</Label>
                                         <Select
                                           value={step.approver_role || ''}
                                           onValueChange={v => handleStepChange(index, 'approver_role', v)}
@@ -998,11 +994,11 @@ export default function BudgetSettingsPage() {
                                           </SelectContent>
                                         </Select>
                                         <p className="text-xs text-slate-500 dark:text-slate-400">
-                                          Only users assigned this exact role can approve this step. Assign this role to at least one user in User Management.
+                                          {t("budgetUi.only_users_assigned_this_exact_role_can_approve_this_step_assign_this_role_to_at_least_one_user_in_user_management")}
                                         </p>
                                         {step.approver_role && !availableApproverRoles.some(role => role.toLowerCase() === step.approver_role?.toLowerCase()) && (
                                           <p className="text-xs text-amber-700 dark:text-amber-300">
-                                            This role is not currently available in your company. Choose an existing role or create and assign it in Role Settings.
+                                            {t("budgetUi.this_role_is_not_currently_available_in_your_company_choose_an_existing_role_or_create_and_assign_it_in_role_settings")}
                                           </p>
                                         )}
                                       </div>
@@ -1010,7 +1006,7 @@ export default function BudgetSettingsPage() {
 
                                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                                       <div className="space-y-2">
-                                        <Label className="text-slate-700 dark:text-slate-300">Required Approvals</Label>
+                                        <Label className="text-slate-700 dark:text-slate-300">{t("budgetUi.required_approvals")}</Label>
                                         <Input
                                           type="number"
                                           min={1}
@@ -1020,10 +1016,10 @@ export default function BudgetSettingsPage() {
                                         />
                                       </div>
                                       <div className="space-y-2">
-                                        <Label className="text-slate-700 dark:text-slate-300">Auto-approve (hours)</Label>
+                                        <Label className="text-slate-700 dark:text-slate-300">{t("budgetUi.auto_approve_hours")}</Label>
                                         <Input
                                           type="number"
-                                          placeholder="No auto-approve"
+                            placeholder={t("budgetUi.no_automatic_approval")}
                                           value={step.auto_approve_hours || ''}
                                           onChange={e => handleStepChange(index, 'auto_approve_hours', e.target.value ? parseInt(e.target.value) : null)}
                                           className="dark:bg-slate-900 dark:text-white dark:border-slate-700"
@@ -1038,7 +1034,7 @@ export default function BudgetSettingsPage() {
                                           checked={step.can_reject}
                                           onCheckedChange={v => handleStepChange(index, 'can_reject', v)}
                                         />
-                                        <Label htmlFor={`can-reject-${index}`} className="cursor-pointer text-sm text-slate-700 dark:text-slate-300">Can Reject</Label>
+                                        <Label htmlFor={`can-reject-${index}`} className="cursor-pointer text-sm text-slate-700 dark:text-slate-300">{t("budgetUi.can_reject")}</Label>
                                       </div>
                                       <div className="flex items-center space-x-2">
                                         <Switch
@@ -1046,7 +1042,7 @@ export default function BudgetSettingsPage() {
                                           checked={step.can_request_changes}
                                           onCheckedChange={v => handleStepChange(index, 'can_request_changes', v)}
                                         />
-                                        <Label htmlFor={`can-request-${index}`} className="cursor-pointer text-sm text-slate-700 dark:text-slate-300">Can Request Changes</Label>
+                                        <Label htmlFor={`can-request-${index}`} className="cursor-pointer text-sm text-slate-700 dark:text-slate-300">{t("budgetUi.can_request_changes")}</Label>
                                       </div>
                                       <div className="flex items-center space-x-2">
                                         <Switch
@@ -1054,7 +1050,7 @@ export default function BudgetSettingsPage() {
                                           checked={step.can_delegate}
                                           onCheckedChange={v => handleStepChange(index, 'can_delegate', v)}
                                         />
-                                        <Label htmlFor={`can-delegate-${index}`} className="cursor-pointer text-sm text-slate-700 dark:text-slate-300">Can Delegate</Label>
+                                        <Label htmlFor={`can-delegate-${index}`} className="cursor-pointer text-sm text-slate-700 dark:text-slate-300">{t("budgetUi.can_delegate")}</Label>
                                       </div>
                                     </div>
                                   </div>
@@ -1067,7 +1063,7 @@ export default function BudgetSettingsPage() {
 
                       {/* Settings */}
                       <div className="space-y-4 border-t border-slate-200 pt-4 dark:border-slate-800">
-                        <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Workflow Settings</h3>
+                        <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">{t("budgetUi.workflow_settings")}</h3>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                           <div className="flex items-center space-x-2">
                             <Switch
@@ -1075,7 +1071,7 @@ export default function BudgetSettingsPage() {
                               checked={formSettings.allow_parallel_approvals}
                               onCheckedChange={v => setFormSettings({ ...formSettings, allow_parallel_approvals: v })}
                             />
-                            <Label htmlFor="allow-parallel" className="cursor-pointer text-slate-700 dark:text-slate-300">Allow Parallel Approvals</Label>
+                            <Label htmlFor="allow-parallel" className="cursor-pointer text-slate-700 dark:text-slate-300">{t("budgetUi.allow_parallel_approvals")}</Label>
                           </div>
                           <div className="flex items-center space-x-2">
                             <Switch
@@ -1083,7 +1079,7 @@ export default function BudgetSettingsPage() {
                               checked={formSettings.require_all_steps}
                               onCheckedChange={v => setFormSettings({ ...formSettings, require_all_steps: v })}
                             />
-                            <Label htmlFor="require-all-steps" className="cursor-pointer text-slate-700 dark:text-slate-300">Require All Steps</Label>
+                            <Label htmlFor="require-all-steps" className="cursor-pointer text-slate-700 dark:text-slate-300">{t("budgetUi.require_all_steps")}</Label>
                           </div>
                           <div className="flex items-center space-x-2">
                             <Switch
@@ -1091,7 +1087,7 @@ export default function BudgetSettingsPage() {
                               checked={formSettings.notify_requester_on_approval}
                               onCheckedChange={v => setFormSettings({ ...formSettings, notify_requester_on_approval: v })}
                             />
-                            <Label htmlFor="notify-approval" className="cursor-pointer text-slate-700 dark:text-slate-300">Notify requester on approval</Label>
+                            <Label htmlFor="notify-approval" className="cursor-pointer text-slate-700 dark:text-slate-300">{t("budgetUi.notify_requester_on_approval")}</Label>
                           </div>
                           <div className="flex items-center space-x-2">
                             <Switch
@@ -1099,10 +1095,10 @@ export default function BudgetSettingsPage() {
                               checked={formSettings.notify_requester_on_rejection}
                               onCheckedChange={v => setFormSettings({ ...formSettings, notify_requester_on_rejection: v })}
                             />
-                            <Label htmlFor="notify-rejection" className="cursor-pointer text-slate-700 dark:text-slate-300">Notify requester on rejection</Label>
+                            <Label htmlFor="notify-rejection" className="cursor-pointer text-slate-700 dark:text-slate-300">{t("budgetUi.notify_requester_on_rejection")}</Label>
                           </div>
                           <div className="space-y-2">
-                            <Label className="text-slate-700 dark:text-slate-300">Escalation Hours</Label>
+                            <Label className="text-slate-700 dark:text-slate-300">{t("budgetUi.escalation_hours")}</Label>
                             <Input
                               type="number"
                               value={formSettings.escalation_hours}
@@ -1125,7 +1121,7 @@ export default function BudgetSettingsPage() {
                         ) : (
                           <Save className="h-4 w-4" />
                         )}
-                        {drawerMode === 'create' ? 'Create Workflow' : 'Save Changes'}
+                        {drawerMode === 'create' ? t("budgetUi.create_workflow") : t("budgetUi.save_changes")}
                       </Button>
                     </div>
                   </>
@@ -1138,10 +1134,10 @@ export default function BudgetSettingsPage() {
                       <div>
                         <h2 className="text-lg font-bold flex items-center gap-2 text-slate-950 dark:text-white">
                           <Play className="h-5 w-5 text-violet-600" />
-                          Test Workflow Match
+                          {t("budgetUi.test_workflow_match")}
                         </h2>
                         <p className="text-sm text-slate-500 dark:text-slate-400">
-                          Find which workflow would match given criteria
+                          {t("budgetUi.find_which_workflow_would_match_given_criteria")}
                         </p>
                       </div>
                       <Button variant="ghost" size="sm" onClick={closeDrawer} className="dark:text-slate-300"><X className="h-4 w-4" /></Button>
@@ -1150,34 +1146,34 @@ export default function BudgetSettingsPage() {
                     <div className="flex-1 overflow-y-auto p-6 space-y-6">
                       <div className="grid grid-cols-1 gap-4">
                         <div className="space-y-2">
-                          <Label className="text-slate-700 dark:text-slate-300">Workflow Type</Label>
+                          <Label className="text-slate-700 dark:text-slate-300">{t("budgetUi.workflow_type")}</Label>
                           <Select value={testWorkflowType} onValueChange={setTestWorkflowType}>
                             <SelectTrigger className="dark:bg-slate-900 dark:text-white dark:border-slate-700">
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent className="dark:bg-slate-900 dark:border-slate-700">
-                              {WORKFLOW_TYPES.map(t => (
-                                <SelectItem key={t.value} value={t.value} className="dark:text-slate-300 dark:focus:bg-slate-800">{t.label}</SelectItem>
+                              {WORKFLOW_TYPES.map(workflowType => (
+                                <SelectItem key={workflowType.value} value={workflowType.value} className="dark:text-slate-300 dark:focus:bg-slate-800">{t(`budgetUi.${workflowType.labelKey}`)}</SelectItem>
                               ))}
                             </SelectContent>
                           </Select>
                         </div>
                         <div className="space-y-2">
-                          <Label className="text-slate-700 dark:text-slate-300">Amount</Label>
+                          <Label className="text-slate-700 dark:text-slate-300">{t("budgetUi.amount")}</Label>
                           <Input
                             type="number"
                             value={testAmount}
                             onChange={e => setTestAmount(e.target.value)}
-                            placeholder="Enter amount..."
+                            placeholder={t("budgetUi.enter_amount")}
                             className="dark:bg-slate-900 dark:text-white dark:border-slate-700"
                           />
                         </div>
                         <div className="space-y-2">
-                          <Label className="text-slate-700 dark:text-slate-300">Department ID (optional)</Label>
+                          <Label className="text-slate-700 dark:text-slate-300">{t("budgetUi.department_id_optional")}</Label>
                           <Input
                             value={testDepartmentId}
                             onChange={e => setTestDepartmentId(e.target.value)}
-                            placeholder="Enter department ID..."
+                            placeholder={t("budgetUi.enter_department_id")}
                             className="dark:bg-slate-900 dark:text-white dark:border-slate-700"
                           />
                         </div>
@@ -1193,7 +1189,7 @@ export default function BudgetSettingsPage() {
                         ) : (
                           <Play className="h-4 w-4" />
                         )}
-                        Test Match
+                        {t("budgetUi.test_match")}
                       </Button>
 
                       {testResult && (
@@ -1201,7 +1197,7 @@ export default function BudgetSettingsPage() {
                           <CardHeader className="pb-3">
                             <CardTitle className="text-base flex items-center gap-2">
                               <CheckCircle className="h-5 w-5 text-emerald-500" />
-                              <span className="text-slate-950 dark:text-white">Matching Workflow Found</span>
+                              <span className="text-slate-950 dark:text-white">{t("budgetUi.matching_workflow_found")}</span>
                             </CardTitle>
                           </CardHeader>
                           <CardContent className="space-y-3 pt-0">
@@ -1216,7 +1212,7 @@ export default function BudgetSettingsPage() {
                               </Badge>
                             </div>
                             <div className="text-sm text-slate-700 dark:text-slate-300">
-                              <span className="font-semibold">{testResult.steps.length} steps:</span>
+                              <span className="font-semibold">{testResult.steps.length} {t("budgetUi.steps")}</span>
                               <ul className="mt-1 space-y-1">
                                 {testResult.steps.map((step, i) => (
                                   <li key={i} className="flex items-center gap-2">
@@ -1235,8 +1231,8 @@ export default function BudgetSettingsPage() {
                       {testHasRun && testResult === null && !testLoading && (
                         <div className="text-center py-8 rounded-lg border border-dashed border-slate-200 dark:border-slate-700">
                           <AlertTriangle className="h-12 w-12 text-amber-500 mx-auto mb-4" />
-                          <h3 className="text-lg font-semibold mb-2 text-slate-900 dark:text-white">No Matching Workflow</h3>
-                          <p className="text-slate-500 dark:text-slate-400">No workflow configuration matches the given criteria</p>
+                          <h3 className="text-lg font-semibold mb-2 text-slate-900 dark:text-white">{t("budgetUi.no_matching_workflow")}</h3>
+                          <p className="text-slate-500 dark:text-slate-400">{t("budgetUi.no_workflow_configuration_matches_the_given_criteria")}</p>
                         </div>
                       )}
                     </div>
@@ -1255,19 +1251,19 @@ export default function BudgetSettingsPage() {
                     <AlertTriangle className="h-5 w-5 text-red-300" />
                   </div>
                   <div>
-                    <p className="text-xs font-medium uppercase tracking-wider text-slate-400">Action</p>
-                    <h3 className="text-lg font-bold text-white">Delete Workflow</h3>
+                    <p className="text-xs font-medium uppercase tracking-wider text-slate-400">{t("budgetUi.action")}</p>
+                    <h3 className="text-lg font-bold text-white">{t("budgetUi.delete_workflow")}</h3>
                   </div>
                 </div>
               </div>
               <div className="px-6 py-4">
                 <p className="text-sm text-slate-600 dark:text-slate-300">
-                  Are you sure you want to delete "{configToDelete?.name}"? This action cannot be undone.
+                  {t("budgetUi.are_you_sure_you_want_to_delete")}{configToDelete?.name}{t("budgetUi.this_action_cannot_be_undone")}
                 </p>
               </div>
               <DialogFooter className="px-6 pb-6">
                 <Button variant="outline" onClick={() => setDeleteDialogOpen(false)} className="dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800">
-                  Cancel
+                  {t("budgetUi.cancel")}
                 </Button>
                 <Button
                   variant="destructive"
@@ -1279,7 +1275,7 @@ export default function BudgetSettingsPage() {
                   ) : (
                     <Trash2 className="h-4 w-4 mr-2" />
                   )}
-                  Delete
+                  {t("budgetUi.delete")}
                 </Button>
               </DialogFooter>
             </DialogContent>

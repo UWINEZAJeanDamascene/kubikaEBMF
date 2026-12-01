@@ -52,6 +52,7 @@ import {
 } from "@/app/components/ui/table";
 import { Skeleton } from "@/app/components/ui/skeleton";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 
 const STATUS_OPTIONS = [
   { value: "all", label: "All Statuses" },
@@ -134,6 +135,7 @@ function SummaryCard({ title, value, icon, tone, subtext }: SummaryCardProps) {
 }
 
 export default function EmployeesListPage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   const [statusFilter, setStatusFilter] = useState("all");
@@ -236,10 +238,10 @@ export default function EmployeesListPage() {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-slate-950 dark:text-white">
-              Employee Master
+              {t("employees.title")}
             </h1>
             <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-              Manage your employee roster, salary structures, and organizational details
+              {t("employees.subtitle")}
             </p>
           </div>
           <div className="mobile-action-row grid grid-cols-1 gap-2 sm:flex sm:items-center">
@@ -260,7 +262,7 @@ export default function EmployeesListPage() {
               className="bg-slate-900 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100"
             >
               <Plus className="mr-2 h-4 w-4" />
-              Add Employee
+              {t("employees.newEmployee")}
             </Button>
           </div>
         </div>

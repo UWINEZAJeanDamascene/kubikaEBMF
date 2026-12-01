@@ -3,6 +3,7 @@ const RESTAURANT_POS_RETURN_PATHS = new Set([
   "/pos/restaurant/reports",
   "/pos/restaurant/display/kitchen",
   "/pos/restaurant/display/bar",
+  "/pos/restaurant/display/grill",
 ]);
 const PHARMACY_POS_RETURN_PATHS = new Set([
   "/pos/pharmacy/till",

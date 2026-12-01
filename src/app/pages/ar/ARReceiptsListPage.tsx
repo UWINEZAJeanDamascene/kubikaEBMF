@@ -451,15 +451,15 @@ export default function ARReceiptsListPage() {
 
   const getTransactionTypeBadge = (type: string) => {
     const config: Record<string, { variant: any; label: string; className: string }> = {
-      invoice_created: { variant: 'default', label: 'Invoice', className: 'dark:bg-blue-600' },
-      invoice_cancelled: { variant: 'destructive', label: 'Cancelled', className: '' },
-      receipt_posted: { variant: 'secondary', label: 'Receipt', className: 'dark:bg-slate-600 dark:text-white' },
-      receipt_reversed: { variant: 'destructive', label: 'Reversed', className: '' },
-      credit_note_applied: { variant: 'outline', label: 'Credit Note', className: 'dark:bg-slate-700 dark:text-slate-300' },
-      bad_debt_writeoff: { variant: 'destructive', label: 'Write-off', className: '' },
-      payment_recorded: { variant: 'default', label: 'Payment', className: 'dark:bg-green-600' },
-      manual_adjustment: { variant: 'secondary', label: 'Adjustment', className: 'dark:bg-slate-600 dark:text-white' },
-      system_correction: { variant: 'outline', label: 'Correction', className: 'dark:bg-slate-700 dark:text-slate-300' }
+      invoice_created: { variant: 'default', label: t('arReconciliation.types.invoiceCreated', 'Invoice created'), className: 'dark:bg-blue-600' },
+      invoice_cancelled: { variant: 'destructive', label: t('arReconciliation.types.invoiceCancelled', 'Invoice cancelled'), className: '' },
+      receipt_posted: { variant: 'secondary', label: t('arReconciliation.types.receiptPosted', 'Receipt posted'), className: 'dark:bg-slate-600 dark:text-white' },
+      receipt_reversed: { variant: 'destructive', label: t('arReconciliation.types.receiptReversed', 'Receipt reversed'), className: '' },
+      credit_note_applied: { variant: 'outline', label: t('arReconciliation.types.creditNoteApplied', 'Credit note applied'), className: 'dark:bg-slate-700 dark:text-slate-300' },
+      bad_debt_writeoff: { variant: 'destructive', label: t('arReconciliation.types.badDebtWriteoff', 'Bad debt write-off'), className: '' },
+      payment_recorded: { variant: 'default', label: t('arReconciliation.types.paymentRecorded', 'Payment recorded'), className: 'dark:bg-green-600' },
+      manual_adjustment: { variant: 'secondary', label: t('arReconciliation.types.manualAdjustment', 'Manual adjustment'), className: 'dark:bg-slate-600 dark:text-white' },
+      system_correction: { variant: 'outline', label: t('arReconciliation.types.systemCorrection', 'System correction'), className: 'dark:bg-slate-700 dark:text-slate-300' }
     };
     const c = config[type] || { variant: 'secondary', label: type, className: '' };
     return <Badge variant={c.variant} className={c.className}>{c.label}</Badge>;
@@ -478,7 +478,8 @@ export default function ARReceiptsListPage() {
 
 
   const exportAgingToCSV = () => {
-    const headers = ['Client', 'Current', '1-30 Days', '31-60 Days', '61-90 Days', '90+ Days', 'Total'];
+    const dayLabel = t('arAging.days', 'Days');
+    const headers = [t('arAging.client', 'Client'), t('arAging.current', 'Current'), `1-30 ${dayLabel}`, `31-60 ${dayLabel}`, `61-90 ${dayLabel}`, `90+ ${dayLabel}`, t('arAging.total', 'Total')];
     const rows = agingData.map((item) => [
       item.client.name,
       item.current || 0,
@@ -501,11 +502,11 @@ export default function ARReceiptsListPage() {
 
   const getInvoiceStatusBadge = (status: string) => {
     const statusConfig: Record<string, { variant: 'default' | 'secondary' | 'outline' | 'destructive'; label: string; className: string }> = {
-      draft: { variant: 'secondary', label: 'Draft', className: 'dark:bg-slate-600 dark:text-white' },
-      confirmed: { variant: 'default', label: 'Confirmed', className: 'dark:bg-blue-600' },
-      partial: { variant: 'outline', label: 'Partial', className: 'dark:bg-slate-700 dark:text-slate-300' },
-      paid: { variant: 'default', label: 'Paid', className: 'dark:bg-green-600' },
-      cancelled: { variant: 'destructive', label: 'Cancelled', className: '' },
+      draft: { variant: 'secondary', label: t('invoices.draft', 'Draft'), className: 'dark:bg-slate-600 dark:text-white' },
+      confirmed: { variant: 'default', label: t('invoices.confirmed', 'Confirmed'), className: 'dark:bg-blue-600' },
+      partial: { variant: 'outline', label: t('invoices.partial', 'Partial'), className: 'dark:bg-slate-700 dark:text-slate-300' },
+      paid: { variant: 'default', label: t('invoices.paid', 'Paid'), className: 'dark:bg-green-600' },
+      cancelled: { variant: 'destructive', label: t('invoices.cancelled', 'Cancelled'), className: '' },
     };
     const config = statusConfig[status] || { variant: 'outline', label: status, className: '' };
     return <Badge variant={config.variant} className={config.className}>{config.label}</Badge>;
@@ -620,14 +621,14 @@ export default function ARReceiptsListPage() {
                 </div>
               ) : (
                 <>
-                <div className="space-y-3 p-3 xl:hidden">{receiptList.length === 0 ? <div className="py-6"><EmptyState compact icon={Wallet} title={t('arReceipt.noReceipts', 'No receipts yet')} description={t('arReceipt.noReceiptsHint', 'Customer payments and receipt records will appear here once created.')}/></div> : receiptList.map((receipt) => <article key={receipt._id} className="rounded-xl border border-slate-200 p-3 dark:border-slate-700"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="break-all font-mono text-sm font-semibold">{receipt.referenceNo || 'N/A'}</p><p className="mt-1 break-words text-sm">{receipt.client?.name || '-'}</p></div>{getStatusBadge(receipt.status)}</div><div className="mt-3 grid grid-cols-2 gap-3 border-t pt-3 text-xs dark:border-slate-700"><div className="text-muted-foreground">Date<p className="mt-1 text-sm text-foreground">{formatDate(receipt.receiptDate)}</p></div><div className="text-muted-foreground">Method<p className="mt-1 text-sm text-foreground">{getPaymentMethodLabel(receipt.paymentMethod)}</p></div><div className="col-span-2 text-muted-foreground">Amount<p className="mt-1 text-base font-semibold text-foreground">{formatCurrency(receipt.amountReceived, receipt.currencyCode)}</p></div></div><div className="mt-3 flex flex-wrap gap-2 border-t pt-3 dark:border-slate-700"><Button size="sm" variant="outline" onClick={() => navigate(`/ar-receipts/${receipt._id}`)}><Eye className="mr-1.5 h-4 w-4"/>View</Button>{receipt.status === 'draft' && <><Button size="sm" variant="outline" onClick={() => navigate(`/ar-receipts/${receipt._id}/edit`)}><Send className="mr-1.5 h-4 w-4"/>Edit</Button><Button size="sm" onClick={() => handlePost(receipt._id)}><Send className="mr-1.5 h-4 w-4"/>Post</Button></>}{receipt.status === 'posted' && <Button size="sm" variant="outline" onClick={() => handleReverse(receipt._id)}><Undo2 className="mr-1.5 h-4 w-4"/>Reverse</Button>}</div></article>)}</div>
+                <div className="space-y-3 p-3 xl:hidden">{receiptList.length === 0 ? <div className="py-6"><EmptyState compact icon={Wallet} title={t('arReceipt.noReceipts', 'No receipts yet')} description={t('arReceipt.noReceiptsHint', 'Customer payments and receipt records will appear here once created.')}/></div> : receiptList.map((receipt) => <article key={receipt._id} className="rounded-xl border border-slate-200 p-3 dark:border-slate-700"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="break-all font-mono text-sm font-semibold">{receipt.referenceNo || 'N/A'}</p><p className="mt-1 break-words text-sm">{receipt.client?.name || '-'}</p></div>{getStatusBadge(receipt.status)}</div><div className="mt-3 grid grid-cols-2 gap-3 border-t pt-3 text-xs dark:border-slate-700"><div className="text-muted-foreground">{t('arReceipt.date', 'Date')}<p className="mt-1 text-sm text-foreground">{formatDate(receipt.receiptDate)}</p></div><div className="text-muted-foreground">{t('arReceipt.paymentMethodLabel', 'Payment method')}<p className="mt-1 text-sm text-foreground">{getPaymentMethodLabel(receipt.paymentMethod)}</p></div><div className="col-span-2 text-muted-foreground">{t('arReceipt.amount', 'Amount')}<p className="mt-1 text-base font-semibold text-foreground">{formatCurrency(receipt.amountReceived, receipt.currencyCode)}</p></div></div><div className="mt-3 flex flex-wrap gap-2 border-t pt-3 dark:border-slate-700"><Button size="sm" variant="outline" onClick={() => navigate(`/ar-receipts/${receipt._id}`)}><Eye className="mr-1.5 h-4 w-4"/>{t('arReceipt.viewReceipt', 'View receipt')}</Button>{receipt.status === 'draft' && <><Button size="sm" variant="outline" onClick={() => navigate(`/ar-receipts/${receipt._id}/edit`)}><Send className="mr-1.5 h-4 w-4"/>{t('arReceipt.editReceipt', 'Edit receipt')}</Button><Button size="sm" onClick={() => handlePost(receipt._id)}><Send className="mr-1.5 h-4 w-4"/>{t('arReceipt.post', 'Post')}</Button></>}{receipt.status === 'posted' && <Button size="sm" variant="outline" onClick={() => handleReverse(receipt._id)}><Undo2 className="mr-1.5 h-4 w-4"/>{t('arReceipt.reverse', 'Reverse')}</Button>}</div></article>)}</div>
                 <div className="hidden overflow-x-auto xl:block"><Table>
                   <TableHeader>
                     <TableRow className="dark:bg-slate-700/50">
                       <TableHead className="dark:text-slate-200">{t('arReceipt.reference', 'Reference')}</TableHead>
                       <TableHead className="dark:text-slate-200">{t('arReceipt.client', 'Client')}</TableHead>
                       <TableHead className="dark:text-slate-200">{t('arReceipt.date', 'Date')}</TableHead>
-                      <TableHead className="dark:text-slate-200">{t('arReceipt.paymentMethod', 'Payment Method')}</TableHead>
+                      <TableHead className="dark:text-slate-200">{t('arReceipt.paymentMethodLabel', 'Payment Method')}</TableHead>
                       <TableHead className="dark:text-slate-200">{t('arReceipt.amount', 'Amount')}</TableHead>
                       <TableHead className="dark:text-slate-200">{t('arReceipt.status', 'Status')}</TableHead>
                       <TableHead className="text-right dark:text-slate-200">{t('common.actions', 'Actions')}</TableHead>

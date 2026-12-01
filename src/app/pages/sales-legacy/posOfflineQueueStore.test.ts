@@ -23,6 +23,7 @@ import {
   listOfflinePosSales,
   recordOfflinePosPinFailure,
   queueOfflinePosSale,
+  queueOfflineRestaurantOperation,
   removeReportedOfflinePosPinAttempts,
   saveOfflinePosAuthProfile,
   saveOfflinePosSession,
@@ -360,6 +361,154 @@ describe('versioned encrypted offline POS outbox', () => {
       sales: [{ id: 'movement-1', kind: 'cash_movement' }],
       operations: [{ operationId: 'movement-1', type: 'CASH_MOVEMENT' }],
     });
+
+  });
+
+  it('stores Restaurant commands as encrypted, ordered, signed-outbox work without payment details', async () => {
+    const queued = await queueOfflineRestaurantOperation({
+      id: 'restaurant-operation-0001',
+      operationId: 'restaurant-operation-0001',
+      key: 'restaurant-operation-0001',
+      companyId: 'company-1',
+      cashierId: 'cashier-1',
+      deviceId: 'device-1',
+      registerId: 'register-1',
+      createdAt: '2026-06-03T08:00:00.000Z',
+      requestData: {
+        command: 'OPEN_ORDER',
+        data: { orderKind: 'bar_tab', offlineOrderId: 'a'.repeat(24) },
+      },
+    }, { appVersion: '1.2.3' });
+
+    expect(queued).toMatchObject({ kind: 'restaurant', operationType: 'RESTAURANT_COMMAND', sequence: 1 });
+    expect((await listOfflinePosOperations('company-1'))[0]).toMatchObject({
+      type: 'RESTAURANT_COMMAND',
+      paymentFlow: 'LEGACY',
+      payload: {
+        command: 'OPEN_ORDER',
+        data: { orderKind: 'bar_tab', offlineOrderId: 'a'.repeat(24) },
+      },
+    });
+    expect((await readRawSale('restaurant-operation-0001'))).not.toHaveProperty('requestData');
+  });
+
+  it('queues reservation creation and cancellation with stable reservation IDs', async () => {
+    const reservationId = '0123456789abcdef01234567';
+    await queueOfflineRestaurantOperation({
+      id: 'restaurant-reservation-create-0001',
+      operationId: 'restaurant-reservation-create-0001',
+      key: 'restaurant-reservation-create-0001',
+      companyId: 'company-1',
+      cashierId: 'cashier-1',
+      deviceId: 'device-1',
+      registerId: 'register-1',
+      createdAt: '2026-06-03T08:00:00.000Z',
+      requestData: {
+        command: 'CREATE_RESERVATION',
+        data: { offlineReservationId: reservationId, tableId: 'table-1' },
+      },
+    }, { appVersion: '1.2.3' });
+    await queueOfflineRestaurantOperation({
+      id: 'restaurant-reservation-cancel-0001',
+      operationId: 'restaurant-reservation-cancel-0001',
+      key: 'restaurant-reservation-cancel-0001',
+      companyId: 'company-1',
+      cashierId: 'cashier-1',
+      deviceId: 'device-1',
+      registerId: 'register-1',
+      createdAt: '2026-06-03T08:01:00.000Z',
+      requestData: {
+        command: 'CANCEL_RESERVATION',
+        data: { reservationId },
+      },
+    }, { appVersion: '1.2.3' });
+
+    await expect(listOfflinePosOperations('company-1')).resolves.toMatchObject([
+      { sequence: 1, payload: { command: 'CREATE_RESERVATION', data: { offlineReservationId: reservationId } } },
+      { sequence: 2, payload: { command: 'CANCEL_RESERVATION', data: { reservationId } } },
+    ]);
+  });
+
+  it('rejects unsupported Restaurant operations before persisting them', async () => {
+    await expect(queueOfflineRestaurantOperation({
+      id: 'restaurant-operation-0002',
+      operationId: 'restaurant-operation-0002',
+      key: 'restaurant-operation-0002',
+      companyId: 'company-1',
+      cashierId: 'cashier-1',
+      deviceId: 'device-1',
+      registerId: 'register-1',
+      createdAt: '2026-06-03T08:00:00.000Z',
+      requestData: { command: 'VOID_ORDER', data: {} },
+    })).rejects.toThrow('Only supported Restaurant operations may be queued in the POS offline queue.');
+
+    await expect(queueOfflineRestaurantOperation({
+      id: 'restaurant-bill-issue-0001',
+      operationId: 'restaurant-bill-issue-0001',
+      key: 'restaurant-bill-issue-0001',
+      companyId: 'company-1',
+      cashierId: 'cashier-1',
+      deviceId: 'device-1',
+      registerId: 'register-1',
+      createdAt: '2026-06-03T08:00:00.000Z',
+      requestData: { command: 'ISSUE_BILL', data: { orderId: 'order-1' } },
+    })).rejects.toThrow('Only supported Restaurant operations may be queued in the POS offline queue.');
+
+    await expect(queueOfflineRestaurantOperation({
+      id: 'restaurant-operation-card-0001',
+      operationId: 'restaurant-operation-card-0001',
+      key: 'restaurant-operation-card-0001',
+      companyId: 'company-1',
+      cashierId: 'cashier-1',
+      deviceId: 'device-1',
+      registerId: 'register-1',
+      createdAt: '2026-06-03T08:00:00.000Z',
+      requestData: {
+        command: 'SETTLE_CASH',
+        data: { payments: [{ method: 'CARD', amount: 100 }] },
+      },
+    })).rejects.toThrow('Only cash Restaurant payments may be queued offline.');
+
+    await expect(queueOfflineRestaurantOperation({
+      id: 'restaurant-operation-multiple-cash',
+      operationId: 'restaurant-operation-multiple-cash',
+      key: 'restaurant-operation-multiple-cash',
+      companyId: 'company-1',
+      cashierId: 'cashier-1',
+      deviceId: 'device-1',
+      registerId: 'register-1',
+      createdAt: '2026-06-03T08:00:00.000Z',
+      requestData: {
+        command: 'SETTLE_CASH',
+        data: {
+          body: { payments: [{ method: 'CASH', amount: 50 }, { method: 'CASH', amount: 50 }] },
+        },
+      },
+    })).rejects.toThrow('Only cash Restaurant payments may be queued offline.');
+
+    await expect(listOfflinePosOperations('company-1')).resolves.toEqual([]);
+  });
+
+  it('queues a single positive cash payment for server confirmation', async () => {
+    const queued = await queueOfflineRestaurantOperation({
+      id: 'restaurant-cash-payment-0001',
+      operationId: 'restaurant-cash-payment-0001',
+      key: 'restaurant-cash-payment-0001',
+      companyId: 'company-1',
+      cashierId: 'cashier-1',
+      deviceId: 'device-1',
+      registerId: 'register-1',
+      createdAt: '2026-06-03T08:00:00.000Z',
+      requestData: {
+        command: 'SETTLE_CASH',
+        data: {
+          billId: 'bill-1',
+          body: { payments: [{ method: 'CASH', amount: 100 }] },
+        },
+      },
+    });
+
+    expect(queued).toMatchObject({ kind: 'restaurant', operationType: 'RESTAURANT_COMMAND', status: 'queued' });
   });
 
   it('rejects unapproved offline operation types and unsupported cash drawer actions locally', async () => {

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState, useEffect } from "react";
 import { budgetsApi, BudgetAlert } from "@/lib/api";
 import { Button } from "@/app/components/ui/button";
@@ -15,6 +16,7 @@ interface BudgetAlertPanelProps {
 }
 
 export function BudgetAlertPanel({ budgetId }: BudgetAlertPanelProps) {
+  const { t } = useTranslation();
   const [config, setConfig] = useState<BudgetAlert | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -98,7 +100,7 @@ export function BudgetAlertPanel({ budgetId }: BudgetAlertPanelProps) {
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-red-50 dark:bg-red-950/50">
             <AlertTriangle className="h-6 w-6 text-red-500 dark:text-red-400" />
           </div>
-          <p className="mt-4 text-sm font-medium text-slate-900 dark:text-white">Failed to load alert configuration</p>
+          <p className="mt-4 text-sm font-medium text-slate-900 dark:text-white">{t("budgetUi.failed_to_load_alert_configuration")}</p>
         </CardContent>
       </Card>
     );
@@ -112,17 +114,17 @@ export function BudgetAlertPanel({ budgetId }: BudgetAlertPanelProps) {
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-rose-50 dark:bg-rose-950/50">
             <BellRing className="h-4 w-4 text-rose-600 dark:text-rose-400" />
           </div>
-          <h3 className="text-base font-semibold text-slate-900 dark:text-white">Alert Configuration</h3>
+          <h3 className="text-base font-semibold text-slate-900 dark:text-white">{t("budgetUi.alert_configuration")}</h3>
         </div>
         <div className="flex gap-2">
           <Button variant="outline" size="sm" onClick={handleCheckVariance} disabled={checking} className="gap-2">
             {checking && <Loader2 className="h-4 w-4 animate-spin" />}
             <RefreshCw className="h-4 w-4" />
-            Check Now
+            {t("budgetUi.check_now")}
           </Button>
           <Button size="sm" onClick={handleSave} disabled={saving} className="gap-2">
             {saving && <Loader2 className="h-4 w-4 animate-spin" />}
-            Save Changes
+            {t("budgetUi.save_changes")}
           </Button>
         </div>
       </div>
@@ -136,8 +138,8 @@ export function BudgetAlertPanel({ budgetId }: BudgetAlertPanelProps) {
                 <Bell className="h-4 w-4 text-rose-600 dark:text-rose-400" />
               </div>
               <div>
-                <h4 className="font-medium text-slate-900 dark:text-white">Enable Alerts</h4>
-                <p className="text-xs text-slate-500 dark:text-slate-400">Receive notifications when budget thresholds are reached</p>
+                <h4 className="font-medium text-slate-900 dark:text-white">{t("budgetUi.enable_alerts")}</h4>
+                <p className="text-xs text-slate-500 dark:text-slate-400">{t("budgetUi.receive_notifications_when_budget_thresholds_are_reached")}</p>
               </div>
             </div>
             <Switch
@@ -153,7 +155,7 @@ export function BudgetAlertPanel({ budgetId }: BudgetAlertPanelProps) {
         <CardHeader className="pb-2">
           <CardTitle className="text-base text-slate-900 dark:text-white flex items-center gap-2">
             <AlertTriangle className="h-4 w-4 text-amber-500" />
-            Alert Thresholds (% of budget)
+            {t("budgetUi.alert_thresholds_of_budget")}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -161,7 +163,7 @@ export function BudgetAlertPanel({ budgetId }: BudgetAlertPanelProps) {
             <div className="space-y-2">
               <Label className="flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-400">
                 <div className="w-2.5 h-2.5 rounded-full bg-amber-500" />
-                Warning
+                {t("budgetUi.warning")}
               </Label>
               <Input
                 type="number"
@@ -171,12 +173,12 @@ export function BudgetAlertPanel({ budgetId }: BudgetAlertPanelProps) {
                 max={100}
                 className="dark:bg-slate-900 dark:border-slate-700"
               />
-              <p className="text-xs text-slate-500 dark:text-slate-400">Yellow alert at {config.thresholds.warning}%</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">{t("budgetUi.yellow_alert_at")} {config.thresholds.warning}%</p>
             </div>
             <div className="space-y-2">
               <Label className="flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-400">
                 <div className="w-2.5 h-2.5 rounded-full bg-orange-500" />
-                Critical
+                {t("budgetUi.critical")}
               </Label>
               <Input
                 type="number"
@@ -186,12 +188,12 @@ export function BudgetAlertPanel({ budgetId }: BudgetAlertPanelProps) {
                 max={100}
                 className="dark:bg-slate-900 dark:border-slate-700"
               />
-              <p className="text-xs text-slate-500 dark:text-slate-400">Orange alert at {config.thresholds.critical}%</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">{t("budgetUi.orange_alert_at")} {config.thresholds.critical}%</p>
             </div>
             <div className="space-y-2">
               <Label className="flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-400">
                 <div className="w-2.5 h-2.5 rounded-full bg-red-500" />
-                Exceeded
+                {t("budgetUi.exceeded")}
               </Label>
               <Input
                 type="number"
@@ -201,7 +203,7 @@ export function BudgetAlertPanel({ budgetId }: BudgetAlertPanelProps) {
                 max={100}
                 className="dark:bg-slate-900 dark:border-slate-700"
               />
-              <p className="text-xs text-slate-500 dark:text-slate-400">Red alert at {config.thresholds.exceeded}%</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">{t("budgetUi.red_alert_at")} {config.thresholds.exceeded}%</p>
             </div>
           </div>
         </CardContent>
@@ -212,7 +214,7 @@ export function BudgetAlertPanel({ budgetId }: BudgetAlertPanelProps) {
         <CardHeader className="pb-2">
           <CardTitle className="text-base text-slate-900 dark:text-white flex items-center gap-2">
             <RefreshCw className="h-4 w-4 text-blue-500" />
-            Alert Frequency
+            {t("budgetUi.alert_frequency")}
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -224,14 +226,14 @@ export function BudgetAlertPanel({ budgetId }: BudgetAlertPanelProps) {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="once">Once (when threshold first reached)</SelectItem>
-              <SelectItem value="daily">Daily</SelectItem>
-              <SelectItem value="weekly">Weekly</SelectItem>
-              <SelectItem value="monthly">Monthly</SelectItem>
+              <SelectItem value="once">{t("budgetUi.once_when_threshold_first_reached")}</SelectItem>
+              <SelectItem value="daily">{t("budgetUi.daily")}</SelectItem>
+              <SelectItem value="weekly">{t("budgetUi.weekly")}</SelectItem>
+              <SelectItem value="monthly">{t("budgetUi.monthly")}</SelectItem>
             </SelectContent>
           </Select>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-2">
-            How often to send repeated alerts for the same budget
+            {t("budgetUi.how_often_to_send_repeated_alerts_for_the_same_budget")}
           </p>
         </CardContent>
       </Card>
@@ -241,7 +243,7 @@ export function BudgetAlertPanel({ budgetId }: BudgetAlertPanelProps) {
         <CardHeader className="pb-2">
           <CardTitle className="text-base text-slate-900 dark:text-white flex items-center gap-2">
             <Monitor className="h-4 w-4 text-slate-500" />
-            Notification Channels
+            {t("budgetUi.notification_channels")}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
@@ -251,8 +253,8 @@ export function BudgetAlertPanel({ budgetId }: BudgetAlertPanelProps) {
                 <Monitor className="h-4 w-4 text-blue-600 dark:text-blue-400" />
               </div>
               <div>
-                <Label className="text-sm font-medium text-slate-900 dark:text-white">In-App Notifications</Label>
-                <p className="text-xs text-slate-500 dark:text-slate-400">Show alerts within the application</p>
+                <Label className="text-sm font-medium text-slate-900 dark:text-white">{t("budgetUi.in_app_notifications")}</Label>
+                <p className="text-xs text-slate-500 dark:text-slate-400">{t("budgetUi.show_alerts_within_the_application")}</p>
               </div>
             </div>
             <Switch
@@ -268,8 +270,8 @@ export function BudgetAlertPanel({ budgetId }: BudgetAlertPanelProps) {
                 <Mail className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
               </div>
               <div>
-                <Label className="text-sm font-medium text-slate-900 dark:text-white">Email Notifications</Label>
-                <p className="text-xs text-slate-500 dark:text-slate-400">Send alert emails to configured recipients</p>
+                <Label className="text-sm font-medium text-slate-900 dark:text-white">{t("budgetUi.email_notifications")}</Label>
+                <p className="text-xs text-slate-500 dark:text-slate-400">{t("budgetUi.send_alert_emails_to_configured_recipients")}</p>
               </div>
             </div>
             <Switch

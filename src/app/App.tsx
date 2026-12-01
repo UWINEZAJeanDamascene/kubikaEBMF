@@ -13,6 +13,7 @@ import { PosAuthProvider, usePosAuth } from "./pos-auth/PosAuthProvider";
 import { getConfiguredTillPath } from "./pos-auth/posAuthNavigation";
 import { GlobalPosGuard } from "./pos-auth/GlobalPosGuard";
 import { PosTillLayout } from "./pos-auth/PosTillLayout";
+import { Layout } from "./layout/Layout";
 import ScannerCaptureHost from "./hardware/ScannerCaptureHost";
 import LegacyPosReceiptRedirect from "./LegacyPosReceiptRedirect";
 
@@ -110,15 +111,12 @@ function IntelligenceRoute() {
 
 function FiscalModuleRoute({
   children,
-  allowSandboxSetup = false,
 }: {
   children: React.ReactNode;
-  allowSandboxSetup?: boolean;
 }) {
   const { data: capabilities, isLoading } = useEffectiveCapabilities();
   if (isLoading) return <RouteLoadingFallback />;
-  if (!isModuleEnabled(capabilities, "fiscal.ebm")
-    && !(allowSandboxSetup && capabilities?.sandboxSetupAllowed === true)) {
+  if (!isModuleEnabled(capabilities, "fiscal.ebm")) {
     return <Navigate to="/dashboard" replace />;
   }
   return children;
@@ -239,7 +237,8 @@ const PosBackOfficePage = lazy(() => import("./pages/pos/PosBackOfficePage"));
 const PosDiscountSettingsPage = lazy(() => import("./pages/pos/PosDiscountSettingsPage"));
 const PosDevicesPage = lazy(() => import("./pages/pos/PosDevicesPage"));
 const PosOfflineMonitoringPage = lazy(() => import("./pages/pos/PosOfflineMonitoringPage"));
-const PharmacyTillPage = lazy(() => import("./pages/pos/PharmacyTillPage"));
+const PharmacyTillRoute = lazy(() => import("./pages/pos/PharmacyTillRoute"));
+const PharmacyReportsPage = lazy(() => import("./pages/pos/PharmacyReportsPage"));
 const PharmacyCheckoutPage = lazy(() => import("./pages/pos/PharmacyCheckoutPage"));
 const PharmacySetupPage = lazy(() => import("./pages/pos/PharmacySetupPage"));
 const PosSecurityPage = lazy(() => import("./pages/pos/PosSecurityPage"));
@@ -824,7 +823,8 @@ function AppRoutes() {
           <Route path="/pos/restaurant/orders" element={<PosTillLayout><ErrorBoundary><RestaurantOrdersPage /></ErrorBoundary></PosTillLayout>} />
           <Route path="/pos/restaurant/reports" element={<ProtectedRoute permission="pos.report.x" roles={["admin", "manager", "sales", "cashier", "supervisor", "store_manager", "owner"]}><PosTillLayout><ErrorBoundary><RestaurantReportsPage /></ErrorBoundary></PosTillLayout></ProtectedRoute>} />
           <Route path="/pos/restaurant/display/:station" element={<PosTillLayout><ErrorBoundary><RestaurantStationDisplayPage /></ErrorBoundary></PosTillLayout>} />
-          <Route path="/pos/pharmacy/till" element={<ErrorBoundary><PharmacyTillPage /></ErrorBoundary>} />
+          <Route path="/pos/pharmacy/till" element={<DashboardRouteWrapper><PharmacyTillRoute /></DashboardRouteWrapper>} />
+          <Route path="/pos/pharmacy/reports" element={<PosTillLayout><ErrorBoundary><PharmacyReportsPage /></ErrorBoundary></PosTillLayout>} />
           <Route path="/pos/pharmacy/checkout" element={<PosTillLayout><ErrorBoundary><PharmacyCheckoutPage /></ErrorBoundary></PosTillLayout>} />
           <Route path="/pos/admin" element={<ProtectedRoute permission="pos.admin:view" roles={["admin", "manager", "store_manager"]}><ErrorBoundary><PosBackOfficePage /></ErrorBoundary></ProtectedRoute>} />
           <Route path="/pos/admin/devices" element={<ProtectedRoute permissions={["pos.admin.security.sessions:read"]}><ErrorBoundary><PosDevicesPage /></ErrorBoundary></ProtectedRoute>} />
@@ -973,7 +973,7 @@ function AppRoutes() {
           <Route
             path="/ebm/control-center"
             element={
-              <FiscalModuleRoute allowSandboxSetup>
+              <FiscalModuleRoute>
                 <ProtectedRoute permission="ebm:read" roles={["admin", "stock_manager"]}>
                   <ErrorBoundary>
                     <EBMControlCenterPage />

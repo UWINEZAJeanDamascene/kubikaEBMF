@@ -23,7 +23,7 @@ export interface OfflinePosSale {
   registerId: string;
   createdAt: string;
   paymentFlow: PosSyncPaymentFlow;
-  kind?: 'sale' | 'cash_movement';
+  kind?: 'sale' | 'cash_movement' | 'restaurant';
   operationType?: PosSyncOperationType;
   total: number;
   currencyCode: string;
@@ -945,10 +945,61 @@ export async function queueOfflinePosSale(
     throw new Error('Offline sale must record its POS payment flow.');
   }
   const operationType = sale.operationType || (sale.kind === 'cash_movement' ? 'CASH_MOVEMENT' : 'SALE_COMPLETE');
-  if (operationType !== 'SALE_COMPLETE' && operationType !== 'CASH_MOVEMENT') {
+  if (operationType !== 'SALE_COMPLETE' && operationType !== 'CASH_MOVEMENT'
+    && operationType !== 'RESTAURANT_COMMAND') {
     throw new Error('This operation is not allowed in the POS offline queue.');
   }
-  if ((operationType === 'CASH_MOVEMENT') !== (sale.kind === 'cash_movement')
+  if (operationType === 'RESTAURANT_COMMAND') {
+    if (sale.kind !== 'restaurant' || sale.paymentFlow !== 'LEGACY'
+      || typeof sale.requestData.command !== 'string'
+      || ![
+        'OPEN_ORDER',
+        'ADD_ITEMS',
+        'SEND_ROUND',
+        'UPDATE_TICKET_STATUS',
+        'SETTLE_CASH',
+        'CREATE_RESERVATION',
+        'CANCEL_RESERVATION',
+      ].includes(sale.requestData.command)) {
+      throw new Error('Only supported Restaurant operations may be queued in the POS offline queue.');
+    }
+    if (sale.requestData.command === 'SETTLE_CASH') {
+      const data = sale.requestData.data;
+      const body = data && typeof data === 'object'
+        && data.body && typeof data.body === 'object'
+        ? data.body
+        : data;
+      const payments = body && typeof body === 'object' && Array.isArray(body.payments)
+        ? body.payments
+        : [];
+      if (payments.length !== 1 || payments.some((payment: Record<string, unknown>) => (
+        String(payment.method || '').toUpperCase() !== 'CASH'
+        || typeof payment.amount !== 'number'
+        || !Number.isSafeInteger(payment.amount)
+        || payment.amount <= 0
+      ))) {
+        throw new Error('Only cash Restaurant payments may be queued offline.');
+      }
+    }
+    if (sale.requestData.command === 'CREATE_RESERVATION') {
+      const data = sale.requestData.data;
+      const reservationId = data && typeof data === 'object'
+        ? (data as Record<string, unknown>).offlineReservationId
+        : null;
+      if (typeof reservationId !== 'string' || !/^[a-f0-9]{24}$/i.test(reservationId)) {
+        throw new Error('Offline Restaurant reservations require a stable 24-character ID.');
+      }
+    }
+    if (sale.requestData.command === 'CANCEL_RESERVATION') {
+      const data = sale.requestData.data;
+      const reservationId = data && typeof data === 'object'
+        ? (data as Record<string, unknown>).reservationId
+        : null;
+      if (typeof reservationId !== 'string' || !/^[a-f0-9]{24}$/i.test(reservationId)) {
+        throw new Error('Offline Restaurant reservation cancellations require a valid reservation ID.');
+      }
+    }
+  } else if ((operationType === 'CASH_MOVEMENT') !== (sale.kind === 'cash_movement')
     || operationType === 'CASH_MOVEMENT'
       && !['cash_in', 'cash_out', 'safe_drop'].includes(String(sale.requestData.type || ''))) {
     throw new Error('Only paid-in, paid-out, and safe-drop cash movements may be queued offline.');
@@ -1028,6 +1079,25 @@ export async function queueOfflinePosSale(
   } finally {
     database.close();
   }
+}
+
+export async function queueOfflineRestaurantOperation(
+  input: Omit<OfflinePosSale, 'kind' | 'operationType' | 'paymentFlow' | 'total' | 'currencyCode' | 'receiptSnapshot' | 'status'>,
+  options: { appVersion?: string; snapshotVersion?: string | null } = {},
+): Promise<OfflinePosSale> {
+  if (!input.id || !input.cashierId || !input.companyId || !input.deviceId || !input.registerId) {
+    throw new Error('Restaurant offline operation identity is incomplete.');
+  }
+  return queueOfflinePosSale({
+    ...input,
+    paymentFlow: 'LEGACY',
+    kind: 'restaurant',
+    operationType: 'RESTAURANT_COMMAND',
+    total: 0,
+    currencyCode: 'RWF',
+    receiptSnapshot: { provisional: true, documentType: 'RESTAURANT_ORDER_SNAPSHOT' },
+    status: 'queued',
+  }, options);
 }
 
 /**

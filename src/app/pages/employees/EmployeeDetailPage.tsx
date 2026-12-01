@@ -43,6 +43,7 @@ import { Separator } from "@/app/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/app/components/ui/tabs";
 import ChangeSalaryDialog from "./ChangeSalaryDialog";
 import { useAuthStore } from "@/store/authStore";
+import { useTranslation } from "react-i18next";
 
 function formatCurrency(value: number): string {
   return new Intl.NumberFormat("en-US", {
@@ -57,6 +58,7 @@ function formatDate(dateStr?: string): string {
 }
 
 function StatusBadge({ status }: { status: string }) {
+  const { t } = useTranslation();
   const styles: Record<string, string> = {
     active:
       "bg-emerald-50 text-emerald-700 ring-emerald-600/20 dark:bg-emerald-950/40 dark:text-emerald-300",
@@ -98,6 +100,7 @@ function InfoRow({ icon, label, value }: InfoRowProps) {
 }
 
 export default function EmployeeDetailPage() {
+  const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const user = useAuthStore((state) => state.user);
@@ -134,11 +137,11 @@ export default function EmployeeDetailPage() {
         <div className="flex h-[60vh] flex-col items-center justify-center gap-3 p-6">
           <UserX className="h-12 w-12 text-slate-300 dark:text-slate-600" />
           <p className="text-lg font-semibold text-slate-900 dark:text-white">
-            Employee not found
+            {t("employees.detail.notFound")}
           </p>
           <Button variant="outline" onClick={() => navigate("/employees")}>
             <ArrowLeft className="mr-2 h-4 w-4" />
-            Back to Employees
+            {t("employees.detail.back")}
           </Button>
         </div>
       </Layout>
@@ -188,7 +191,7 @@ export default function EmployeeDetailPage() {
               onClick={() => navigate(`/employees/${id}/edit`)}
             >
               <Pencil className="mr-2 h-4 w-4" />
-              Edit
+              {t("employees.detail.edit")}
             </Button>
             {canWriteCompensation && <Button
               size="sm"
@@ -196,7 +199,7 @@ export default function EmployeeDetailPage() {
               className="bg-slate-900 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100"
             >
               <TrendingUp className="mr-2 h-4 w-4" />
-              Change Salary
+              {t("employees.detail.changeSalary")}
             </Button>}
           </div>
         </div>
@@ -227,27 +230,27 @@ export default function EmployeeDetailPage() {
               <div className="space-y-1">
                 <InfoRow
                   icon={<Mail className="h-4 w-4" />}
-                  label="Email"
+                  label={t("employees.detail.email")}
                   value={employee.email}
                 />
                 <InfoRow
                   icon={<Phone className="h-4 w-4" />}
-                  label="Phone"
+                  label={t("employees.detail.phone")}
                   value={employee.phone}
                 />
                 <InfoRow
                   icon={<Calendar className="h-4 w-4" />}
-                  label="Hire Date"
+                  label={t("employees.detail.hireDate")}
                   value={formatDate(employee.hireDate)}
                 />
                 <InfoRow
                   icon={<MapPin className="h-4 w-4" />}
-                  label="Location"
+                  label={t("employees.detail.location")}
                   value={employee.location}
                 />
                 <InfoRow
                   icon={<FileText className="h-4 w-4" />}
-                  label="National ID"
+                  label={t("employees.detail.nationalId")}
                   value={employee.nationalId}
                 />
               </div>
@@ -259,7 +262,7 @@ export default function EmployeeDetailPage() {
             <CardHeader className="pb-3">
               <CardTitle className="flex items-center gap-2 text-base font-semibold text-slate-950 dark:text-white">
                 <DollarSign className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
-                Current Salary
+                {t("employees.detail.currentSalary")}
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -270,17 +273,17 @@ export default function EmployeeDetailPage() {
                       RWF {formatCurrency(grossSalary)}
                     </span>
                     <span className="text-sm text-slate-500 dark:text-slate-400">
-                      gross / month
+                      {t("employees.detail.grossMonth")}
                     </span>
                   </div>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Effective since {formatDate(employee.currentSalary.effectiveDate)}
+                    {t("employees.detail.effectiveSince", { date: formatDate(employee.currentSalary.effectiveDate) })}
                   </p>
                   <Separator />
                   <div className="space-y-2">
                     <div className="flex justify-between text-sm">
                       <span className="text-slate-500 dark:text-slate-400">
-                        Basic Salary
+                        {t("employees.detail.basicSalary")}
                       </span>
                       <span className="font-medium text-slate-900 dark:text-white">
                         RWF {formatCurrency(Number(employee.currentSalary.basicSalary || 0))}
@@ -288,7 +291,7 @@ export default function EmployeeDetailPage() {
                     </div>
                     <div className="flex justify-between text-sm">
                       <span className="text-slate-500 dark:text-slate-400">
-                        Transport
+                        {t("employees.detail.transport")}
                       </span>
                       <span className="font-medium text-slate-900 dark:text-white">
                         RWF {formatCurrency(Number(employee.currentSalary.transportAllowance || 0))}
@@ -296,7 +299,7 @@ export default function EmployeeDetailPage() {
                     </div>
                     <div className="flex justify-between text-sm">
                       <span className="text-slate-500 dark:text-slate-400">
-                        Housing
+                        {t("employees.detail.housing")}
                       </span>
                       <span className="font-medium text-slate-900 dark:text-white">
                         RWF {formatCurrency(Number(employee.currentSalary.housingAllowance || 0))}
@@ -304,7 +307,7 @@ export default function EmployeeDetailPage() {
                     </div>
                     <div className="flex justify-between text-sm">
                       <span className="text-slate-500 dark:text-slate-400">
-                        Other Allowances
+                        {t("employees.detail.otherAllowances")}
                       </span>
                       <span className="font-medium text-slate-900 dark:text-white">
                         RWF {formatCurrency(Number(employee.currentSalary.otherAllowances || 0))}
@@ -316,14 +319,14 @@ export default function EmployeeDetailPage() {
                 <div className="flex flex-col items-center justify-center gap-2 py-8">
                   <AlertTriangle className="h-8 w-8 text-amber-500" />
                   <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                    No salary configured
+                    {t("employees.detail.noSalary")}
                   </p>
                   <Button
                     size="sm"
                     variant="outline"
                     onClick={() => setShowSalaryDialog(true)}
                   >
-                    Set Salary
+                    {t("employees.detail.setSalary")}
                   </Button>
                 </div>
               )}
@@ -335,33 +338,33 @@ export default function EmployeeDetailPage() {
             <CardHeader className="pb-3">
               <CardTitle className="flex items-center gap-2 text-base font-semibold text-slate-950 dark:text-white">
                 <Briefcase className="h-5 w-5 text-violet-600 dark:text-violet-400" />
-                Labor Classification
+                {t("employees.detail.laborClass")}
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-1">
               <InfoRow
                 icon={<Building2 className="h-4 w-4" />}
-                label="Labor Type"
+                label={t("employees.detail.laborType")}
                 value={
                   employee.laborType ? (
                     <Badge variant="outline" className="capitalize">
                       {employee.laborType}
                     </Badge>
                   ) : (
-                    <span className="text-slate-400">Not set</span>
+                    <span className="text-slate-400">{t("employees.detail.notSet")}</span>
                   )
                 }
               />
               {employee.laborType === "mixed" && (
                 <InfoRow
                   icon={<TrendingUp className="h-4 w-4" />}
-                  label="Default Direct %"
+                  label={t("employees.detail.directPercent")}
                   value={employee.defaultDirectPercentage != null ? `${employee.defaultDirectPercentage}%` : "—"}
                 />
               )}
               <InfoRow
                 icon={<MapPin className="h-4 w-4" />}
-                label="Cost Center"
+                label={t("employees.detail.costCenter")}
                 value={employee.costCenter || "—"}
               />
             </CardContent>
@@ -372,46 +375,46 @@ export default function EmployeeDetailPage() {
             <CardHeader className="pb-3">
               <CardTitle className="flex items-center gap-2 text-base font-semibold text-slate-950 dark:text-white">
                 <CreditCard className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-                Bank & Tax
+                {t("employees.detail.bankTax")}
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-1">
               <InfoRow
                 icon={<Landmark className="h-4 w-4" />}
-                label="Bank Name"
+                label={t("employees.detail.bankName")}
                 value={employee.bankName}
               />
               <InfoRow
                 icon={<CreditCard className="h-4 w-4" />}
-                label="Account Number"
+                label={t("employees.detail.accountNumber")}
                 value={employee.bankAccount}
               />
               <InfoRow
                 icon={<Building2 className="h-4 w-4" />}
-                label="Branch"
+                label={t("employees.detail.branch")}
                 value={employee.bankBranch}
               />
               <InfoRow
                 icon={<Wallet className="h-4 w-4" />}
-                label="Mobile Money"
+                label={t("employees.detail.mobileMoney")}
                 value={employee.mobileMoneyNumber}
               />
               <Separator className="my-2" />
               <InfoRow
                 icon={<ShieldCheck className="h-4 w-4" />}
-                label="Tax Status"
+                label={t("employees.detail.taxStatus")}
                 value={
                   <span className="capitalize">{employee.taxStatus}</span>
                 }
               />
               <InfoRow
                 icon={<FileText className="h-4 w-4" />}
-                label="RSSB Number"
+                label={t("employees.detail.rssbNumber")}
                 value={employee.rssbRegistrationNumber}
               />
               <InfoRow
                 icon={<FileText className="h-4 w-4" />}
-                label="TIN Number"
+                label={t("employees.detail.tinNumber")}
                 value={employee.tinNumber}
               />
             </CardContent>
@@ -421,34 +424,34 @@ export default function EmployeeDetailPage() {
         {/* Tabs */}
         {canReadCompensation && <Tabs defaultValue="salary" className="w-full">
           <TabsList className="flex max-w-full justify-start overflow-x-auto [&>*]:shrink-0 bg-slate-100 dark:bg-slate-900">
-            <TabsTrigger value="salary">Salary History</TabsTrigger>
-            <TabsTrigger value="payroll">Payroll History</TabsTrigger>
+            <TabsTrigger value="salary">{t("employees.detail.salaryHistory")}</TabsTrigger>
+            <TabsTrigger value="payroll">{t("employees.detail.payrollHistory")}</TabsTrigger>
           </TabsList>
 
           <TabsContent value="salary" className="mt-4">
             <Card className="border-slate-200/80 bg-white dark:border-slate-800 dark:bg-slate-950">
               <CardHeader className="pb-3">
                 <CardTitle className="text-base font-semibold text-slate-950 dark:text-white">
-                  Salary Change Timeline
+                  {t("employees.detail.salaryTimeline")}
                 </CardTitle>
               </CardHeader>
               <CardContent className="p-0">
-                <div className="space-y-3 p-3 xl:hidden">{salLoading ? <div className="py-8 text-center text-sm text-muted-foreground">Loading salary history…</div> : !salaryHistory || salaryHistory.length === 0 ? <div className="py-8 text-center text-sm text-muted-foreground">No salary history records found</div> : salaryHistory.map((row: SalaryHistoryRecord) => { const gross = (row.basicSalary || 0) + (row.transportAllowance || 0) + (row.housingAllowance || 0) + (row.otherAllowances || 0); return <article key={row._id} className="rounded-xl border border-slate-200 p-3 dark:border-slate-800"><div className="flex items-start justify-between gap-3"><div><p className="text-sm font-semibold">Effective {formatDate(row.effectiveDate)}</p><p className="mt-1 text-xs text-muted-foreground">End {row.endDate ? formatDate(row.endDate) : "Current"}</p></div>{!row.endDate && <Badge variant="outline" className="bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">Current</Badge>}</div><div className="mt-3 grid grid-cols-2 gap-3 border-t pt-3 text-xs dark:border-slate-800"><div className="text-muted-foreground">Basic salary<p className="mt-1 text-sm text-foreground">RWF {formatCurrency(row.basicSalary)}</p></div><div className="text-muted-foreground">Gross salary<p className="mt-1 text-sm font-semibold text-foreground">RWF {formatCurrency(gross)}</p></div><div className="col-span-2 text-muted-foreground">Reason<p className="mt-1 break-words text-sm text-foreground">{row.reason || "—"}</p></div></div></article>; })}</div>
+                <div className="space-y-3 p-3 xl:hidden">{salLoading ? <div className="py-8 text-center text-sm text-muted-foreground">{t("employees.detail.loadingSalary")}</div> : !salaryHistory || salaryHistory.length === 0 ? <div className="py-8 text-center text-sm text-muted-foreground">{t("employees.detail.noSalaryHistory")}</div> : salaryHistory.map((row: SalaryHistoryRecord) => { const gross = (row.basicSalary || 0) + (row.transportAllowance || 0) + (row.housingAllowance || 0) + (row.otherAllowances || 0); return <article key={row._id} className="rounded-xl border border-slate-200 p-3 dark:border-slate-800"><div className="flex items-start justify-between gap-3"><div><p className="text-sm font-semibold">{t("employees.detail.effective", { date: formatDate(row.effectiveDate) })}</p><p className="mt-1 text-xs text-muted-foreground">{row.endDate ? t("employees.detail.end", { date: formatDate(row.endDate) }) : t("employees.detail.current")}</p></div>{!row.endDate && <Badge variant="outline" className="bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">{t("employees.detail.current")}</Badge>}</div><div className="mt-3 grid grid-cols-2 gap-3 border-t pt-3 text-xs dark:border-slate-800"><div className="text-muted-foreground">{t("employees.detail.basicSalary")}<p className="mt-1 text-sm text-foreground">RWF {formatCurrency(row.basicSalary)}</p></div><div className="text-muted-foreground">{t("employees.detail.grossSalary")}<p className="mt-1 text-sm font-semibold text-foreground">RWF {formatCurrency(gross)}</p></div><div className="col-span-2 text-muted-foreground">{t("employees.detail.reason")}<p className="mt-1 break-words text-sm text-foreground">{row.reason || "—"}</p></div></div></article>; })}</div>
                 <div className="hidden overflow-x-auto xl:block">
                   <Table>
                     <TableHeader>
                       <TableRow className="bg-slate-50/50 dark:bg-slate-900/50">
                         <TableHead className="font-semibold">
-                          Effective Date
+                          {t("employees.detail.effective")}
                         </TableHead>
-                        <TableHead className="font-semibold">End Date</TableHead>
+                        <TableHead className="font-semibold">{t("employees.detail.endDate")}</TableHead>
                         <TableHead className="text-right font-semibold">
-                          Basic
+                          {t("employees.detail.basicSalary")}
                         </TableHead>
                         <TableHead className="text-right font-semibold">
-                          Gross
+                          {t("employees.detail.gross")}
                         </TableHead>
-                        <TableHead className="font-semibold">Reason</TableHead>
+                        <TableHead className="font-semibold">{t("employees.detail.reason")}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -468,7 +471,7 @@ export default function EmployeeDetailPage() {
                             colSpan={5}
                             className="h-24 text-center text-slate-500 dark:text-slate-400"
                           >
-                            No salary history records found
+                            {t("employees.detail.noSalaryHistory")}
                           </TableCell>
                         </TableRow>
                       ) : (
@@ -497,7 +500,7 @@ export default function EmployeeDetailPage() {
                                     variant="outline"
                                     className="bg-emerald-50 text-emerald-700 ring-emerald-600/20 dark:bg-emerald-950/40 dark:text-emerald-300"
                                   >
-                                    Current
+                                    {t("employees.detail.current")}
                                   </Badge>
                                 )}
                               </TableCell>
@@ -525,29 +528,29 @@ export default function EmployeeDetailPage() {
             <Card className="border-slate-200/80 bg-white dark:border-slate-800 dark:bg-slate-950">
               <CardHeader className="pb-3">
                 <CardTitle className="text-base font-semibold text-slate-950 dark:text-white">
-                  Payroll History
+                  {t("employees.detail.payrollHistory")}
                 </CardTitle>
               </CardHeader>
               <CardContent className="p-0">
-                <div className="space-y-3 p-3 xl:hidden">{!employee.payrollHistory || employee.payrollHistory.length === 0 ? <div className="py-8 text-center text-sm text-muted-foreground">No payroll records found for this employee</div> : employee.payrollHistory.map((p: any) => <button type="button" key={p._id} onClick={() => navigate(`/payroll/${p._id}`)} className="block w-full rounded-xl border border-slate-200 p-3 text-left dark:border-slate-800"><div className="flex items-start justify-between gap-3"><p className="text-sm font-semibold">{p.period?.monthName} {p.period?.year}</p><Badge variant="secondary" className="capitalize">{p.record_status}</Badge></div><div className="mt-3 grid grid-cols-2 gap-3 border-t pt-3 text-xs dark:border-slate-800"><div className="text-muted-foreground">Gross<p className="mt-1 text-sm text-foreground">RWF {formatCurrency(p.salary?.grossSalary || 0)}</p></div><div className="text-muted-foreground">PAYE<p className="mt-1 text-sm text-red-600">RWF {formatCurrency(p.deductions?.paye || 0)}</p></div><div className="text-muted-foreground">RSSB<p className="mt-1 text-sm text-foreground">RWF {formatCurrency((p.deductions?.rssbEmployeePension || 0) + (p.deductions?.rssbEmployeeMaternity || 0))}</p></div><div className="text-muted-foreground">Net pay<p className="mt-1 text-sm font-semibold text-green-600">RWF {formatCurrency(p.netPay || 0)}</p></div></div><span className="mt-3 block text-right text-xs font-medium text-primary">View payslip →</span></button>)}</div>
+                <div className="space-y-3 p-3 xl:hidden">{!employee.payrollHistory || employee.payrollHistory.length === 0 ? <div className="py-8 text-center text-sm text-muted-foreground">{t("employees.detail.noPayroll")}</div> : employee.payrollHistory.map((p: any) => <button type="button" key={p._id} onClick={() => navigate(`/payroll/${p._id}`)} className="block w-full rounded-xl border border-slate-200 p-3 text-left dark:border-slate-800"><div className="flex items-start justify-between gap-3"><p className="text-sm font-semibold">{p.period?.monthName} {p.period?.year}</p><Badge variant="secondary" className="capitalize">{t(`payroll.statuses.${p.record_status}`, p.record_status)}</Badge></div><div className="mt-3 grid grid-cols-2 gap-3 border-t pt-3 text-xs dark:border-slate-800"><div className="text-muted-foreground">{t("employees.detail.gross")}<p className="mt-1 text-sm text-foreground">RWF {formatCurrency(p.salary?.grossSalary || 0)}</p></div><div className="text-muted-foreground">{t("employees.detail.paye")}<p className="mt-1 text-sm text-red-600">RWF {formatCurrency(p.deductions?.paye || 0)}</p></div><div className="text-muted-foreground">{t("employees.detail.rssb")}<p className="mt-1 text-sm text-foreground">RWF {formatCurrency((p.deductions?.rssbEmployeePension || 0) + (p.deductions?.rssbEmployeeMaternity || 0))}</p></div><div className="text-muted-foreground">{t("employees.detail.netPay")}<p className="mt-1 text-sm font-semibold text-green-600">RWF {formatCurrency(p.netPay || 0)}</p></div></div><span className="mt-3 block text-right text-xs font-medium text-primary">View payslip →</span></button>)}</div>
                 <div className="hidden overflow-x-auto xl:block">
                   <Table>
                     <TableHeader>
                       <TableRow className="bg-slate-50/50 dark:bg-slate-900/50">
-                        <TableHead className="font-semibold">Period</TableHead>
+                        <TableHead className="font-semibold">{t("employees.detail.period")}</TableHead>
                         <TableHead className="text-right font-semibold">
-                          Gross
+                          {t("employees.detail.gross")}
                         </TableHead>
                         <TableHead className="text-right font-semibold">
-                          PAYE
+                          {t("employees.detail.paye")}
                         </TableHead>
                         <TableHead className="text-right font-semibold">
-                          RSSB
+                          {t("employees.detail.rssb")}
                         </TableHead>
                         <TableHead className="text-right font-semibold">
-                          Net Pay
+                          {t("employees.detail.netPay")}
                         </TableHead>
-                        <TableHead className="font-semibold">Status</TableHead>
+                        <TableHead className="font-semibold">{t("employees.detail.status")}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -558,7 +561,7 @@ export default function EmployeeDetailPage() {
                             colSpan={6}
                             className="h-24 text-center text-slate-500 dark:text-slate-400"
                           >
-                            No payroll records found for this employee
+                            {t("employees.detail.noPayroll")}
                           </TableCell>
                         </TableRow>
                       ) : (
@@ -592,7 +595,7 @@ export default function EmployeeDetailPage() {
                                 variant="secondary"
                                 className="capitalize text-xs"
                               >
-                                {p.record_status}
+                                {t(`payroll.statuses.${p.record_status}`, p.record_status)}
                               </Badge>
                             </TableCell>
                           </TableRow>

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router';
-import { productsApi, categoriesApi, suppliersApi, warehousesApi, stockApi, chartOfAccountsApi, ebmApi, tillApi } from '@/lib/api';
+import { productsApi, categoriesApi, suppliersApi, warehousesApi, stockApi, chartOfAccountsApi, ebmApi } from '@/lib/api';
 import { isModuleEnabled, useEffectiveCapabilities } from '@/contexts/CapabilityContext';
 import { Layout } from '../layout/Layout';
 import { 
@@ -11,6 +11,8 @@ import {
   Settings,
   Warehouse,
   ShieldCheck,
+  Plus,
+  Trash2,
 } from 'lucide-react';
 import { Button } from '@/app/components/ui/button';
 import { Input } from '@/app/components/ui/input';
@@ -38,6 +40,7 @@ import { LoadingState } from '@/app/components/PageState';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { ProductImage } from '@/app/components/ProductImage';
+import { usePharmacyConfiguration } from '@/app/pos-auth/usePharmacyConfiguration';
 
 interface Category {
   _id: string;
@@ -79,6 +82,11 @@ interface ProductCustomFields extends Record<string, unknown> {
   };
 }
 
+interface PharmacyIngredientFormValue {
+  name: string;
+  strength: string;
+}
+
 interface ProductFormData {
   name: string;
   sku: string;
@@ -118,17 +126,28 @@ interface ProductFormData {
   ebmPackagingUnitCode: string;
   ebmQuantityUnitCode: string;
   ebmPackageQuantity: string;
+  pharmacyMedicineEnabled: boolean;
   pharmacyGenericName: string;
   pharmacyBrandName: string;
+  pharmacyManufacturerName: string;
+  pharmacyActiveIngredients: PharmacyIngredientFormValue[];
+  pharmacyAtcCode: string;
+  pharmacyAtcName: string;
+  pharmacyTherapeuticCategory: string;
+  pharmacyPharmacologicalCategory: string;
   pharmacyStrength: string;
   pharmacyDosageForm: string;
   pharmacyRoute: string;
   pharmacyPackSize: string;
+  pharmacySalesUnits: string;
+  pharmacySalesUnitTiers: string;
+  pharmacyCustomerGroupPrices: string;
   pharmacyPrescriptionStatus: "OTC" | "PRESCRIPTION" | "RESTRICTED";
   pharmacyRestrictedStatus: boolean;
   pharmacyRequiresPharmacistReview: boolean;
   pharmacyColdChain: boolean;
   pharmacyStorageTemperature: string;
+  pharmacyColdChainStorageUnitCode: string;
   pharmacyLightSensitive: boolean;
   pharmacyHumiditySensitive: boolean;
   pharmacyFdaRegistrationNumber: string;
@@ -136,6 +155,7 @@ interface ProductFormData {
   pharmacyDispensingLimit: string;
   pharmacyMinimumStock: string;
   pharmacyMaximumStock: string;
+  pharmacyRegulatedPriceCeiling: string;
   pharmacySafetyWarning: string;
   pharmacySubstitutionGroup: string;
 }
@@ -306,9 +326,8 @@ export default function ProductFormPage() {
   const [packagingUnitSearch, setPackagingUnitSearch] = useState('');
   const [quantityUnitSearch, setQuantityUnitSearch] = useState('');
   const [countrySearch, setCountrySearch] = useState('');
-  const [pharmacyMode, setPharmacyMode] = useState(false);
-  const [pharmacyModeError, setPharmacyModeError] = useState<string | null>(null);
-  const [pharmacyConfigAttempt, setPharmacyConfigAttempt] = useState(0);
+  const pharmacyConfiguration = usePharmacyConfiguration();
+  const pharmacyMode = pharmacyConfiguration.data === true;
   
   const [formData, setFormData] = useState<ProductFormData>({
     name: '',
@@ -349,17 +368,28 @@ export default function ProductFormPage() {
     ebmPackagingUnitCode: '',
     ebmQuantityUnitCode: '',
     ebmPackageQuantity: '',
+    pharmacyMedicineEnabled: false,
     pharmacyGenericName: '',
     pharmacyBrandName: '',
+    pharmacyManufacturerName: '',
+    pharmacyActiveIngredients: [],
+    pharmacyAtcCode: '',
+    pharmacyAtcName: '',
+    pharmacyTherapeuticCategory: '',
+    pharmacyPharmacologicalCategory: '',
     pharmacyStrength: '',
     pharmacyDosageForm: '',
     pharmacyRoute: '',
     pharmacyPackSize: '',
+    pharmacySalesUnits: '',
+    pharmacySalesUnitTiers: '',
+    pharmacyCustomerGroupPrices: '',
     pharmacyPrescriptionStatus: 'OTC',
     pharmacyRestrictedStatus: false,
     pharmacyRequiresPharmacistReview: false,
     pharmacyColdChain: false,
     pharmacyStorageTemperature: '',
+    pharmacyColdChainStorageUnitCode: '',
     pharmacyLightSensitive: false,
     pharmacyHumiditySensitive: false,
     pharmacyFdaRegistrationNumber: '',
@@ -367,9 +397,11 @@ export default function ProductFormPage() {
     pharmacyDispensingLimit: '',
     pharmacyMinimumStock: '',
     pharmacyMaximumStock: '',
+    pharmacyRegulatedPriceCeiling: '',
     pharmacySafetyWarning: '',
     pharmacySubstitutionGroup: '',
   });
+  const pharmacyMedicineEnabled = pharmacyMode && formData.pharmacyMedicineEnabled;
   const selectedCategoryDisallowsDiscounts = flatCategories.some(
     (category) => category._id === formData.category && category.isNoDiscount,
   );
@@ -387,23 +419,6 @@ export default function ProductFormPage() {
   useEffect(() => {
     if (ebmSetupAvailable) loadEbmCodes();
   }, [ebmSetupAvailable]);
-
-  useEffect(() => {
-    let active = true;
-    void tillApi.getPharmacyMode()
-      .then((response) => {
-        if (!active) return;
-        if (!response.success) throw new Error('Pharmacy register configuration could not be loaded.');
-        setPharmacyMode(response.data.pharmacyConfigured);
-        setPharmacyModeError(null);
-      })
-      .catch((error: unknown) => {
-        if (!active) return;
-        console.error('Failed to load Pharmacy register configuration:', error);
-        setPharmacyModeError('Pharmacy register configuration could not be checked. Retry to load medicine fields.');
-      });
-    return () => { active = false; };
-  }, [pharmacyConfigAttempt]);
 
   const loadCategories = async () => {
     try {
@@ -625,17 +640,37 @@ export default function ProductFormPage() {
           ebmPackagingUnitCode: product.ebm?.pkgUnitCd || product.ebm?.packagingUnitCode || '',
           ebmQuantityUnitCode: product.ebm?.qtyUnitCd || product.ebm?.quantityUnitCode || '',
           ebmPackageQuantity: product.ebm?.pkg == null ? '' : String(product.ebm.pkg),
+          pharmacyMedicineEnabled: Boolean(product.customFields?.pharmacy),
           pharmacyGenericName: product.customFields?.pharmacy?.genericName || '',
           pharmacyBrandName: product.customFields?.pharmacy?.brandName || '',
+          pharmacyManufacturerName: product.customFields?.pharmacy?.manufacturerName || '',
+          pharmacyActiveIngredients: Array.isArray(product.customFields?.pharmacy?.activeIngredients)
+            ? product.customFields.pharmacy.activeIngredients.slice(0, 20).map((ingredient: any) => ({
+              name: typeof ingredient?.name === 'string' ? ingredient.name : '',
+              strength: typeof ingredient?.strength === 'string' ? ingredient.strength : '',
+            })) : [],
+          pharmacyAtcCode: product.customFields?.pharmacy?.atcCode || '',
+          pharmacyAtcName: product.customFields?.pharmacy?.atcName || '',
+          pharmacyTherapeuticCategory: product.customFields?.pharmacy?.therapeuticCategory || '',
+          pharmacyPharmacologicalCategory: product.customFields?.pharmacy?.pharmacologicalCategory || '',
           pharmacyStrength: product.customFields?.pharmacy?.strength || '',
           pharmacyDosageForm: product.customFields?.pharmacy?.dosageForm || '',
           pharmacyRoute: product.customFields?.pharmacy?.route || '',
           pharmacyPackSize: product.customFields?.pharmacy?.packSize || '',
+          pharmacySalesUnits: Array.isArray(product.customFields?.pharmacy?.salesUnits)
+            ? product.customFields.pharmacy.salesUnits.map((unit: any) => `${unit.code},${unit.label},${unit.baseQuantity},${unit.priceRwf}`).join('\n')
+            : Array.isArray(product.customFields?.posWholesale?.saleUnits)
+              ? product.customFields.posWholesale.saleUnits.map((unit: any) => `${unit.code},${unit.label},${unit.baseQuantity},${Math.round(Number(product.sellingPrice || 0) * Number(unit.baseQuantity || 0))}`).join('\n') : '',
+          pharmacySalesUnitTiers: Array.isArray(product.customFields?.pharmacy?.salesUnitTiers)
+            ? product.customFields.pharmacy.salesUnitTiers.map((tier: any) => `${tier.salesUnitCode},${tier.minQuantity},${tier.priceRwf}${tier.customerGroupTag ? `,${tier.customerGroupTag}` : ''}`).join('\n') : '',
+          pharmacyCustomerGroupPrices: Array.isArray(product.customFields?.pharmacy?.customerGroupPrices)
+            ? product.customFields.pharmacy.customerGroupPrices.map((entry: any) => `${entry.salesUnitCode},${entry.customerGroupTag},${entry.priceRwf}`).join('\n') : '',
           pharmacyPrescriptionStatus: product.customFields?.pharmacy?.prescriptionStatus || 'OTC',
           pharmacyRestrictedStatus: product.customFields?.pharmacy?.restrictedStatus === true,
           pharmacyRequiresPharmacistReview: product.customFields?.pharmacy?.requiresPharmacistReview === true,
           pharmacyColdChain: product.customFields?.pharmacy?.coldChain === true,
           pharmacyStorageTemperature: product.customFields?.pharmacy?.storageTemperature || '',
+          pharmacyColdChainStorageUnitCode: product.customFields?.pharmacy?.coldChainStorageUnitCode || '',
           pharmacyLightSensitive: product.customFields?.pharmacy?.lightSensitive === true,
           pharmacyHumiditySensitive: product.customFields?.pharmacy?.humiditySensitive === true,
           pharmacyFdaRegistrationNumber: product.customFields?.pharmacy?.rwandaFdaRegistrationNumber || '',
@@ -643,6 +678,7 @@ export default function ProductFormPage() {
           pharmacyDispensingLimit: String(product.customFields?.pharmacy?.dispensingLimit || ''),
           pharmacyMinimumStock: String(product.customFields?.pharmacy?.minimumStock || ''),
           pharmacyMaximumStock: String(product.customFields?.pharmacy?.maximumStock || ''),
+          pharmacyRegulatedPriceCeiling: product.customFields?.pharmacy?.regulatedPriceCeilingRwf == null ? '' : String(product.customFields.pharmacy.regulatedPriceCeilingRwf),
           pharmacySafetyWarning: product.customFields?.pharmacy?.safetyWarning || '',
           pharmacySubstitutionGroup: product.customFields?.pharmacy?.substitutionGroup || '',
         });
@@ -704,7 +740,12 @@ export default function ProductFormPage() {
       toast.error(barcodeError);
       return;
     }
-    if (pharmacyMode) {
+    if (pharmacyMedicineEnabled) {
+      const baseSellingPrice = Number(formData.sellingPrice);
+      if (!Number.isSafeInteger(baseSellingPrice) || baseSellingPrice < 0) {
+        toast.error('The Pharmacy base-unit selling price must be a whole-RWF amount.');
+        return;
+      }
       if (!formData.pharmacyGenericName.trim()) {
         toast.error('Medicine generic name is required for Pharmacy catalogue items.');
         return;
@@ -719,6 +760,27 @@ export default function ProductFormPage() {
       }
       if (formData.pharmacyFdaRegistrationExpiry && !/^\d{4}-\d{2}-\d{2}$/.test(formData.pharmacyFdaRegistrationExpiry)) {
         toast.error('Rwanda FDA registration expiry must use YYYY-MM-DD.');
+        return;
+      }
+      const ingredientRows = formData.pharmacyActiveIngredients.filter((ingredient) => ingredient.name.trim() || ingredient.strength.trim());
+      if (ingredientRows.length > 20 || ingredientRows.some((ingredient) => !ingredient.name.trim() || !ingredient.strength.trim())) {
+        toast.error('Each active ingredient needs a name and strength; enter no more than 20 ingredients.');
+        return;
+      }
+      const ingredientNames = ingredientRows.map((ingredient) => ingredient.name.trim().normalize('NFKC').toLocaleLowerCase());
+      if (new Set(ingredientNames).size !== ingredientNames.length) {
+        toast.error('Active ingredient names must be unique within a medicine.');
+        return;
+      }
+      const atcCode = formData.pharmacyAtcCode.trim().toUpperCase();
+      const atcCodeValid = /^(?:[A-Z]|[A-Z]\d{2}|[A-Z]\d{2}[A-Z]|[A-Z]\d{2}[A-Z]{2}|[A-Z]\d{2}[A-Z]{2}\d{2})$/.test(atcCode);
+      if ((atcCode && !atcCodeValid) || Boolean(atcCode) !== Boolean(formData.pharmacyAtcName.trim())) {
+        toast.error('Enter a valid ATC code and its classification name together, or leave both blank.');
+        return;
+      }
+      if (formData.pharmacyTherapeuticCategory.trim().length > 120
+        || formData.pharmacyPharmacologicalCategory.trim().length > 120) {
+        toast.error('Therapeutic and pharmacological categories must be 120 characters or fewer.');
         return;
       }
     }
@@ -832,6 +894,78 @@ export default function ProductFormPage() {
       if (new Set(saleUnits.map((unit) => unit.code)).size !== saleUnits.length) {
         throw new Error(t('products.formHelp.wholesaleUnitUnique'));
       }
+      const pharmacyBasePrice = Number(formData.sellingPrice);
+      if (pharmacyMedicineEnabled && (!Number.isSafeInteger(pharmacyBasePrice) || pharmacyBasePrice < 0)) {
+        throw new Error('Pharmacy base-unit prices must be whole RWF amounts.');
+      }
+      const pharmacySalesUnits = pharmacyMedicineEnabled ? formData.pharmacySalesUnits.split(/\r?\n/).map((line) => line.trim()).filter(Boolean).map((line) => {
+        const [code, label, quantityRaw, priceRaw, ...extra] = line.split(',').map((value) => value.trim());
+        const baseQuantity = Number(quantityRaw);
+        const priceRwf = priceRaw
+          ? Number(priceRaw)
+          : Math.round((Number(formData.sellingPrice) || 0) * baseQuantity);
+        const unitCode = String(code || '');
+        if (extra.length || !/^[a-z0-9_-]{1,24}$/i.test(unitCode) || unitCode.toLowerCase() === 'base'
+          || !label || label.length > 40 || !Number.isInteger(baseQuantity) || baseQuantity <= 1 || baseQuantity > 100000
+          || !Number.isSafeInteger(priceRwf) || priceRwf < 0) {
+          throw new Error('Pharmacy sell units must use code,label,whole base-unit quantity,whole-RWF price.');
+        }
+        return { code: unitCode.toLowerCase(), label, baseQuantity, priceRwf };
+      }) : [];
+      if (new Set(pharmacySalesUnits.map((unit) => unit.code)).size !== pharmacySalesUnits.length) {
+        throw new Error('Each Pharmacy sell-unit code must be unique.');
+      }
+      const pharmacyUnitCodes = new Set(['base', ...pharmacySalesUnits.map((unit) => unit.code)]);
+      const pharmacySalesUnitTiers = pharmacyMedicineEnabled ? formData.pharmacySalesUnitTiers.split(/\r?\n/).map((line) => line.trim()).filter(Boolean).map((line) => {
+        const [unitCodeRaw, minQuantityRaw, priceRaw, groupTagRaw, ...extra] = line.split(',').map((value) => value.trim());
+        const salesUnitCode = String(unitCodeRaw || '').toLowerCase();
+        const minQuantity = Number(minQuantityRaw);
+        const priceRwf = Number(priceRaw);
+        const customerGroupTag = groupTagRaw || '';
+        if (extra.length || !pharmacyUnitCodes.has(salesUnitCode)
+          || !Number.isInteger(minQuantity) || minQuantity <= 0
+          || !Number.isSafeInteger(priceRwf) || priceRwf < 0 || customerGroupTag.length > 80) {
+          throw new Error('Pharmacy price tiers must use sell-unit code,minimum quantity,whole-RWF price[,customer group tag].');
+        }
+        return { salesUnitCode, minQuantity, priceRwf, ...(customerGroupTag ? { customerGroupTag: customerGroupTag.toLowerCase() } : {}) };
+      }) : [];
+      if (new Set(pharmacySalesUnitTiers.map((tier) => `${tier.salesUnitCode}:${tier.minQuantity}:${tier.customerGroupTag || ''}`)).size !== pharmacySalesUnitTiers.length) {
+        throw new Error('Each Pharmacy sell-unit and customer-group tier threshold must be unique.');
+      }
+      const pharmacyCustomerGroupPrices = pharmacyMedicineEnabled ? formData.pharmacyCustomerGroupPrices.split(/\r?\n/).map((line) => line.trim()).filter(Boolean).map((line) => {
+        const [unitCodeRaw, groupTagRaw, priceRaw, ...extra] = line.split(',').map((value) => value.trim());
+        const salesUnitCode = String(unitCodeRaw || '').toLowerCase();
+        const customerGroupTag = String(groupTagRaw || '').toLowerCase();
+        const priceRwf = Number(priceRaw);
+        if (extra.length || !pharmacyUnitCodes.has(salesUnitCode) || !customerGroupTag || customerGroupTag.length > 80
+          || !Number.isSafeInteger(priceRwf) || priceRwf < 0) {
+          throw new Error('Customer-group prices must use sell-unit code,customer group tag,whole-RWF price.');
+        }
+        return { salesUnitCode, customerGroupTag, priceRwf };
+      }) : [];
+      if (new Set(pharmacyCustomerGroupPrices.map((entry) => `${entry.salesUnitCode}:${entry.customerGroupTag}`)).size !== pharmacyCustomerGroupPrices.length) {
+        throw new Error('Each Pharmacy sell unit can have only one base price per customer group.');
+      }
+      if (pharmacyMedicineEnabled) {
+        const baseQuantities = new Map<string, number>([
+          ['base', 1],
+          ...pharmacySalesUnits.map((unit): [string, number] => [unit.code, unit.baseQuantity]),
+        ]);
+        const configuredPrices = [
+          ...pharmacySalesUnits.map((unit) => ({ salesUnitCode: unit.code, priceRwf: unit.priceRwf })),
+          ...pharmacySalesUnitTiers,
+          ...pharmacyCustomerGroupPrices,
+        ];
+        const hasEbmCompatiblePrice = (priceRwf: number, baseQuantity: number) => (
+          ((priceRwf % baseQuantity) * 100) % baseQuantity === 0
+        );
+        if (configuredPrices.some((price) => {
+          const baseQuantity = baseQuantities.get(price.salesUnitCode);
+          return baseQuantity == null || !hasEbmCompatiblePrice(price.priceRwf, baseQuantity);
+        })) {
+          throw new Error('Every Pharmacy pack, tier, and customer-group price must divide into an exact base-unit price with at most two decimals for EBM.');
+        }
+      }
       const purchaseUnits = formData.purchaseUnits.split(/\r?\n/).map((line) => line.trim()).filter(Boolean).map((line) => {
         const [code, label, quantityRaw, ...extra] = line.split(',').map((value) => value.trim());
         const baseQuantity = Number(quantityRaw);
@@ -844,6 +978,53 @@ export default function ProductFormPage() {
       });
       if (new Set(purchaseUnits.map((unit) => unit.code)).size !== purchaseUnits.length) {
         throw new Error(t('products.formHelp.purchaseUnitUnique'));
+      }
+      const customFields: ProductCustomFields = {
+        ...formData.customFields,
+        posWholesale: { priceTiers, saleUnits },
+        purchaseUnits,
+      };
+      if (pharmacyMode) {
+        if (pharmacyMedicineEnabled) {
+          customFields.pharmacy = {
+            genericName: formData.pharmacyGenericName.trim(),
+            brandName: formData.pharmacyBrandName.trim(),
+            manufacturerName: formData.pharmacyManufacturerName.trim(),
+            activeIngredients: formData.pharmacyActiveIngredients
+              .filter((ingredient) => ingredient.name.trim() || ingredient.strength.trim())
+              .map((ingredient) => ({ name: ingredient.name.trim(), strength: ingredient.strength.trim() })),
+            atcCode: formData.pharmacyAtcCode.trim().toUpperCase(),
+            atcName: formData.pharmacyAtcName.trim(),
+            therapeuticCategory: formData.pharmacyTherapeuticCategory.trim(),
+            pharmacologicalCategory: formData.pharmacyPharmacologicalCategory.trim(),
+            strength: formData.pharmacyStrength.trim(),
+            dosageForm: formData.pharmacyDosageForm.trim().toLowerCase(),
+            route: formData.pharmacyRoute.trim(),
+            packSize: formData.pharmacyPackSize.trim(),
+            salesUnits: pharmacySalesUnits,
+            salesUnitTiers: pharmacySalesUnitTiers,
+            customerGroupPrices: pharmacyCustomerGroupPrices,
+            prescriptionStatus: formData.pharmacyPrescriptionStatus,
+            restrictedStatus: formData.pharmacyRestrictedStatus,
+            requiresPharmacistReview: formData.pharmacyRequiresPharmacistReview,
+            coldChain: formData.pharmacyColdChain,
+            storageTemperature: formData.pharmacyStorageTemperature.trim(),
+            coldChainStorageUnitCode: formData.pharmacyColdChainStorageUnitCode.trim().toUpperCase(),
+            lightSensitive: formData.pharmacyLightSensitive,
+            humiditySensitive: formData.pharmacyHumiditySensitive,
+            rwandaFdaRegistrationNumber: formData.pharmacyFdaRegistrationNumber.trim(),
+            rwandaFdaRegistrationExpiry: formData.pharmacyFdaRegistrationExpiry || null,
+            dispensingLimit: Number(formData.pharmacyDispensingLimit) || 0,
+            minimumStock: Number(formData.pharmacyMinimumStock) || 0,
+            maximumStock: Number(formData.pharmacyMaximumStock) || 0,
+            regulatedPriceCeilingRwf: formData.pharmacyRegulatedPriceCeiling.trim() ? Number(formData.pharmacyRegulatedPriceCeiling) : null,
+            safetyWarning: formData.pharmacySafetyWarning.trim(),
+            substitutionGroup: formData.pharmacySubstitutionGroup.trim(),
+            branchPrices: formData.customFields?.pharmacy?.branchPrices || {},
+          };
+        } else {
+          delete customFields.pharmacy;
+        }
       }
       const payload = {
         name: formData.name.trim(),
@@ -858,40 +1039,11 @@ export default function ProductFormPage() {
         unit: formData.unit,
         supplier: formData.supplier || null,
         preferredSupplier: formData.supplier || null,
-        isStockable: formData.isStockable,
+        isStockable: pharmacyMedicineEnabled || formData.isStockable,
         isNoDiscount: formData.isNoDiscount,
         costPrice: parseFloat(formData.costPrice) || 0,
         sellingPrice: parseFloat(formData.sellingPrice) || 0,
-        customFields: {
-          ...formData.customFields,
-          posWholesale: { priceTiers, saleUnits },
-          purchaseUnits,
-          ...(pharmacyMode ? {
-            pharmacy: {
-              genericName: formData.pharmacyGenericName.trim(),
-              brandName: formData.pharmacyBrandName.trim(),
-              strength: formData.pharmacyStrength.trim(),
-              dosageForm: formData.pharmacyDosageForm.trim().toLowerCase(),
-              route: formData.pharmacyRoute.trim(),
-              packSize: formData.pharmacyPackSize.trim(),
-              prescriptionStatus: formData.pharmacyPrescriptionStatus,
-              restrictedStatus: formData.pharmacyRestrictedStatus,
-              requiresPharmacistReview: formData.pharmacyRequiresPharmacistReview,
-              coldChain: formData.pharmacyColdChain,
-              storageTemperature: formData.pharmacyStorageTemperature.trim(),
-              lightSensitive: formData.pharmacyLightSensitive,
-              humiditySensitive: formData.pharmacyHumiditySensitive,
-              rwandaFdaRegistrationNumber: formData.pharmacyFdaRegistrationNumber.trim(),
-              rwandaFdaRegistrationExpiry: formData.pharmacyFdaRegistrationExpiry || null,
-              dispensingLimit: Number(formData.pharmacyDispensingLimit) || 0,
-              minimumStock: Number(formData.pharmacyMinimumStock) || 0,
-              maximumStock: Number(formData.pharmacyMaximumStock) || 0,
-              safetyWarning: formData.pharmacySafetyWarning.trim(),
-              substitutionGroup: formData.pharmacySubstitutionGroup.trim(),
-              branchPrices: formData.customFields?.pharmacy?.branchPrices || {},
-            },
-          } : {}),
-        },
+        customFields,
         taxCode: ebmSetupAvailable ? formData.ebmTaxTypeCode : formData.taxCode,
         taxRate,
         ...(ebmSetupAvailable ? { ebm: {
@@ -909,7 +1061,9 @@ export default function ProductFormPage() {
         lowStockThreshold: stockLevel,
         brand: formData.brand.trim() || null,
         location: formData.location.trim() || null,
-        trackingType: formData.trackingType,
+        trackingType: pharmacyMedicineEnabled ? 'batch' : formData.trackingType,
+        trackBatch: pharmacyMedicineEnabled || formData.trackingType === 'batch',
+        trackSerialNumbers: !pharmacyMedicineEnabled && formData.trackingType === 'serial',
         defaultWarehouse: formData.defaultWarehouse || null,
         inventoryAccount: formData.inventory_account_id || null,
         cogsAccount: formData.cogs_account_id || null,
@@ -978,12 +1132,12 @@ export default function ProductFormPage() {
           backLabel={t('common.back') || 'Back'}
         />
 
-        {pharmacyModeError && (
+        {pharmacyConfiguration.isError && (
           <div role="alert" className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100">
-            <span>{pharmacyModeError}</span>
+            <span>Pharmacy register configuration could not be checked. Retry to load medicine fields.</span>
             <button
               type="button"
-              onClick={() => setPharmacyConfigAttempt((attempt) => attempt + 1)}
+              onClick={() => void pharmacyConfiguration.refetch()}
               className="rounded-md border border-current px-3 py-1.5 font-semibold hover:bg-amber-100 dark:hover:bg-amber-900/50"
             >
               Retry
@@ -1202,6 +1356,31 @@ export default function ProductFormPage() {
             {pharmacyMode && (
               <Card>
                 <CardHeader className="border-b border-slate-200 px-6 py-4 dark:border-slate-800">
+                  <CardTitle>Pharmacy classification</CardTitle>
+                  <CardDescription>
+                    Choose this only for medicines managed through the Pharmacy catalogue. Other products keep their normal inventory and batch or serial tracking settings.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="p-4 sm:p-6">
+                  <label className="flex min-h-12 items-center gap-3 rounded-lg border border-cyan-200 bg-cyan-50 px-4 text-sm font-medium dark:border-cyan-900 dark:bg-cyan-950/20">
+                    <input
+                      type="checkbox"
+                      checked={formData.pharmacyMedicineEnabled}
+                      disabled={isEditMode && Boolean(formData.customFields.pharmacy)}
+                      onChange={(event) => handleChange('pharmacyMedicineEnabled', event.target.checked)}
+                    />
+                    This product is a Pharmacy medicine
+                  </label>
+                  {isEditMode && Boolean(formData.customFields.pharmacy) && (
+                    <p className="mt-2 text-xs text-muted-foreground">Pharmacy classification is locked for existing medicines to preserve batch and expiry safety.</p>
+                  )}
+                </CardContent>
+              </Card>
+            )}
+
+            {pharmacyMedicineEnabled && (
+              <Card>
+                <CardHeader className="border-b border-slate-200 px-6 py-4 dark:border-slate-800">
                   <CardTitle className="flex items-center gap-2 text-slate-900 dark:text-white">
                     <ShieldCheck className="h-5 w-5 text-cyan-600" />
                     Pharmacy medicine details
@@ -1214,16 +1393,23 @@ export default function ProductFormPage() {
                   {([
                     ["pharmacyGenericName", "Generic name", "e.g., Paracetamol"],
                     ["pharmacyBrandName", "Brand name", "e.g., Panadol"],
+                    ["pharmacyManufacturerName", "Manufacturer", "e.g., Example Laboratories Ltd"],
                     ["pharmacyStrength", "Strength", "e.g., 500 mg"],
                     ["pharmacyRoute", "Route", "e.g., oral"],
                     ["pharmacyPackSize", "Pack size", "e.g., 100 tablets"],
                     ["pharmacyStorageTemperature", "Storage temperature", "e.g., 2-8 C"],
+                    ["pharmacyColdChainStorageUnitCode", "Monitored cold storage unit code", "e.g., PHARM-FRIDGE-1"],
                     ["pharmacyFdaRegistrationNumber", "Rwanda FDA registration number", "Registration number"],
                     ["pharmacyFdaRegistrationExpiry", "Rwanda FDA registration expiry", "YYYY-MM-DD"],
                     ["pharmacyDispensingLimit", "Dispensing limit", "Maximum quantity per event"],
                     ["pharmacyMinimumStock", "Minimum stock", "Minimum safe quantity"],
                     ["pharmacyMaximumStock", "Maximum stock", "Maximum safe quantity"],
+                    ["pharmacyRegulatedPriceCeiling", "Regulated price ceiling (RWF per base unit)", "Optional maximum price per tablet, capsule, ml, etc."],
                     ["pharmacySubstitutionGroup", "Substitution group", "e.g., Paracetamol 500 mg"],
+                    ["pharmacyAtcCode", "ATC code", "e.g., J01CA04"],
+                    ["pharmacyAtcName", "ATC classification name", "e.g., Ampicillin"],
+                    ["pharmacyTherapeuticCategory", "Therapeutic category", "e.g., Analgesic"],
+                    ["pharmacyPharmacologicalCategory", "Pharmacological category", "e.g., Non-opioid analgesic"],
                   ] as const).map(([field, label, placeholder]) => (
                     <div key={field} className="space-y-2">
                       <Label>{label}</Label>
@@ -1231,11 +1417,82 @@ export default function ProductFormPage() {
                         value={formData[field] as string}
                         onChange={(event) => handleChange(field, event.target.value)}
                         placeholder={placeholder}
-                        type={field === "pharmacyFdaRegistrationExpiry" ? "date" : "text"}
+                        maxLength={field === "pharmacyTherapeuticCategory" || field === "pharmacyPharmacologicalCategory" ? 120 : undefined}
+                        type={field === "pharmacyFdaRegistrationExpiry" ? "date" : field === "pharmacyRegulatedPriceCeiling" ? "number" : "text"}
+                        min={field === "pharmacyRegulatedPriceCeiling" ? "0.01" : undefined}
+                        step={field === "pharmacyRegulatedPriceCeiling" ? "0.01" : undefined}
+                        required={field === "pharmacyColdChainStorageUnitCode" && formData.pharmacyColdChain}
                         className="h-10 rounded-md px-3"
                       />
                     </div>
                   ))}
+                  <div className="space-y-2 md:col-span-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <Label>Active medicine ingredients</Label>
+                        <p className="mt-1 text-xs text-muted-foreground">These are the medicine substances that produce its therapeutic effect. Add each substance with its strength; combination medicines can have several.</p>
+                      </div>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={formData.pharmacyActiveIngredients.length >= 20}
+                        onClick={() => setFormData((current) => ({
+                          ...current,
+                          pharmacyActiveIngredients: [...current.pharmacyActiveIngredients, { name: '', strength: '' }],
+                        }))}
+                      >
+                        <Plus className="mr-1 h-4 w-4" />Add ingredient
+                      </Button>
+                    </div>
+                    {formData.pharmacyActiveIngredients.length === 0 && (
+                      <p className="rounded-md border border-dashed border-border px-3 py-3 text-sm text-muted-foreground">No active ingredients added.</p>
+                    )}
+                    {formData.pharmacyActiveIngredients.map((ingredient, index) => (
+                      <div key={`ingredient-${index}`} className="grid gap-2 rounded-lg border border-border p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,0.7fr)_auto]">
+                        <label className="space-y-1 text-sm font-medium">
+                          Ingredient {index + 1}
+                          <Input
+                            aria-label={`Active medicine ingredient ${index + 1}`}
+                            value={ingredient.name}
+                            maxLength={160}
+                            onChange={(event) => setFormData((current) => ({
+                              ...current,
+                              pharmacyActiveIngredients: current.pharmacyActiveIngredients.map((row, rowIndex) => rowIndex === index ? { ...row, name: event.target.value } : row),
+                            }))}
+                            placeholder="e.g., Amoxicillin"
+                          />
+                        </label>
+                        <label className="space-y-1 text-sm font-medium">
+                          Strength
+                          <Input
+                            aria-label={`Active ingredient ${index + 1} strength`}
+                            value={ingredient.strength}
+                            maxLength={80}
+                            onChange={(event) => setFormData((current) => ({
+                              ...current,
+                              pharmacyActiveIngredients: current.pharmacyActiveIngredients.map((row, rowIndex) => rowIndex === index ? { ...row, strength: event.target.value } : row),
+                            }))}
+                            placeholder="e.g., 500 mg"
+                          />
+                        </label>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          aria-label={`Remove active ingredient ${index + 1}`}
+                          className="self-end text-rose-700 hover:bg-rose-50 hover:text-rose-800"
+                          onClick={() => setFormData((current) => ({
+                            ...current,
+                            pharmacyActiveIngredients: current.pharmacyActiveIngredients.filter((_, rowIndex) => rowIndex !== index),
+                          }))}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    ))}
+                    <p className="text-xs text-muted-foreground">ATC codes are stored with their level and description. The workspace validates code structure; tenants should use their approved ATC reference for classification names.</p>
+                  </div>
                   <div className="space-y-2">
                     <Label>Dosage form *</Label>
                     <Select value={formData.pharmacyDosageForm} onValueChange={(value) => handleChange("pharmacyDosageForm", value)}>
@@ -1278,6 +1535,55 @@ export default function ProductFormPage() {
                       {label}
                     </label>
                   ))}
+                </CardContent>
+              </Card>
+            )}
+
+            {pharmacyMedicineEnabled && (
+              <Card>
+                <CardHeader className="border-b border-slate-200 px-6 py-4 dark:border-slate-800">
+                  <CardTitle>Pharmacy sell-unit prices</CardTitle>
+                  <CardDescription>
+                    Set the smallest stock unit as the default. Pack prices must divide into an exact base-unit price with at most two decimals for EBM; for example, 2,208 RWF / 24 tablets = 92 RWF per tablet. Other tills keep their existing pricing.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="grid gap-4 px-4 py-4 sm:px-6 sm:py-6 lg:grid-cols-3">
+                  <div className="space-y-2">
+                    <Label htmlFor="pharmacySalesUnits">Sell units</Label>
+                    <textarea
+                      id="pharmacySalesUnits"
+                      rows={5}
+                      value={formData.pharmacySalesUnits}
+                      onChange={(event) => handleChange('pharmacySalesUnits', event.target.value)}
+                      placeholder={'box,Box,24,2208\ncarton,Carton,240,21000'}
+                      className="w-full rounded-md border border-input bg-background px-3 py-2 font-mono text-sm"
+                    />
+                    <p className="text-xs text-muted-foreground">One per line: code,label,base units per pack[,whole-RWF price]. A blank price starts at base price × pack size. Prices must convert to an exact base-unit price with at most two decimals.</p>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="pharmacySalesUnitTiers">Quantity breaks by sell unit</Label>
+                    <textarea
+                      id="pharmacySalesUnitTiers"
+                      rows={5}
+                      value={formData.pharmacySalesUnitTiers}
+                      onChange={(event) => handleChange('pharmacySalesUnitTiers', event.target.value)}
+                      placeholder={'box,3,2100\nbox,2,2052,clinic'}
+                      className="w-full rounded-md border border-input bg-background px-3 py-2 font-mono text-sm"
+                    />
+                    <p className="text-xs text-muted-foreground">One per line: sell-unit code,minimum pack quantity,whole-RWF price[,customer group tag].</p>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="pharmacyCustomerGroupPrices">Customer-group prices</Label>
+                    <textarea
+                      id="pharmacyCustomerGroupPrices"
+                      rows={5}
+                      value={formData.pharmacyCustomerGroupPrices}
+                      onChange={(event) => handleChange('pharmacyCustomerGroupPrices', event.target.value)}
+                      placeholder={'box,clinic,2150\nbase,clinic,90'}
+                      className="w-full rounded-md border border-input bg-background px-3 py-2 font-mono text-sm"
+                    />
+                    <p className="text-xs text-muted-foreground">One per line: sell-unit code,customer group tag,whole-RWF price. Group tags match the customer record.</p>
+                  </div>
                 </CardContent>
               </Card>
             )}
@@ -1812,8 +2118,9 @@ export default function ProductFormPage() {
                       </Tooltip>
                     </div>
                     <Select 
-                      value={formData.trackingType} 
+                      value={pharmacyMedicineEnabled ? 'batch' : formData.trackingType}
                       onValueChange={(value) => handleChange('trackingType', value)}
+                      disabled={pharmacyMedicineEnabled}
                     >
                       <SelectTrigger className="h-10 rounded-md flex items-center px-3">
                         <SelectValue />
@@ -1846,8 +2153,9 @@ export default function ProductFormPage() {
                     </div>
                     <Switch
                       id="isStockable"
-                      checked={formData.isStockable}
+                      checked={pharmacyMedicineEnabled || formData.isStockable}
                       onCheckedChange={(checked) => handleChange('isStockable', checked)}
+                      disabled={pharmacyMedicineEnabled}
                     />
                   </TooltipProvider>
                 </div>
@@ -1887,7 +2195,7 @@ export default function ProductFormPage() {
                       min="0"
                       value={formData.lowStockThreshold}
                       onChange={(e) => handleChange('lowStockThreshold', e.target.value)}
-                      disabled={!formData.isStockable}
+                        disabled={!formData.isStockable && !pharmacyMedicineEnabled}
                       className="h-10 rounded-md px-3"
                     />
                   </TooltipProvider>
@@ -1911,7 +2219,7 @@ export default function ProductFormPage() {
                       min="0"
                       value={formData.reorderQuantity}
                       onChange={(e) => handleChange('reorderQuantity', e.target.value)}
-                      disabled={!formData.isStockable}
+                        disabled={!formData.isStockable && !pharmacyMedicineEnabled}
                       className="h-10 rounded-md px-3"
                     />
                   </TooltipProvider>

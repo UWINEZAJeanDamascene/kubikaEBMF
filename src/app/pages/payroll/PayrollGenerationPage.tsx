@@ -48,6 +48,7 @@ import { Checkbox } from "@/app/components/ui/checkbox";
 import { Skeleton } from "@/app/components/ui/skeleton";
 import { Separator } from "@/app/components/ui/separator";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "@/contexts/AuthContext";
 import { PayrollAuditHistoryDialog } from "@/app/components/payroll/PayrollAuditHistoryDialog";
 
@@ -133,6 +134,8 @@ function StepIndicator({ number, label, active, completed }: StepProps) {
 }
 
 export default function PayrollGenerationPage() {
+  const { t, i18n } = useTranslation();
+  const months = MONTHS.map((month) => ({ ...month, label: new Intl.DateTimeFormat(i18n.resolvedLanguage || i18n.language, { month: "long" }).format(new Date(2000, month.value - 1, 1)) }));
   const navigate = useNavigate();
   const { data: employees, isLoading } = useEmployees({ status: "active", limit: 100 });
   const generateMutation = useGeneratePayroll();
@@ -212,7 +215,7 @@ export default function PayrollGenerationPage() {
 
   const handleGenerate = useCallback(() => {
     if (selectedCount === 0) {
-      toast.error("Select at least one employee");
+      toast.error(t("payroll.generation.selectEmployeeError"));
       return;
     }
     const needsApproval = Array.from(selectedIds).find((employeeId) => {
@@ -220,7 +223,7 @@ export default function PayrollGenerationPage() {
       return input && input.status !== "approved" && input.status !== "applied";
     });
     if (needsApproval) {
-      toast.error("Approve each saved attendance and leave input before generating payroll");
+      toast.error(t("payroll.generation.approvalRequired"));
       return;
     }
     generateMutation.mutate(
@@ -232,10 +235,10 @@ export default function PayrollGenerationPage() {
         onSuccess: (res) => {
           setResults(res);
           setStep(3);
-          toast.success(`Generated ${res.count} payroll records`);
+          toast.success(t("payroll.generation.generatedToast", { count: res.count }));
         },
         onError: (err: any) => {
-          toast.error(err.message || "Generation failed");
+          toast.error(err.message || t("payroll.generation.generationFailed"));
         },
       }
     );
@@ -258,7 +261,7 @@ export default function PayrollGenerationPage() {
         };
       }
       setPayrollInputs(next);
-    } catch (error: any) { toast.error(error?.message || "Could not load period attendance inputs"); }
+    } catch (error: any) { toast.error(error?.message || t("payroll.generation.inputsLoadFailed")); }
     setStep(2);
   };
 
@@ -279,7 +282,7 @@ export default function PayrollGenerationPage() {
       });
       setPayrollInputs((all) => ({ ...all, [employeeId]: { ...input, id: response.data.id, status: response.data.status as PayrollInputDraft["status"], enteredById: response.data.enteredById, enteredBy: response.data.enteredBy } }));
       return response.data.id;
-    } catch (error: any) { toast.error(error?.message || "Could not save payroll inputs"); return undefined; }
+    } catch (error: any) { toast.error(error?.message || t("payroll.generation.inputsSaveFailed")); return undefined; }
     finally { setInputBusyEmployeeId(null); }
   };
 
@@ -292,8 +295,8 @@ export default function PayrollGenerationPage() {
     try {
       const response = await payrollApi.approvePeriodInput(id);
       setPayrollInputs((all) => ({ ...all, [employeeId]: { ...(all[employeeId] || input), id, status: response.data.status as PayrollInputDraft["status"], approvedById: response.data.approvedById, approvedBy: response.data.approvedBy } }));
-      toast.success("Attendance and leave inputs approved");
-    } catch (error: any) { toast.error(error?.message || "Could not approve payroll inputs"); }
+      toast.success(t("payroll.generation.approvedToast"));
+    } catch (error: any) { toast.error(error?.message || t("payroll.generation.inputsApproveFailed")); }
     finally { setInputBusyEmployeeId(null); }
   };
 
@@ -307,21 +310,21 @@ export default function PayrollGenerationPage() {
           </Button>
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-slate-950 dark:text-white">
-              Generate Payroll
+              {t("payroll.generation.title")}
             </h1>
             <p className="text-sm text-slate-500 dark:text-slate-400">
-              Bulk-create payroll records from Employee Master for a selected period
+              {t("payroll.generation.subtitle")}
             </p>
           </div>
         </div>
 
         {/* Step indicators */}
         <div className="flex items-center gap-4">
-          <StepIndicator number={1} label="Select Period" active={step === 1} completed={step > 1} />
+          <StepIndicator number={1} label={t("payroll.generation.period")} active={step === 1} completed={step > 1} />
           <ChevronRight className="h-4 w-4 text-slate-300 dark:text-slate-600" />
-          <StepIndicator number={2} label="Choose Employees" active={step === 2} completed={step > 2} />
+          <StepIndicator number={2} label={t("payroll.generation.nextEmployees")} active={step === 2} completed={step > 2} />
           <ChevronRight className="h-4 w-4 text-slate-300 dark:text-slate-600" />
-          <StepIndicator number={3} label="Results" active={step === 3} completed={false} />
+          <StepIndicator number={3} label={t("payroll.generation.results")} active={step === 3} completed={false} />
         </div>
 
         {step === 1 && (
@@ -329,21 +332,21 @@ export default function PayrollGenerationPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base font-semibold text-slate-950 dark:text-white">
                 <Calendar className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-                Select Pay Period
+                {t("payroll.generation.period")}
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-1.5">
                   <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                    Month
+                    {t("payroll.generation.month")}
                   </label>
                   <Select value={String(month)} onValueChange={(v) => setMonth(parseInt(v))}>
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      {MONTHS.map((m) => (
+                      {months.map((m) => (
                         <SelectItem key={m.value} value={String(m.value)}>
                           {m.label}
                         </SelectItem>
@@ -353,7 +356,7 @@ export default function PayrollGenerationPage() {
                 </div>
                 <div className="space-y-1.5">
                   <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                    Year
+                    {t("payroll.generation.year")}
                   </label>
                   <Select value={String(year)} onValueChange={(v) => setYear(parseInt(v))}>
                     <SelectTrigger>
@@ -373,8 +376,8 @@ export default function PayrollGenerationPage() {
               <div className="rounded-lg bg-blue-50 p-4 dark:bg-blue-950/30">
                 <div className="flex items-center gap-2 text-sm text-blue-700 dark:text-blue-300">
                   <Clock className="h-4 w-4" />
-                  <span className="font-medium">Period:</span>{" "}
-                  {MONTHS.find((m) => m.value === month)?.label} {year}
+                  <span className="font-medium">{t("payroll.generation.period")}</span>{" "}
+                  {months.find((m) => m.value === month)?.label} {year}
                 </div>
               </div>
 
@@ -383,7 +386,7 @@ export default function PayrollGenerationPage() {
                   onClick={() => void loadPeriodInputs()}
                   className="bg-slate-900 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100"
                 >
-                  Next: Choose Employees
+                  {t("payroll.generation.nextEmployees")}
                   <ChevronRight className="ml-2 h-4 w-4" />
                 </Button>
               </div>
@@ -398,7 +401,7 @@ export default function PayrollGenerationPage() {
               <Card className="border-slate-200/80 bg-white dark:border-slate-800 dark:bg-slate-950">
                 <CardContent className="p-4">
                   <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                    Active Employees
+                    {t("payroll.generation.activeEmployees")}
                   </p>
                   <p className="mt-2 text-2xl font-bold text-slate-950 dark:text-white">
                     {isLoading ? <Skeleton className="h-8 w-16" /> : employees?.length || 0}
@@ -408,7 +411,7 @@ export default function PayrollGenerationPage() {
               <Card className="border-slate-200/80 bg-white dark:border-slate-800 dark:bg-slate-950">
                 <CardContent className="p-4">
                   <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                    Selected
+                    {t("payroll.generation.selected")}
                   </p>
                   <p className="mt-2 text-2xl font-bold text-slate-950 dark:text-white">
                     {selectedCount}
@@ -418,7 +421,7 @@ export default function PayrollGenerationPage() {
               <Card className="border-slate-200/80 bg-white dark:border-slate-800 dark:bg-slate-950">
                 <CardContent className="p-4">
                   <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                    Est. Total Gross
+                    {t("payroll.generation.estimatedGross")}
                   </p>
                   <p className="mt-2 text-2xl font-bold text-emerald-600 dark:text-emerald-400">
                     RWF {formatCurrency(estimatedGross)}
@@ -431,7 +434,7 @@ export default function PayrollGenerationPage() {
             <div className="relative">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <Input
-                placeholder="Filter employees by name, ID, or department..."
+                placeholder={t("payroll.generation.filterEmployees")}
                 value={searchFilter}
                 onChange={(e) => setSearchFilter(e.target.value)}
                 className="pl-9"
@@ -444,7 +447,7 @@ export default function PayrollGenerationPage() {
                 <div className="flex items-center justify-between">
                   <CardTitle className="flex items-center gap-2 text-base font-semibold text-slate-950 dark:text-white">
                     <UserCheck className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
-                    Eligible Employees
+                    {t("payroll.generation.eligibleEmployees")}
                     <Badge variant="secondary" className="ml-2">
                       {eligibleEmployees.length}
                     </Badge>
@@ -455,23 +458,23 @@ export default function PayrollGenerationPage() {
                         checked={selectAll}
                         onCheckedChange={(v) => setSelectAll(v as boolean)}
                       />
-                      Select All
+                      {t("payroll.generation.selectAll")}
                     </label>
                   </div>
                 </div>
               </CardHeader>
               <CardContent className="p-0">
-                <div className="space-y-3 p-3 xl:hidden">{isLoading ? <div className="py-8 text-center text-sm text-muted-foreground">Loading eligible employees…</div> : eligibleEmployees.map((emp) => { const gross = (emp.currentSalary?.basicSalary || 0) + (emp.currentSalary?.transportAllowance || 0) + (emp.currentSalary?.housingAllowance || 0) + (emp.currentSalary?.otherAllowances || 0); const selected = selectedIds.has(emp._id); return <button key={emp._id} type="button" onClick={() => toggleEmployee(emp._id)} className={`flex min-h-14 w-full items-start gap-3 rounded-xl border p-3 text-left ${selected ? "border-primary bg-primary/5" : "border-slate-200 dark:border-slate-800"}`}><Checkbox checked={selected} onCheckedChange={() => toggleEmployee(emp._id)} onClick={(event) => event.stopPropagation()} aria-label={`Select ${emp.firstName} ${emp.lastName}`}/><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">{emp.firstName?.[0]}{emp.lastName?.[0]}</span><span className="min-w-0 flex-1"><span className="block break-words text-sm font-medium text-slate-900 dark:text-white">{emp.firstName} {emp.lastName}</span><span className="mt-0.5 block break-all text-xs text-muted-foreground">{emp.employeeId} · {emp.department || emp.position || "No department"}</span></span><span className="shrink-0 text-right text-xs text-muted-foreground">Gross<span className="mt-1 block text-sm font-semibold text-foreground">RWF {formatCurrency(gross)}</span></span></button>; })}{!isLoading && eligibleEmployees.length === 0 && <p className="py-8 text-center text-sm text-muted-foreground">No eligible employees found.</p>}</div>
+                <div className="space-y-3 p-3 xl:hidden">{isLoading ? <div className="py-8 text-center text-sm text-muted-foreground">{t("payroll.generation.loadingEligible")}</div> : eligibleEmployees.map((emp) => { const gross = (emp.currentSalary?.basicSalary || 0) + (emp.currentSalary?.transportAllowance || 0) + (emp.currentSalary?.housingAllowance || 0) + (emp.currentSalary?.otherAllowances || 0); const selected = selectedIds.has(emp._id); return <button key={emp._id} type="button" onClick={() => toggleEmployee(emp._id)} className={`flex min-h-14 w-full items-start gap-3 rounded-xl border p-3 text-left ${selected ? "border-primary bg-primary/5" : "border-slate-200 dark:border-slate-800"}`}><Checkbox checked={selected} onCheckedChange={() => toggleEmployee(emp._id)} onClick={(event) => event.stopPropagation()} aria-label={`Select ${emp.firstName} ${emp.lastName}`}/><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">{emp.firstName?.[0]}{emp.lastName?.[0]}</span><span className="min-w-0 flex-1"><span className="block break-words text-sm font-medium text-slate-900 dark:text-white">{emp.firstName} {emp.lastName}</span><span className="mt-0.5 block break-all text-xs text-muted-foreground">{emp.employeeId} · {emp.department || emp.position || t("payroll.generation.noDepartment")}</span></span><span className="shrink-0 text-right text-xs text-muted-foreground">{t("payroll.generation.gross")}<span className="mt-1 block text-sm font-semibold text-foreground">RWF {formatCurrency(gross)}</span></span></button>; })}{!isLoading && eligibleEmployees.length === 0 && <p className="py-8 text-center text-sm text-muted-foreground">{t("payroll.generation.noEligible")}</p>}</div>
                 <div className="hidden overflow-x-auto xl:block">
                   <Table>
                     <TableHeader>
                       <TableRow className="bg-slate-50/50 dark:bg-slate-900/50">
                         <TableHead className="w-10"></TableHead>
-                        <TableHead className="font-semibold">Employee</TableHead>
-                        <TableHead className="font-semibold">Department</TableHead>
-                        <TableHead className="font-semibold">Position</TableHead>
+                        <TableHead className="font-semibold">{t("payroll.generation.employee")}</TableHead>
+                        <TableHead className="font-semibold">{t("payroll.generation.department")}</TableHead>
+                        <TableHead className="font-semibold">{t("payroll.generation.position")}</TableHead>
                         <TableHead className="text-right font-semibold">
-                          Gross Salary
+                          {t("payroll.generation.gross")}
                         </TableHead>
                       </TableRow>
                     </TableHeader>
@@ -492,7 +495,7 @@ export default function PayrollGenerationPage() {
                             colSpan={5}
                             className="h-24 text-center text-slate-500 dark:text-slate-400"
                           >
-                            No eligible employees found
+                            {t("payroll.generation.noEligible")}
                           </TableCell>
                         </TableRow>
                       ) : (
@@ -553,15 +556,15 @@ export default function PayrollGenerationPage() {
             {selectedEmployeeRows.length > 0 && (
               <Card className="border-slate-200/80 bg-white dark:border-slate-800 dark:bg-slate-950">
                 <CardHeader>
-                  <CardTitle className="text-base font-semibold text-slate-950 dark:text-white">Approved attendance, leave, and pay adjustments</CardTitle>
-                  <p className="text-sm text-slate-500 dark:text-slate-400">Enter scheduled, worked, paid leave, and unpaid leave days. Save and approve each employee’s inputs before generation; only approved inputs affect prorated pay.</p>
+                  <CardTitle className="text-base font-semibold text-slate-950 dark:text-white">{t("payroll.generation.inputsTitle")}</CardTitle>
+                  <p className="text-sm text-slate-500 dark:text-slate-400">{t("payroll.generation.inputsHelp")}</p>
                 </CardHeader>
                 <CardContent className="p-0">
-                  <div className="space-y-3 p-3 xl:hidden">{selectedEmployeeRows.map((employee) => { const input = payrollInputs[employee._id] || defaultPayrollInput(month, year); const locked = input.status === "approved" || input.status === "applied"; const numberField = (key: keyof PayrollInputDraft, label: string) => <Input aria-label={`${employee.firstName} ${label}`} type="number" min="0" step="0.5" className="mt-1 min-h-11 w-full" disabled={locked || inputBusyEmployeeId === employee._id} value={input[key] as number} onChange={(event) => updatePayrollInput(employee._id, key, Number(event.target.value) || 0)} />; return <article key={employee._id} className="rounded-xl border border-slate-200 p-3 dark:border-slate-800"><div className="flex items-start justify-between gap-3"><div><p className="text-sm font-semibold">{employee.firstName} {employee.lastName}</p><p className="mt-0.5 text-xs text-muted-foreground">{employee.employeeId}</p></div><Badge variant="outline" className="capitalize">{input.status || "not saved"}</Badge></div><div className="mt-3 grid grid-cols-2 gap-3">{([["scheduledDays", "Scheduled days"], ["workedDays", "Worked days"], ["paidLeaveDays", "Paid leave days"], ["unpaidLeaveDays", "Unpaid leave days"], ["overtime", "Overtime"], ["bonuses", "Bonus"], ["commissions", "Commission"], ["benefitsInKind", "Benefits in kind"], ["healthInsurance", "Health deduction"], ["loanDeductions", "Loan deduction"], ["otherDeductions", "Other deduction"]] as Array<[keyof PayrollInputDraft, string]>).map(([key, label]) => <label key={key} className="min-w-0 text-xs text-muted-foreground">{label}{numberField(key, label)}</label>)}</div>{input.enteredById && <div className="mt-2 space-y-1 text-xs text-muted-foreground"><p>Prepared by {payrollActorLabel(input.enteredBy, input.enteredById)}</p>{input.approvedById && <p>Approved by {payrollActorLabel(input.approvedBy, input.approvedById)}</p>}</div>}<div className="mt-3 flex flex-wrap gap-2 border-t pt-3 dark:border-slate-800">{input.id && <Button size="sm" variant="outline" onClick={() => setAuditInputId(input.id!)}><History className="mr-1.5 h-4 w-4"/>Audit</Button>}<Button size="sm" variant="outline" className="min-h-10 flex-1" disabled={locked || inputBusyEmployeeId === employee._id || !hasPermission("payroll:update")} onClick={() => void savePeriodInput(employee._id)}>{inputBusyEmployeeId === employee._id && <Loader2 className="mr-1 h-4 w-4 animate-spin"/>}Save</Button><Button size="sm" className="min-h-10 flex-1" disabled={locked || inputBusyEmployeeId === employee._id || !hasPermission("payroll:approve") || (!!input.enteredById && input.enteredById === user?._id)} onClick={() => void approvePeriodInput(employee._id)}>{inputBusyEmployeeId === employee._id && <Loader2 className="mr-1 h-4 w-4 animate-spin"/>}{input.status === "approved" || input.status === "applied" ? "Approved" : input.enteredById === user?._id ? "Waiting for another approver" : "Approve"}</Button></div></article>; })}</div>
+                  <div className="space-y-3 p-3 xl:hidden">{selectedEmployeeRows.map((employee) => { const input = payrollInputs[employee._id] || defaultPayrollInput(month, year); const locked = input.status === "approved" || input.status === "applied"; const numberField = (key: keyof PayrollInputDraft, label: string) => <Input aria-label={`${employee.firstName} ${label}`} type="number" min="0" step="0.5" className="mt-1 min-h-11 w-full" disabled={locked || inputBusyEmployeeId === employee._id} value={input[key] as number} onChange={(event) => updatePayrollInput(employee._id, key, Number(event.target.value) || 0)} />; return <article key={employee._id} className="rounded-xl border border-slate-200 p-3 dark:border-slate-800"><div className="flex items-start justify-between gap-3"><div><p className="text-sm font-semibold">{employee.firstName} {employee.lastName}</p><p className="mt-0.5 text-xs text-muted-foreground">{employee.employeeId}</p></div><Badge variant="outline" className="capitalize">{input.status ? t(`payroll.generation.inputStatuses.${input.status}`) : t("payroll.generation.notSaved")}</Badge></div><div className="mt-3 grid grid-cols-2 gap-3">{([["scheduledDays", "Scheduled days"], ["workedDays", "Worked days"], ["paidLeaveDays", "Paid leave days"], ["unpaidLeaveDays", "Unpaid leave days"], ["overtime", "Overtime"], ["bonuses", "Bonus"], ["commissions", "Commission"], ["benefitsInKind", "Benefits in kind"], ["healthInsurance", "Health deduction"], ["loanDeductions", "Loan deduction"], ["otherDeductions", "Other deduction"]] as Array<[keyof PayrollInputDraft, string]>).map(([key, label]) => <label key={key} className="min-w-0 text-xs text-muted-foreground">{label}{numberField(key, label)}</label>)}</div>{input.enteredById && <div className="mt-2 space-y-1 text-xs text-muted-foreground"><p>{t("payroll.generation.preparedBy", { name: payrollActorLabel(input.enteredBy, input.enteredById) })}</p>{input.approvedById && <p>{t("payroll.generation.approvedBy", { name: payrollActorLabel(input.approvedBy, input.approvedById) })}</p>}</div>}<div className="mt-3 flex flex-wrap gap-2 border-t pt-3 dark:border-slate-800">{input.id && <Button size="sm" variant="outline" onClick={() => setAuditInputId(input.id!)}><History className="mr-1.5 h-4 w-4"/>{t("payroll.generation.audit")}</Button>}<Button size="sm" variant="outline" className="min-h-10 flex-1" disabled={locked || inputBusyEmployeeId === employee._id || !hasPermission("payroll:update")} onClick={() => void savePeriodInput(employee._id)}>{inputBusyEmployeeId === employee._id && <Loader2 className="mr-1 h-4 w-4 animate-spin"/>}Save</Button><Button size="sm" className="min-h-10 flex-1" disabled={locked || inputBusyEmployeeId === employee._id || !hasPermission("payroll:approve") || (!!input.enteredById && input.enteredById === user?._id)} onClick={() => void approvePeriodInput(employee._id)}>{inputBusyEmployeeId === employee._id && <Loader2 className="mr-1 h-4 w-4 animate-spin"/>}{input.status === "approved" || input.status === "applied" ? t("payroll.generation.approved") : input.enteredById === user?._id ? t("payroll.generation.waitingApprover") : t("payroll.generation.approve")}</Button></div></article>; })}</div>
                   <div className="hidden overflow-x-auto xl:block"><Table>
                     <TableHeader><TableRow>
-                      <TableHead>Employee</TableHead><TableHead>Scheduled</TableHead><TableHead>Worked</TableHead><TableHead>Paid leave</TableHead><TableHead>Unpaid leave</TableHead>
-                      <TableHead>Overtime</TableHead><TableHead>Bonus</TableHead><TableHead>Commission</TableHead><TableHead>Benefits</TableHead><TableHead>Health deduction</TableHead><TableHead>Loan</TableHead><TableHead>Other deduction</TableHead><TableHead>Status</TableHead><TableHead>Actions</TableHead>
+                      <TableHead>{t("payroll.generation.employee")}</TableHead><TableHead>{t("payroll.generation.scheduled")}</TableHead><TableHead>{t("payroll.generation.worked")}</TableHead><TableHead>{t("payroll.generation.paidLeave")}</TableHead><TableHead>{t("payroll.generation.unpaidLeave")}</TableHead>
+                      <TableHead>{t("payroll.generation.overtime")}</TableHead><TableHead>{t("payroll.generation.bonus")}</TableHead><TableHead>{t("payroll.generation.commission")}</TableHead><TableHead>{t("payroll.generation.benefits")}</TableHead><TableHead>{t("payroll.generation.healthDeduction")}</TableHead><TableHead>{t("payroll.generation.loan")}</TableHead><TableHead>{t("payroll.generation.otherDeduction")}</TableHead><TableHead>{t("payroll.generation.status")}</TableHead><TableHead>{t("payroll.generation.actions")}</TableHead>
                     </TableRow></TableHeader>
                     <TableBody>{selectedEmployeeRows.map((employee) => {
                       const input = payrollInputs[employee._id] || defaultPayrollInput(month, year);
@@ -571,8 +574,8 @@ export default function PayrollGenerationPage() {
                         <TableCell className="whitespace-nowrap font-medium">{employee.firstName} {employee.lastName}</TableCell>
                         <TableCell>{numberField("scheduledDays", "scheduled days")}</TableCell><TableCell>{numberField("workedDays", "worked days")}</TableCell><TableCell>{numberField("paidLeaveDays", "paid leave days")}</TableCell><TableCell>{numberField("unpaidLeaveDays", "unpaid leave days")}</TableCell>
                         <TableCell>{numberField("overtime", "overtime")}</TableCell><TableCell>{numberField("bonuses", "bonus")}</TableCell><TableCell>{numberField("commissions", "commission")}</TableCell><TableCell>{numberField("benefitsInKind", "benefits in kind")}</TableCell><TableCell>{numberField("healthInsurance", "health insurance deduction")}</TableCell><TableCell>{numberField("loanDeductions", "loan deduction")}</TableCell><TableCell>{numberField("otherDeductions", "other deduction")}</TableCell>
-                        <TableCell><div className="capitalize">{input.status || "not saved"}</div>{input.enteredById && <div className="text-xs text-slate-500">Prepared by {payrollActorLabel(input.enteredBy, input.enteredById)}</div>}{input.approvedById && <div className="text-xs text-slate-500">Approved by {payrollActorLabel(input.approvedBy, input.approvedById)}</div>}</TableCell>
-                        <TableCell><div className="flex gap-2">{input.id && <Button size="sm" variant="ghost" title="View immutable audit history" onClick={() => setAuditInputId(input.id!)}><History className="h-4 w-4" />Audit</Button>}<Button size="sm" variant="outline" disabled={locked || inputBusyEmployeeId === employee._id || !hasPermission("payroll:update")} onClick={() => void savePeriodInput(employee._id)}>{inputBusyEmployeeId === employee._id && <Loader2 className="mr-1 h-4 w-4 animate-spin" />}Save</Button><Button size="sm" disabled={locked || inputBusyEmployeeId === employee._id || !hasPermission("payroll:approve") || (!!input.enteredById && input.enteredById === user?._id)} title={input.enteredById === user?._id ? "A different user must approve inputs you prepared" : undefined} onClick={() => void approvePeriodInput(employee._id)}>{inputBusyEmployeeId === employee._id && <Loader2 className="mr-1 h-4 w-4 animate-spin" />}{input.status === "approved" || input.status === "applied" ? "Approved" : input.enteredById === user?._id ? "Waiting for another approver" : "Approve"}</Button></div></TableCell>
+                        <TableCell><div className="capitalize">{input.status ? t(`payroll.generation.inputStatuses.${input.status}`) : t("payroll.generation.notSaved")}</div>{input.enteredById && <div className="text-xs text-slate-500">{t("payroll.generation.preparedBy", { name: payrollActorLabel(input.enteredBy, input.enteredById) })}</div>}{input.approvedById && <div className="text-xs text-slate-500">{t("payroll.generation.approvedBy", { name: payrollActorLabel(input.approvedBy, input.approvedById) })}</div>}</TableCell>
+                        <TableCell><div className="flex gap-2">{input.id && <Button size="sm" variant="ghost" title={t("payroll.generation.viewAudit")} onClick={() => setAuditInputId(input.id!)}><History className="h-4 w-4" />{t("payroll.generation.audit")}</Button>}<Button size="sm" variant="outline" disabled={locked || inputBusyEmployeeId === employee._id || !hasPermission("payroll:update")} onClick={() => void savePeriodInput(employee._id)}>{inputBusyEmployeeId === employee._id && <Loader2 className="mr-1 h-4 w-4 animate-spin" />}Save</Button><Button size="sm" disabled={locked || inputBusyEmployeeId === employee._id || !hasPermission("payroll:approve") || (!!input.enteredById && input.enteredById === user?._id)} title={input.enteredById === user?._id ? t("payroll.generation.differentApprover") : undefined} onClick={() => void approvePeriodInput(employee._id)}>{inputBusyEmployeeId === employee._id && <Loader2 className="mr-1 h-4 w-4 animate-spin" />}{input.status === "approved" || input.status === "applied" ? t("payroll.generation.approved") : input.enteredById === user?._id ? t("payroll.generation.waitingApprover") : t("payroll.generation.approve")}</Button></div></TableCell>
                       </TableRow>;
                     })}</TableBody>
                   </Table></div>
@@ -586,22 +589,22 @@ export default function PayrollGenerationPage() {
                 <CardHeader className="pb-2">
                   <CardTitle className="flex items-center gap-2 text-base font-semibold text-slate-950 dark:text-white">
                     <AlertTriangle className="h-5 w-5 text-amber-500" />
-                    Missing Salary
+                    {t("payroll.generation.missingSalary")}
                     <Badge variant="secondary" className="ml-2">
                       {ineligibleEmployees.length}
                     </Badge>
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="p-0">
-                  <div className="space-y-2 p-3 xl:hidden">{ineligibleEmployees.map((emp) => <div key={emp._id} className="flex items-center justify-between gap-3 rounded-lg border border-amber-200 p-3 dark:border-amber-900/50"><div className="min-w-0"><p className="break-words text-sm font-medium">{emp.firstName} {emp.lastName}</p><p className="mt-0.5 break-all text-xs text-muted-foreground">{emp.employeeId} · {emp.department || emp.position || "No department"}</p><p className="mt-1 text-xs text-amber-700 dark:text-amber-300">No current salary</p></div><Button size="sm" variant="outline" className="min-h-10 shrink-0" onClick={() => navigate(`/employees/${emp._id}`)}>Set Salary</Button></div>)}</div>
+                  <div className="space-y-2 p-3 xl:hidden">{ineligibleEmployees.map((emp) => <div key={emp._id} className="flex items-center justify-between gap-3 rounded-lg border border-amber-200 p-3 dark:border-amber-900/50"><div className="min-w-0"><p className="break-words text-sm font-medium">{emp.firstName} {emp.lastName}</p><p className="mt-0.5 break-all text-xs text-muted-foreground">{emp.employeeId} · {emp.department || emp.position || t("payroll.generation.noDepartment")}</p><p className="mt-1 text-xs text-amber-700 dark:text-amber-300">{t("payroll.generation.noCurrentSalary")}</p></div><Button size="sm" variant="outline" className="min-h-10 shrink-0" onClick={() => navigate(`/employees/${emp._id}`)}>{t("payroll.generation.setSalary")}</Button></div>)}</div>
                   <div className="hidden overflow-x-auto xl:block">
                     <Table>
                       <TableHeader>
                         <TableRow className="bg-slate-50/50 dark:bg-slate-900/50">
-                          <TableHead className="font-semibold">Employee</TableHead>
-                          <TableHead className="font-semibold">Department</TableHead>
-                          <TableHead className="font-semibold">Position</TableHead>
-                          <TableHead className="text-right font-semibold">Action</TableHead>
+                          <TableHead className="font-semibold">{t("payroll.generation.employee")}</TableHead>
+                          <TableHead className="font-semibold">{t("payroll.generation.department")}</TableHead>
+                          <TableHead className="font-semibold">{t("payroll.generation.position")}</TableHead>
+                          <TableHead className="text-right font-semibold">{t("payroll.generation.action")}</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
@@ -638,7 +641,7 @@ export default function PayrollGenerationPage() {
                                 size="sm"
                                 onClick={() => navigate(`/employees/${emp._id}`)}
                               >
-                                Set Salary
+                                {t("payroll.generation.setSalary")}
                               </Button>
                             </TableCell>
                           </TableRow>
@@ -653,7 +656,7 @@ export default function PayrollGenerationPage() {
             {/* Actions */}
             <div className="grid gap-2 sm:flex sm:items-center sm:justify-between">
               <Button className="min-h-11" variant="outline" onClick={() => setStep(1)}>
-                Back
+                {t("payroll.generation.back")}
               </Button>
               <Button
                 onClick={handleGenerate}
@@ -677,14 +680,14 @@ export default function PayrollGenerationPage() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-base font-semibold text-slate-950 dark:text-white">
                   <Calculator className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
-                  Generation Results
+                  {t("payroll.generation.results")}
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="grid gap-4 sm:grid-cols-3">
                   <div className="rounded-lg bg-emerald-50 p-4 dark:bg-emerald-950/30">
                     <p className="text-xs font-semibold uppercase text-emerald-700 dark:text-emerald-300">
-                      Created
+                      {t("payroll.generation.created")}
                     </p>
                     <p className="mt-1 text-2xl font-bold text-emerald-900 dark:text-emerald-100">
                       {results.count}
@@ -692,7 +695,7 @@ export default function PayrollGenerationPage() {
                   </div>
                   <div className="rounded-lg bg-amber-50 p-4 dark:bg-amber-950/30">
                     <p className="text-xs font-semibold uppercase text-amber-700 dark:text-amber-300">
-                      Errors
+                      {t("payroll.generation.errors")}
                     </p>
                     <p className="mt-1 text-2xl font-bold text-amber-900 dark:text-amber-100">
                       {results.errors?.length || 0}
@@ -700,10 +703,10 @@ export default function PayrollGenerationPage() {
                   </div>
                   <div className="rounded-lg bg-blue-50 p-4 dark:bg-blue-950/30">
                     <p className="text-xs font-semibold uppercase text-blue-700 dark:text-blue-300">
-                      Period
+                      {t("payroll.generation.period")}
                     </p>
                     <p className="mt-1 text-lg font-bold text-blue-900 dark:text-blue-100">
-                      {MONTHS.find((m) => m.value === month)?.label} {year}
+                      {months.find((m) => m.value === month)?.label} {year}
                     </p>
                   </div>
                 </div>
@@ -713,7 +716,7 @@ export default function PayrollGenerationPage() {
                     <Separator />
                     <div>
                       <h3 className="mb-2 text-sm font-semibold text-slate-900 dark:text-white">
-                        Errors & Skipped Records
+                        {t("payroll.generation.errorsSkipped")}
                       </h3>
                       <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 dark:border-amber-800 dark:bg-amber-950/20">
                         <ul className="space-y-1 text-sm text-amber-800 dark:text-amber-300">
@@ -737,14 +740,14 @@ export default function PayrollGenerationPage() {
             <div className="flex items-center justify-between">
               <Button variant="outline" onClick={() => { setStep(1); setResults(null); setSelectedIds(new Set()); }}>
                 <RefreshCw className="mr-2 h-4 w-4" />
-                Start Over
+                {t("payroll.generation.startOver")}
               </Button>
               <Button
                 onClick={() => navigate("/payroll")}
                 className="bg-slate-900 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100"
               >
                 <DollarSign className="mr-2 h-4 w-4" />
-                Go to Payroll List
+                {t("payroll.generation.goList")}
               </Button>
             </div>
           </>

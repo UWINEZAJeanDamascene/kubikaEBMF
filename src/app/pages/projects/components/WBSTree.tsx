@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { ChevronRight, ChevronDown, Folder, FolderOpen, FileText } from "lucide-react";
 import { cn } from "@/app/components/ui/utils";
@@ -105,10 +106,11 @@ function WBSTreeItem({
 }
 
 export default function WBSTree({ nodes, onSelect, selectedId }: WBSTreeProps) {
+  const { t } = useTranslation();
   if (!nodes || nodes.length === 0) {
     return (
       <div className="text-sm text-muted-foreground text-center py-8">
-        No WBS structure found
+        {t("projectUi.no_wbs_structure_found")}
       </div>
     );
   }

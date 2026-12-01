@@ -1150,6 +1150,7 @@ export default function SalesLegacyPage() {
       sale.companyId === companyId
       && sale.registerId === posRegister.registerId
       && sale.kind !== 'cash_movement'
+      && sale.kind !== 'restaurant'
   ));
   const currentRegisterOfflineOperations = offlineSales.filter((sale) => (
     sale.companyId === companyId
@@ -1162,6 +1163,7 @@ export default function SalesLegacyPage() {
     && sale.registerId === posRegister.registerId
     && sale.requestData.offlineSnapshotCapability === offlineCapability?.capability
     && sale.kind !== 'cash_movement'
+    && sale.kind !== 'restaurant'
   ));
   const offlineUsedValue = offlineSnapshotSales.reduce((sum, sale) => sum + Math.max(0, Number(sale.total) || 0), 0);
   const offlineSalesCount = offlineSnapshotSales.length;
@@ -3324,6 +3326,7 @@ export default function SalesLegacyPage() {
         && sale.status !== 'synced')
       .sort((left, right) => Number(left.sequence || 0) - Number(right.sequence || 0));
     const firstOutstanding = deviceOperations[0];
+    if (firstOutstanding?.kind === 'restaurant') return;
     const queuedSale = firstOutstanding?.status === 'queued'
       && (!firstOutstanding.nextRetryAt || new Date(firstOutstanding.nextRetryAt).getTime() <= Date.now())
       ? firstOutstanding

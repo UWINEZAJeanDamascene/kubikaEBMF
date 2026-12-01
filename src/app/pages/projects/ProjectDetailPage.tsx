@@ -58,8 +58,7 @@ const toAmount = (value: unknown) => {
 };
 
 export default function ProjectDetailPage() {
-  const { t } = useTranslation();
-  const navigate = useNavigate();
+  const { t } = useTranslation(); const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const [project, setProject] = useState<Project | null>(null);
   const [wbsTree, setWbsTree] = useState<WBSTreeNode[]>([]);
@@ -213,7 +212,7 @@ export default function ProjectDetailPage() {
                   <Badge variant="secondary" className="dark:bg-slate-800 dark:text-slate-300">
                     {project.type}
                   </Badge>
-                  {project.is_template && <Badge variant="outline">Template</Badge>}
+                  {project.is_template && <Badge variant="outline">{t("projectUi.template")}</Badge>}
                   <Badge variant="secondary" className="dark:bg-slate-800 dark:text-slate-300">
                     {project.priority}
                   </Badge>
@@ -222,8 +221,8 @@ export default function ProjectDetailPage() {
                   </span>
                 </div>
                 <div className="mt-5 flex flex-wrap gap-2">
-                  {!project.is_template && ["project", "job"].includes(project.type) && <Button variant="outline" onClick={() => navigate(`/projects/new?parent_id=${project._id}&type=phase`)} className="h-10 gap-2 dark:border-slate-700 dark:text-slate-200">Add Phase</Button>}
-                  {!project.is_template && ["project", "job", "phase"].includes(project.type) && <Button variant="outline" onClick={() => navigate(`/projects/new?parent_id=${project._id}&type=work_package`)} className="h-10 gap-2 dark:border-slate-700 dark:text-slate-200">Add Work Package</Button>}
+                  {!project.is_template && ["project", "job"].includes(project.type) && <Button variant="outline" onClick={() => navigate(`/projects/new?parent_id=${project._id}&type=phase`)} className="h-10 gap-2 dark:border-slate-700 dark:text-slate-200">{t("projectUi.add_phase")}</Button>}
+                  {!project.is_template && ["project", "job", "phase"].includes(project.type) && <Button variant="outline" onClick={() => navigate(`/projects/new?parent_id=${project._id}&type=work_package`)} className="h-10 gap-2 dark:border-slate-700 dark:text-slate-200">{t("projectUi.add_work_package")}</Button>}
                   <Button
                     variant="outline"
                     onClick={() => navigate(`/projects/${project._id}/edit`)}
@@ -244,19 +243,19 @@ export default function ProjectDetailPage() {
               </div>
               <div className="grid grid-cols-2 gap-3 rounded-lg border border-slate-200 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-950/40">
                 <div className="rounded-lg bg-white p-3 shadow-sm dark:bg-slate-900">
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Allocated</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{t("projectUi.allocated")}</p>
                   <p className="mt-1 text-lg font-bold text-slate-950 dark:text-white">{formatCurrency(allocatedAmount)}</p>
                 </div>
                 <div className="rounded-lg bg-white p-3 shadow-sm dark:bg-slate-900">
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Spent</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{t("projectUi.spent")}</p>
                   <p className="mt-1 text-lg font-bold text-red-600 dark:text-red-400">{formatCurrency(spentAmount)}</p>
                 </div>
                 <div className="rounded-lg bg-white p-3 shadow-sm dark:bg-slate-900">
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Remaining</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{t("projectUi.remaining")}</p>
                   <p className="mt-1 text-lg font-bold text-emerald-600 dark:text-emerald-400">{formatCurrency(remainingAmount)}</p>
                 </div>
                 <div className="rounded-lg bg-white p-3 shadow-sm dark:bg-slate-900">
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Progress</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{t("projectUi.progress")}</p>
                   <p className="mt-1 text-lg font-bold text-blue-600 dark:text-blue-400">{progressPercent.toFixed(1)}%</p>
                 </div>
               </div>
@@ -300,7 +299,7 @@ export default function ProjectDetailPage() {
                       </div>
                     </div>
                     <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
-                      Total approved budget
+                      {t("projectUi.total_approved_budget")}
                     </p>
                   </CardContent>
                 </Card>
@@ -320,7 +319,7 @@ export default function ProjectDetailPage() {
                       </div>
                     </div>
                     <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
-                      Actual expenditure to date
+                      {t("projectUi.actual_expenditure_to_date")}
                     </p>
                   </CardContent>
                 </Card>
@@ -340,7 +339,7 @@ export default function ProjectDetailPage() {
                       </div>
                     </div>
                     <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
-                      Available budget balance
+                      {t("projectUi.available_budget_balance")}
                     </p>
                   </CardContent>
                 </Card>
@@ -377,7 +376,7 @@ export default function ProjectDetailPage() {
               <CardContent className="space-y-4">
                 <div className="grid grid-cols-2 gap-4 text-sm">
                   <div>
-                    <span className="text-slate-500 dark:text-slate-400">Category</span>
+                    <span className="text-slate-500 dark:text-slate-400">{t("projectUi.category")}</span>
                     <p className="mt-0.5 font-medium capitalize text-slate-950 dark:text-white">{project.project_category?.replaceAll("_", " ")}</p>
                   </div>
                   <div>
@@ -411,28 +410,28 @@ export default function ProjectDetailPage() {
                     </p>
                   </div>
                   <div>
-                    <span className="text-slate-500 dark:text-slate-400">Actual Start</span>
+                    <span className="text-slate-500 dark:text-slate-400">{t("projectUi.actual_start")}</span>
                     <p className="mt-0.5 font-medium text-slate-950 dark:text-white">{project.actual_start_date ? new Date(project.actual_start_date).toLocaleDateString() : "—"}</p>
                   </div>
                   <div>
-                    <span className="text-slate-500 dark:text-slate-400">Actual End</span>
+                    <span className="text-slate-500 dark:text-slate-400">{t("projectUi.actual_end")}</span>
                     <p className="mt-0.5 font-medium text-slate-950 dark:text-white">{project.actual_end_date ? new Date(project.actual_end_date).toLocaleDateString() : "—"}</p>
                   </div>
                   <div>
-                    <span className="text-slate-500 dark:text-slate-400">Project Currency</span>
+                    <span className="text-slate-500 dark:text-slate-400">{t("projectUi.project_currency")}</span>
                     <p className="mt-0.5 font-medium text-slate-950 dark:text-white">{project.currency_code}</p>
                   </div>
                   <div>
-                    <span className="text-slate-500 dark:text-slate-400">Tax Rate</span>
+                    <span className="text-slate-500 dark:text-slate-400">{t("projectUi.tax_rate")}</span>
                     <p className="mt-0.5 font-medium text-slate-950 dark:text-white">{project.tax_rate_pct}%{project.tax_inclusive ? " (inclusive)" : ""}</p>
                   </div>
                 </div>
-                {project.purpose && <div><span className="text-slate-500 dark:text-slate-400">Purpose</span><p className="mt-1 text-sm leading-relaxed text-slate-700 dark:text-slate-300">{project.purpose}</p></div>}
+                {project.purpose && <div><span className="text-slate-500 dark:text-slate-400">{t("projectUi.purpose")}</span><p className="mt-1 text-sm leading-relaxed text-slate-700 dark:text-slate-300">{project.purpose}</p></div>}
                 <div className="grid grid-cols-2 gap-4 border-t border-slate-200 pt-4 text-sm dark:border-slate-800">
-                  <div><span className="text-slate-500 dark:text-slate-400">Client</span><p className="mt-0.5 font-medium text-slate-950 dark:text-white">{clientName}</p></div>
-                  <div><span className="text-slate-500 dark:text-slate-400">Project manager</span><p className="mt-0.5 font-medium text-slate-950 dark:text-white">{managerName}</p></div>
-                  <div><span className="text-slate-500 dark:text-slate-400">Sponsor</span><p className="mt-0.5 font-medium text-slate-950 dark:text-white">{sponsorName}</p></div>
-                  <div><span className="text-slate-500 dark:text-slate-400">Project team</span><p className="mt-0.5 font-medium text-slate-950 dark:text-white">{teamDisplay}</p></div>
+                  <div><span className="text-slate-500 dark:text-slate-400">{t("projectUi.client")}</span><p className="mt-0.5 font-medium text-slate-950 dark:text-white">{clientName}</p></div>
+                  <div><span className="text-slate-500 dark:text-slate-400">{t("projectUi.project_manager")}</span><p className="mt-0.5 font-medium text-slate-950 dark:text-white">{managerName}</p></div>
+                  <div><span className="text-slate-500 dark:text-slate-400">{t("projectUi.sponsor")}</span><p className="mt-0.5 font-medium text-slate-950 dark:text-white">{sponsorName}</p></div>
+                  <div><span className="text-slate-500 dark:text-slate-400">{t("projectUi.project_team")}</span><p className="mt-0.5 font-medium text-slate-950 dark:text-white">{teamDisplay}</p></div>
                 </div>
                 {project.description && (
                   <div>
@@ -448,9 +447,9 @@ export default function ProjectDetailPage() {
                   </div>
                 )}
                 <div className="mt-4 space-y-3 border-t border-slate-200 pt-4 dark:border-slate-800">
-                  <div className="flex items-center justify-between gap-3"><div><h3 className="font-semibold text-slate-950 dark:text-white">Project Labor Cost</h3><p className="text-xs text-slate-500 dark:text-slate-400">Approved timesheet entries linked to project tasks</p></div><span className="text-sm font-medium">{Number(budgetSummary?.labor_summary?.total_hours || 0).toFixed(2)} hrs</span></div>
-                  {budgetSummary?.labor_summary?.by_currency?.length ? budgetSummary.labor_summary.by_currency.map((item) => <div key={item.currency_code} className="flex items-center justify-between text-sm"><span className="text-slate-500 dark:text-slate-400">Labor actual · {item.currency_code}</span><span className="font-semibold text-slate-950 dark:text-white">{formatCurrency(item.amount, item.currency_code)}</span></div>) : <p className="text-sm text-slate-500 dark:text-slate-400">No approved project hours recorded yet.</p>}
-                  {budgetSummary?.labor_summary?.by_task?.length ? <div className="space-y-1">{budgetSummary.labor_summary.by_task.map((item) => <div key={item.task_id} className="flex justify-between gap-3 text-xs text-slate-500 dark:text-slate-400"><span className="truncate">{item.wbs_code} · {item.task_name} ({item.hours.toFixed(2)} hrs)</span><span>{Object.entries(item.cost_by_currency).map(([currency, amount]) => `${currency} ${amount.toLocaleString()}`).join(" · ")}</span></div>)}</div> : null}
+                  <div className="flex items-center justify-between gap-3"><div><h3 className="font-semibold text-slate-950 dark:text-white">{t("projectUi.project_labor_cost")}</h3><p className="text-xs text-slate-500 dark:text-slate-400">{t("projectUi.approved_timesheet_entries_linked_to_project_tasks")}</p></div><span className="text-sm font-medium">{Number(budgetSummary?.labor_summary?.total_hours || 0).toFixed(2)} {t("projectUi.hrs")}</span></div>
+                  {budgetSummary?.labor_summary?.by_currency?.length ? budgetSummary.labor_summary.by_currency.map((item) => <div key={item.currency_code} className="flex items-center justify-between text-sm"><span className="text-slate-500 dark:text-slate-400">Labor actual · {item.currency_code}</span><span className="font-semibold text-slate-950 dark:text-white">{formatCurrency(item.amount, item.currency_code)}</span></div>) : <p className="text-sm text-slate-500 dark:text-slate-400">{t("projectUi.no_approved_project_hours_recorded_yet")}</p>}
+                  {budgetSummary?.labor_summary?.by_task?.length ? <div className="space-y-1">{budgetSummary.labor_summary.by_task.map((item) => <div key={item.task_id} className="flex justify-between gap-3 text-xs text-slate-500 dark:text-slate-400"><span className="truncate">{item.wbs_code} · {item.task_name} ({item.hours.toFixed(2)} {t("projectUi.hrs")}</span><span>{Object.entries(item.cost_by_currency).map(([currency, amount]) => `${currency} ${amount.toLocaleString()}`).join(" · ")}</span></div>)}</div> : null}
                 </div>
               </CardContent>
             </Card>
@@ -475,19 +474,19 @@ export default function ProjectDetailPage() {
                       <span className="font-medium text-orange-600 dark:text-orange-400">{encumberedAmount === null ? "Multiple currencies" : formatCurrency(encumberedAmount, budgetCurrencyCode)}</span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-sm text-slate-500 dark:text-slate-400">Forecast cost at completion</span>
+                      <span className="text-sm text-slate-500 dark:text-slate-400">{t("projectUi.forecast_cost_at_completion")}</span>
                       <span className="font-medium text-slate-950 dark:text-white">{budgetSummary.financial_summary.forecast_budget_cost === null ? "Multiple currencies" : formatCurrency(budgetSummary.financial_summary.forecast_budget_cost, budgetCurrencyCode)}</span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-sm text-slate-500 dark:text-slate-400">Issued materials cost</span>
+                      <span className="text-sm text-slate-500 dark:text-slate-400">{t("projectUi.issued_materials_cost")}</span>
                       <span className="font-medium text-slate-950 dark:text-white">{formatCurrency(budgetSummary.material_summary.issued_cost, budgetSummary.material_summary.currency_code)}</span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-sm text-slate-500 dark:text-slate-400">Unissued approved material commitment</span>
+                      <span className="text-sm text-slate-500 dark:text-slate-400">{t("projectUi.unissued_approved_material_commitment")}</span>
                       <span className="font-medium text-orange-600 dark:text-orange-400">{formatCurrency(budgetSummary.material_summary.open_commitment, budgetSummary.material_summary.currency_code)}</span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-sm text-slate-500 dark:text-slate-400">Forecast budget variance</span>
+                      <span className="text-sm text-slate-500 dark:text-slate-400">{t("projectUi.forecast_budget_variance")}</span>
                       <span className={`font-medium ${budgetSummary.financial_summary.budget_variance_at_completion !== null && budgetSummary.financial_summary.budget_variance_at_completion < 0 ? "text-red-600 dark:text-red-400" : "text-emerald-600 dark:text-emerald-400"}`}>{budgetSummary.financial_summary.budget_variance_at_completion === null ? "Multiple currencies" : formatCurrency(budgetSummary.financial_summary.budget_variance_at_completion, budgetCurrencyCode)}</span>
                     </div>
                     <div className="flex items-center justify-between border-t border-slate-200 pt-3 dark:border-slate-800">
@@ -499,17 +498,17 @@ export default function ProjectDetailPage() {
                     <div className="rounded-lg bg-slate-50 p-2 text-center text-xs text-slate-500 dark:bg-slate-900/50 dark:text-slate-400">
                       {budgetSummary.line_count} {t("projects.budgetLines", "budget line(s) linked")} · budget amounts in {budgetCurrencyCode}
                     </div>
-                    {!budgetTotalsComparable && <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200"><p className="font-semibold">Budget totals are separated by currency; no combined total is shown.</p>{budgetSummary.budget_summary.by_currency.map((row) => <p key={row.currency_code} className="mt-1">{row.currency_code}: Budget {formatCurrency(row.total_budgeted, row.currency_code)} · Actual {formatCurrency(row.total_actual, row.currency_code)} · Committed {formatCurrency(row.total_encumbered, row.currency_code)}</p>)}</div>}
+                    {!budgetTotalsComparable && <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200"><p className="font-semibold">{t("projectUi.budget_totals_are_separated_by_currency_no_combined_total_is_shown")}</p>{budgetSummary.budget_summary.by_currency.map((row) => <p key={row.currency_code} className="mt-1">{row.currency_code}{t("projectUi.budget")} {formatCurrency(row.total_budgeted, row.currency_code)} · Actual {formatCurrency(row.total_actual, row.currency_code)} · Committed {formatCurrency(row.total_encumbered, row.currency_code)}</p>)}</div>}
                     <div className="space-y-2 border-t border-slate-200 pt-3 dark:border-slate-800">
-                      <h3 className="font-semibold text-slate-950 dark:text-white">Project Profitability</h3>
-                      <div className="flex items-center justify-between text-sm"><span className="text-slate-500 dark:text-slate-400">Contract value</span><span>{formatCurrency(budgetSummary.financial_summary.contract_value, budgetSummary.financial_summary.currency_code)}</span></div>
-                      <div className="flex items-center justify-between text-sm"><span className="text-slate-500 dark:text-slate-400">Forecast margin*</span><span className={budgetSummary.financial_summary.forecast_margin === null ? "text-amber-600 dark:text-amber-400" : budgetSummary.financial_summary.forecast_margin < 0 ? "text-red-600 dark:text-red-400" : "text-emerald-600 dark:text-emerald-400"}>{budgetSummary.financial_summary.forecast_margin === null ? "Not comparable" : `${formatCurrency(budgetSummary.financial_summary.forecast_margin, budgetSummary.financial_summary.currency_code)}${budgetSummary.financial_summary.forecast_margin_percent !== null ? ` (${budgetSummary.financial_summary.forecast_margin_percent.toFixed(1)}%)` : ""}`}</span></div>
-                      <div className="flex items-center justify-between text-sm"><span className="text-slate-500 dark:text-slate-400">Recognized invoice revenue</span><span>{budgetSummary.financial_summary.recognized_invoice_revenue === null ? "Multiple currencies" : formatCurrency(budgetSummary.financial_summary.recognized_invoice_revenue, budgetSummary.financial_summary.currency_code)}</span></div>
-                      {budgetSummary.financial_summary.recognized_invoice_revenue_by_currency.filter((item) => budgetSummary.financial_summary.recognized_invoice_revenue === null || item.currency_code !== budgetSummary.financial_summary.currency_code).map((item) => <div key={item.currency_code} className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400"><span>Revenue in {item.currency_code}</span><span>{formatCurrency(item.amount, item.currency_code)}</span></div>)}
-                      <div className="flex items-center justify-between text-sm"><span className="text-slate-500 dark:text-slate-400">Actual contribution margin (before labor)</span><span className={budgetSummary.financial_summary.actual_contribution_margin === null ? "text-amber-600 dark:text-amber-400" : budgetSummary.financial_summary.actual_contribution_margin < 0 ? "text-red-600 dark:text-red-400" : "text-emerald-600 dark:text-emerald-400"}>{budgetSummary.financial_summary.actual_contribution_margin === null ? "Not comparable" : `${formatCurrency(budgetSummary.financial_summary.actual_contribution_margin, budgetSummary.financial_summary.currency_code)}${budgetSummary.financial_summary.actual_contribution_margin_percent !== null ? ` (${budgetSummary.financial_summary.actual_contribution_margin_percent.toFixed(1)}%)` : ""}`}</span></div>
-                      {budgetSummary.financial_summary.labor_forecast_by_currency.map((item) => <div key={item.currency_code} className="flex items-center justify-between text-sm"><span className="text-slate-500 dark:text-slate-400">Remaining task labor forecast ({item.hours.toFixed(1)} hrs)</span><span>{formatCurrency(item.amount, item.currency_code)}</span></div>)}
-                      {budgetSummary.financial_summary.unpriced_remaining_labor_hours > 0 && <p className="text-xs text-amber-700 dark:text-amber-400">{budgetSummary.financial_summary.unpriced_remaining_labor_hours.toFixed(1)} remaining task hours have no approved labor rate to forecast.</p>}
-                      <p className="text-xs text-slate-500 dark:text-slate-400">*Forecast margin uses contract value less actual budget costs and open commitments. {budgetSummary.financial_summary.actual_margin_note} Labor actual and forecast remain separate because payroll may already be included in budget actuals. {budgetSummary.financial_summary.labor_forecast_note}</p>
+                      <h3 className="font-semibold text-slate-950 dark:text-white">{t("projectUi.project_profitability")}</h3>
+                      <div className="flex items-center justify-between text-sm"><span className="text-slate-500 dark:text-slate-400">{t("projectUi.contract_value")}</span><span>{formatCurrency(budgetSummary.financial_summary.contract_value, budgetSummary.financial_summary.currency_code)}</span></div>
+                      <div className="flex items-center justify-between text-sm"><span className="text-slate-500 dark:text-slate-400">{t("projectUi.forecast_margin")}</span><span className={budgetSummary.financial_summary.forecast_margin === null ? "text-amber-600 dark:text-amber-400" : budgetSummary.financial_summary.forecast_margin < 0 ? "text-red-600 dark:text-red-400" : "text-emerald-600 dark:text-emerald-400"}>{budgetSummary.financial_summary.forecast_margin === null ? "Not comparable" : `${formatCurrency(budgetSummary.financial_summary.forecast_margin, budgetSummary.financial_summary.currency_code)}${budgetSummary.financial_summary.forecast_margin_percent !== null ? ` (${budgetSummary.financial_summary.forecast_margin_percent.toFixed(1)}%)` : ""}`}</span></div>
+                      <div className="flex items-center justify-between text-sm"><span className="text-slate-500 dark:text-slate-400">{t("projectUi.recognized_invoice_revenue")}</span><span>{budgetSummary.financial_summary.recognized_invoice_revenue === null ? "Multiple currencies" : formatCurrency(budgetSummary.financial_summary.recognized_invoice_revenue, budgetSummary.financial_summary.currency_code)}</span></div>
+                      {budgetSummary.financial_summary.recognized_invoice_revenue_by_currency.filter((item) => budgetSummary.financial_summary.recognized_invoice_revenue === null || item.currency_code !== budgetSummary.financial_summary.currency_code).map((item) => <div key={item.currency_code} className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400"><span>{t("projectUi.revenue_in")} {item.currency_code}</span><span>{formatCurrency(item.amount, item.currency_code)}</span></div>)}
+                      <div className="flex items-center justify-between text-sm"><span className="text-slate-500 dark:text-slate-400">{t("projectUi.actual_contribution_margin_before_labor")}</span><span className={budgetSummary.financial_summary.actual_contribution_margin === null ? "text-amber-600 dark:text-amber-400" : budgetSummary.financial_summary.actual_contribution_margin < 0 ? "text-red-600 dark:text-red-400" : "text-emerald-600 dark:text-emerald-400"}>{budgetSummary.financial_summary.actual_contribution_margin === null ? "Not comparable" : `${formatCurrency(budgetSummary.financial_summary.actual_contribution_margin, budgetSummary.financial_summary.currency_code)}${budgetSummary.financial_summary.actual_contribution_margin_percent !== null ? ` (${budgetSummary.financial_summary.actual_contribution_margin_percent.toFixed(1)}%)` : ""}`}</span></div>
+                      {budgetSummary.financial_summary.labor_forecast_by_currency.map((item) => <div key={item.currency_code} className="flex items-center justify-between text-sm"><span className="text-slate-500 dark:text-slate-400">{t("projectUi.remaining_task_labor_forecast")}{item.hours.toFixed(1)} {t("projectUi.hrs")}</span><span>{formatCurrency(item.amount, item.currency_code)}</span></div>)}
+                      {budgetSummary.financial_summary.unpriced_remaining_labor_hours > 0 && <p className="text-xs text-amber-700 dark:text-amber-400">{budgetSummary.financial_summary.unpriced_remaining_labor_hours.toFixed(1)} {t("projectUi.remaining_task_hours_have_no_approved_labor_rate_to_forecast")}</p>}
+                      <p className="text-xs text-slate-500 dark:text-slate-400">{t("projectUi.forecast_margin_uses_contract_value_less_actual_budget_costs_and_open_commitments")} {budgetSummary.financial_summary.actual_margin_note} {t("projectUi.labor_actual_and_forecast_remain_separate_because_payroll_may_already_be_included_in_budget_actuals")} {budgetSummary.financial_summary.labor_forecast_note}</p>
                     </div>
                   </div>
                 ) : (
@@ -526,10 +525,10 @@ export default function ProjectDetailPage() {
             <Card className="border-indigo-200 bg-indigo-50/70 dark:border-indigo-900 dark:bg-indigo-950/30">
               <CardContent className="flex flex-col items-start justify-between gap-4 p-5 sm:flex-row sm:items-center">
                 <div>
-                  <h2 className="font-semibold text-slate-950 dark:text-white">Reusable project template</h2>
-                  <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Create a project from this template to manage tasks, materials, milestones, closure, reports, risks, and team activity.</p>
+                  <h2 className="font-semibold text-slate-950 dark:text-white">{t("projectUi.reusable_project_template")}</h2>
+                  <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{t("projectUi.create_a_project_from_this_template_to_manage_tasks_materials_milestones_closure_reports_risks_and_team_activity")}</p>
                 </div>
-                <Button onClick={createProjectFromTemplate}>Create Project from Template</Button>
+                <Button onClick={createProjectFromTemplate}>{t("projectUi.create_project_from_template")}</Button>
               </CardContent>
             </Card>
           ) : (
@@ -544,21 +543,21 @@ export default function ProjectDetailPage() {
                 {t("projects.budgetLines", "Budget Lines")}
               </TabsTrigger>
               <TabsTrigger value="tasks" className="data-[state=active]:bg-white data-[state=active]:text-slate-950 dark:data-[state=active]:bg-slate-800 dark:data-[state=active]:text-white">
-                <ListTodo className="mr-2 h-4 w-4" />Tasks
+                <ListTodo className="mr-2 h-4 w-4" />{t("projectUi.tasks")}
               </TabsTrigger>
-              <TabsTrigger value="materials" className="data-[state=active]:bg-white data-[state=active]:text-slate-950 dark:data-[state=active]:bg-slate-800 dark:data-[state=active]:text-white">Materials</TabsTrigger>
-              <TabsTrigger value="closure" className="data-[state=active]:bg-white data-[state=active]:text-slate-950 dark:data-[state=active]:bg-slate-800 dark:data-[state=active]:text-white">Closure</TabsTrigger>
-              <TabsTrigger value="reports" className="data-[state=active]:bg-white data-[state=active]:text-slate-950 dark:data-[state=active]:bg-slate-800 dark:data-[state=active]:text-white">Reports</TabsTrigger>
-              <TabsTrigger value="controls" className="data-[state=active]:bg-white data-[state=active]:text-slate-950 dark:data-[state=active]:bg-slate-800 dark:data-[state=active]:text-white">Risk & Changes</TabsTrigger>
-              <TabsTrigger value="milestones" className="data-[state=active]:bg-white data-[state=active]:text-slate-950 dark:data-[state=active]:bg-slate-800 dark:data-[state=active]:text-white">Milestones</TabsTrigger>
-              <TabsTrigger value="collaboration" className="data-[state=active]:bg-white data-[state=active]:text-slate-950 dark:data-[state=active]:bg-slate-800 dark:data-[state=active]:text-white"><Users className="mr-2 h-4 w-4" />Team & Activity</TabsTrigger>
+              <TabsTrigger value="materials" className="data-[state=active]:bg-white data-[state=active]:text-slate-950 dark:data-[state=active]:bg-slate-800 dark:data-[state=active]:text-white">{t("projectUi.materials")}</TabsTrigger>
+              <TabsTrigger value="closure" className="data-[state=active]:bg-white data-[state=active]:text-slate-950 dark:data-[state=active]:bg-slate-800 dark:data-[state=active]:text-white">{t("projectUi.closure")}</TabsTrigger>
+              <TabsTrigger value="reports" className="data-[state=active]:bg-white data-[state=active]:text-slate-950 dark:data-[state=active]:bg-slate-800 dark:data-[state=active]:text-white">{t("projectUi.reports")}</TabsTrigger>
+              <TabsTrigger value="controls" className="data-[state=active]:bg-white data-[state=active]:text-slate-950 dark:data-[state=active]:bg-slate-800 dark:data-[state=active]:text-white">{t("projectUi.risk_changes")}</TabsTrigger>
+              <TabsTrigger value="milestones" className="data-[state=active]:bg-white data-[state=active]:text-slate-950 dark:data-[state=active]:bg-slate-800 dark:data-[state=active]:text-white">{t("projectUi.milestones")}</TabsTrigger>
+              <TabsTrigger value="collaboration" className="data-[state=active]:bg-white data-[state=active]:text-slate-950 dark:data-[state=active]:bg-slate-800 dark:data-[state=active]:text-white"><Users className="mr-2 h-4 w-4" />{t("projectUi.team_activity")}</TabsTrigger>
             </TabsList>
             <TabsContent value="wbs" className="mt-4">
               <Card className="overflow-hidden border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
                 <CardHeader>
                   <CardTitle className="text-lg text-slate-950 dark:text-white">{t("projects.wbsTreeDesc", "Work Breakdown Structure")}</CardTitle>
                   <CardDescription className="dark:text-slate-400">
-                    Hierarchical view of project structure
+                    {t("projectUi.hierarchical_view_of_project_structure")}
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -574,8 +573,8 @@ export default function ProjectDetailPage() {
               <Card className="overflow-hidden border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
                 <CardHeader>
                   <CardTitle className="text-lg text-slate-950 dark:text-white">{t("projects.budgetLines", "Budget Lines")}</CardTitle>
-                  <CardDescription>All budget lines linked to this project and its WBS children are listed below. Project totals include only approved, locked, or closed budgets.</CardDescription>
-                  <div className="flex flex-wrap gap-2"><Button variant="default" size="sm" onClick={() => navigate(`/budgets/new?type=project&project_id=${project._id}`)}>Create Project Budget</Button><Button variant="outline" size="sm" onClick={() => navigate("/budgets")}>Open Budgets</Button><Button variant="outline" size="sm" onClick={() => navigate("/budgets/settings")}>Budget Settings</Button></div>
+                  <CardDescription>{t("projectUi.all_budget_lines_linked_to_this_project_and_its_wbs_children_are_listed_below_project_totals_include_only_approved_locked_or_closed_budgets")}</CardDescription>
+                  <div className="flex flex-wrap gap-2"><Button variant="default" size="sm" onClick={() => navigate(`/budgets/new?type=project&project_id=${project._id}`)}>{t("projectUi.create_project_budget")}</Button><Button variant="outline" size="sm" onClick={() => navigate("/budgets")}>{t("projectUi.open_budgets")}</Button><Button variant="outline" size="sm" onClick={() => navigate("/budgets/settings")}>{t("projectUi.budget_settings")}</Button></div>
                 </CardHeader>
                 <CardContent>
                   {budgetSummary && budgetSummary.budget_lines.length > 0 ? (
@@ -587,9 +586,9 @@ export default function ProjectDetailPage() {
                           <p className="mt-1 text-xs text-slate-500">{line.project_id && typeof line.project_id === "object" ? `${line.project_id.wbs_code} · ${line.project_id.name}` : line.wbs_code || project.wbs_code} · {line.period_month}/{line.period_year}</p>
                           <p className="mt-1 text-xs text-slate-500">{typeof line.budget_id === "object" ? `${line.budget_id.name} · ${line.budget_id.status.replace(/_/g, " ")}` : "Budget status unavailable"}</p>
                           <div className="mt-3 grid grid-cols-2 gap-3 border-t pt-3 text-xs dark:border-slate-800">
-                            <div className="text-slate-500">Budgeted<p className="mt-1 text-sm font-medium text-slate-900 dark:text-white">{formatCurrency(line.budgeted_amount, typeof line.budget_id === "object" ? line.budget_id.base_currency || budgetCurrencyCode : budgetCurrencyCode)}</p></div>
-                            <div className="text-slate-500">Actual<p className="mt-1 text-sm font-medium text-red-600 dark:text-red-400">{formatCurrency(line.actual_amount || 0, typeof line.budget_id === "object" ? line.budget_id.base_currency || budgetCurrencyCode : budgetCurrencyCode)}</p></div>
-                            <div className="col-span-2 text-slate-500">Category<p className="mt-1 text-sm text-slate-900 dark:text-white">{line.category || "—"}</p></div>
+                            <div className="text-slate-500">{t("projectUi.budgeted")}<p className="mt-1 text-sm font-medium text-slate-900 dark:text-white">{formatCurrency(line.budgeted_amount, typeof line.budget_id === "object" ? line.budget_id.base_currency || budgetCurrencyCode : budgetCurrencyCode)}</p></div>
+                            <div className="text-slate-500">{t("projectUi.actual")}<p className="mt-1 text-sm font-medium text-red-600 dark:text-red-400">{formatCurrency(line.actual_amount || 0, typeof line.budget_id === "object" ? line.budget_id.base_currency || budgetCurrencyCode : budgetCurrencyCode)}</p></div>
+                            <div className="col-span-2 text-slate-500">{t("projectUi.category")}<p className="mt-1 text-sm text-slate-900 dark:text-white">{line.category || "—"}</p></div>
                           </div>
                         </article>
                       ))}
@@ -599,10 +598,10 @@ export default function ProjectDetailPage() {
                         <TableHeader>
                           <TableRow className="bg-slate-50/70 hover:bg-slate-50/70 dark:bg-slate-900/50 dark:hover:bg-slate-900/50">
                             <TableHead className="text-slate-600 dark:text-slate-400">{t("budgets.account", "Account")}</TableHead>
-                            <TableHead className="text-slate-600 dark:text-slate-400">Project / WBS</TableHead>
+                            <TableHead className="text-slate-600 dark:text-slate-400">{t("projectUi.project_wbs")}</TableHead>
                             <TableHead className="text-slate-600 dark:text-slate-400">{t("budgets.month", "Month")}</TableHead>
                             <TableHead className="text-slate-600 dark:text-slate-400">{t("budgets.year", "Year")}</TableHead>
-                            <TableHead className="text-slate-600 dark:text-slate-400">Budget Status</TableHead>
+                            <TableHead className="text-slate-600 dark:text-slate-400">{t("projectUi.budget_status")}</TableHead>
                             <TableHead className="text-right text-slate-600 dark:text-slate-400">{t("budgets.budgetedAmount", "Budgeted")}</TableHead>
                             <TableHead className="text-right text-slate-600 dark:text-slate-400">{t("budgets.actual", "Actual")}</TableHead>
                             <TableHead className="text-slate-600 dark:text-slate-400">{t("budgets.category", "Category")}</TableHead>

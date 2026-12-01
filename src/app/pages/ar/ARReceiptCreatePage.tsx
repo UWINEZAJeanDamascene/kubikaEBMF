@@ -88,11 +88,11 @@ interface ARReceiptFormData {
 }
 
 const PAYMENT_METHODS = [
-  { value: "bank_transfer", label: "Bank Transfer" },
-  { value: "cash", label: "Cash" },
-  { value: "cheque", label: "Cheque" },
-  { value: "card", label: "Card" },
-  { value: "other", label: "Other" },
+  { value: "bank_transfer" },
+  { value: "cash" },
+  { value: "cheque" },
+  { value: "card" },
+  { value: "other" },
 ];
 
 export default function ARReceiptCreatePage() {
@@ -352,7 +352,7 @@ export default function ARReceiptCreatePage() {
                       <h1 className="text-xl font-bold tracking-tight text-slate-950 dark:text-white sm:text-2xl">
                         {isEdit ? t("arReceipt.editTitle", "Edit Receipt") : t("arReceipt.createTitle", "Create Receipt")}
                       </h1>
-                      <p className="text-sm text-slate-500 dark:text-slate-400">Record customer payment and allocate to invoices</p>
+                      <p className="text-sm text-slate-500 dark:text-slate-400">{t("arReceipt.createDescription", "Record a payment received from a customer and apply it to their invoices.")}</p>
                     </div>
                   </div>
                   <Button variant="outline" size="sm" onClick={() => navigate("/ar-receipts")} className="gap-1.5 dark:border-slate-700 dark:text-slate-200">
@@ -395,12 +395,12 @@ export default function ARReceiptCreatePage() {
                         <Input type="date" value={formData.receiptDate} onChange={(e) => setFormData({ ...formData, receiptDate: e.target.value })} className="mt-1 bg-white dark:border-slate-800 dark:bg-slate-900 dark:text-white" />
                       </div>
                       <div>
-                        <Label className="text-xs text-slate-500 dark:text-slate-400">{t("arReceipt.paymentMethod", "Payment Method")} *</Label>
+                        <Label className="text-xs text-slate-500 dark:text-slate-400">{t("arReceipt.paymentMethodLabel", "Payment Method")} *</Label>
                         <Select value={formData.paymentMethod} onValueChange={(value) => setFormData({ ...formData, paymentMethod: value })}>
                           <SelectTrigger className="mt-1 bg-white dark:border-slate-800 dark:bg-slate-900 dark:text-white"><SelectValue /></SelectTrigger>
                           <SelectContent className="dark:border-slate-800 dark:bg-slate-950">
                             {PAYMENT_METHODS.map((method) => (
-                              <SelectItem key={method.value} value={method.value} className="dark:text-slate-200">{method.label}</SelectItem>
+                              <SelectItem key={method.value} value={method.value} className="dark:text-slate-200">{t(`arReceipt.paymentMethods.${method.value}`, method.value)}</SelectItem>
                             ))}
                           </SelectContent>
                         </Select>

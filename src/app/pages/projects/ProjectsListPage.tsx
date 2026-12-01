@@ -63,14 +63,6 @@ const STATUS_COLORS: Record<string, string> = {
   cancelled: "bg-red-50 text-red-700 border-red-200 dark:bg-red-950/30 dark:text-red-400 dark:border-red-800",
 };
 
-const TYPE_ICONS: Record<string, string> = {
-  project: "Project",
-  job: "Job",
-  phase: "Phase",
-  work_package: "Work Package",
-  task: "Task",
-};
-
 const ALL_FILTER_VALUE = "__all__";
 
 const toAmount = (value: unknown) => {
@@ -79,8 +71,7 @@ const toAmount = (value: unknown) => {
 };
 
 export default function ProjectsListPage() {
-  const { t } = useTranslation();
-  const navigate = useNavigate();
+  const { t } = useTranslation(); const navigate = useNavigate();
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -117,42 +108,42 @@ export default function ProjectsListPage() {
   }, []);
 
   const handleArchive = async (id: string) => {
-    if (!window.confirm("Archive this project? It can be restored later.")) return;
+    if (!window.confirm(t("projects.confirmArchive"))) return;
     try {
       const response: any = await projectsApi.archive(id);
       if (response.success) {
-        toast.success("Project archived");
+        toast.success(t("projects.archived"));
         fetchProjects();
       }
     } catch (error: any) {
-      toast.error(error?.message || "Failed to archive project");
+      toast.error(error?.message || t("projects.archiveError"));
     }
   };
 
   const handleClose = async (id: string) => {
-    if (!window.confirm("Close this project and record today as its actual end date?")) return;
+    if (!window.confirm(t("projects.confirmClose"))) return;
     try {
       await projectsApi.close(id);
-      toast.success("Project closed");
+      toast.success(t("projects.closed"));
       fetchProjects();
-    } catch (error: any) { toast.error(error?.message || "Failed to close project"); }
+    } catch (error: any) { toast.error(error?.message || t("projects.closeError")); }
   };
 
   const handleReopen = async (id: string) => {
     try {
       await projectsApi.reopen(id);
-      toast.success("Project reopened");
+      toast.success(t("projects.reopened"));
       fetchProjects();
-    } catch (error: any) { toast.error(error?.message || "Failed to reopen project"); }
+    } catch (error: any) { toast.error(error?.message || t("projects.reopenError")); }
   };
 
   const handleClone = async (id: string) => {
     try {
       const response = await projectsApi.clone(id, {});
-      toast.success(response.message || "Project cloned");
+      toast.success(response.message || t("projects.cloned"));
       fetchProjects();
       navigate(`/projects/${response.data._id}/edit`);
-    } catch (error: any) { toast.error(error?.message || "Failed to clone project"); }
+    } catch (error: any) { toast.error(error?.message || t("projects.cloneError")); }
   };
 
   const filteredProjects = projects.filter((p) => {
@@ -211,7 +202,7 @@ export default function ProjectsListPage() {
                     {t("projects.title", "Projects")}
                   </h1>
                   <Badge variant="secondary" className="h-6 dark:bg-slate-800 dark:text-slate-300">
-                    {filteredProjects.length} total
+                    {filteredProjects.length} {t("projects.totalCount", "total")}
                   </Badge>
                 </div>
                 <p className="mt-2 max-w-3xl text-sm text-slate-500 dark:text-slate-400">
@@ -225,11 +216,11 @@ export default function ProjectsListPage() {
                     <Plus className="h-4 w-4" />
                     {t("projects.add", "Add Project")}
                   </Button>
-                  <Button variant="outline" onClick={() => navigate("/projects/kanban")} className="h-10 gap-2 dark:border-slate-700 dark:text-slate-200"><Kanban className="h-4 w-4" />Task Board</Button>
-                  <Button variant="outline" onClick={() => navigate("/projects/calendar")} className="h-10 gap-2 dark:border-slate-700 dark:text-slate-200"><CalendarDays className="h-4 w-4" />Calendar</Button>
-                  <Button variant="outline" onClick={() => navigate("/projects/my-tasks")} className="h-10 gap-2 dark:border-slate-700 dark:text-slate-200"><ListTodo className="h-4 w-4" />My Tasks</Button>
+                  <Button variant="outline" onClick={() => navigate("/projects/kanban")} className="h-10 gap-2 dark:border-slate-700 dark:text-slate-200"><Kanban className="h-4 w-4" />{t("projects.taskBoard")}</Button>
+                  <Button variant="outline" onClick={() => navigate("/projects/calendar")} className="h-10 gap-2 dark:border-slate-700 dark:text-slate-200"><CalendarDays className="h-4 w-4" />{t("projects.calendar")}</Button>
+                  <Button variant="outline" onClick={() => navigate("/projects/my-tasks")} className="h-10 gap-2 dark:border-slate-700 dark:text-slate-200"><ListTodo className="h-4 w-4" />{t("projects.myTasks")}</Button>
                   <Button variant="outline" onClick={() => setShowArchived((value) => !value)} className="h-10 gap-2 dark:border-slate-700 dark:text-slate-200">
-                    <Archive className="h-4 w-4" />{showArchived ? "Show Active" : "Show Archived"}
+                    <Archive className="h-4 w-4" />{showArchived ? t("projects.showActive") : t("projects.showArchived")}
                   </Button>
                   <Button
                     variant="outline"
@@ -243,15 +234,15 @@ export default function ProjectsListPage() {
               </div>
               <div className="grid grid-cols-3 gap-3 rounded-lg border border-slate-200 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-950/40">
                 <div className="rounded-lg bg-white p-3 shadow-sm dark:bg-slate-900">
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Total</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{t("projects.totalCount", "Total")}</p>
                   <p className="mt-1 text-xl font-bold text-slate-950 dark:text-white">{filteredProjects.length}</p>
                 </div>
                 <div className="rounded-lg bg-white p-3 shadow-sm dark:bg-slate-900">
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Active</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{t("projects.statusValues.active")}</p>
                   <p className="mt-1 text-xl font-bold text-emerald-600 dark:text-emerald-400">{activeCount}</p>
                 </div>
                 <div className="rounded-lg bg-white p-3 shadow-sm dark:bg-slate-900">
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Completed</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{t("projects.statusValues.completed")}</p>
                   <p className="mt-1 text-xl font-bold text-blue-600 dark:text-blue-400">{completedCount}</p>
                 </div>
               </div>
@@ -295,7 +286,7 @@ export default function ProjectsListPage() {
                       </div>
                     </div>
                     <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
-                      Across all types and statuses
+                      {t("projects.allTypesStatuses")}
                     </p>
                   </CardContent>
                 </Card>
@@ -315,7 +306,7 @@ export default function ProjectsListPage() {
                       </div>
                     </div>
                     <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
-                      Allocated by project currency
+                      {t("projects.allocatedByCurrency")}
                     </p>
                   </CardContent>
                 </Card>
@@ -335,7 +326,7 @@ export default function ProjectsListPage() {
                       </div>
                     </div>
                     <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
-                      Budget actuals plus approved project labor
+                      {t("projects.spentHelp")}
                     </p>
                   </CardContent>
                 </Card>
@@ -355,7 +346,7 @@ export default function ProjectsListPage() {
                       </div>
                     </div>
                     <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
-                      Budget left to spend
+                      {t("projects.remainingHelp")}
                     </p>
                   </CardContent>
                 </Card>
@@ -383,12 +374,12 @@ export default function ProjectsListPage() {
               </SelectTrigger>
               <SelectContent className="dark:border-slate-700 dark:bg-slate-900">
                 <SelectItem value={ALL_FILTER_VALUE}>{t("common.all", "All")}</SelectItem>
-                <SelectItem value="draft">Draft</SelectItem>
-                <SelectItem value="planned">Planned</SelectItem>
+                <SelectItem value="draft">{t("projects.statusValues.draft")}</SelectItem>
+                <SelectItem value="planned">{t("projects.statusValues.planned")}</SelectItem>
                 <SelectItem value="planning">{t("projects.statusValues.planning", "Planning")}</SelectItem>
                 <SelectItem value="active">{t("projects.statusValues.active", "Active")}</SelectItem>
                 <SelectItem value="on_hold">{t("projects.statusValues.on_hold", "On Hold")}</SelectItem>
-                <SelectItem value="blocked">Blocked</SelectItem>
+                <SelectItem value="blocked">{t("projects.statusValues.blocked")}</SelectItem>
                 <SelectItem value="completed">{t("projects.statusValues.completed", "Completed")}</SelectItem>
                 <SelectItem value="cancelled">{t("projects.statusValues.cancelled", "Cancelled")}</SelectItem>
               </SelectContent>
@@ -400,10 +391,10 @@ export default function ProjectsListPage() {
             <div className="space-y-3 p-3 xl:hidden">
               {loading ? [...Array(3)].map((_, i) => <Skeleton key={i} className="h-40 w-full rounded-xl" />) : filteredProjects.length === 0 ? <div className="rounded-xl border border-dashed p-8 text-center text-sm text-slate-500">{t("projects.noProjects", "No projects found")}</div> : filteredProjects.map((project) => (
                 <article key={project._id} className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900">
-                  <div className="flex items-start justify-between gap-3"><div className="min-w-0"><button type="button" onClick={() => navigate(`/projects/${project._id}`)} className="block text-left text-sm font-semibold text-slate-950 dark:text-white">{project.name}{project.is_template && <Badge variant="outline" className="ml-2 align-middle text-[10px]">Template</Badge>}</button><p className="mt-1 truncate font-mono text-xs text-slate-500">{project.wbs_code} · {project.project_code}</p></div><DropdownMenu><DropdownMenuTrigger asChild><Button variant="outline" size="icon" className="h-10 w-10 shrink-0" aria-label={`Actions for ${project.name}`}><MoreHorizontal className="h-4 w-4"/></Button></DropdownMenuTrigger><DropdownMenuContent align="end" className="dark:border-slate-700 dark:bg-slate-900"><DropdownMenuItem onClick={() => navigate(`/projects/${project._id}`)}><Briefcase className="mr-2 h-4 w-4"/>View Details</DropdownMenuItem><DropdownMenuItem onClick={() => navigate(`/projects/${project._id}/edit`)}><Edit className="mr-2 h-4 w-4"/>Edit</DropdownMenuItem><DropdownMenuItem onClick={() => navigate(`/projects/${project._id}/wbs`)}><FolderTree className="mr-2 h-4 w-4"/>WBS Tree</DropdownMenuItem><DropdownMenuItem onClick={() => handleClone(project._id)}><Copy className="mr-2 h-4 w-4"/>Clone Project</DropdownMenuItem>{project.is_active && !["completed", "cancelled"].includes(project.status) ? <DropdownMenuItem onClick={() => handleClose(project._id)}><CheckCircle2 className="mr-2 h-4 w-4"/>Close Project</DropdownMenuItem> : <DropdownMenuItem onClick={() => handleReopen(project._id)}><RotateCcw className="mr-2 h-4 w-4"/>{project.is_active ? "Reopen Project" : "Restore Project"}</DropdownMenuItem>}{project.is_active && !["completed", "cancelled"].includes(project.status) && <DropdownMenuItem className="text-red-600" onClick={() => handleArchive(project._id)}><Archive className="mr-2 h-4 w-4"/>Archive</DropdownMenuItem>}</DropdownMenuContent></DropdownMenu></div>
+                  <div className="flex items-start justify-between gap-3"><div className="min-w-0"><button type="button" onClick={() => navigate(`/projects/${project._id}`)} className="block text-left text-sm font-semibold text-slate-950 dark:text-white">{project.name}{project.is_template && <Badge variant="outline" className="ml-2 align-middle text-[10px]">{t("projectUi.template")}</Badge>}</button><p className="mt-1 truncate font-mono text-xs text-slate-500">{project.wbs_code} · {project.project_code}</p></div><DropdownMenu><DropdownMenuTrigger asChild><Button variant="outline" size="icon" className="h-10 w-10 shrink-0" aria-label={`Actions for ${project.name}`}><MoreHorizontal className="h-4 w-4"/></Button></DropdownMenuTrigger><DropdownMenuContent align="end" className="dark:border-slate-700 dark:bg-slate-900"><DropdownMenuItem onClick={() => navigate(`/projects/${project._id}`)}><Briefcase className="mr-2 h-4 w-4"/>{t("projectUi.view_details")}</DropdownMenuItem><DropdownMenuItem onClick={() => navigate(`/projects/${project._id}/edit`)}><Edit className="mr-2 h-4 w-4"/>{t("projectUi.edit")}</DropdownMenuItem><DropdownMenuItem onClick={() => navigate(`/projects/${project._id}/wbs`)}><FolderTree className="mr-2 h-4 w-4"/>{t("projectUi.wbs_tree")}</DropdownMenuItem><DropdownMenuItem onClick={() => handleClone(project._id)}><Copy className="mr-2 h-4 w-4"/>{t("projectUi.clone_project")}</DropdownMenuItem>{project.is_active && !["completed", "cancelled"].includes(project.status) ? <DropdownMenuItem onClick={() => handleClose(project._id)}><CheckCircle2 className="mr-2 h-4 w-4"/>{t("projectUi.close_project")}</DropdownMenuItem> : <DropdownMenuItem onClick={() => handleReopen(project._id)}><RotateCcw className="mr-2 h-4 w-4"/>{project.is_active ? "Reopen Project" : "Restore Project"}</DropdownMenuItem>}{project.is_active && !["completed", "cancelled"].includes(project.status) && <DropdownMenuItem className="text-red-600" onClick={() => handleArchive(project._id)}><Archive className="mr-2 h-4 w-4"/>{t("projectUi.archive")}</DropdownMenuItem>}</DropdownMenuContent></DropdownMenu></div>
                   <div className="mt-2 flex flex-wrap items-center gap-2"><Badge variant="outline" className="text-xs">{t(`projects.typeValues.${project.type}`, TYPE_ICONS[project.type] || project.type)}</Badge>{getStatusBadge(project.status)}</div>
-                  <div className="mt-3 grid grid-cols-2 gap-3 border-t border-slate-100 pt-3 dark:border-slate-800"><div><p className="text-xs text-slate-500">Budget · {project.currency_code || "RWF"}</p><p className="mt-1 text-sm font-semibold dark:text-white">{formatCurrency(toAmount(project.budget_allocated), project.currency_code || "RWF")}</p></div><div><p className="text-xs text-slate-500">Spent · {project.currency_code || "RWF"}</p><p className="mt-1 text-sm font-semibold text-red-600 dark:text-red-400">{formatCurrency(toAmount(project.budget_spent), project.currency_code || "RWF")}</p></div></div>
-                  <div className="mt-3"><div className="flex justify-between text-xs text-slate-500"><span>Progress</span><span className="font-medium text-slate-800 dark:text-slate-200">{getProjectProgress(project).toFixed(1)}%</span></div><div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"><div className="h-full rounded-full bg-indigo-600" style={{width: `${Math.min(100, getProjectProgress(project))}%`}}/></div></div>
+                  <div className="mt-3 grid grid-cols-2 gap-3 border-t border-slate-100 pt-3 dark:border-slate-800"><div><p className="text-xs text-slate-500">{t("projectUi.budget_currency_prefix")} {project.currency_code || "RWF"}</p><p className="mt-1 text-sm font-semibold dark:text-white">{formatCurrency(toAmount(project.budget_allocated), project.currency_code || "RWF")}</p></div><div><p className="text-xs text-slate-500">{t("projectUi.spent_currency_prefix")} {project.currency_code || "RWF"}</p><p className="mt-1 text-sm font-semibold text-red-600 dark:text-red-400">{formatCurrency(toAmount(project.budget_spent), project.currency_code || "RWF")}</p></div></div>
+                  <div className="mt-3"><div className="flex justify-between text-xs text-slate-500"><span>{t("projectUi.progress")}</span><span className="font-medium text-slate-800 dark:text-slate-200">{getProjectProgress(project).toFixed(1)}%</span></div><div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"><div className="h-full rounded-full bg-indigo-600" style={{width: `${Math.min(100, getProjectProgress(project))}%`}}/></div></div>
                 </article>
               ))}
             </div>
@@ -460,7 +451,7 @@ export default function ProjectsListPage() {
                         <TableCell>
                           <div className="flex flex-wrap items-center gap-2 font-medium text-slate-950 dark:text-white">
                             {project.name}
-                            {project.is_template && <Badge variant="outline" className="text-[10px]">Template</Badge>}
+                            {project.is_template && <Badge variant="outline" className="text-[10px]">{t("projectUi.template")}</Badge>}
                           </div>
                           <div className="text-xs text-slate-500 dark:text-slate-400">{project.project_code}</div>
                         </TableCell>
@@ -503,11 +494,11 @@ export default function ProjectsListPage() {
                                 {t("projects.wbsTree", "WBS Tree")}
                               </DropdownMenuItem>
                               <DropdownMenuItem onClick={(e) => { e.stopPropagation(); handleClone(project._id); }} className="dark:text-slate-200 dark:focus:bg-slate-800">
-                                <Copy className="mr-2 h-4 w-4" />Clone Project
+                                <Copy className="mr-2 h-4 w-4" />{t("projectUi.clone_project")}
                               </DropdownMenuItem>
                               {project.is_active && !["completed", "cancelled"].includes(project.status) && (
                                 <DropdownMenuItem onClick={(e) => { e.stopPropagation(); handleClose(project._id); }} className="dark:text-slate-200 dark:focus:bg-slate-800">
-                                  <CheckCircle2 className="mr-2 h-4 w-4" />Close Project
+                                  <CheckCircle2 className="mr-2 h-4 w-4" />{t("projectUi.close_project")}
                                 </DropdownMenuItem>
                               )}
                               {!project.is_active || ["completed", "cancelled"].includes(project.status) ? (
@@ -516,7 +507,7 @@ export default function ProjectsListPage() {
                                 </DropdownMenuItem>
                               ) : (
                                 <DropdownMenuItem className="text-red-600 focus:text-red-600 dark:text-red-400" onClick={(e) => { e.stopPropagation(); handleArchive(project._id); }}>
-                                  <Archive className="mr-2 h-4 w-4" />Archive
+                                  <Archive className="mr-2 h-4 w-4" />{t("projectUi.archive")}
                                 </DropdownMenuItem>
                               )}
                             </DropdownMenuContent>

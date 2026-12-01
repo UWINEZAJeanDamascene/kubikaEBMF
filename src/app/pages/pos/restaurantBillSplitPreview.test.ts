@@ -58,6 +58,46 @@ describe("estimateRestaurantBillSplit", () => {
     ]);
   });
 
+  it("allocates whole sent lines to their assigned seats", () => {
+    const estimate = estimateRestaurantBillSplit(
+      [
+        item({ id: "seat-one", quantity: 2, unitPrice: "100", seatNumber: 1 }),
+        item({ id: "seat-two", quantity: 1, unitPrice: "200", seatNumber: 2 }),
+      ],
+      "seat",
+      2,
+      {},
+      [],
+    );
+
+    expect(estimate.itemAssignmentsComplete).toBe(true);
+    expect(estimate.totalAmount).toBe(400);
+    expect(estimate.guestAmounts).toEqual([
+      { guestNumber: 1, amount: 200 },
+      { guestNumber: 2, amount: 200 },
+    ]);
+  });
+
+  it("does not allow a seat split when an item has no valid seat or only one seat is used", () => {
+    const missingSeat = estimateRestaurantBillSplit(
+      [item({ seatNumber: null }), item({ id: "item-2", seatNumber: 2 })],
+      "seat",
+      2,
+      {},
+      [],
+    );
+    const singleSeat = estimateRestaurantBillSplit(
+      [item({ seatNumber: 1 }), item({ id: "item-2", seatNumber: 1 })],
+      "seat",
+      2,
+      {},
+      [],
+    );
+
+    expect(missingSeat.itemAssignmentsComplete).toBe(false);
+    expect(singleSeat.itemAssignmentsComplete).toBe(false);
+  });
+
   it("shows the remainder for custom guest amounts", () => {
     const estimate = estimateRestaurantBillSplit(
       [item({ unitPrice: "2000" })],

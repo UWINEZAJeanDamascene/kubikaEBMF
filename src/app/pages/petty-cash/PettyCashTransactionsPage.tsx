@@ -50,7 +50,7 @@ import { toast } from "sonner";
 import { useCurrency } from "@/contexts/CurrencyContext";
 
 export default function PettyCashTransactionsPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { baseCurrency, displayCurrency, formatCurrency: formatInDisplayCurrency } = useCurrency();
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
@@ -89,7 +89,7 @@ export default function PettyCashTransactionsPage() {
         "[PettyCashTransactionsPage] Failed to fetch transactions:",
         error,
       );
-      toast.error("Failed to load transactions");
+      toast.error(t("pettyCashPages.transactionsFailed", "Failed to load transactions."));
     } finally {
       setLoading(false);
     }
@@ -114,7 +114,7 @@ export default function PettyCashTransactionsPage() {
   const formatCurrency = (amount: number) => formatInDisplayCurrency(amount, baseCurrency);
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString("en-US", {
+    return new Date(dateString).toLocaleDateString(i18n.language, {
       year: "numeric",
       month: "short",
       day: "numeric",
@@ -139,30 +139,30 @@ export default function PettyCashTransactionsPage() {
       do {
         const response = await pettyCashApi.getFundTransactions(id, { ...baseParams, page: exportPage });
         if (!response.success || !response.data) {
-          toast.error("Failed to fetch transactions for export");
+          toast.error(t("pettyCashPages.exportTransactionsFailed", "Failed to fetch transactions for export."));
           return;
         }
         allTx.push(...response.data.transactions);
         total = response.pagination?.total ?? response.total ?? allTx.length;
         if (allTx.length >= total) break;
         if (allTx.length >= maxExportRows) {
-          toast.error(`Export is limited to ${maxExportRows.toLocaleString()} rows. Narrow the date range and try again.`);
+          toast.error(t("pettyCashPages.exportLimit", "Export is limited to {{count}} rows. Narrow the date range and try again.", { count: maxExportRows.toLocaleString() }));
           return;
         }
         exportPage += 1;
       } while (exportPage <= 50);
 
       const headers = [
-        "Date",
-        "Reference",
-        "Type",
-        "Currency",
-        "Description",
-        "Account",
-        "Amount",
-        "Balance",
-        "Receipt Ref",
-        "Journal Entry",
+        t("pettyCashPages.date", "Date"),
+        t("pettyCashPages.reference", "Reference"),
+        t("pettyCashPages.type", "Type"),
+        t("pettyCashPages.currency", "Currency"),
+        t("pettyCashPages.description", "Description"),
+        t("pettyCashPages.account", "Account"),
+        t("pettyCashPages.amount", "Amount"),
+        t("pettyCashPages.balanceLabel", "Balance"),
+        t("pettyCashPages.receiptReference", "Receipt Ref"),
+        t("pettyCashPages.journalEntry", "Journal Entry"),
       ];
       const rows = allTx.map((tx) => [
         formatDate(tx.transactionDate),
@@ -191,11 +191,11 @@ export default function PettyCashTransactionsPage() {
       URL.revokeObjectURL(url);
 
       toast.success(
-        `Exported ${allTx.length} transaction${allTx.length !== 1 ? "s" : ""}`,
+        t("pettyCashPages.exported", "Exported {{count}} transactions.", { count: allTx.length }),
       );
     } catch (error) {
       console.error("[PettyCashTransactionsPage] Export failed:", error);
-      toast.error("Export failed. Please try again.");
+      toast.error(t("pettyCashPages.exportFailed", "Export failed. Please try again."));
     } finally {
       setExportLoading(false);
     }
@@ -218,13 +218,13 @@ export default function PettyCashTransactionsPage() {
                   </div>
                   <div>
                     <h1 className="text-2xl font-bold tracking-tight text-slate-950 dark:text-white">
-                      {fund?.name || t("pettyCash.transactions.title", "Transactions")}
+                      {fund?.name || t("pettyCashPages.transactions", "Transactions")}
                     </h1>
                     <p className="text-sm text-slate-500 dark:text-slate-400">
-                      {t("pettyCash.transactions.description", "View transaction history")}
+                      {t("pettyCashPages.transactionHistory", "View transaction history")}
                     </p>
                     <p className="text-xs text-slate-400 dark:text-slate-500">
-                      Amounts are recorded in {baseCurrency} and displayed in {displayCurrency}.
+                      {t("pettyCashPages.amountCurrencyNote", "Amounts are recorded in {{base}} and displayed in {{display}}.", { base: baseCurrency, display: displayCurrency })}
                     </p>
                   </div>
                 </div>
@@ -233,7 +233,7 @@ export default function PettyCashTransactionsPage() {
                 {fund && (
                   <Badge variant="outline" className={`h-6 gap-1 ${fund.currentBalance >= fund.floatAmount ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-400' : 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-400'}`}>
                     <BadgeCheck className="h-3.5 w-3.5" />
-                    {fund.currentBalance >= fund.floatAmount ? 'Fund Healthy' : 'Replenishment Needed'}
+                    {fund.currentBalance >= fund.floatAmount ? t("pettyCashPages.fundHealthy", "Fund healthy") : t("pettyCashPages.replenishmentNeeded", "Replenishment needed")}
                   </Badge>
                 )}
                 <Button variant="outline" size="sm" onClick={exportTransactions} disabled={exportLoading} className="h-9 gap-2 dark:border-slate-700 dark:text-slate-200">
@@ -251,7 +251,7 @@ export default function PettyCashTransactionsPage() {
                 <CardContent className="p-4">
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Current Balance</p>
+                      <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("pettyCashPages.currentBalance", 'Current Balance')}</p>
                       <p className="mt-2 text-2xl font-bold text-emerald-600 dark:text-emerald-400">{formatCurrency(fund.currentBalance)}</p>
                     </div>
                     <div className="rounded-lg bg-emerald-50 p-2.5 text-emerald-700 ring-1 ring-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-300 dark:ring-emerald-900/60">
@@ -264,7 +264,7 @@ export default function PettyCashTransactionsPage() {
                 <CardContent className="p-4">
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Float Amount</p>
+                      <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("pettyCashPages.floatAmount", 'Float Amount')}</p>
                       <p className="mt-2 text-2xl font-bold text-slate-950 dark:text-white">{formatCurrency(fund.floatAmount)}</p>
                     </div>
                     <div className="rounded-lg bg-blue-50 p-2.5 text-blue-700 ring-1 ring-blue-100 dark:bg-blue-950/40 dark:text-blue-300 dark:ring-blue-900/60">
@@ -278,7 +278,7 @@ export default function PettyCashTransactionsPage() {
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                        {fund.currentBalance > fund.floatAmount ? 'Excess' : 'Replenishment Needed'}
+                        {fund.currentBalance > fund.floatAmount ? t("pettyCashPages.excess", "Excess") : t("pettyCashPages.replenishmentNeeded", "Replenishment needed")}
                       </p>
                       <p className={`mt-2 text-2xl font-bold ${fund.currentBalance > fund.floatAmount ? 'text-red-600 dark:text-red-400' : fund.replenishmentNeeded > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
                         {fund.currentBalance > fund.floatAmount
@@ -296,7 +296,7 @@ export default function PettyCashTransactionsPage() {
                 <CardContent className="p-4">
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Transactions</p>
+                      <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("pettyCashPages.transactions", 'Transactions')}</p>
                       <p className="mt-2 text-2xl font-bold text-slate-950 dark:text-white">{total}</p>
                     </div>
                     <div className="rounded-lg bg-indigo-50 p-2.5 text-indigo-700 ring-1 ring-indigo-100 dark:bg-indigo-950/40 dark:text-indigo-300 dark:ring-indigo-900/60">
@@ -311,26 +311,26 @@ export default function PettyCashTransactionsPage() {
           {/* Filters */}
           <form onSubmit={(e) => { e.preventDefault(); handleFilterChange(); }} className="flex flex-wrap items-end gap-3 rounded-lg border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-800 dark:bg-slate-950">
             <div className="space-y-1">
-              <Label className="text-xs text-slate-500 dark:text-slate-400">Type</Label>
+              <Label className="text-xs text-slate-500 dark:text-slate-400">{t("pettyCashPages.type", 'Type')}</Label>
               <Select value={typeFilter} onValueChange={setTypeFilter}>
                 <SelectTrigger className="h-9 w-full sm:w-40 dark:bg-slate-900 dark:text-white dark:border-slate-700">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="dark:bg-slate-900 dark:border-slate-700">
-                  <SelectItem value="all">All Types</SelectItem>
-                  <SelectItem value="top_up">Top Up</SelectItem>
-                  <SelectItem value="expense">Expense</SelectItem>
-                  <SelectItem value="opening">Opening</SelectItem>
-                  <SelectItem value="replenishment">Replenishment</SelectItem>
+                  <SelectItem value="all">{t("pettyCashPages.allTypes", 'All Types')}</SelectItem>
+                  <SelectItem value="top_up">{t("pettyCashPages.topUpType", 'Top Up')}</SelectItem>
+                  <SelectItem value="expense">{t("pettyCashPages.expense", 'Expense')}</SelectItem>
+                  <SelectItem value="opening">{t("pettyCashPages.opening", 'Opening')}</SelectItem>
+                  <SelectItem value="replenishment">{t("pettyCashPages.replenish", 'Replenishment')}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-1">
-              <Label className="text-xs text-slate-500 dark:text-slate-400">From</Label>
+              <Label className="text-xs text-slate-500 dark:text-slate-400">{t("pettyCashPages.from", 'From')}</Label>
               <Input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="h-9 dark:bg-slate-900 dark:text-white dark:border-slate-700" />
             </div>
             <div className="space-y-1">
-              <Label className="text-xs text-slate-500 dark:text-slate-400">To</Label>
+              <Label className="text-xs text-slate-500 dark:text-slate-400">{t("pettyCashPages.to", 'To')}</Label>
               <Input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className="h-9 dark:bg-slate-900 dark:text-white dark:border-slate-700" />
             </div>
             <Button type="submit" variant="outline" size="sm" className="h-9 gap-2 dark:border-slate-700 dark:text-slate-200">
@@ -353,8 +353,8 @@ export default function PettyCashTransactionsPage() {
           ) : transactions.length === 0 ? (
             <div className="flex min-h-[200px] flex-col items-center justify-center rounded-xl border border-slate-200 bg-white p-8 text-center shadow-sm dark:border-slate-800 dark:bg-slate-950">
               <FileText className="mb-2 h-8 w-8 text-slate-300 dark:text-slate-600" />
-              <p className="text-sm font-medium text-slate-500 dark:text-slate-400">No transactions found</p>
-              <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">Try adjusting your filters</p>
+              <p className="text-sm font-medium text-slate-500 dark:text-slate-400">{t("pettyCashPages.noTransactions", 'No transactions found')}</p>
+              <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">{t("pettyCashPages.adjustFilters", 'Try adjusting your filters')}</p>
             </div>
           ) : (
             <Card className="overflow-hidden border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
@@ -362,10 +362,10 @@ export default function PettyCashTransactionsPage() {
                 <div className="space-y-2 p-3 xl:hidden">
                   {transactions.map((tx) => (
                     <div key={tx._id} className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900">
-                      <div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="text-xs text-slate-500 dark:text-slate-400">{formatDate(tx.transactionDate)}</p><p className="mt-1 truncate font-mono text-xs font-semibold text-blue-700 dark:text-blue-300">{tx.referenceNo || tx.voucherNumber || "No reference"}</p></div><Badge variant="outline" className={`shrink-0 text-xs ${tx.type === "top_up" || tx.type === "opening" || tx.type === "replenishment" ? "border-emerald-200 text-emerald-700 dark:border-emerald-900 dark:text-emerald-400" : "border-red-200 text-red-700 dark:border-red-900 dark:text-red-400"}`}>{tx.typeLabel}</Badge></div>
+                      <div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="text-xs text-slate-500 dark:text-slate-400">{formatDate(tx.transactionDate)}</p><p className="mt-1 truncate font-mono text-xs font-semibold text-blue-700 dark:text-blue-300">{tx.referenceNo || tx.voucherNumber || t("pettyCashPages.noReference", "No reference")}</p></div><Badge variant="outline" className={`shrink-0 text-xs ${tx.type === "top_up" || tx.type === "opening" || tx.type === "replenishment" ? "border-emerald-200 text-emerald-700 dark:border-emerald-900 dark:text-emerald-400" : "border-red-200 text-red-700 dark:border-red-900 dark:text-red-400"}`}>{t(`pettyCashPages.transactionType_${tx.type}`, tx.typeLabel)}</Badge></div>
                       <p className="mt-2 text-sm font-medium text-slate-900 dark:text-white">{tx.description}</p>
-                      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400"><span>Account: {tx.expenseAccountName || tx.expenseAccountId || "—"}</span><span>{tx.receiptRef ? `Receipt ${tx.receiptRef}` : "No receipt"}</span></div>
-                      <div className="mt-3 flex items-end justify-between border-t border-slate-100 pt-2 dark:border-slate-800"><div><p className={`text-sm font-semibold ${tx.type === "expense" ? "text-red-600 dark:text-red-400" : "text-emerald-600 dark:text-emerald-400"}`}>{tx.type === "expense" ? "−" : "+"}{formatCurrency(tx.amount)}</p><p className="mt-1 text-xs text-slate-500">Balance {formatCurrency(tx.runningBalance)}</p></div>{tx.journalEntryId && <Button type="button" variant="outline" size="sm" onClick={() => navigate(`/journal?sourceId=${tx.journalEntryId}`)} className="min-h-10"><ExternalLink className="mr-2 h-4 w-4"/>View GL</Button>}</div>
+                      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400"><span>Account: {tx.expenseAccountName || tx.expenseAccountId || "—"}</span><span>{tx.receiptRef ? `${t("pettyCashPages.receipt", "Receipt")} ${tx.receiptRef}` : t("pettyCashPages.noReceipt", "No receipt")}</span></div>
+                      <div className="mt-3 flex items-end justify-between border-t border-slate-100 pt-2 dark:border-slate-800"><div><p className={`text-sm font-semibold ${tx.type === "expense" ? "text-red-600 dark:text-red-400" : "text-emerald-600 dark:text-emerald-400"}`}>{tx.type === "expense" ? "−" : "+"}{formatCurrency(tx.amount)}</p><p className="mt-1 text-xs text-slate-500">{t("pettyCashPages.balanceLabel", "Balance")} {formatCurrency(tx.runningBalance)}</p></div>{tx.journalEntryId && <Button type="button" variant="outline" size="sm" onClick={() => navigate(`/journal?sourceId=${tx.journalEntryId}`)} className="min-h-10"><ExternalLink className="mr-2 h-4 w-4"/>{t("pettyCashPages.viewGL", "View general ledger")}</Button>}</div>
                     </div>
                   ))}
                 </div>
@@ -373,15 +373,15 @@ export default function PettyCashTransactionsPage() {
                   <Table>
                     <TableHeader>
                       <TableRow className="bg-slate-50 hover:bg-slate-50 dark:bg-slate-900/50 dark:hover:bg-slate-900/50">
-                        <TableHead className="text-xs font-semibold text-slate-600 dark:text-slate-400">Date</TableHead>
-                        <TableHead className="text-xs font-semibold text-slate-600 dark:text-slate-400">Reference</TableHead>
-                        <TableHead className="text-xs font-semibold text-slate-600 dark:text-slate-400">Voucher</TableHead>
-                        <TableHead className="text-xs font-semibold text-slate-600 dark:text-slate-400">Type</TableHead>
-                        <TableHead className="text-xs font-semibold text-slate-600 dark:text-slate-400">Description</TableHead>
-                        <TableHead className="text-xs font-semibold text-slate-600 dark:text-slate-400">Account</TableHead>
-                        <TableHead className="text-right text-xs font-semibold text-slate-600 dark:text-slate-400">Amount</TableHead>
-                        <TableHead className="text-right text-xs font-semibold text-slate-600 dark:text-slate-400">Balance</TableHead>
-                        <TableHead className="text-xs font-semibold text-slate-600 dark:text-slate-400">Receipt</TableHead>
+                        <TableHead className="text-xs font-semibold text-slate-600 dark:text-slate-400">{t("pettyCashPages.date", 'Date')}</TableHead>
+                        <TableHead className="text-xs font-semibold text-slate-600 dark:text-slate-400">{t("pettyCashPages.reference", 'Reference')}</TableHead>
+                        <TableHead className="text-xs font-semibold text-slate-600 dark:text-slate-400">{t("pettyCashPages.voucher", 'Voucher')}</TableHead>
+                        <TableHead className="text-xs font-semibold text-slate-600 dark:text-slate-400">{t("pettyCashPages.type", 'Type')}</TableHead>
+                        <TableHead className="text-xs font-semibold text-slate-600 dark:text-slate-400">{t("pettyCashPages.description", 'Description')}</TableHead>
+                        <TableHead className="text-xs font-semibold text-slate-600 dark:text-slate-400">{t("pettyCashPages.account", 'Account')}</TableHead>
+                        <TableHead className="text-right text-xs font-semibold text-slate-600 dark:text-slate-400">{t("pettyCashPages.amount", 'Amount')}</TableHead>
+                        <TableHead className="text-right text-xs font-semibold text-slate-600 dark:text-slate-400">{t("pettyCashPages.balanceLabel", 'Balance')}</TableHead>
+                        <TableHead className="text-xs font-semibold text-slate-600 dark:text-slate-400">{t("pettyCashPages.receipt", 'Receipt')}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -411,7 +411,7 @@ export default function PettyCashTransactionsPage() {
                               {tx.type === "expense" && <TrendingDown className="h-3 w-3" />}
                               {tx.type === "opening" && <PiggyBank className="h-3 w-3" />}
                               {tx.type === "replenishment" && <Receipt className="h-3 w-3" />}
-                              {tx.typeLabel}
+                              {t(`pettyCashPages.transactionType_${tx.type}`, tx.typeLabel)}
                             </Badge>
                           </TableCell>
                           <TableCell className="text-sm text-slate-700 dark:text-slate-300">{tx.description}</TableCell>
@@ -439,7 +439,7 @@ export default function PettyCashTransactionsPage() {
                               {tx.journalEntryId && (
                                 <button
                                   type="button"
-                                  title="View general ledger entry"
+                                  title={t("pettyCashPages.viewGL", "View general ledger entry")}
                                   onClick={() => navigate(`/journal?sourceId=${tx.journalEntryId}`)}
                                   className="inline-flex items-center gap-0.5 self-start rounded-md bg-indigo-50 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-700 ring-1 ring-indigo-100 hover:bg-indigo-100 transition-colors dark:bg-indigo-950/30 dark:text-indigo-300 dark:ring-indigo-900/40 dark:hover:bg-indigo-950/50"
                                 >
@@ -464,7 +464,7 @@ export default function PettyCashTransactionsPage() {
               <Button variant="outline" size="sm" onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1} className="h-8 dark:border-slate-700 dark:text-slate-200">
                 <ChevronLeft className="h-4 w-4" />
               </Button>
-              <span className="text-sm text-slate-700 dark:text-slate-300">Page {page} of {pages}</span>
+              <span className="text-sm text-slate-700 dark:text-slate-300">{t("pettyCashPages.page", "Page {{page}} of {{pages}}", { page, pages })}</span>
               <Button variant="outline" size="sm" onClick={() => setPage((p) => Math.min(pages, p + 1))} disabled={page === pages} className="h-8 dark:border-slate-700 dark:text-slate-200">
                 <ChevronRight className="h-4 w-4" />
               </Button>

@@ -32,6 +32,7 @@ interface ParseData {
   fileName: string;
   fiscalEbmEnabled?: boolean;
   fiscalEntitlementVersion?: number;
+  pharmacyConfigured?: boolean;
   headers: string[];
   previewRows: Record<string, string>[];
   mapping: {
@@ -112,6 +113,7 @@ export default function SmartImportPage() {
 
   const selectedEntity = entities.find((entity) => entity.key === entityType);
   const fields = parseData?.mapping.fields || selectedEntity?.fields || [];
+  const pharmacyFieldsAvailable = fields.some((field) => field.section.startsWith("Pharmacy"));
   const groupedFields = useMemo(() => {
     return fields.reduce<Record<string, SmartImportField[]>>((acc, field) => {
       const key = field.section || "Fields";
@@ -181,6 +183,7 @@ export default function SmartImportPage() {
         columnMapping,
         file,
         fiscalEntitlementVersion: parseData?.fiscalEntitlementVersion,
+        pharmacyConfigured: parseData?.pharmacyConfigured,
       });
       if (typeof res.data.fiscalEbmEnabled === "boolean") setFiscalEbmEnabled(res.data.fiscalEbmEnabled);
       setValidation(res.data);
@@ -204,6 +207,7 @@ export default function SmartImportPage() {
         rows,
         columnMapping,
         fiscalEntitlementVersion: validation.fiscalEntitlementVersion,
+        pharmacyConfigured: validation.pharmacyConfigured,
         duplicateAction,
         templateId: selectedTemplateId,
       });
@@ -308,6 +312,22 @@ export default function SmartImportPage() {
                 {fiscalEbmEnabled
                   ? "Product imports use synchronized RRA tax, item-class, and unit codes. The import records product fiscal details; it does not submit sales or invoices to RRA."
                   : "Product imports use a standard tax rate and do not require RRA codes. RRA columns from older files are ignored with a row warning; this import does not register products or submit fiscal data."}
+              </AlertDescription>
+            </Alert>
+          )}
+
+          {entityType === "products" && selectedEntity && (
+            <Alert>
+              <AlertCircle className="h-4 w-4" />
+              <AlertTitle>
+                {pharmacyFieldsAvailable
+                  ? "Pharmacy product fields are enabled"
+                  : "Pharmacy product fields are hidden"}
+              </AlertTitle>
+              <AlertDescription>
+                {pharmacyFieldsAvailable
+                  ? "This workspace has an active Pharmacy till. Medicine details, selling units, quantity tiers, and customer-group prices are available in the product template."
+                  : "Configure an active Pharmacy till to include medicine-specific fields in Smart Import. Standard product imports remain available."}
               </AlertDescription>
             </Alert>
           )}

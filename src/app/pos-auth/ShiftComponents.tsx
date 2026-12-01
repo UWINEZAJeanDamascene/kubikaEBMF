@@ -2565,7 +2565,7 @@ export function ManualMobileMoneySettingsPanel() {
     }));
   };
 
-  const updateTillTypeWriteOffThreshold = (tillType: "retail" | "restaurant", value: string) => {
+  const updateTillTypeWriteOffThreshold = (tillType: "retail" | "restaurant" | "pharmacy", value: string) => {
     setSaved(false);
     setSettings((current) => {
       if (!current) return current;

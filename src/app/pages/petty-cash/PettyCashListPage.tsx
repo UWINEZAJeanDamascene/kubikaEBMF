@@ -212,7 +212,7 @@ export default function PettyCashListPage() {
         }
       } catch (error) {
         console.error("[PettyCashListPage] Failed to fetch funds:", error);
-        toast.error("Failed to load funds");
+        toast.error(t("pettyCashPages.failedFunds", "Failed to load funds."));
       } finally {
         setLoading(false);
       }
@@ -231,7 +231,7 @@ export default function PettyCashListPage() {
         error,
       );
       setBankAccounts([]);
-      if (notifyOnError) toast.error("Could not load bank accounts. Please try again.");
+      if (notifyOnError) toast.error(t("pettyCashPages.failedBanks", "Could not load bank accounts. Please try again.."));
     } finally {
       setLoadingBankAccounts(false);
     }
@@ -286,7 +286,7 @@ export default function PettyCashListPage() {
   const handleCreateFund = async () => {
     if (!newFundForm.name || newFundForm.floatAmount <= 0) {
       toast.error(
-        "Please provide a fund name and a float amount greater than 0",
+        t("pettyCashPages.fundRequired", "Enter a fund name and a float amount greater than zero."),
       );
       return;
     }
@@ -300,7 +300,7 @@ export default function PettyCashListPage() {
         notes: newFundForm.notes || undefined,
       });
       if (response.success) {
-        toast.success("Petty cash fund created successfully");
+        toast.success(t("pettyCashPages.fundCreated", "Petty cash fund created successfully."));
         setShowCreateDialog(false);
         setNewFundForm({
           name: "",
@@ -311,11 +311,11 @@ export default function PettyCashListPage() {
         });
         fetchFunds();
       } else {
-        toast.error("Failed to create fund");
+        toast.error(t("pettyCashPages.fundCreateFailed", "Failed to create fund."));
       }
     } catch (error: any) {
       console.error("[PettyCashListPage] Create fund error:", error);
-      toast.error(error.response?.data?.message || error.message || "Failed to create fund");
+      toast.error(error.response?.data?.message || error.message || t("pettyCashPages.fundCreateFailed", "Failed to create fund."));
     } finally {
       setSubmitting(false);
     }
@@ -324,7 +324,7 @@ export default function PettyCashListPage() {
   const handleEditFund = async () => {
     if (!editFundForm.name || editFundForm.floatAmount <= 0) {
       toast.error(
-        "Please provide a fund name and a float amount greater than 0",
+        t("pettyCashPages.fundRequired", "Enter a fund name and a float amount greater than zero."),
       );
       return;
     }
@@ -336,15 +336,15 @@ export default function PettyCashListPage() {
         notes: editFundForm.notes || undefined,
       });
       if (response.success) {
-        toast.success("Fund updated successfully");
+        toast.success(t("pettyCashPages.fundUpdated", "Fund updated successfully."));
         setShowEditDialog(false);
         fetchFunds();
       } else {
-        toast.error("Failed to update fund");
+        toast.error(t("pettyCashPages.fundUpdateFailed", "Failed to update fund."));
       }
     } catch (error: any) {
       console.error("[PettyCashListPage] Edit fund error:", error);
-      toast.error(error.response?.data?.message || "Failed to update fund");
+      toast.error(error.response?.data?.message || t("pettyCashPages.fundUpdateFailed", "Failed to update fund."));
     } finally {
       setSubmitting(false);
     }
@@ -352,11 +352,11 @@ export default function PettyCashListPage() {
 
   const handleTopUp = async () => {
     if (!topUpForm.amount || topUpForm.amount <= 0) {
-      toast.error("Please provide a valid amount");
+      toast.error(t("pettyCashPages.validAmount", "Please provide a valid amount."));
       return;
     }
     if (!topUpForm.bank_account_id) {
-      toast.error("Please select a bank account");
+      toast.error(t("pettyCashPages.selectBankError", "Please select a bank account."));
       return;
     }
     setSubmitting(true);
@@ -368,7 +368,7 @@ export default function PettyCashListPage() {
         transactionDate: topUpForm.transactionDate,
       });
       if (response.success) {
-        toast.success("Top-up successful");
+        toast.success(t("pettyCashPages.topUpSuccess", "Top-up successful."));
         setShowTopUpDialog(false);
         setTopUpForm({
           amount: 0,
@@ -379,11 +379,11 @@ export default function PettyCashListPage() {
         fetchFunds();
         fetchBankAccounts();
       } else {
-        toast.error("Failed to process top-up");
+        toast.error(t("pettyCashPages.topUpFailed", "Failed to process top-up."));
       }
     } catch (error: any) {
       console.error("[PettyCashListPage] Top-up error:", error);
-      toast.error(error.response?.data?.message || "Failed to process top-up");
+      toast.error(error.response?.data?.message || t("pettyCashPages.topUpFailed", "Failed to process top-up."));
     } finally {
       setSubmitting(false);
     }
@@ -451,11 +451,11 @@ export default function PettyCashListPage() {
 
   const handleRecordExpense = async () => {
     if (!expenseForm.amount || expenseForm.amount <= 0) {
-      toast.error("Please provide a valid expense amount");
+      toast.error(t("pettyCashPages.validExpense", "Please provide a valid expense amount."));
       return;
     }
     if (!expenseForm.description.trim()) {
-      toast.error("Please provide a description");
+      toast.error(t("pettyCashPages.descriptionRequired", "Please provide a description."));
       return;
     }
     setSubmitting(true);
@@ -484,9 +484,9 @@ export default function PettyCashListPage() {
       if (response.success) {
         if (response.warnings && response.warnings.length > 0) {
           setExpenseWarnings(response.warnings);
-          toast.warning("Expense recorded with warnings");
+          toast.warning(t("pettyCashPages.expenseWarnings", "Expense recorded with warnings."));
         } else {
-          toast.success("Expense recorded successfully");
+          toast.success(t("pettyCashPages.expenseSuccess", "Expense recorded successfully."));
         }
         setShowExpenseDialog(false);
         setExpenseWarnings([]);
@@ -511,11 +511,11 @@ export default function PettyCashListPage() {
         });
         fetchFunds();
       } else {
-        toast.error("Failed to record expense");
+        toast.error(t("pettyCashPages.expenseFailed", "Failed to record expense."));
       }
     } catch (error: any) {
       console.error("[PettyCashListPage] Record expense error:", error);
-      toast.error(error.response?.data?.message || "Failed to record expense");
+      toast.error(error.response?.data?.message || t("pettyCashPages.expenseFailed", "Failed to record expense."));
     } finally {
       setSubmitting(false);
     }
@@ -523,7 +523,7 @@ export default function PettyCashListPage() {
 
   const handleReplenishment = async () => {
     if (!replenishForm.amount || replenishForm.amount <= 0) {
-      toast.error("Please provide a valid replenishment amount");
+      toast.error(t("pettyCashPages.validReplenishment", "Please provide a valid replenishment amount."));
       return;
     }
     setSubmitting(true);
@@ -553,18 +553,18 @@ export default function PettyCashListPage() {
           notes: "Auto-completed for imprest replenishment",
         });
 
-        toast.success("Replenishment completed successfully");
+        toast.success(t("pettyCashPages.replenishmentSuccess", "Replenishment completed successfully."));
         setShowReplenishDialog(false);
         setReplenishForm({ amount: 0, reason: "", bank_account_id: "" });
         fetchFunds();
       } else {
-        toast.error("Failed to create replenishment");
+        toast.error(t("pettyCashPages.replenishmentFailed", "Failed to create replenishment."));
       }
     } catch (error: any) {
       console.error("[PettyCashListPage] Replenishment error:", error);
       toast.error(
         error.response?.data?.message ||
-          "Failed to process replenishment",
+          t("pettyCashPages.replenishmentFailed", "Failed to create replenishment."),
       );
     } finally {
       setSubmitting(false);
@@ -668,20 +668,20 @@ export default function PettyCashListPage() {
         const diffType = response.data.differenceType;
         let message = `Cash count recorded: ${formatCurrency(physicalTotal)} physical cash`;
         if (diffType === "shortage") {
-          message += `. Shortage of ${formatCurrency(Math.abs(diff))}`;
+          message += `. {t("pettyCashPages.shortage", "Shortage")} of ${formatCurrency(Math.abs(diff))}`;
         } else if (diffType === "overage") {
-          message += `. Overage of ${formatCurrency(diff)}`;
+          message += `. {t("pettyCashPages.overage", "Overage")} of ${formatCurrency(diff)}`;
         } else {
           message += ". Balanced!";
         }
-        toast.success(message);
+        toast.success(message === "Cash count recorded successfully" ? t("pettyCashPages.cashCountSaved", "Cash count recorded successfully.") : message);
         setShowCashCountDialog(false);
       } else {
-        toast.error("Failed to record cash count");
+        toast.error(t("pettyCashPages.cashCountFailed", "Failed to record cash count."));
       }
     } catch (error: any) {
       console.error("[PettyCashListPage] Cash count error:", error);
-      toast.error(error.response?.data?.message || "Failed to record cash count");
+      toast.error(error.response?.data?.message || t("pettyCashPages.cashCountFailed", "Failed to record cash count."));
     } finally {
       setSubmitting(false);
     }
@@ -700,7 +700,7 @@ export default function PettyCashListPage() {
       }
     } catch (error) {
       console.error("[PettyCashListPage] Failed to fetch reconciliations:", error);
-      toast.error("Failed to load reconciliations");
+      toast.error(t("pettyCashPages.loadReconciliationsFailed", "Failed to load reconciliations."));
     } finally {
       setLoadingReconciliations(false);
     }
@@ -727,7 +727,7 @@ export default function PettyCashListPage() {
         }
       );
       if (response.success) {
-        toast.success(`Reconciliation ${approvalForm.status} successfully`);
+        toast.success(t("pettyCashPages.reconciliationApproved", "Reconciliation {{status}} successfully.", { status: t(`pettyCash.status.${approvalForm.status}`, approvalForm.status) }));
         setShowApproveDialog(false);
         // Refresh reconciliations list
         if (selectedFund) {
@@ -737,11 +737,11 @@ export default function PettyCashListPage() {
           }
         }
       } else {
-        toast.error("Failed to update reconciliation");
+        toast.error(t("pettyCashPages.reconciliationFailed", "Failed to update reconciliation."));
       }
     } catch (error: any) {
       console.error("[PettyCashListPage] Approve reconciliation error:", error);
-      toast.error(error.response?.data?.message || "Failed to update reconciliation");
+      toast.error(error.response?.data?.message || t("pettyCashPages.reconciliationFailed", "Failed to update reconciliation."));
     } finally {
       setSubmitting(false);
     }
@@ -760,7 +760,7 @@ export default function PettyCashListPage() {
       }
     } catch (error) {
       console.error("[PettyCashListPage] Failed to fetch replenishments:", error);
-      toast.error("Failed to load replenishments");
+      toast.error(t("pettyCashPages.loadReplenishmentsFailed", "Failed to load replenishments."));
     } finally {
       setLoadingReplenishments(false);
     }
@@ -774,18 +774,18 @@ export default function PettyCashListPage() {
         notes: status === "approved" ? "Approved for replenishment" : "Replenishment rejected",
       });
       if (response.success) {
-        toast.success(`Replenishment ${status} successfully`);
+        toast.success(t("pettyCashPages.replenishmentStatus", "Replenishment {{status}} successfully.", { status: t(`pettyCash.status.${status}`, status) }));
         // Refresh list
         if (selectedFund) {
           const resp = await pettyCashApi.getReplenishments(selectedFund._id);
           if (resp.success) setReplenishments(resp.data);
         }
       } else {
-        toast.error("Failed to update replenishment");
+        toast.error(t("pettyCashPages.replenishmentUpdateFailed", "Failed to update replenishment."));
       }
     } catch (error: any) {
       console.error("[PettyCashListPage] Approve replenishment error:", error);
-      toast.error(error.response?.data?.message || "Failed to update replenishment");
+      toast.error(error.response?.data?.message || t("pettyCashPages.replenishmentUpdateFailed", "Failed to update replenishment."));
     } finally {
       setSubmitting(false);
     }
@@ -809,7 +809,7 @@ export default function PettyCashListPage() {
         notes: replenishmentCompleteForm.notes || "Replenishment completed",
       });
       if (response.success) {
-        toast.success("Replenishment completed successfully");
+        toast.success(t("pettyCashPages.replenishmentSuccess", "Replenishment completed successfully."));
         setShowReplenishmentCompleteDialog(false);
         // Refresh list and funds
         if (selectedFund) {
@@ -818,11 +818,11 @@ export default function PettyCashListPage() {
           fetchFunds();
         }
       } else {
-        toast.error("Failed to complete replenishment");
+        toast.error(t("pettyCashPages.completeFailed", "Failed to complete replenishment."));
       }
     } catch (error: any) {
       console.error("[PettyCashListPage] Complete replenishment error:", error);
-      toast.error(error.response?.data?.message || "Failed to complete replenishment");
+      toast.error(error.response?.data?.message || t("pettyCashPages.completeFailed", "Failed to complete replenishment."));
     } finally {
       setSubmitting(false);
     }
@@ -841,7 +841,7 @@ export default function PettyCashListPage() {
       }
     } catch (error) {
       console.error("[PettyCashListPage] Failed to fetch imprest calculation:", error);
-      toast.error("Failed to load imprest calculation");
+      toast.error(t("pettyCashPages.imprestFailed", "Failed to load imprest calculation."));
     }
   };
 
@@ -990,30 +990,30 @@ export default function PettyCashListPage() {
                   </div>
                   <div>
                     <h1 className="text-2xl font-bold tracking-tight text-slate-950 dark:text-white">
-                      {t("pettyCash.title", "Petty Cash Funds")}
+                      {t("pettyCashPages.title", "Petty cash funds")}
                     </h1>
                     <p className="text-sm text-slate-500 dark:text-slate-400">
-                      {t("pettyCash.list.description", "Manage your petty cash funds and transactions")}
+                      {t("pettyCashPages.listDescription", "Manage petty cash funds and transactions")}
                     </p>
                     <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">
-                      Amounts are recorded in {baseCurrency} and displayed in {displayCurrency}.
+                      {t("pettyCashPages.currencyNote", "Amounts are recorded in {{base}} and displayed in {{display}}.", { base: baseCurrency, display: displayCurrency })}
                     </p>
                   </div>
                 </div>
                 <div className="mt-3 flex flex-wrap items-center gap-2">
                   <Badge variant="outline" className="h-6 border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-400">
                     <BadgeCheck className="h-3.5 w-3.5 mr-1" />
-                    {activeFundsCount} Active
+                    {activeFundsCount} {t("pettyCashPages.active", "Active")}
                   </Badge>
                   <Badge variant="outline" className="h-6 border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-700 dark:bg-slate-950/30 dark:text-slate-400">
-                    {funds.length - activeFundsCount} Inactive
+                    {funds.length - activeFundsCount} {t("pettyCashPages.inactive", "Inactive")}
                   </Badge>
                 </div>
               </div>
               <div className="flex flex-wrap gap-2">
                 <Button size="sm" onClick={() => setShowCreateDialog(true)} className="h-9 gap-2 bg-indigo-600 hover:bg-indigo-700">
                   <Plus className="h-4 w-4" />
-                  {t("pettyCash.createFund", "Create Fund")}
+                  {t("pettyCashPages.createFund", "Create fund")}
                 </Button>
               </div>
             </div>
@@ -1025,7 +1025,7 @@ export default function PettyCashListPage() {
               <CardContent className="p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Total Funds</p>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("pettyCashPages.funds", 'Total Funds')}</p>
                     <p className="mt-2 text-2xl font-bold text-slate-950 dark:text-white">{funds.length}</p>
                   </div>
                   <div className="rounded-lg bg-indigo-50 p-2.5 text-indigo-700 ring-1 ring-indigo-100 dark:bg-indigo-950/40 dark:text-indigo-300 dark:ring-indigo-900/60">
@@ -1038,7 +1038,7 @@ export default function PettyCashListPage() {
               <CardContent className="p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Total Balance</p>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("pettyCashPages.balance", 'Total Balance')}</p>
                     <p className="mt-2 text-2xl font-bold text-emerald-600 dark:text-emerald-400">{formatCurrency(totalBalance)}</p>
                   </div>
                   <div className="rounded-lg bg-emerald-50 p-2.5 text-emerald-700 ring-1 ring-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-300 dark:ring-emerald-900/60">
@@ -1051,7 +1051,7 @@ export default function PettyCashListPage() {
               <CardContent className="p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Active Funds</p>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("pettyCashPages.activeFunds", 'Active Funds')}</p>
                     <p className="mt-2 text-2xl font-bold text-slate-950 dark:text-white">{activeFundsCount}</p>
                   </div>
                   <div className="rounded-lg bg-blue-50 p-2.5 text-blue-700 ring-1 ring-blue-100 dark:bg-blue-950/40 dark:text-blue-300 dark:ring-blue-900/60">
@@ -1067,7 +1067,7 @@ export default function PettyCashListPage() {
             <div className="relative flex-1 min-w-[200px]">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 dark:text-slate-500" />
               <Input
-                placeholder={t("pettyCash.search", "Search funds...")}
+                placeholder={t("pettyCashPages.searchFunds", "Search funds...")}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="pl-10 h-9 dark:bg-slate-900 dark:text-white dark:border-slate-700 dark:placeholder:text-slate-500"
@@ -1094,11 +1094,11 @@ export default function PettyCashListPage() {
           ) : filteredFunds.length === 0 ? (
             <div className="flex min-h-[200px] flex-col items-center justify-center rounded-xl border border-slate-200 bg-white p-8 text-center shadow-sm dark:border-slate-800 dark:bg-slate-950">
               <Wallet className="mb-2 h-8 w-8 text-slate-300 dark:text-slate-600" />
-              <p className="text-sm font-medium text-slate-500 dark:text-slate-400">No petty cash funds found</p>
-              <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">Create your first fund to get started</p>
+              <p className="text-sm font-medium text-slate-500 dark:text-slate-400">{t("pettyCashPages.noFunds", 'No petty cash funds found')}</p>
+              <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">{t("pettyCashPages.firstFund", 'Create your first fund to get started')}</p>
               <Button onClick={() => setShowCreateDialog(true)} className="mt-4 h-9 gap-2 bg-indigo-600 hover:bg-indigo-700">
                 <Plus className="h-4 w-4" />
-                Create Fund
+                {t("pettyCashPages.createFund", "Create Fund")}
               </Button>
             </div>
           ) : (
@@ -1116,7 +1116,7 @@ export default function PettyCashListPage() {
                         </CardTitle>
                       </div>
                       <div className="flex items-center gap-1 shrink-0">
-                        <Button variant="ghost" size="icon" className="h-7 w-7 dark:text-slate-300 dark:hover:bg-slate-800" title="Edit fund" onClick={() => openEditDialog(fund)}>
+                        <Button variant="ghost" size="icon" className="h-7 w-7 dark:text-slate-300 dark:hover:bg-slate-800" title={t("pettyCashPages.editFund", "Edit fund")} onClick={() => openEditDialog(fund)}>
                           <Pencil className="h-3.5 w-3.5" />
                         </Button>
                         <Badge variant="outline" className={`h-5 text-xs ${fund.isActive ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-400' : 'border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-700 dark:bg-slate-950/30 dark:text-slate-400'}`}>
@@ -1126,7 +1126,7 @@ export default function PettyCashListPage() {
                     </div>
                     {fund.custodian && (
                       <p className="text-xs text-slate-500 dark:text-slate-400 pl-8">
-                        {t("pettyCash.custodian", "Custodian")}: {fund.custodian.name}
+                        {t("pettyCashPages.custodian", "Custodian")}: {fund.custodian.name}
                       </p>
                     )}
                   </CardHeader>
@@ -1135,11 +1135,11 @@ export default function PettyCashListPage() {
                     {/* Balance Info */}
                     <div className="grid grid-cols-2 gap-3">
                       <div className="rounded-lg border border-slate-100 bg-slate-50/50 p-3 dark:border-slate-800 dark:bg-slate-900/50">
-                        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Current Balance</p>
+                        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("pettyCashPages.currentBalance", 'Current Balance')}</p>
                         <p className="mt-1 text-lg font-bold text-emerald-600 dark:text-emerald-400">{formatCurrency(fund.currentBalance)}</p>
                       </div>
                       <div className="rounded-lg border border-slate-100 bg-slate-50/50 p-3 dark:border-slate-800 dark:bg-slate-900/50">
-                        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Float Amount</p>
+                        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("pettyCashPages.floatAmount", 'Float Amount')}</p>
                         <p className="mt-1 text-lg font-bold text-slate-700 dark:text-slate-300">{formatCurrency(fund.floatAmount)}</p>
                       </div>
                     </div>
@@ -1170,7 +1170,7 @@ export default function PettyCashListPage() {
                     <div className="flex gap-2 flex-wrap">
                       <Button variant="outline" size="sm" className="min-h-11 flex-1 gap-1 min-w-[70px] dark:border-slate-700 dark:text-slate-200" onClick={() => openTopUpDialog(fund)}>
                         <TrendingUp className="h-3.5 w-3.5 text-emerald-500" />
-                        Top Up
+                        {t("pettyCashPages.topUp", "Top Up")}
                       </Button>
                       <Button variant="outline" size="sm" className="min-h-11 flex-1 gap-1 min-w-[70px] dark:border-slate-700 dark:text-slate-200" onClick={() => openExpenseDialog(fund)}>
                         <TrendingDown className="h-3.5 w-3.5 text-red-500" />
@@ -1180,7 +1180,7 @@ export default function PettyCashListPage() {
                         <RotateCcw className="h-3.5 w-3.5 text-blue-500" />
                         Replenish
                       </Button>
-                      <Button variant="ghost" size="icon" title="View transactions" className="h-8 w-8 dark:text-slate-300 dark:hover:bg-slate-800" onClick={() => viewTransactions(fund)}>
+                      <Button variant="ghost" size="icon" title={t("pettyCashPages.viewTransactions", "View transactions")} className="h-8 w-8 dark:text-slate-300 dark:hover:bg-slate-800" onClick={() => viewTransactions(fund)}>
                         <Eye className="h-4 w-4" />
                       </Button>
                     </div>
@@ -1212,11 +1212,11 @@ export default function PettyCashListPage() {
             </div>
           )}
           {fundPages > 1 && (
-            <div className="mt-4 flex items-center justify-between gap-3" aria-label="Petty cash funds pagination">
+            <div className="mt-4 flex items-center justify-between gap-3" aria-label={t("pettyCashPages.funds", "Petty cash funds")}>
               <Button variant="outline" size="sm" onClick={() => setFundPage((current) => Math.max(1, current - 1))} disabled={loading || fundPage === 1}>
                 <ChevronLeft className="mr-1 h-4 w-4" /> Previous
               </Button>
-              <span className="text-sm text-slate-500 dark:text-slate-400">Page {fundPage} of {fundPages}</span>
+              <span className="text-sm text-slate-500 dark:text-slate-400">{t("pettyCashPages.pageOf", "Page {{page}} of {{pages}}", { page: fundPage, pages: fundPages })}</span>
               <Button variant="outline" size="sm" onClick={() => setFundPage((current) => Math.min(fundPages, current + 1))} disabled={loading || fundPage === fundPages}>
                 Next <ChevronRight className="ml-1 h-4 w-4" />
               </Button>
@@ -1234,11 +1234,11 @@ export default function PettyCashListPage() {
                   <Plus className="h-4 w-4" />
                 </div>
                 <DialogTitle className="text-lg dark:text-white">
-                  {t("pettyCash.createFund", "Create New Fund")}
+                  {t("pettyCashPages.createFundTitle", "Create new fund")}
                 </DialogTitle>
               </div>
               <DialogDescription className="dark:text-slate-400">
-                Create a new petty cash fund for your organization
+                {t("pettyCashPages.createDescription", "Create a petty cash fund for your organization.")}
               </DialogDescription>
             </DialogHeader>
 
@@ -1246,42 +1246,42 @@ export default function PettyCashListPage() {
               {/* Custodian notice — Fix A */}
               <div className="flex items-start gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-800 dark:border-blue-800 dark:bg-blue-900/20 dark:text-blue-300">
                 <Info className="h-4 w-4 mt-0.5 shrink-0 text-blue-500 dark:text-blue-400" />
-                <span>Custodian will be set to <strong>you</strong>. Contact an admin to change.</span>
+                <span>{t("pettyCashPages.custodianNotice", "The custodian will be set to you. Contact an administrator to change it.")}</span>
               </div>
 
               <div className="grid gap-2">
-                <Label htmlFor="create-name" className="text-sm dark:text-slate-200">Fund Name *</Label>
+                <Label htmlFor="create-name" className="text-sm dark:text-slate-200">{t("pettyCashPages.fundName", 'Fund Name *')}</Label>
                 <Input
                   id="create-name"
                   value={newFundForm.name}
                   onChange={(e) => setNewFundForm({ ...newFundForm, name: e.target.value })}
-                  placeholder="e.g., Main Office Petty Cash"
+                  placeholder={t("pettyCashPages.fundNamePlaceholder", "e.g., Main office petty cash")}
                   className="h-9 dark:bg-slate-900 dark:text-white dark:border-slate-700 dark:placeholder:text-slate-500"
                 />
               </div>
 
               <div className="grid gap-2">
-                <Label htmlFor="create-float" className="text-sm dark:text-slate-200">Float Amount * ({baseCurrency})</Label>
+                <Label htmlFor="create-float" className="text-sm dark:text-slate-200">{t("pettyCashPages.floatAmount", "Float amount")} * ({baseCurrency})</Label>
                 <Input
                   id="create-float"
                   type="number"
                   min={0}
                   value={newFundForm.floatAmount}
                   onChange={(e) => setNewFundForm({ ...newFundForm, floatAmount: parseFloat(e.target.value) || 0 })}
-                  placeholder="Target replenishment threshold"
+                  placeholder={t("pettyCashPages.targetThreshold", "Target replenishment threshold")}
                   className="h-9 dark:bg-slate-900 dark:text-white dark:border-slate-700"
                 />
               </div>
 
               <div className="grid gap-2">
-                <Label htmlFor="create-opening" className="text-sm dark:text-slate-200">Opening Balance ({baseCurrency})</Label>
+                <Label htmlFor="create-opening" className="text-sm dark:text-slate-200">{t("pettyCashPages.openingBalance", "Opening balance")} ({baseCurrency})</Label>
                 <Input
                   id="create-opening"
                   type="number"
                   min={0}
                   value={newFundForm.openingBalance}
                   onChange={(e) => setNewFundForm({ ...newFundForm, openingBalance: parseFloat(e.target.value) || 0 })}
-                  placeholder="Initial cash on hand"
+                  placeholder={t("pettyCashPages.initialCash", "Initial cash on hand")}
                   className="h-9 dark:bg-slate-900 dark:text-white dark:border-slate-700"
                 />
               </div>
@@ -1290,20 +1290,20 @@ export default function PettyCashListPage() {
                 <div className="flex items-center gap-2">
                   <Scale className="h-4 w-4 text-blue-600 dark:text-blue-400" />
                   <div>
-                    <Label className="text-sm dark:text-slate-200 font-medium">Imprest Mode</Label>
-                    <p className="text-xs text-slate-500 dark:text-slate-500">Fixed float system with periodic replenishment</p>
+                    <Label className="text-sm dark:text-slate-200 font-medium">{t("pettyCashPages.imprestMode", 'Imprest Mode')}</Label>
+                    <p className="text-xs text-slate-500 dark:text-slate-500">{t("pettyCashPages.imprestHelp", 'Fixed float system with periodic replenishment')}</p>
                   </div>
                 </div>
                 <Switch checked={newFundForm.imprestMode} onCheckedChange={(checked) => setNewFundForm({ ...newFundForm, imprestMode: checked })} />
               </div>
 
               <div className="grid gap-2">
-                <Label htmlFor="create-notes" className="text-sm dark:text-slate-200">Notes</Label>
+                <Label htmlFor="create-notes" className="text-sm dark:text-slate-200">{t("pettyCashPages.notes", 'Notes')}</Label>
                 <Input
                   id="create-notes"
                   value={newFundForm.notes}
                   onChange={(e) => setNewFundForm({ ...newFundForm, notes: e.target.value })}
-                  placeholder="Optional notes"
+                  placeholder={t("pettyCashPages.optionalNotes", 'Optional notes')}
                   className="h-9 dark:bg-slate-900 dark:text-white dark:border-slate-700 dark:placeholder:text-slate-500"
                 />
               </div>
@@ -1311,11 +1311,11 @@ export default function PettyCashListPage() {
 
             <DialogFooter>
               <Button variant="outline" onClick={() => setShowCreateDialog(false)} className="dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
-                Cancel
+                {t("pettyCashPages.cancel", "Cancel")}
               </Button>
               <Button onClick={handleCreateFund} disabled={submitting} className="bg-indigo-600 hover:bg-indigo-700">
                 {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Create Fund
+                {t("pettyCashPages.createFund", "Create Fund")}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -1331,45 +1331,45 @@ export default function PettyCashListPage() {
                 <div className="rounded-lg bg-blue-50 p-2 text-blue-700 ring-1 ring-blue-100 dark:bg-blue-950/40 dark:text-blue-300 dark:ring-blue-900/60">
                   <Pencil className="h-4 w-4" />
                 </div>
-                <DialogTitle className="text-lg dark:text-white">Edit Fund</DialogTitle>
+                <DialogTitle className="text-lg dark:text-white">{t("pettyCashPages.editTitle", 'Edit Fund')}</DialogTitle>
               </div>
               <DialogDescription className="dark:text-slate-400">
-                Update details for <strong>{selectedFund?.name}</strong>
+                {t("pettyCashPages.updateFundFor", "Update details for {{fund}}", { fund: selectedFund?.name })}
               </DialogDescription>
             </DialogHeader>
 
             <div className="grid gap-4 py-4">
               <div className="grid gap-2">
-                <Label htmlFor="edit-name" className="text-sm dark:text-slate-200">Fund Name *</Label>
+                <Label htmlFor="edit-name" className="text-sm dark:text-slate-200">{t("pettyCashPages.fundName", 'Fund Name *')}</Label>
                 <Input
                   id="edit-name"
                   value={editFundForm.name}
                   onChange={(e) => setEditFundForm({ ...editFundForm, name: e.target.value })}
-                  placeholder="Fund name"
+                  placeholder={t("pettyCashPages.fundName", "Fund name")}
                   className="h-9 dark:bg-slate-900 dark:text-white dark:border-slate-700"
                 />
               </div>
 
               <div className="grid gap-2">
-                <Label htmlFor="edit-float" className="text-sm dark:text-slate-200">Float Amount * ({baseCurrency})</Label>
+                <Label htmlFor="edit-float" className="text-sm dark:text-slate-200">{t("pettyCashPages.floatAmount", "Float amount")} * ({baseCurrency})</Label>
                 <Input
                   id="edit-float"
                   type="number"
                   min={0}
                   value={editFundForm.floatAmount}
                   onChange={(e) => setEditFundForm({ ...editFundForm, floatAmount: parseFloat(e.target.value) || 0 })}
-                  placeholder="Target float amount"
+                  placeholder={t("pettyCashPages.targetFloat", 'Target float amount')}
                   className="h-9 dark:bg-slate-900 dark:text-white dark:border-slate-700"
                 />
               </div>
 
               <div className="grid gap-2">
-                <Label htmlFor="edit-notes" className="text-sm dark:text-slate-200">Notes</Label>
+                <Label htmlFor="edit-notes" className="text-sm dark:text-slate-200">{t("pettyCashPages.notes", 'Notes')}</Label>
                 <Input
                   id="edit-notes"
                   value={editFundForm.notes}
                   onChange={(e) => setEditFundForm({ ...editFundForm, notes: e.target.value })}
-                  placeholder="Optional notes"
+                  placeholder={t("pettyCashPages.optionalNotes", 'Optional notes')}
                   className="h-9 dark:bg-slate-900 dark:text-white dark:border-slate-700 dark:placeholder:text-slate-500"
                 />
               </div>
@@ -1377,11 +1377,11 @@ export default function PettyCashListPage() {
 
             <DialogFooter>
               <Button variant="outline" onClick={() => setShowEditDialog(false)} className="dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
-                Cancel
+                {t("pettyCashPages.cancel", "Cancel")}
               </Button>
               <Button onClick={handleEditFund} disabled={submitting} className="bg-indigo-600 hover:bg-indigo-700">
                 {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Save Changes
+                {t("pettyCashPages.save", "Save Changes")}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -1398,38 +1398,38 @@ export default function PettyCashListPage() {
                   <TrendingUp className="h-4 w-4" />
                 </div>
                 <DialogTitle className="text-lg dark:text-white">
-                  {t("pettyCash.topUp", "Top Up Petty Cash")}
+                  {t("pettyCashPages.topUpTitle", "Top up petty cash")}
                 </DialogTitle>
               </div>
               <DialogDescription className="dark:text-slate-400">
-                Add funds to {selectedFund?.name}
+                {t("pettyCashPages.addFundsTo", "Add funds to {{fund}}", { fund: selectedFund?.name })}
               </DialogDescription>
             </DialogHeader>
 
             <div className="grid gap-4 py-4">
               <div className="rounded-lg border border-slate-100 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900/50">
-                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Current Balance</p>
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("pettyCashPages.currentBalance", 'Current Balance')}</p>
                 <p className="mt-1 text-xl font-bold text-slate-900 dark:text-white">{selectedFund && formatCurrency(selectedFund.currentBalance)}</p>
               </div>
 
               <div className="grid gap-2">
-                <Label htmlFor="topup-amount" className="text-sm dark:text-slate-200">Amount * ({baseCurrency})</Label>
+                <Label htmlFor="topup-amount" className="text-sm dark:text-slate-200">{t("pettyCashPages.amount", "Amount")} * ({baseCurrency})</Label>
                 <Input
                   id="topup-amount"
                   type="number"
                   min={0}
                   value={topUpForm.amount}
                   onChange={(e) => setTopUpForm({ ...topUpForm, amount: parseFloat(e.target.value) || 0 })}
-                  placeholder="Amount to add"
+                  placeholder={t("pettyCashPages.amountToAdd", 'Amount to add')}
                   className="h-9 dark:bg-slate-900 dark:text-white dark:border-slate-700"
                 />
               </div>
 
               <div className="grid gap-2">
-                <Label className="dark:text-slate-200">Source Bank Account *</Label>
+                <Label className="dark:text-slate-200">{t("pettyCashPages.sourceBank", 'Source Bank Account *')}</Label>
                 <Select value={topUpForm.bank_account_id} onValueChange={(value) => setTopUpForm({ ...topUpForm, bank_account_id: value })}>
                   <SelectTrigger className="h-9 dark:bg-slate-900 dark:text-white dark:border-slate-700">
-                    <SelectValue placeholder="Select bank account" />
+                    <SelectValue placeholder={t("pettyCashPages.selectBank", 'Select bank account')} />
                   </SelectTrigger>
                   <SelectContent className="dark:bg-slate-950 dark:border-slate-800">
                     {bankAccounts.length > 0 ? bankAccounts.map((account) => (
@@ -1454,18 +1454,18 @@ export default function PettyCashListPage() {
               </div>
 
               <div className="grid gap-2">
-                <Label htmlFor="topup-desc" className="text-sm dark:text-slate-200">Description</Label>
+                <Label htmlFor="topup-desc" className="text-sm dark:text-slate-200">{t("pettyCashPages.description", 'Description')}</Label>
                 <Input
                   id="topup-desc"
                   value={topUpForm.description}
                   onChange={(e) => setTopUpForm({ ...topUpForm, description: e.target.value })}
-                  placeholder="Optional description"
+                  placeholder={t("pettyCashPages.optionalDescription", 'Optional description')}
                   className="h-9 dark:bg-slate-900 dark:text-white dark:border-slate-700 dark:placeholder:text-slate-500"
                 />
               </div>
 
               <div className="grid gap-2">
-                <Label htmlFor="topup-date" className="text-sm dark:text-slate-200">Transaction Date</Label>
+                <Label htmlFor="topup-date" className="text-sm dark:text-slate-200">{t("pettyCashPages.transactionDate", "Transaction date")}</Label>
                 <Input
                   id="topup-date"
                   type="date"
@@ -1478,11 +1478,11 @@ export default function PettyCashListPage() {
 
             <DialogFooter>
               <Button variant="outline" onClick={() => setShowTopUpDialog(false)} className="dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
-                Cancel
+                {t("pettyCashPages.cancel", "Cancel")}
               </Button>
               <Button onClick={handleTopUp} disabled={submitting || loadingBankAccounts || bankAccounts.length === 0} className="bg-emerald-600 hover:bg-emerald-700">
                 {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Top Up
+                {t("pettyCashPages.topUp", "Top Up")}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -1499,35 +1499,35 @@ export default function PettyCashListPage() {
                   <Receipt className="h-4 w-4" />
                 </div>
                 <DialogTitle className="text-lg dark:text-white">
-                  {t("pettyCash.recordExpense", "Record Expense")}
+                  {t("pettyCashPages.recordExpense", "Record expense")}
                 </DialogTitle>
               </div>
               <DialogDescription className="dark:text-slate-400">
-                Record an expense from {selectedFund?.name}
+                {t("pettyCashPages.recordExpenseFor", "Record an expense from {{fund}}", { fund: selectedFund?.name })}
               </DialogDescription>
             </DialogHeader>
 
             <div className="grid gap-4 py-4">
               <div className="rounded-lg border border-slate-100 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900/50">
-                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Available Balance</p>
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("pettyCashPages.availableBalance", 'Available Balance')}</p>
                 <p className="mt-1 text-xl font-bold text-slate-900 dark:text-white">{selectedFund && formatCurrency(selectedFund.currentBalance)}</p>
               </div>
 
               {/* Category Selection */}
               <div className="grid gap-2">
-                <Label className="text-sm dark:text-slate-200">Category *</Label>
+                <Label className="text-sm dark:text-slate-200">{t("pettyCashPages.category", "Category")} *</Label>
                 <Select value={expenseForm.category} onValueChange={(value: any) => setExpenseForm({ ...expenseForm, category: value, subcategory: "", recipientType: "", isTaxable: false, isStaffAdvance: false })}>
                   <SelectTrigger className="h-9 dark:bg-slate-900 dark:text-white dark:border-slate-700">
-                    <SelectValue placeholder="Select expense category" />
+                    <SelectValue placeholder={t("pettyCashPages.selectCategory", 'Select expense category')} />
                   </SelectTrigger>
                   <SelectContent className="dark:bg-slate-950 dark:border-slate-800">
-                    <SelectItem value="office_stationery">Office & Stationery</SelectItem>
-                    <SelectItem value="travel_transport">Travel & Transport</SelectItem>
-                    <SelectItem value="meals_entertainment">Meals & Entertainment</SelectItem>
-                    <SelectItem value="maintenance_repairs">Maintenance & Repairs</SelectItem>
-                    <SelectItem value="staff_welfare">Staff & Welfare</SelectItem>
-                    <SelectItem value="marketing_sales">Marketing & Sales</SelectItem>
-                    <SelectItem value="utilities_misc">Utilities & Miscellaneous</SelectItem>
+                    <SelectItem value="office_stationery">{t("pettyCashPages.officeStationery", 'Office & Stationery')}</SelectItem>
+                    <SelectItem value="travel_transport">{t("pettyCashPages.travelTransport", 'Travel & Transport')}</SelectItem>
+                    <SelectItem value="meals_entertainment">{t("pettyCashPages.mealsEntertainment", 'Meals & Entertainment')}</SelectItem>
+                    <SelectItem value="maintenance_repairs">{t("pettyCashPages.maintenanceRepairs", 'Maintenance & Repairs')}</SelectItem>
+                    <SelectItem value="staff_welfare">{t("pettyCashPages.staffWelfare", 'Staff & Welfare')}</SelectItem>
+                    <SelectItem value="marketing_sales">{t("pettyCashPages.marketingSales", 'Marketing & Sales')}</SelectItem>
+                    <SelectItem value="utilities_misc">{t("pettyCashPages.utilitiesMisc", 'Utilities & Miscellaneous')}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -1535,23 +1535,23 @@ export default function PettyCashListPage() {
               {/* Subcategory - Cascading dropdown based on category */}
               <div className="grid gap-2">
                 <Label htmlFor="exp-subcategory" className="text-sm dark:text-slate-200">
-                  Subcategory / Details {expenseForm.subcategory === "other" && "*"}
+                  {t("pettyCashPages.subcategory", "Subcategory / details")} {expenseForm.subcategory === "other" && "*"}
                 </Label>
                 <Select value={expenseForm.subcategory} onValueChange={(value) => setExpenseForm({ ...expenseForm, subcategory: value })}>
                   <SelectTrigger id="exp-subcategory" className="h-9 dark:bg-slate-900 dark:text-white dark:border-slate-700">
-                    <SelectValue placeholder="Select subcategory" />
+                    <SelectValue placeholder={t("pettyCashPages.selectSubcategory", 'Select subcategory')} />
                   </SelectTrigger>
                   <SelectContent className="dark:bg-slate-950 dark:border-slate-800 max-h-60">
                     {SUBCATEGORY_OPTIONS[expenseForm.category]?.map((opt) => (
                       <SelectItem key={opt.value} value={opt.value}>
-                        {opt.label}
+                        {t(`pettyCashPages.subcategory_${opt.value}`, opt.label)}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
                 {expenseForm.subcategory === "other" && (
                   <p className="text-xs text-amber-500">
-                    Please specify details in the Description field below
+                    {t("pettyCashPages.specifyDetails", "Please specify details in the description below.")}
                   </p>
                 )}
                 {expenseForm.category === "utilities_misc" && expenseForm.subcategory === "momo_fees" && (
@@ -1563,7 +1563,7 @@ export default function PettyCashListPage() {
 
               {/* Amount */}
               <div className="grid gap-2">
-                <Label htmlFor="exp-amount" className="text-sm dark:text-slate-200">Amount * ({baseCurrency})</Label>
+                <Label htmlFor="exp-amount" className="text-sm dark:text-slate-200">{t("pettyCashPages.amount", "Amount")} * ({baseCurrency})</Label>
                 <Input
                   id="exp-amount"
                   type="number"
@@ -1571,7 +1571,7 @@ export default function PettyCashListPage() {
                   step={0.01}
                   value={expenseForm.amount}
                   onChange={(e) => setExpenseForm({ ...expenseForm, amount: parseFloat(e.target.value) || 0 })}
-                  placeholder="Expense amount"
+                  placeholder={t("pettyCashPages.expenseAmount", 'Expense amount')}
                   className="h-9 dark:bg-slate-900 dark:text-white dark:border-slate-700"
                 />
               </div>
@@ -1579,12 +1579,12 @@ export default function PettyCashListPage() {
               {/* Conditional: Purpose for Travel */}
               {expenseForm.category === "travel_transport" && (
                 <div className="grid gap-2">
-                  <Label htmlFor="exp-purpose" className="text-sm dark:text-slate-200">Trip Purpose</Label>
+                  <Label htmlFor="exp-purpose" className="text-sm dark:text-slate-200">{t("pettyCashPages.tripPurpose", 'Trip Purpose')}</Label>
                   <Input
                     id="exp-purpose"
                     value={expenseForm.purpose}
                     onChange={(e) => setExpenseForm({ ...expenseForm, purpose: e.target.value })}
-                    placeholder="e.g., Client meeting in Kigali"
+                    placeholder={t("pettyCashPages.tripPlaceholder", 'e.g., Client meeting in Kigali')}
                     className="h-9 dark:bg-slate-900 dark:text-white dark:border-slate-700 dark:placeholder:text-slate-500"
                   />
                 </div>
@@ -1594,15 +1594,15 @@ export default function PettyCashListPage() {
               {expenseForm.category === "meals_entertainment" && (
                 <>
                   <div className="grid gap-2">
-                    <Label className="dark:text-slate-200">Recipient Type</Label>
+                    <Label className="dark:text-slate-200">{t("pettyCashPages.recipientType", 'Recipient Type')}</Label>
                     <Select value={expenseForm.recipientType} onValueChange={(value: any) => setExpenseForm({ ...expenseForm, recipientType: value })}>
                       <SelectTrigger className="h-9 dark:bg-slate-900 dark:text-white dark:border-slate-700">
-                        <SelectValue placeholder="Who was this for?" />
+                        <SelectValue placeholder={t("pettyCashPages.whoFor", 'Who was this for?')} />
                       </SelectTrigger>
                       <SelectContent className="dark:bg-slate-950 dark:border-slate-800">
-                        <SelectItem value="staff">Staff Only</SelectItem>
-                        <SelectItem value="client">Client Only</SelectItem>
-                        <SelectItem value="mixed">Staff & Client (Mixed)</SelectItem>
+                        <SelectItem value="staff">{t("pettyCashPages.staffOnly", 'Staff Only')}</SelectItem>
+                        <SelectItem value="client">{t("pettyCashPages.clientOnly", 'Client Only')}</SelectItem>
+                        <SelectItem value="mixed">{t("pettyCashPages.staffClient", 'Staff & Client (Mixed)')}</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -1615,7 +1615,7 @@ export default function PettyCashListPage() {
                       }
                     />
                     <Label htmlFor="exp-taxable" className="text-sm dark:text-slate-200">
-                      Taxable (for RRA reporting)
+                      {t("pettyCashPages.taxable", "Taxable (for RRA reporting)")}
                     </Label>
                   </div>
                 </>
@@ -1626,9 +1626,9 @@ export default function PettyCashListPage() {
                 <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900/50">
                   <div className="flex items-center gap-2">
                     <Checkbox id="exp-advance" checked={expenseForm.isStaffAdvance} onCheckedChange={(checked) => setExpenseForm({ ...expenseForm, isStaffAdvance: checked === true })} />
-                    <Label htmlFor="exp-advance" className="text-sm font-medium dark:text-slate-200">This is a staff advance (not an expense)</Label>
+                    <Label htmlFor="exp-advance" className="text-sm font-medium dark:text-slate-200">{t("pettyCashPages.staffAdvance", 'This is a staff advance (not an expense)')}</Label>
                   </div>
-                  <p className="text-xs text-slate-500 dark:text-slate-500 mt-1 ml-6">Advances are posted to Staff Debtors (Employee Advances) and must be reconciled later</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-500 mt-1 ml-6">{t("pettyCashPages.advanceHelp", "Advances are posted to Employee Advances and must be reconciled later.")}</p>
                 </div>
               )}
 
@@ -1637,7 +1637,7 @@ export default function PettyCashListPage() {
                 selectedFund?.floatAmount &&
                 expenseForm.amount >= selectedFund.floatAmount * 0.3 && (
                   <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 dark:bg-amber-950/20 dark:border-amber-800">
-                    <p className="text-sm text-amber-800 dark:text-amber-300"><strong>⚠️ Warning:</strong> This maintenance expense is large relative to the petty cash float. Consider routing through a purchase order instead.</p>
+                    <p className="text-sm text-amber-800 dark:text-amber-300"><strong>{t("pettyCashPages.warning", "Warning:")}</strong> {t("pettyCashPages.maintenanceWarning", "This maintenance expense is large compared with the petty cash float. Consider using a purchase order instead.")}</p>
                   </div>
                 )}
 
@@ -1652,10 +1652,10 @@ export default function PettyCashListPage() {
 
               {/* Expense Account (auto-populated but overridable) */}
               <div className="grid gap-2">
-                <Label className="text-sm dark:text-slate-200">GL Account</Label>
+                <Label className="text-sm dark:text-slate-200">{t("pettyCashPages.glAccount", 'GL Account')}</Label>
                 <Select value={expenseForm.expenseAccountId} onValueChange={(value) => setExpenseForm({ ...expenseForm, expenseAccountId: value })}>
                   <SelectTrigger className="h-9 dark:bg-slate-900 dark:text-white dark:border-slate-700">
-                    <SelectValue placeholder="Auto-selected based on category" />
+                    <SelectValue placeholder={t("pettyCashPages.autoCategory", "Selected automatically based on category")} />
                   </SelectTrigger>
                   <SelectContent className="dark:bg-slate-950 dark:border-slate-800 max-h-60">
                     {activeExpenseAccounts.map((acct) => (
@@ -1665,36 +1665,36 @@ export default function PettyCashListPage() {
                     ))}
                   </SelectContent>
                 </Select>
-                <p className="text-xs text-slate-500 dark:text-slate-500">Auto-populated from category. Select manually to override.</p>
+                <p className="text-xs text-slate-500 dark:text-slate-500">{t("pettyCashPages.autoCategoryHelp", "Filled from the category. Select an account manually to override.")}</p>
               </div>
 
               {/* Description */}
               <div className="grid gap-2">
-                <Label htmlFor="exp-desc" className="text-sm dark:text-slate-200">Description *</Label>
+                <Label htmlFor="exp-desc" className="text-sm dark:text-slate-200">{t("pettyCashPages.description", "Description")} *</Label>
                 <Input
                   id="exp-desc"
                   value={expenseForm.description}
                   onChange={(e) => setExpenseForm({ ...expenseForm, description: e.target.value })}
-                  placeholder="Brief description of the expense"
+                  placeholder={t("pettyCashPages.briefExpense", 'Brief description of the expense')}
                   className="h-9 dark:bg-slate-900 dark:text-white dark:border-slate-700 dark:placeholder:text-slate-500"
                 />
               </div>
 
               {/* Receipt Reference */}
               <div className="grid gap-2">
-                <Label htmlFor="exp-receipt" className="text-sm dark:text-slate-200">Receipt Reference</Label>
+                <Label htmlFor="exp-receipt" className="text-sm dark:text-slate-200">{t("pettyCashPages.receiptReference", 'Receipt Reference')}</Label>
                 <Input
                   id="exp-receipt"
                   value={expenseForm.receiptRef}
                   onChange={(e) => setExpenseForm({ ...expenseForm, receiptRef: e.target.value })}
-                  placeholder="Receipt number (optional)"
+                  placeholder={t("pettyCashPages.receiptOptional", 'Receipt number (optional)')}
                   className="h-9 dark:bg-slate-900 dark:text-white dark:border-slate-700 dark:placeholder:text-slate-500"
                 />
               </div>
 
-              {/* Transaction Date */}
+              {/* {t("pettyCashPages.transactionDate", "Transaction date")} */}
               <div className="grid gap-2">
-                <Label htmlFor="exp-date" className="text-sm dark:text-slate-200">Transaction Date</Label>
+                <Label htmlFor="exp-date" className="text-sm dark:text-slate-200">{t("pettyCashPages.transactionDate", "Transaction date")}</Label>
                 <Input
                   id="exp-date"
                   type="date"
@@ -1707,11 +1707,11 @@ export default function PettyCashListPage() {
 
             <DialogFooter>
               <Button variant="outline" onClick={() => { setShowExpenseDialog(false); setExpenseWarnings([]); }} className="dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
-                Cancel
+                {t("pettyCashPages.cancel", "Cancel")}
               </Button>
               <Button onClick={handleRecordExpense} disabled={submitting} className="bg-red-600 hover:bg-red-700">
                 {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Record Expense
+                {t("pettyCashPages.submitExpense", "Record Expense")}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -1727,48 +1727,48 @@ export default function PettyCashListPage() {
                 <div className="rounded-lg bg-blue-50 p-2 text-blue-700 ring-1 ring-blue-100 dark:bg-blue-950/40 dark:text-blue-300 dark:ring-blue-900/60">
                   <RotateCcw className="h-4 w-4" />
                 </div>
-                <DialogTitle className="text-lg dark:text-white">Request Replenishment</DialogTitle>
+                <DialogTitle className="text-lg dark:text-white">{t("pettyCashPages.requestReplenishment", 'Request Replenishment')}</DialogTitle>
               </div>
               <DialogDescription className="dark:text-slate-400">
-                Submit a replenishment request for <strong>{selectedFund?.name}</strong>
+                {t("pettyCashPages.requestFor", "Submit a replenishment request for {{fund}}.", { fund: selectedFund?.name })}
               </DialogDescription>
             </DialogHeader>
 
             <div className="grid gap-4 py-4">
               <div className="rounded-lg border border-slate-100 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900/50">
-                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Current Balance</p>
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("pettyCashPages.currentBalance", 'Current Balance')}</p>
                 <p className="mt-1 text-xl font-bold text-slate-900 dark:text-white">{selectedFund && formatCurrency(selectedFund.currentBalance)}</p>
               </div>
 
               <div className="grid gap-2">
-                <Label htmlFor="replenish-amount" className="text-sm dark:text-slate-200">Amount * ({baseCurrency})</Label>
+                <Label htmlFor="replenish-amount" className="text-sm dark:text-slate-200">{t("pettyCashPages.amount", "Amount")} * ({baseCurrency})</Label>
                 <Input
                   id="replenish-amount"
                   type="number"
                   min={0}
                   value={replenishForm.amount}
                   onChange={(e) => setReplenishForm({ ...replenishForm, amount: parseFloat(e.target.value) || 0 })}
-                  placeholder="Requested replenishment amount"
+                  placeholder={t("pettyCashPages.requestedAmount", 'Requested replenishment amount')}
                   className="h-9 dark:bg-slate-900 dark:text-white dark:border-slate-700"
                 />
               </div>
 
               <div className="grid gap-2">
-                <Label htmlFor="replenish-reason" className="text-sm dark:text-slate-200">Reason</Label>
+                <Label htmlFor="replenish-reason" className="text-sm dark:text-slate-200">{t("pettyCashPages.reason", 'Reason')}</Label>
                 <Input
                   id="replenish-reason"
                   value={replenishForm.reason}
                   onChange={(e) => setReplenishForm({ ...replenishForm, reason: e.target.value })}
-                  placeholder="Reason for replenishment (optional)"
+                  placeholder={t("pettyCashPages.replenishReason", 'Reason for replenishment (optional)')}
                   className="h-9 dark:bg-slate-900 dark:text-white dark:border-slate-700 dark:placeholder:text-slate-500"
                 />
               </div>
 
               <div className="grid gap-2">
-                <Label className="dark:text-slate-200">Source Bank Account</Label>
+                <Label className="dark:text-slate-200">{t("pettyCashPages.sourceBank", 'Source Bank Account')}</Label>
                 <Select value={replenishForm.bank_account_id} onValueChange={(value) => setReplenishForm({ ...replenishForm, bank_account_id: value })}>
                   <SelectTrigger className="h-9 dark:bg-slate-900 dark:text-white dark:border-slate-700">
-                    <SelectValue placeholder="Select bank account (optional)" />
+                    <SelectValue placeholder={t("pettyCashPages.selectBankOptional", 'Select bank account (optional)')} />
                   </SelectTrigger>
                   <SelectContent className="dark:bg-slate-950 dark:border-slate-800">
                     {bankAccounts.map((account) => (
@@ -1791,11 +1791,11 @@ export default function PettyCashListPage() {
 
             <DialogFooter>
               <Button variant="outline" onClick={() => setShowReplenishDialog(false)} className="dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
-                Cancel
+                {t("pettyCashPages.cancel", "Cancel")}
               </Button>
               <Button onClick={handleReplenishment} disabled={submitting} className="bg-blue-600 hover:bg-blue-700">
                 {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Submit Request
+                {t("pettyCashPages.submitRequest", "Submit request")}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -1811,23 +1811,23 @@ export default function PettyCashListPage() {
                 <div className="rounded-lg bg-purple-50 p-2 text-purple-700 ring-1 ring-purple-100 dark:bg-purple-950/40 dark:text-purple-300 dark:ring-purple-900/60">
                   <ClipboardCheck className="h-4 w-4" />
                 </div>
-                <DialogTitle className="text-lg dark:text-white">Cash Count</DialogTitle>
+                <DialogTitle className="text-lg dark:text-white">{t("pettyCashPages.cashCount", 'Cash Count')}</DialogTitle>
               </div>
               <DialogDescription className="dark:text-slate-400">
-                Record physical cash count for <strong>{selectedFund?.name}</strong>
+                {t("pettyCashPages.cashCountFor", "Record a physical cash count for {{fund}}.", { fund: selectedFund?.name })}
               </DialogDescription>
             </DialogHeader>
 
             <div className="grid gap-4 py-4">
               {/* System Balance Display */}
               <div className="rounded-lg border border-slate-100 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900/50">
-                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">System Balance</p>
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("pettyCashPages.systemBalance", 'System Balance')}</p>
                 <p className="mt-1 text-xl font-bold text-slate-900 dark:text-white">{selectedFund && formatCurrency(selectedFund.currentBalance)}</p>
               </div>
 
               {/* Count Date */}
               <div className="grid gap-2">
-                <Label htmlFor="count-date" className="text-sm dark:text-slate-200">Count Date</Label>
+                <Label htmlFor="count-date" className="text-sm dark:text-slate-200">{t("pettyCashPages.countDate", 'Count Date')}</Label>
                 <Input
                   id="count-date"
                   type="date"
@@ -1839,14 +1839,14 @@ export default function PettyCashListPage() {
 
               {/* Denominations */}
               <div className="grid gap-2">
-                <Label className="text-sm dark:text-slate-200">Cash Denominations (RWF)</Label>
+                <Label className="text-sm dark:text-slate-200">{t("pettyCashPages.cashDenominations", 'Cash Denominations (RWF)')}</Label>
                 <div className="rounded-lg border border-slate-200 overflow-hidden dark:border-slate-700">
                   <table className="w-full text-sm">
                     <thead className="bg-slate-50 dark:bg-slate-900/60">
                       <tr>
-                        <th className="px-3 py-2 text-left text-xs font-semibold uppercase text-slate-600 dark:text-slate-300">Denomination</th>
-                        <th className="px-3 py-2 text-left text-xs font-semibold uppercase text-slate-600 dark:text-slate-300">Count</th>
-                        <th className="px-3 py-2 text-right text-xs font-semibold uppercase text-slate-600 dark:text-slate-300">Total</th>
+                        <th className="px-3 py-2 text-left text-xs font-semibold uppercase text-slate-600 dark:text-slate-300">{t("pettyCashPages.denomination", 'Denomination')}</th>
+                        <th className="px-3 py-2 text-left text-xs font-semibold uppercase text-slate-600 dark:text-slate-300">{t("pettyCashPages.count", 'Count')}</th>
+                        <th className="px-3 py-2 text-right text-xs font-semibold uppercase text-slate-600 dark:text-slate-300">{t("pettyCashPages.total", 'Total')}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y dark:divide-slate-800">
@@ -1873,7 +1873,7 @@ export default function PettyCashListPage() {
               {/* Physical Total */}
               <div className="rounded-lg border border-blue-200 bg-blue-50 p-3 dark:bg-blue-950/20 dark:border-blue-800">
                 <div className="flex justify-between items-center">
-                  <span className="text-sm font-medium text-blue-800 dark:text-blue-300">Physical Cash Total</span>
+                  <span className="text-sm font-medium text-blue-800 dark:text-blue-300">{t("pettyCashPages.physicalCashTotal", 'Physical Cash Total')}</span>
                   <span className="text-xl font-bold text-blue-800 dark:text-blue-300">{formatCurrency(calculatePhysicalTotal())}</span>
                 </div>
               </div>
@@ -1883,7 +1883,7 @@ export default function PettyCashListPage() {
                 <div className={`rounded-lg border p-3 ${calculatePhysicalTotal() === selectedFund.currentBalance ? 'border-green-200 bg-green-50 dark:bg-green-950/20 dark:border-green-800' : calculatePhysicalTotal() < selectedFund.currentBalance ? 'border-red-200 bg-red-50 dark:bg-red-950/20 dark:border-red-800' : 'border-amber-200 bg-amber-50 dark:bg-amber-950/20 dark:border-amber-800'}`}>
                   <div className="flex justify-between items-center">
                     <span className={`text-sm font-medium ${calculatePhysicalTotal() === selectedFund.currentBalance ? 'text-green-800 dark:text-green-300' : calculatePhysicalTotal() < selectedFund.currentBalance ? 'text-red-800 dark:text-red-300' : 'text-amber-800 dark:text-amber-300'}`}>
-                      {calculatePhysicalTotal() === selectedFund.currentBalance ? "Balanced ✓" : calculatePhysicalTotal() < selectedFund.currentBalance ? "Shortage" : "Overage"}
+                      {calculatePhysicalTotal() === selectedFund.currentBalance ? "Balanced ✓" : calculatePhysicalTotal() < selectedFund.currentBalance ? t("pettyCashPages.shortage", "Shortage") : t("pettyCashPages.overage", "Overage")}
                     </span>
                     <span className={`text-lg font-bold ${calculatePhysicalTotal() === selectedFund.currentBalance ? 'text-green-800 dark:text-green-300' : calculatePhysicalTotal() < selectedFund.currentBalance ? 'text-red-800 dark:text-red-300' : 'text-amber-800 dark:text-amber-300'}`}>
                       {formatCurrency(calculatePhysicalTotal() - selectedFund.currentBalance)}
@@ -1894,12 +1894,12 @@ export default function PettyCashListPage() {
 
               {/* Notes */}
               <div className="grid gap-2">
-                <Label htmlFor="count-notes" className="text-sm dark:text-slate-200">Notes</Label>
+                <Label htmlFor="count-notes" className="text-sm dark:text-slate-200">{t("pettyCashPages.notes", 'Notes')}</Label>
                 <Input
                   id="count-notes"
                   value={cashCountForm.notes}
                   onChange={(e) => setCashCountForm({ ...cashCountForm, notes: e.target.value })}
-                  placeholder="Optional notes about the count"
+                  placeholder={t("pettyCashPages.countNotes", 'Optional notes about the count')}
                   className="h-9 dark:bg-slate-900 dark:text-white dark:border-slate-700 dark:placeholder:text-slate-500"
                 />
               </div>
@@ -1907,11 +1907,11 @@ export default function PettyCashListPage() {
 
             <DialogFooter>
               <Button variant="outline" onClick={() => setShowCashCountDialog(false)} className="dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
-                Cancel
+                {t("pettyCashPages.cancel", "Cancel")}
               </Button>
               <Button onClick={handleSubmitCashCount} disabled={submitting || calculatePhysicalTotal() === 0} className="bg-purple-600 hover:bg-purple-700">
                 {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Record Count
+                {t("pettyCashPages.saveCount", "Record Count")}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -1927,10 +1927,10 @@ export default function PettyCashListPage() {
                 <div className="rounded-lg bg-amber-50 p-2 text-amber-700 ring-1 ring-amber-100 dark:bg-amber-950/40 dark:text-amber-300 dark:ring-amber-900/60">
                   <RefreshCw className="h-4 w-4" />
                 </div>
-                <DialogTitle className="text-lg dark:text-white">Cash Count Reconciliations</DialogTitle>
+                <DialogTitle className="text-lg dark:text-white">{t("pettyCashPages.reconciliationTitle", 'Cash Count Reconciliations')}</DialogTitle>
               </div>
               <DialogDescription className="dark:text-slate-400">
-                History of cash counts for <strong>{selectedFund?.name}</strong>
+                {t("pettyCashPages.countHistoryFor", "History of cash counts for {{fund}}", { fund: selectedFund?.name })}
               </DialogDescription>
             </DialogHeader>
 
@@ -1942,7 +1942,7 @@ export default function PettyCashListPage() {
               ) : reconciliations.length === 0 ? (
                 <div className="flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-slate-200 py-10 text-slate-500 dark:border-slate-800 dark:text-slate-400">
                   <RefreshCw className="h-6 w-6 text-slate-400" />
-                  <p className="text-sm font-medium">No reconciliations recorded yet</p>
+                  <p className="text-sm font-medium">{t("pettyCashPages.noReconciliations", 'No reconciliations recorded yet')}</p>
                 </div>
               ) : (
                 <div className="space-y-3">
@@ -1951,7 +1951,7 @@ export default function PettyCashListPage() {
                       <div className="flex justify-between items-start mb-2">
                         <div>
                           <p className="font-semibold text-slate-900 dark:text-white">{rec.reconciliationNumber}</p>
-                          <p className="text-sm text-slate-500 dark:text-slate-400">{new Date(rec.countDate).toLocaleDateString()} • Counted by {rec.countedBy?.name}</p>
+                          <p className="text-sm text-slate-500 dark:text-slate-400">{new Date(rec.countDate).toLocaleDateString()} • {t("pettyCashPages.countedBy", "Counted by")} {rec.countedBy?.name}</p>
                         </div>
                         <Badge
                           variant={
@@ -1969,20 +1969,20 @@ export default function PettyCashListPage() {
                               : "dark:bg-slate-600 dark:text-slate-200"
                           }
                         >
-                          {rec.status}
+                          {t(`pettyCashPages.status${rec.status.charAt(0).toUpperCase()}${rec.status.slice(1)}`, rec.status)}
                         </Badge>
                       </div>
                       <div className="grid grid-cols-3 gap-4 text-sm mt-2">
                         <div>
-                          <p className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">System</p>
+                          <p className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("pettyCashPages.systemBalance", 'System')}</p>
                           <p className="mt-0.5 font-medium text-slate-900 dark:text-slate-200">{formatCurrency(rec.systemBalance)}</p>
                         </div>
                         <div>
-                          <p className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">Physical</p>
+                          <p className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("pettyCashPages.physical", 'Physical')}</p>
                           <p className="mt-0.5 font-medium text-slate-900 dark:text-slate-200">{formatCurrency(rec.physicalCashTotal)}</p>
                         </div>
                         <div>
-                          <p className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">Difference</p>
+                          <p className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("pettyCashPages.difference", 'Difference')}</p>
                           <p className={`mt-0.5 font-bold ${rec.differenceType === "balanced" ? "text-green-600 dark:text-green-400" : rec.differenceType === "shortage" ? "text-red-600 dark:text-red-400" : "text-amber-600 dark:text-amber-400"}`}>
                             {rec.differenceType === "balanced" ? "✓" : rec.differenceType === "shortage" ? "-" : "+"}{formatCurrency(Math.abs(rec.difference))}
                           </p>
@@ -1993,10 +1993,10 @@ export default function PettyCashListPage() {
                       {rec.status === "pending" && rec.differenceType !== "balanced" && (
                         <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex gap-2">
                           <Button size="sm" variant="outline" className="flex-1 dark:border-slate-700 dark:text-green-400 dark:hover:bg-green-950/30" onClick={() => openApproveDialog(rec)}>
-                            Approve {rec.differenceType === "shortage" ? "Shortage" : "Overage"}
+                            {t("pettyCashPages.approve", "Approve")} {rec.differenceType === "shortage" ? t("pettyCashPages.shortage", "Shortage") : t("pettyCashPages.overage", "Overage")}
                           </Button>
                           <Button size="sm" variant="outline" className="flex-1 dark:border-slate-700 dark:text-red-400 dark:hover:bg-red-950/30" onClick={() => { setSelectedReconciliation(rec); setApprovalForm({ status: "rejected", discrepancyExplanation: "" }); setShowApproveDialog(true); }}>
-                            Reject
+                            {t("pettyCashPages.reject", "Reject")}
                           </Button>
                         </div>
                       )}
@@ -2005,7 +2005,7 @@ export default function PettyCashListPage() {
                       {rec.status === "approved" && rec.differenceType !== "balanced" && (
                         <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800">
                           <p className="text-xs text-slate-500 dark:text-slate-400">
-                            {rec.differenceType === "shortage" ? "Shortage recorded as expense" : "Overage recorded as income"}{rec.approvedBy?.name && ` • Approved by ${rec.approvedBy.name}`}
+                            {rec.differenceType === "shortage" ? `${t("pettyCashPages.shortage", "Shortage")} recorded as expense` : `${t("pettyCashPages.overage", "Overage")} recorded as income`}{rec.approvedBy?.name && ` - ${t("pettyCashPages.approvedBy", "Approved by")} ${rec.approvedBy.name}`}
                           </p>
                         </div>
                       )}
@@ -2017,7 +2017,7 @@ export default function PettyCashListPage() {
 
             <DialogFooter>
               <Button variant="outline" onClick={() => setShowReconciliationsDialog(false)} className="dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
-                Close
+                {t("pettyCashPages.close", "Close")}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -2033,10 +2033,10 @@ export default function PettyCashListPage() {
                 <div className="rounded-lg bg-cyan-50 p-2 text-cyan-700 ring-1 ring-cyan-100 dark:bg-cyan-950/40 dark:text-cyan-300 dark:ring-cyan-900/60">
                   <Calculator className="h-4 w-4" />
                 </div>
-                <DialogTitle className="text-lg dark:text-white">Imprest Calculation</DialogTitle>
+                <DialogTitle className="text-lg dark:text-white">{t("pettyCashPages.imprestCalculation", 'Imprest Calculation')}</DialogTitle>
               </div>
               <DialogDescription className="dark:text-slate-400">
-                Fixed float replenishment calculation for <strong>{selectedFund?.name}</strong>
+                {t("pettyCashPages.imprestFor", "Fixed-float replenishment calculation for {{fund}}", { fund: selectedFund?.name })}
               </DialogDescription>
             </DialogHeader>
 
@@ -2047,34 +2047,34 @@ export default function PettyCashListPage() {
                 </div>
               ) : !imprestCalculation.isImprest ? (
                 <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 dark:bg-amber-950/20 dark:border-amber-800">
-                  <p className="text-sm text-amber-800 dark:text-amber-300">This fund is not in imprest mode. Enable imprest mode to use fixed float replenishment.</p>
+                  <p className="text-sm text-amber-800 dark:text-amber-300">{t("pettyCashPages.notImprest", "This fund is not in imprest mode. Enable imprest mode to use fixed-float replenishment.")}</p>
                 </div>
               ) : (
                 <>
                   <div className="rounded-lg border border-blue-200 bg-blue-50 p-4 dark:bg-blue-950/20 dark:border-blue-800 space-y-3">
                     <div className="flex justify-between text-sm">
-                      <span className="text-blue-800 dark:text-blue-300">Fixed Float Amount</span>
+                      <span className="text-blue-800 dark:text-blue-300">{t("pettyCashPages.fixedFloat", 'Fixed Float Amount')}</span>
                       <span className="font-bold text-blue-800 dark:text-blue-300">{formatCurrency(imprestCalculation.floatAmount)}</span>
                     </div>
                     <div className="flex justify-between text-sm">
-                      <span className="text-blue-800 dark:text-blue-300">Current Balance</span>
+                      <span className="text-blue-800 dark:text-blue-300">{t("pettyCashPages.currentBalance", 'Current Balance')}</span>
                       <span className="font-bold text-blue-800 dark:text-blue-300">{formatCurrency(imprestCalculation.currentBalance)}</span>
                     </div>
                     <div className="border-t border-blue-200 dark:border-blue-800 pt-3">
                       <div className="flex justify-between">
-                        <span className="text-sm font-semibold text-blue-800 dark:text-blue-300">Replenishment Needed</span>
+                        <span className="text-sm font-semibold text-blue-800 dark:text-blue-300">{t("pettyCashPages.replenishmentNeeded", 'Replenishment Needed')}</span>
                         <span className="text-lg font-bold text-blue-800 dark:text-blue-300">{formatCurrency(imprestCalculation.replenishmentAmount)}</span>
                       </div>
                     </div>
                   </div>
 
                   <div className="text-sm text-slate-600 dark:text-slate-400">
-                    <p className="font-medium mb-1 text-slate-900 dark:text-white">How Imprest Works:</p>
+                    <p className="font-medium mb-1 text-slate-900 dark:text-white">{t("pettyCashPages.howImprestWorks", 'How Imprest Works:')}</p>
                     <ul className="list-disc list-inside space-y-1">
-                      <li>The fund maintains a fixed float amount</li>
-                      <li>Expenses reduce the current balance</li>
-                      <li>Replenishment restores to the fixed amount</li>
-                      <li>Prevents over-funding and improves control</li>
+                      <li>{t("pettyCashPages.imprestStep1", 'The fund maintains a fixed float amount')}</li>
+                      <li>{t("pettyCashPages.imprestStep2", 'Expenses reduce the current balance')}</li>
+                      <li>{t("pettyCashPages.imprestStep3", 'Replenishment restores to the fixed amount')}</li>
+                      <li>{t("pettyCashPages.imprestStep4", 'Prevents over-funding and improves control')}</li>
                     </ul>
                   </div>
                 </>
@@ -2083,11 +2083,11 @@ export default function PettyCashListPage() {
 
             <DialogFooter>
               <Button variant="outline" onClick={() => setShowImprestDialog(false)} className="dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
-                Close
+                {t("pettyCashPages.close", "Close")}
               </Button>
               {imprestCalculation?.isImprest && imprestCalculation?.replenishmentAmount > 0 && (
                 <Button onClick={() => { setShowImprestDialog(false); openReplenishDialog(selectedFund); setReplenishForm({ amount: imprestCalculation.replenishmentAmount, reason: "Imprest replenishment", bank_account_id: "" }); }} className="bg-cyan-600 hover:bg-cyan-700">
-                  Create Replenishment
+                  {t("pettyCashPages.createReplenishment", "Create replenishment")}
                 </Button>
               )}
             </DialogFooter>
@@ -2105,7 +2105,7 @@ export default function PettyCashListPage() {
                   <BadgeCheck className="h-4 w-4" />
                 </div>
                 <DialogTitle className="text-lg dark:text-white">
-                  {selectedReconciliation?.differenceType === "shortage" ? "Approve Shortage" : selectedReconciliation?.differenceType === "overage" ? "Approve Overage" : "Approve Reconciliation"}
+                  {selectedReconciliation?.differenceType === "shortage" ? t("pettyCashPages.approveShortage", "Approve shortage") : selectedReconciliation?.differenceType === "overage" ? t("pettyCashPages.approveOverage", "Approve overage") : t("pettyCashPages.approveReconciliation", "Approve reconciliation")}
                 </DialogTitle>
               </div>
               <DialogDescription className="dark:text-slate-400">
@@ -2119,27 +2119,27 @@ export default function PettyCashListPage() {
                 <div className={`rounded-lg border p-4 ${selectedReconciliation.differenceType === "shortage" ? 'border-red-200 bg-red-50 dark:bg-red-950/20 dark:border-red-800' : 'border-amber-200 bg-amber-50 dark:bg-amber-950/20 dark:border-amber-800'}`}>
                   <div className="flex justify-between items-center">
                     <span className={selectedReconciliation.differenceType === "shortage" ? "text-red-800 dark:text-red-300" : "text-amber-800 dark:text-amber-300"}>
-                      {selectedReconciliation.differenceType === "shortage" ? "Shortage Amount" : "Overage Amount"}
+                      {selectedReconciliation.differenceType === "shortage" ? t("pettyCashPages.shortageAmount", "Shortage amount") : t("pettyCashPages.overageAmount", "Overage amount")}
                     </span>
                     <span className={`font-bold text-lg ${selectedReconciliation.differenceType === "shortage" ? "text-red-800 dark:text-red-300" : "text-amber-800 dark:text-amber-300"}`}>
                       {formatCurrency(Math.abs(selectedReconciliation.difference))}
                     </span>
                   </div>
                   <p className={`text-sm mt-2 ${selectedReconciliation.differenceType === "shortage" ? "text-red-700 dark:text-red-400" : "text-amber-700 dark:text-amber-400"}`}>
-                    {selectedReconciliation.differenceType === "shortage" ? "This will record the shortage as a miscellaneous expense." : "This will record the overage as other income."}
+                    {selectedReconciliation.differenceType === "shortage" ? t("pettyCashPages.shortageHelp", "This records the shortage as a miscellaneous expense.") : t("pettyCashPages.overageHelp", "This records the overage as other income.")}
                   </p>
                 </div>
               )}
 
               {/* Status selection */}
               <div className="grid gap-2">
-                <Label className="text-sm dark:text-slate-200">Decision</Label>
+                <Label className="text-sm dark:text-slate-200">{t("pettyCashPages.decision", 'Decision')}</Label>
                 <div className="flex gap-2">
                   <Button type="button" variant={approvalForm.status === "approved" ? "default" : "outline"} onClick={() => setApprovalForm({ ...approvalForm, status: "approved" })} className={`flex-1 ${approvalForm.status !== "approved" ? 'dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800' : ''}`}>
-                    Approve
+                    {t("pettyCashPages.approve", "Approve")}
                   </Button>
                   <Button type="button" variant={approvalForm.status === "rejected" ? "destructive" : "outline"} onClick={() => setApprovalForm({ ...approvalForm, status: "rejected" })} className={`flex-1 ${approvalForm.status !== "rejected" ? 'dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800' : ''}`}>
-                    Reject
+                    {t("pettyCashPages.reject", "Reject")}
                   </Button>
                 </div>
               </div>
@@ -2147,13 +2147,13 @@ export default function PettyCashListPage() {
               {/* Explanation for discrepancy */}
               <div className="grid gap-2">
                 <Label htmlFor="explanation" className="text-sm dark:text-slate-200">
-                  Explanation / Notes {approvalForm.status === "approved" && <span className="text-red-500"> *</span>}
+                  {t("pettyCashPages.explanationNotes", "Explanation / notes")} {approvalForm.status === "approved" && <span className="text-red-500"> *</span>}
                 </Label>
                 <Input
                   id="explanation"
                   value={approvalForm.discrepancyExplanation}
                   onChange={(e) => setApprovalForm({ ...approvalForm, discrepancyExplanation: e.target.value })}
-                  placeholder="Explain the reason for shortage/overage..."
+                  placeholder={t("pettyCashPages.discrepancyPlaceholder", 'Explain the reason for shortage/overage...')}
                   className="h-9 dark:bg-slate-900 dark:text-white dark:border-slate-700 dark:placeholder:text-slate-500"
                 />
               </div>
@@ -2161,7 +2161,7 @@ export default function PettyCashListPage() {
 
             <DialogFooter>
               <Button variant="outline" onClick={() => setShowApproveDialog(false)} className="dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
-                Cancel
+                {t("pettyCashPages.cancel", "Cancel")}
               </Button>
               <Button
                 onClick={handleApproveReconciliation}
@@ -2170,7 +2170,7 @@ export default function PettyCashListPage() {
                 className={approvalForm.status === "rejected" ? "" : "bg-amber-600 hover:bg-amber-700"}
               >
                 {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {approvalForm.status === "approved" ? "Approve" : "Reject"}
+                {approvalForm.status === "approved" ? t("pettyCashPages.approve", "Approve") : t("pettyCashPages.reject", "Reject")}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -2186,10 +2186,10 @@ export default function PettyCashListPage() {
                 <div className="rounded-lg bg-blue-50 p-2 text-blue-700 ring-1 ring-blue-100 dark:bg-blue-950/40 dark:text-blue-300 dark:ring-blue-900/60">
                   <RotateCcw className="h-4 w-4" />
                 </div>
-                <DialogTitle className="text-lg dark:text-white">Replenishment Requests - {selectedFund?.name}</DialogTitle>
+                <DialogTitle className="text-lg dark:text-white">{t("pettyCashPages.replenishmentRequests", "Replenishment requests - {{fund}}", { fund: selectedFund?.name })}</DialogTitle>
               </div>
               <DialogDescription className="dark:text-slate-400">
-                View and manage replenishment requests
+                {t("pettyCashPages.manageRequests", "View and manage replenishment requests")}
               </DialogDescription>
             </DialogHeader>
 
@@ -2201,7 +2201,7 @@ export default function PettyCashListPage() {
               ) : replenishments.length === 0 ? (
                 <div className="flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-slate-200 py-10 text-slate-500 dark:border-slate-800 dark:text-slate-400">
                   <RotateCcw className="h-6 w-6 text-slate-400" />
-                  <p className="text-sm font-medium">No replenishment requests found</p>
+                  <p className="text-sm font-medium">{t("pettyCashPages.noRequests", 'No replenishment requests found')}</p>
                 </div>
               ) : (
                 <div className="space-y-3">
@@ -2223,34 +2223,34 @@ export default function PettyCashListPage() {
                               : "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400"
                           }`}
                         >
-                          {rep.status}
+                          {t(`pettyCashPages.status${rep.status.charAt(0).toUpperCase()}${rep.status.slice(1)}`, rep.status)}
                         </span>
                       </div>
 
                       <div className="grid grid-cols-2 gap-2 text-sm mb-3 mt-2">
                         <div>
-                          <p className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">Requested</p>
+                          <p className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("pettyCashPages.requested", 'Requested')}</p>
                           <p className="mt-0.5 font-medium text-slate-900 dark:text-slate-200">{formatCurrency(rep.amount)}</p>
                         </div>
                         <div>
-                          <p className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">Actual</p>
+                          <p className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("pettyCashPages.actual", 'Actual')}</p>
                           <p className="mt-0.5 font-medium text-slate-900 dark:text-slate-200">{rep.actualAmount ? formatCurrency(rep.actualAmount) : "-"}</p>
                         </div>
                       </div>
 
-                      {rep.reason && <p className="text-sm text-slate-500 dark:text-slate-400 mb-2">Reason: {rep.reason}</p>}
+                      {rep.reason && <p className="text-sm text-slate-500 dark:text-slate-400 mb-2">{t("pettyCashPages.reason", "Reason")}: {rep.reason}</p>}
 
                       {/* Action buttons */}
                       {rep.status === "pending" && (
                         <div className="flex gap-2 mt-3 border-t border-slate-100 dark:border-slate-800 pt-3">
-                          <Button size="sm" variant="outline" className="flex-1 dark:border-slate-700 dark:text-green-400 dark:hover:bg-green-950/30" onClick={() => handleApproveReplenishment(rep, "approved")} disabled={submitting}>Approve</Button>
-                          <Button size="sm" variant="outline" className="flex-1 dark:border-slate-700 dark:text-red-400 dark:hover:bg-red-950/30" onClick={() => handleApproveReplenishment(rep, "rejected")} disabled={submitting}>Reject</Button>
+                          <Button size="sm" variant="outline" className="flex-1 dark:border-slate-700 dark:text-green-400 dark:hover:bg-green-950/30" onClick={() => handleApproveReplenishment(rep, "approved")} disabled={submitting}>{t("pettyCashPages.approve", 'Approve')}</Button>
+                          <Button size="sm" variant="outline" className="flex-1 dark:border-slate-700 dark:text-red-400 dark:hover:bg-red-950/30" onClick={() => handleApproveReplenishment(rep, "rejected")} disabled={submitting}>{t("pettyCashPages.reject", 'Reject')}</Button>
                         </div>
                       )}
 
                       {rep.status === "approved" && (
                         <div className="flex gap-2 mt-3 border-t border-slate-100 dark:border-slate-800 pt-3">
-                          <Button size="sm" variant="outline" className="flex-1 dark:border-slate-700 dark:text-blue-400 dark:hover:bg-blue-950/30" onClick={() => openCompleteReplenishmentDialog(rep)} disabled={submitting}>Complete</Button>
+                          <Button size="sm" variant="outline" className="flex-1 dark:border-slate-700 dark:text-blue-400 dark:hover:bg-blue-950/30" onClick={() => openCompleteReplenishmentDialog(rep)} disabled={submitting}>{t("pettyCashPages.complete", 'Complete')}</Button>
                         </div>
                       )}
                     </div>
@@ -2261,7 +2261,7 @@ export default function PettyCashListPage() {
 
             <DialogFooter>
               <Button variant="outline" onClick={() => setShowReplenishmentsDialog(false)} className="dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
-                Close
+                {t("pettyCashPages.close", "Close")}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -2277,7 +2277,7 @@ export default function PettyCashListPage() {
                 <div className="rounded-lg bg-blue-50 p-2 text-blue-700 ring-1 ring-blue-100 dark:bg-blue-950/40 dark:text-blue-300 dark:ring-blue-900/60">
                   <BadgeCheck className="h-4 w-4" />
                 </div>
-                <DialogTitle className="text-lg dark:text-white">Complete Replenishment</DialogTitle>
+                <DialogTitle className="text-lg dark:text-white">{t("pettyCashPages.completeReplenishment", 'Complete Replenishment')}</DialogTitle>
               </div>
               <DialogDescription className="dark:text-slate-400">
                 {selectedReplenishment?.replenishmentNumber}
@@ -2286,12 +2286,12 @@ export default function PettyCashListPage() {
 
             <div className="grid gap-4 py-4">
               <div className="grid gap-2">
-                <Label className="text-sm dark:text-slate-200">Requested Amount ({baseCurrency})</Label>
+                <Label className="text-sm dark:text-slate-200">{t("pettyCashPages.requestedAmount", "Requested amount")} ({baseCurrency})</Label>
                 <p className="text-lg font-bold text-slate-900 dark:text-white">{formatCurrency(selectedReplenishment?.amount || 0)}</p>
               </div>
 
               <div className="grid gap-2">
-                <Label htmlFor="actualAmount" className="text-sm dark:text-slate-200">Actual Amount Received * ({baseCurrency})</Label>
+                <Label htmlFor="actualAmount" className="text-sm dark:text-slate-200">{t("pettyCashPages.actualReceived", "Actual amount received")} * ({baseCurrency})</Label>
                 <Input
                   id="actualAmount"
                   type="number"
@@ -2302,12 +2302,12 @@ export default function PettyCashListPage() {
               </div>
 
               <div className="grid gap-2">
-                <Label htmlFor="completeNotes" className="text-sm dark:text-slate-200">Notes</Label>
+                <Label htmlFor="completeNotes" className="text-sm dark:text-slate-200">{t("pettyCashPages.notes", 'Notes')}</Label>
                 <Input
                   id="completeNotes"
                   value={replenishmentCompleteForm.notes}
                   onChange={(e) => setReplenishmentCompleteForm({ ...replenishmentCompleteForm, notes: e.target.value })}
-                  placeholder="Enter completion notes..."
+                  placeholder={t("pettyCashPages.completionNotes", 'Enter completion notes...')}
                   className="h-9 dark:bg-slate-900 dark:text-white dark:border-slate-700 dark:placeholder:text-slate-500"
                 />
               </div>
@@ -2315,7 +2315,7 @@ export default function PettyCashListPage() {
 
             <DialogFooter>
               <Button variant="outline" onClick={() => setShowReplenishmentCompleteDialog(false)} className="dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
-                Cancel
+                {t("pettyCashPages.cancel", "Cancel")}
               </Button>
               <Button onClick={handleCompleteReplenishment} disabled={submitting || replenishmentCompleteForm.actualAmount <= 0} className="bg-blue-600 hover:bg-blue-700">
                 {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}

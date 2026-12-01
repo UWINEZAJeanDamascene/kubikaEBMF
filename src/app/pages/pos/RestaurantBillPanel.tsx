@@ -23,6 +23,7 @@ import {
   releaseRestaurantBillPaymentLock,
   searchRestaurantCustomItemProducts,
   settleRestaurantBill,
+  POS_APP_VERSION,
   type RestaurantBill,
   type RestaurantBillCheck,
   type RestaurantBillSplitPlan,
@@ -32,6 +33,12 @@ import {
   type PosDeviceBinding,
 } from "@/services/posAuthService";
 import { estimateRestaurantBillSplit } from "./restaurantBillSplitPreview";
+import {
+  listOfflinePosSales,
+  queueOfflineRestaurantOperation,
+  type OfflinePosSale,
+} from "@/app/pages/sales-legacy/posOfflineQueueStore";
+import { getRestaurantOfflineValue, saveRestaurantOfflineValue } from "./restaurantOfflineCache";
 
 type TenderDraft = RestaurantBillTender & { key: string };
 
@@ -42,6 +49,10 @@ type RestaurantBillPanelProps = {
   canIssueBill: boolean;
   canReleasePaymentLocks: boolean;
   canReviewCustomItems: boolean;
+  cashierId: string;
+  networkAvailable: boolean;
+  syncRevision: number;
+  reviewItems: OfflinePosSale[];
   onBack: () => void;
   onOrderUpdated: (order: RestaurantOrderRecord, keepBillOpen?: boolean) => void;
 };
@@ -65,6 +76,10 @@ export default function RestaurantBillPanel({
   canIssueBill,
   canReleasePaymentLocks,
   canReviewCustomItems,
+  cashierId,
+  networkAvailable,
+  syncRevision,
+  reviewItems,
   onBack,
   onOrderUpdated,
 }: RestaurantBillPanelProps) {
@@ -101,6 +116,7 @@ export default function RestaurantBillPanel({
   const [loading, setLoading] = useState(order.status !== "open");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [provisionalCashAmount, setProvisionalCashAmount] = useState<number | null>(null);
 
   const money = useMemo(() => new Intl.NumberFormat(undefined, {
     style: "currency",
@@ -110,7 +126,7 @@ export default function RestaurantBillPanel({
   const splitPreview = useMemo(() => estimateRestaurantBillSplit(
     order.items,
     splitType,
-    guestCount,
+    splitType === "seat" ? order.guestCount : guestCount,
     itemShares,
     customShares,
   ), [customShares, guestCount, itemShares, order.items, splitType]);
@@ -142,22 +158,67 @@ export default function RestaurantBillPanel({
     if (order.status === "open") {
       setLoading(false);
       setBill(null);
+      setProvisionalCashAmount(null);
       setError("");
       return () => { active = false; };
     }
     setLoading(true);
     setError("");
     void getRestaurantOrderBill(order.id, binding, sessionToken)
-      .then((result) => { if (active) setBill(result); })
+      .then(async (result) => {
+        if (!active) return;
+        setBill(result);
+        try {
+          const queuedSales = await listOfflinePosSales(binding.companyId);
+          const pendingCash = queuedSales.find((sale) => (
+            sale.kind === "restaurant"
+            && sale.status !== "synced"
+            && sale.requestData.command === "SETTLE_CASH"
+            && sale.requestData.data?.billId === result.id
+          ));
+          const pendingAmount = pendingCash?.requestData.data?.payments?.[0]?.amount;
+          setProvisionalCashAmount(Number.isSafeInteger(pendingAmount) ? pendingAmount : null);
+        } catch (queueError: unknown) {
+          if (active) setError(errorText(queueError, "The offline payment queue could not be checked."));
+        }
+        await saveRestaurantOfflineValue(binding, `bill-${order.id}`, result).catch((cacheError: unknown) => {
+          if (active) setError(errorText(cacheError, "The bill was loaded but could not be cached securely for offline use."));
+        });
+      })
       .catch((loadError: unknown) => {
-        if (active) setError(errorText(loadError, t("restaurantOrders.billLoadFailed")));
+        if (!active) return;
+        if (typeof navigator !== "undefined" && !navigator.onLine) {
+          void getRestaurantOfflineValue<RestaurantBill>(binding, `bill-${order.id}`)
+            .then((cached) => {
+              if (!active) return;
+              if (!cached) throw new Error("No saved bill snapshot is available on this device. Reconnect before taking payment.");
+              setBill(cached.value);
+              return listOfflinePosSales(binding.companyId).then((sales) => {
+                const pending = sales.find((sale) => (
+                  sale.kind === "restaurant"
+                  && sale.status !== "synced"
+                  && sale.requestData.command === "SETTLE_CASH"
+                  && sale.requestData.data?.billId === cached.value.id
+                ));
+                if (pending && active) {
+                  const amount = pending.requestData.data?.payments?.[0]?.amount;
+                  setProvisionalCashAmount(Number.isSafeInteger(amount) ? amount : null);
+                } else if (active) setProvisionalCashAmount(null);
+              });
+            })
+            .catch((cacheError: unknown) => {
+              if (active) setError(errorText(cacheError, t("restaurantOrders.billLoadFailed")));
+            });
+          return;
+        }
+        setError(errorText(loadError, t("restaurantOrders.billLoadFailed")));
       })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [binding, order.id, order.status, sessionToken, t]);
+  }, [binding, networkAvailable, order.id, order.status, sessionToken, syncRevision, t]);
 
   useEffect(() => {
-    if (!selectedCheck || payableBalance <= 0 || !selectedCheck.paymentMethods.length) {
+    if (!selectedCheck || payableBalance <= 0 || !selectedCheck.paymentMethods.length || provisionalCashAmount !== null) {
       setTenders([]);
       return;
     }
@@ -167,7 +228,7 @@ export default function RestaurantBillPanel({
       method,
       amount: payableBalance,
     }]);
-  }, [payableBalance, selectedCheck?.id, selectedCheck?.paymentMethods]);
+  }, [networkAvailable, payableBalance, provisionalCashAmount, selectedCheck?.id, selectedCheck?.paymentMethods]);
 
   useEffect(() => {
     if (bill?.checks.length && !bill.checks.some((check) => check.id === selectedCheckId)) {
@@ -194,6 +255,22 @@ export default function RestaurantBillPanel({
     try {
       const result = await getRestaurantOrderBill(order.id, binding, sessionToken);
       setBill(result);
+      try {
+        const queuedSales = await listOfflinePosSales(binding.companyId);
+        const pendingCash = queuedSales.find((sale) => (
+          sale.kind === "restaurant"
+          && sale.status !== "synced"
+          && sale.requestData.command === "SETTLE_CASH"
+          && sale.requestData.data?.billId === result.id
+        ));
+        const pendingAmount = pendingCash?.requestData.data?.payments?.[0]?.amount;
+        setProvisionalCashAmount(Number.isSafeInteger(pendingAmount) ? pendingAmount : null);
+      } catch (queueError: unknown) {
+        setError(errorText(queueError, "The offline payment queue could not be checked."));
+      }
+      await saveRestaurantOfflineValue(binding, `bill-${order.id}`, result).catch((cacheError: unknown) => {
+        setError(errorText(cacheError, "The bill was refreshed but could not be cached securely for offline use."));
+      });
     } catch (loadError) {
       setError(errorText(loadError, t("restaurantOrders.billLoadFailed")));
     } finally {
@@ -247,11 +324,17 @@ export default function RestaurantBillPanel({
   };
 
   const issueBill = async () => {
+    if (!networkAvailable) {
+      setError("A bill cannot be issued offline because taxes, charges, and invoice totals must be confirmed by the server.");
+      return;
+    }
     setSaving(true);
     setError("");
     try {
       let splitPlan: RestaurantBillSplitPlan = { splitType: "single" };
-      if (splitType === "equal") {
+      if (splitType === "seat") {
+        splitPlan = { splitType: "seat" };
+      } else if (splitType === "equal") {
         splitPlan = { splitType: "equal", guestCount };
       } else if (splitType === "amount") {
         splitPlan = {
@@ -295,6 +378,9 @@ export default function RestaurantBillPanel({
       }
       const result = await createRestaurantBill(order.id, binding, sessionToken, requestKey(), splitPlan);
       setBill(result);
+      await saveRestaurantOfflineValue(binding, `bill-${order.id}`, result).catch((cacheError: unknown) => {
+        setError(errorText(cacheError, "The bill was issued but could not be cached securely for offline use."));
+      });
       setSelectedCheckId(result.checks[0]?.id || "");
       try {
         onOrderUpdated(await getRestaurantOrder(order.id, binding, sessionToken));
@@ -325,6 +411,67 @@ export default function RestaurantBillPanel({
 
   const payBill = async () => {
     if (!bill || !selectedCheck) return;
+    if (!networkAvailable) {
+      if (!cashierId || !binding.deviceId || tenders.length !== 1
+        || tenders[0].method !== "CASH"
+        || !selectedCheck.paymentMethods.includes("CASH")
+        || tenders[0].amount !== payableBalance
+        || payableBalance <= 0
+        || bill.splitType !== "single"
+        || bill.checks.length !== 1
+        || selectedCheck.payerAllocations.length > 0
+        || selectedCheck.payments.length > 0
+        || selectedCheck.status === "paid"
+        || selectedCheck.paymentFlow !== "PAYMENTS_V2"
+        || unresolvedPayment
+        || failedPaymentNeedsRelease) {
+        setError("Offline Restaurant payment is limited to one full-balance cash tender on a saved, unsettled bill. No payment or receipt has been confirmed.");
+        return;
+      }
+      setSaving(true);
+      setError("");
+      try {
+        const existing = await listOfflinePosSales(binding.companyId);
+        if (existing.some((sale) => (
+          sale.kind === "restaurant"
+          && sale.status !== "synced"
+          && sale.requestData.command === "SETTLE_CASH"
+          && sale.requestData.data?.billId === selectedCheck.id
+        ))) {
+          throw new Error("A cash payment for this bill is already queued and must sync or be reviewed before another can be recorded.");
+        }
+        const operationId = crypto.randomUUID();
+        await queueOfflineRestaurantOperation({
+          id: operationId,
+          operationId,
+          key: operationId,
+          companyId: binding.companyId,
+          cashierId,
+          deviceId: binding.deviceId,
+          registerId: binding.register.id,
+          createdAt: new Date().toISOString(),
+          requestData: {
+            command: "SETTLE_CASH",
+            data: {
+              billId: selectedCheck.id,
+              orderId: order.id,
+              payments: [{ method: "CASH", amount: payableBalance }],
+              payerNumber: selectedCheck.guestNumber || payerNumber,
+              body: {
+                payments: [{ method: "CASH", amount: payableBalance }],
+                payerNumber: selectedCheck.guestNumber || payerNumber,
+              },
+            },
+          },
+        }, { appVersion: POS_APP_VERSION });
+        setProvisionalCashAmount(payableBalance);
+      } catch (queueError: unknown) {
+        setError(errorText(queueError, "The provisional cash payment could not be saved securely."));
+      } finally {
+        setSaving(false);
+      }
+      return;
+    }
     const allocationTotal = tenders.reduce((sum, tender) => sum + tender.amount, 0);
     if (payableBalance > 0 && (allocationTotal <= 0 || allocationTotal > payableBalance)) {
       setError(t("restaurantOrders.billPaymentAmountInvalid"));
@@ -343,6 +490,9 @@ export default function RestaurantBillPanel({
         requestKey(),
       );
       setBill(result);
+      await saveRestaurantOfflineValue(binding, `bill-${order.id}`, result).catch((cacheError: unknown) => {
+        setError(errorText(cacheError, "Payment was confirmed but the bill could not be cached securely for offline use."));
+      });
       try {
         onOrderUpdated(await getRestaurantOrder(order.id, binding, sessionToken));
       } catch (refreshError) {
@@ -420,6 +570,24 @@ export default function RestaurantBillPanel({
         && Boolean(tender.payerPhone?.trim())
         && tender.confirmReceived === true))
     && !unresolvedPayment);
+  const canQueueOfflineCash = Boolean(
+    networkAvailable
+    || selectedCheck
+      && cashierId
+      && selectedCheck.paymentMethods.includes("CASH")
+      && selectedCheck.status !== "paid"
+      && selectedCheck.payments.length === 0
+      && selectedCheck.payerAllocations.length === 0
+      && bill?.splitType === "single"
+      && bill.checks.length === 1
+      && tenders.length === 1
+      && tenders[0].method === "CASH"
+      && tenders[0].amount === payableBalance
+      && payableBalance > 0
+      && !unresolvedPayment
+      && !failedPaymentNeedsRelease
+      && provisionalCashAmount === null,
+  );
   const updateItemShare = (itemId: string, guestNumber: number, quantity: number) => {
     setItemShares((current) => ({
       ...current,
@@ -430,7 +598,11 @@ export default function RestaurantBillPanel({
     Array.from({ length: guestCount }, (_, index) => itemShares[item.id]?.[index + 1] || 0)
       .reduce((sum, quantity) => sum + quantity, 0) === item.quantity
   ));
-  const canIssueSplit = splitType !== "item" || itemSharesComplete;
+  const canIssueSplit = splitType === "item"
+    ? itemSharesComplete
+    : splitType === "seat"
+      ? splitPreview.itemAssignmentsComplete
+      : true;
   const canIssueCustomSplit = splitType !== "amount"
     || (guestCount >= 2 && customShares.slice(0, guestCount - 1).every((amount) => Number.isSafeInteger(amount) && amount > 0));
   const moveItems = async () => {
@@ -517,6 +689,19 @@ export default function RestaurantBillPanel({
       </header>
 
       {error && <p role="alert" className="mb-4 rounded-xl border border-rose-300 bg-rose-50 p-3 text-sm text-rose-800 dark:border-rose-300/30 dark:bg-rose-300/10 dark:text-rose-100">{error}</p>}
+      {reviewItems.length > 0 && (
+        <section role="alert" className="mb-4 rounded-xl border border-rose-300 bg-rose-50 p-3 text-sm text-rose-950 dark:border-rose-300/30 dark:bg-rose-300/10 dark:text-rose-100">
+          <strong>Manager review required.</strong> Offline work was not accepted by the server; do not repeat cash capture or issue another receipt until reconciled.
+          <ul className="mt-2 list-inside list-disc">
+            {reviewItems.map((item) => <li key={item.operationId || item.id}>{String(item.requestData.command || "Restaurant command")}: {item.lastError || "The operation requires review."}</li>)}
+          </ul>
+        </section>
+      )}
+      {provisionalCashAmount !== null && (
+        <p role="status" className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-300/30 dark:bg-amber-300/10 dark:text-amber-100">
+          Provisional cash captured: {money.format(provisionalCashAmount)}. This bill remains unpaid; no receipt or fiscal document is confirmed until the server accepts the queued payment.
+        </p>
+      )}
 
       {loading ? (
         <div className="grid min-h-48 place-items-center text-muted-foreground"><LoaderCircle className="h-7 w-7 animate-spin" /></div>
@@ -536,7 +721,7 @@ export default function RestaurantBillPanel({
                     <article key={item.id} className="rounded-lg border bg-card p-3">
                       <p className="font-semibold">{item.quantity} × {item.name}</p>
                       <p className="mt-1 text-xs text-muted-foreground">
-                        {item.station === "bar" ? t("restaurantOrders.bar") : t("restaurantOrders.kitchen")}
+                        {item.station === "bar" ? t("restaurantOrders.bar") : item.station === "grill" ? t("restaurantOrders.grill", { defaultValue: "Grill" }) : t("restaurantOrders.kitchen")}
                         {item.note ? ` · ${item.note}` : ""}
                       </p>
                       {item.customPricingStatus === "approved" && item.productId ? (
@@ -637,11 +822,12 @@ export default function RestaurantBillPanel({
             }} className="mt-1 h-12 w-full rounded-lg border bg-background px-3">
               <option value="single">{t("restaurantOrders.billSplitSingle")}</option>
               <option value="item">{t("restaurantOrders.billSplitItems")}</option>
+              {order.tableId && <option value="seat" disabled={order.guestCount > 20}>{t("restaurantOrders.billSplitSeats", { defaultValue: "By seat" })}</option>}
               <option value="equal">{t("restaurantOrders.billSplitEqual")}</option>
               <option value="amount">{t("restaurantOrders.billSplitCustom")}</option>
             </select>
           </label>
-          {splitType !== "single" && (
+          {splitType !== "single" && splitType !== "seat" && (
             <label className="mt-3 block text-sm font-semibold">
               {t("restaurantOrders.billGuestCount")}
               <input type="number" min={splitType === "amount" ? 2 : 1} max={20} step={1} value={guestCount} onChange={(event) => {
@@ -650,6 +836,11 @@ export default function RestaurantBillPanel({
                 setCustomShares((current) => Array.from({ length: nextCount }, (_, index) => current[index] || 0));
               }} className="mt-1 h-12 w-full rounded-lg border bg-background px-3" />
             </label>
+          )}
+          {splitType === "seat" && (
+            <p className="mt-3 rounded-lg bg-muted p-3 text-sm text-muted-foreground">
+              {t("restaurantOrders.billSplitSeatsHelp", { defaultValue: "Each sent item is charged to its assigned seat. Assign items to at least two seats before issuing the bill." })}
+            </p>
           )}
           {splitType === "item" && (
             <div className="mt-3 space-y-3">
@@ -711,6 +902,11 @@ export default function RestaurantBillPanel({
                       {t("restaurantOrders.billSplitPreviewAssignmentIncomplete")}
                     </p>
                   )}
+                  {!splitPreview.itemAssignmentsComplete && splitType === "seat" && (
+                    <p className="mt-2 text-sm font-medium text-amber-800 dark:text-amber-200">
+                      {t("restaurantOrders.billSplitSeatAssignmentIncomplete", { defaultValue: "Assign every sent item to a valid seat, and use at least two seats." })}
+                    </p>
+                  )}
                   {!splitPreview.customSharesValid && splitType === "amount" && (
                     <p className="mt-2 text-sm font-medium text-amber-800 dark:text-amber-200">
                       {t("restaurantOrders.billSplitPreviewCustomInvalid")}
@@ -752,10 +948,11 @@ export default function RestaurantBillPanel({
               )}
             </section>
           )}
-          <button type="button" onClick={() => void issueBill()} disabled={saving || !canIssueBill || order.trainingMode || unresolvedCustomItems.length > 0 || !canIssueSplit || !canIssueCustomSplit} className="mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-amber-500 px-4 font-bold text-amber-950 disabled:cursor-not-allowed disabled:opacity-50">
+          <button type="button" onClick={() => void issueBill()} disabled={saving || !networkAvailable || !canIssueBill || order.trainingMode || unresolvedCustomItems.length > 0 || !canIssueSplit || !canIssueCustomSplit} className="mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-amber-500 px-4 font-bold text-amber-950 disabled:cursor-not-allowed disabled:opacity-50">
             {saving ? <LoaderCircle className="h-5 w-5 animate-spin" /> : <ReceiptText className="h-5 w-5" />}
             {saving ? t("restaurantOrders.issuingBill") : order.status === "open" ? t("restaurantOrders.issueBill") : t("restaurantOrders.recoverBill")}
           </button>
+          {!networkAvailable && <p className="mt-2 text-xs text-amber-800 dark:text-amber-200">A bill cannot be issued offline. Reconnect to calculate and confirm tax, charges, and invoice totals.</p>}
           {!canIssueBill && <p className="mt-2 text-xs text-amber-700 dark:text-amber-300">{t("restaurantOrders.billRequiresSentItems")}</p>}
           {unresolvedCustomItems.length > 0 && <p className="mt-2 text-xs font-semibold text-amber-700 dark:text-amber-300">{t("restaurantOrders.customItemBillBlocked")}</p>}
         </section>
@@ -973,6 +1170,7 @@ export default function RestaurantBillPanel({
                   </label>
                 )}
                 {selectedCheck.paymentFlow !== "PAYMENTS_V2" && <p className="mt-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-300/10 dark:text-amber-100">{t("restaurantOrders.billEnablePaymentsV2")}</p>}
+                {!networkAvailable && <p role="status" className="mt-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-300/10 dark:text-amber-100">Offline payment is provisional cash only for an unsplit bill. Card, mobile money, partial tenders, and split bills require a connection.</p>}
                 {unresolvedPayment && <p role="status" className="mt-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-300/10 dark:text-amber-100">{t("restaurantOrders.resolvePaymentFirst")}</p>}
                 {failedPaymentNeedsRelease && (
                   <div className="mt-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-300/10 dark:text-amber-100">
@@ -1005,7 +1203,7 @@ export default function RestaurantBillPanel({
                           payerPhone: "",
                           confirmReceived: false,
                         })} className="mt-1 h-11 w-full rounded-lg border bg-background px-2 text-sm">
-                          {selectedCheck.paymentMethods.map((method) => <option key={method} value={method}>{t(`posShift.paymentMethods.${method.toLowerCase()}`, { defaultValue: method.replace(/_/g, " ") })}</option>)}
+                          {selectedCheck.paymentMethods.filter((method) => networkAvailable || method === "CASH").map((method) => <option key={method} value={method}>{t(`posShift.paymentMethods.${method.toLowerCase()}`, { defaultValue: method.replace(/_/g, " ") })}</option>)}
                         </select>
                       </label>
                       <label className="w-28 shrink-0 text-xs font-semibold sm:w-32">
@@ -1034,7 +1232,7 @@ export default function RestaurantBillPanel({
                   <button type="button" onClick={addTender} className="mt-3 inline-flex h-10 items-center gap-2 rounded-lg border px-3 text-sm font-semibold"><Plus className="h-4 w-4" />{t("restaurantOrders.addBillPaymentMethod")}</button>
                 )}
                 {payableBalance > 0 && <p className="mt-2 text-xs text-muted-foreground">{t("restaurantOrders.billFullSettlementHelp")}</p>}
-                <button type="button" onClick={() => void payBill()} disabled={saving || !canComplete} className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 font-bold text-white disabled:cursor-not-allowed disabled:opacity-50">
+                <button type="button" onClick={() => void payBill()} disabled={saving || !canComplete || !canQueueOfflineCash || provisionalCashAmount !== null} className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 font-bold text-white disabled:cursor-not-allowed disabled:opacity-50">
                   {saving ? <LoaderCircle className="h-5 w-5 animate-spin" /> : <CircleCheck className="h-5 w-5" />}
                   {saving ? t("restaurantOrders.processingBillPayment") : payableBalance === 0 ? t("restaurantOrders.finishBillSale") : paymentAmount < payableBalance ? t("restaurantOrders.recordPartialBillPayment") : t("restaurantOrders.completeBillPayment")}
                 </button>

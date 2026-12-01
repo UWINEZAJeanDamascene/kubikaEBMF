@@ -375,10 +375,10 @@ export default function PayrollDetailPage() {
       const earningRows = ([ ["Basic salary", slip.earnings.basicSalary], ["Transport allowance", slip.earnings.transportAllowance], ["Housing allowance", slip.earnings.housingAllowance], ["Other allowances", slip.earnings.otherAllowances], ["Overtime", slip.earnings.overtime], ["Bonus", slip.earnings.bonuses], ["Commission", slip.earnings.commissions], ["Benefits in kind", slip.earnings.benefitsInKind] ] as Array<[string, number | undefined]>).filter(([, value]) => Number(value) > 0);
       const deductionRows = ([ ["PAYE", slip.deductions.paye], ["RSSB pension", slip.deductions.rssbPension], ["RSSB maternity", slip.deductions.rssbMaternity], ["Health insurance", slip.deductions.healthInsurance], ["Loan deductions", slip.deductions.loanDeductions], ["Other deductions", slip.deductions.otherDeductions] ] as Array<[string, number | undefined]>).filter(([, value]) => Number(value) > 0);
       const renderRows = (rows: Array<[string, number | undefined]>) => rows.map(([label, value]) => `<div class="row"><span>${label}</span><span>${money(Number(value))}</span></div>`).join("");
-      const html = `<!doctype html><html><head><meta charset="utf-8"><title>Payslip ${escapeHtml(slip.period.monthName)} ${escapeHtml(slip.period.year)}</title><style>body{font:14px Arial,sans-serif;max-width:760px;margin:40px auto;color:#172033}h1{margin-bottom:4px}.muted{color:#596579}.row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #d7deea}.total{font-weight:bold;font-size:18px;margin-top:14px}@media print{body{margin:0 auto}}</style></head><body><h1>Payslip</h1><p class="muted">${escapeHtml(slip.employee.firstName)} ${escapeHtml(slip.employee.lastName)} · ${escapeHtml(slip.employee.employeeId)}</p><p>${escapeHtml(slip.period.monthName)} ${escapeHtml(slip.period.year)} · Status: ${escapeHtml(slip.status)}</p><h2>Earnings</h2>${renderRows(earningRows)}<div class="row"><strong>Gross remuneration</strong><strong>${money(slip.earnings.grossSalary)}</strong></div><h2>Deductions</h2>${renderRows(deductionRows)}<div class="row"><strong>Total deductions</strong><strong>${money(slip.deductions.totalDeductions)}</strong></div><p class="total">Net pay: ${money(slip.netPay)} RWF</p><p class="muted">Employer contributions: ${money((slip.employerContributions?.rssbEmployerPension || 0) + (slip.employerContributions?.rssbEmployerMaternity || 0) + (slip.employerContributions?.occupationalHazard || 0))} RWF</p><script>window.onload=()=>window.print()</script></body></html>`;
+      const html = `<!doctype html><html><head><meta charset="utf-8"><title>Payslip ${escapeHtml(slip.period.monthName)} ${escapeHtml(slip.period.year)}</title><style>body{font:14px Arial,sans-serif;max-width:760px;margin:40px auto;color:#172033}h1{margin-bottom:4px}.muted{color:#596579}.row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #d7deea}.total{font-weight:bold;font-size:18px;margin-top:14px}@media print{body{margin:0 auto}}</style></head><body><h1>${escapeHtml(t("payroll.payslip.title"))}</h1><p class="muted">${escapeHtml(slip.employee.firstName)} ${escapeHtml(slip.employee.lastName)} · ${escapeHtml(slip.employee.employeeId)}</p><p>${escapeHtml(slip.period.monthName)} ${escapeHtml(slip.period.year)} · Status: ${escapeHtml(slip.status)}</p><h2>${escapeHtml(t("payroll.recordDetail.earnings"))}</h2>${renderRows(earningRows)}<div class="row"><strong>${escapeHtml(t("payroll.recordDetail.grossRemuneration"))}</strong><strong>${money(slip.earnings.grossSalary)}</strong></div><h2>${escapeHtml(t("payroll.recordDetail.deductions"))}</h2>${renderRows(deductionRows)}<div class="row"><strong>${escapeHtml(t("payroll.recordDetail.totalDeductions"))}</strong><strong>${money(slip.deductions.totalDeductions)}</strong></div><p class="total">${escapeHtml(t("payroll.recordDetail.netPay"))}: ${money(slip.netPay)} RWF</p><p class="muted">${escapeHtml(t("payroll.recordDetail.employerContributions"))}: ${money((slip.employerContributions?.rssbEmployerPension || 0) + (slip.employerContributions?.rssbEmployerMaternity || 0) + (slip.employerContributions?.occupationalHazard || 0))} RWF</p><script>window.onload=()=>window.print()</script></body></html>`;
       const url = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
       const anchor = document.createElement("a"); anchor.href = url; anchor.download = `payslip-${record.employee.employeeId}-${slip.period.year}-${String(slip.period.month).padStart(2, "0")}.html`; anchor.click(); URL.revokeObjectURL(url);
-    } catch (error: any) { toast.error(error?.message || "Could not retrieve payslip"); }
+    } catch (error: any) { toast.error(error?.message || t("payroll.payslip.downloadFailed")); }
   };
 
   const formatCurrency = (amount: number) =>
@@ -419,7 +419,7 @@ export default function PayrollDetailPage() {
         <div className="min-h-screen bg-slate-50 px-4 py-6 dark:bg-slate-950">
           <div className="mx-auto flex max-w-3xl 2xl:max-w-[1400px] flex-col items-center rounded-xl border border-slate-200 bg-white py-12 shadow-sm dark:border-slate-800 dark:bg-slate-950">
             <AlertCircle className="h-12 w-12 mb-4 text-muted-foreground dark:text-slate-400" />
-            <p className="text-muted-foreground dark:text-slate-400">Payroll record not found</p>
+            <p className="text-muted-foreground dark:text-slate-400">{t("payroll.recordDetail.notFound")}</p>
             <Button variant="outline" className="mt-4 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700" onClick={() => navigate('/payroll')}>
               <ArrowLeft className="mr-2 h-4 w-4" /> Back to Payroll
             </Button>
@@ -488,8 +488,8 @@ export default function PayrollDetailPage() {
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button variant="outline" onClick={() => setShowAudit(true)} className="h-10 gap-2 dark:border-slate-700 dark:text-slate-200"><History className="h-4 w-4" />Audit history</Button>
-            <Button variant="outline" onClick={handleDownloadPayslip} className="h-10 gap-2 dark:border-slate-700 dark:text-slate-200"><FileText className="h-4 w-4" />Download payslip</Button>
+            <Button variant="outline" onClick={() => setShowAudit(true)} className="h-10 gap-2 dark:border-slate-700 dark:text-slate-200"><History className="h-4 w-4" />{t("payroll.recordDetail.audit")}</Button>
+            <Button variant="outline" onClick={handleDownloadPayslip} className="h-10 gap-2 dark:border-slate-700 dark:text-slate-200"><FileText className="h-4 w-4" />{t("payroll.recordDetail.downloadPayslip")}</Button>
             {!editing && canEdit(record) && hasPermission('payroll:update') && (
               <Button variant="outline" onClick={() => setEditing(true)} className="h-10 gap-2 dark:border-slate-700 dark:text-slate-200">
                 <Edit className="h-4 w-4" />
@@ -508,43 +508,43 @@ export default function PayrollDetailPage() {
                 {t('common.delete')}
               </Button>
             )}
-            {canFinalise(record) && hasPermission('payroll:approve') && isPreparer && <p className="basis-full text-sm text-amber-700 dark:text-amber-300">You prepared this payroll record. A different user must approve and finalise it.</p>}
+            {canFinalise(record) && hasPermission('payroll:approve') && isPreparer && <p className="basis-full text-sm text-amber-700 dark:text-amber-300">{t("payroll.recordDetail.preparerWarning")}</p>}
             {record.record_status === 'finalised' && !record.payroll_run_id && record.payment?.status !== 'paid' && hasPermission('payroll:pay') && !isPreparer && (
-              <Button onClick={() => setShowPaymentDialog(true)} className="h-10 gap-2 bg-emerald-600 hover:bg-emerald-700"><Banknote className="h-4 w-4" />Process payment</Button>
+              <Button onClick={() => setShowPaymentDialog(true)} className="h-10 gap-2 bg-emerald-600 hover:bg-emerald-700"><Banknote className="h-4 w-4" />{t("payroll.recordDetail.processPayment")}</Button>
             )}
-            {record.record_status === 'finalised' && !record.payroll_run_id && record.payment?.status !== 'paid' && hasPermission('payroll:pay') && isPreparer && <p className="basis-full text-sm text-amber-700 dark:text-amber-300">A different user must process payment for the record you prepared.</p>}
+            {record.record_status === 'finalised' && !record.payroll_run_id && record.payment?.status !== 'paid' && hasPermission('payroll:pay') && isPreparer && <p className="basis-full text-sm text-amber-700 dark:text-amber-300">{t("payroll.recordDetail.paymentApproverWarning")}</p>}
           </div>
         </div>
 
-        {record.payment?.status === 'paid' && <Card className="border-emerald-200 bg-emerald-50/60 dark:border-emerald-900/60 dark:bg-emerald-950/20"><CardContent className="flex flex-wrap items-center justify-between gap-2 p-4"><div><p className="font-semibold text-emerald-800 dark:text-emerald-300">Payment recorded</p><p className="text-sm text-slate-600 dark:text-slate-400">{record.payment.paymentMethod || 'Payment'} · {record.payment.paymentDate ? new Date(record.payment.paymentDate).toLocaleDateString() : 'Date unavailable'} · Ref: {record.payment.reference || '—'}</p></div><Badge>Paid</Badge></CardContent></Card>}
+        {record.payment?.status === 'paid' && <Card className="border-emerald-200 bg-emerald-50/60 dark:border-emerald-900/60 dark:bg-emerald-950/20"><CardContent className="flex flex-wrap items-center justify-between gap-2 p-4"><div><p className="font-semibold text-emerald-800 dark:text-emerald-300">{t("payroll.recordDetail.paymentRecorded")}</p><p className="text-sm text-slate-600 dark:text-slate-400">{record.payment.paymentMethod || t('payroll.recordDetail.processPayment')} · {record.payment.paymentDate ? new Date(record.payment.paymentDate).toLocaleDateString() : t("payroll.recordDetail.dateUnavailable")} · Ref: {record.payment.reference || '—'}</p></div><Badge>{t("payroll.recordDetail.paid")}</Badge></CardContent></Card>}
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <Card className="overflow-hidden border-slate-200/80 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
             <CardContent className="p-5">
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Gross Salary</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("payroll.recordDetail.grossSalary")}</p>
               <p className="mt-3 truncate text-2xl font-bold text-slate-950 dark:text-white">{formatCurrency(record.salary.grossSalary)}</p>
-              <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Base payroll value</p>
+              <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">{t("payroll.recordDetail.baseValue")}</p>
             </CardContent>
           </Card>
           <Card className="overflow-hidden border-slate-200/80 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
             <CardContent className="p-5">
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Net Pay</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("payroll.recordDetail.netPay")}</p>
               <p className="mt-3 truncate text-2xl font-bold text-emerald-600 dark:text-emerald-400">{formatCurrency(record.netPay)}</p>
               <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">{netPayRate}% take-home rate</p>
             </CardContent>
           </Card>
           <Card className="overflow-hidden border-slate-200/80 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
             <CardContent className="p-5">
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Deductions</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("payroll.recordDetail.deductions")}</p>
               <p className="mt-3 truncate text-2xl font-bold text-red-600 dark:text-red-400">{formatCurrency(record.deductions.totalDeductions)}</p>
               <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">{deductionRate}% of gross salary</p>
             </CardContent>
           </Card>
           <Card className="overflow-hidden border-slate-200/80 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
             <CardContent className="p-5">
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Employer Cost</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("payroll.recordDetail.employerCost")}</p>
               <p className="mt-3 truncate text-2xl font-bold text-blue-600 dark:text-blue-400">{formatCurrency(employerCost)}</p>
-              <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Gross plus employer charges</p>
+              <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">{t("payroll.recordDetail.grossEmployerCharges")}</p>
             </CardContent>
           </Card>
         </div>
@@ -556,7 +556,7 @@ export default function PayrollDetailPage() {
               <div className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800 dark:bg-amber-950/20 dark:text-amber-300">
                 <div className="flex items-center gap-2">
                   <AlertCircle className="h-4 w-4" />
-                  <span className="font-medium">Employee Master Link Active</span>
+                  <span className="font-medium">{t("payroll.recordDetail.employeeMasterActive")}</span>
                 </div>
                 <p className="mt-1 text-xs text-amber-700 dark:text-amber-400">
                   This payroll is linked to an Employee Master record. Employee and salary details are auto-populated and should be updated via the Employee Master page. You can still edit period and notes.
@@ -577,7 +577,7 @@ export default function PayrollDetailPage() {
               <CardHeader>
                 <CardTitle className="text-sm font-medium flex items-center gap-2">
                   <User className="h-4 w-4" /> {t('payroll.form.employeeInformation')}
-                  {record.employee_id && <Badge variant="outline" className="ml-2 text-xs dark:border-slate-600">Read-only</Badge>}
+                  {record.employee_id && <Badge variant="outline" className="ml-2 text-xs dark:border-slate-600">{t("payroll.recordDetail.readOnly")}</Badge>}
                 </CardTitle>
               </CardHeader>
               <CardContent>
@@ -687,31 +687,31 @@ export default function PayrollDetailPage() {
                     <Input type="number" min="0" value={editForm.otherAllowances || ''} onChange={(e) => setEditForm({ ...editForm, otherAllowances: parseFloat(e.target.value) || 0 })} />
                   </div>
                   <div className="space-y-1">
-                    <Label>Overtime</Label>
+                    <Label>{t("payroll.recordDetail.overtime")}</Label>
                     <Input type="number" min="0" value={editForm.overtime || ''} onChange={(e) => setEditForm({ ...editForm, overtime: parseFloat(e.target.value) || 0 })} />
                   </div>
                   <div className="space-y-1">
-                    <Label>Bonuses</Label>
+                    <Label>{t("payroll.recordDetail.bonuses")}</Label>
                     <Input type="number" min="0" value={editForm.bonuses || ''} onChange={(e) => setEditForm({ ...editForm, bonuses: parseFloat(e.target.value) || 0 })} />
                   </div>
                   <div className="space-y-1">
-                    <Label>Commissions</Label>
+                    <Label>{t("payroll.recordDetail.commissions")}</Label>
                     <Input type="number" min="0" value={editForm.commissions || ''} onChange={(e) => setEditForm({ ...editForm, commissions: parseFloat(e.target.value) || 0 })} />
                   </div>
                   <div className="space-y-1">
-                    <Label>Benefits in Kind (Taxable)</Label>
+                    <Label>{t("payroll.recordDetail.benefitsTaxable")}</Label>
                     <Input type="number" min="0" value={editForm.benefitsInKind || ''} onChange={(e) => setEditForm({ ...editForm, benefitsInKind: parseFloat(e.target.value) || 0 })} />
                   </div>
                   <div className="space-y-1">
-                    <Label>Health Insurance</Label>
+                    <Label>{t("payroll.recordDetail.healthInsurance")}</Label>
                     <Input type="number" min="0" value={editForm.healthInsurance || ''} onChange={(e) => setEditForm({ ...editForm, healthInsurance: parseFloat(e.target.value) || 0 })} />
                   </div>
                   <div className="space-y-1">
-                    <Label>Loan Repayments</Label>
+                    <Label>{t("payroll.recordDetail.loanRepayments")}</Label>
                     <Input type="number" min="0" value={editForm.loanDeductions || ''} onChange={(e) => setEditForm({ ...editForm, loanDeductions: parseFloat(e.target.value) || 0 })} />
                   </div>
                   <div className="space-y-1">
-                    <Label>Other Deductions</Label>
+                    <Label>{t("payroll.recordDetail.otherDeductions")}</Label>
                     <Input type="number" min="0" value={editForm.otherDeductions || ''} onChange={(e) => setEditForm({ ...editForm, otherDeductions: parseFloat(e.target.value) || 0 })} />
                   </div>
                 </div>
@@ -752,7 +752,7 @@ export default function PayrollDetailPage() {
               <CardContent className="pt-6">
                 <div className="space-y-1">
                   <Label>{t('payroll.form.notes')}</Label>
-                  <Input value={editForm.notes} onChange={(e) => setEditForm({ ...editForm, notes: e.target.value })} placeholder="Optional notes..." />
+                  <Input value={editForm.notes} onChange={(e) => setEditForm({ ...editForm, notes: e.target.value })} placeholder={t("payroll.recordDetail.optionalNotes")} />
                 </div>
               </CardContent>
             </Card>
@@ -788,7 +788,7 @@ export default function PayrollDetailPage() {
               <Card className="border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
                 <CardHeader className="pb-2">
                   <CardTitle className="text-sm font-medium flex items-center gap-2 dark:text-slate-200">
-                    <DollarSign className="h-4 w-4 text-muted-foreground dark:text-slate-400" /> Gross Salary
+                    <DollarSign className="h-4 w-4 text-muted-foreground dark:text-slate-400" /> {t("payroll.recordDetail.grossSalary")}
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
@@ -797,7 +797,7 @@ export default function PayrollDetailPage() {
               </Card>
               <Card className="border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
                 <CardHeader className="pb-2">
-                  <CardTitle className="text-sm font-medium text-red-600 dark:text-red-400">Total Deductions</CardTitle>
+                  <CardTitle className="text-sm font-medium text-red-600 dark:text-red-400">{t("payroll.recordDetail.totalDeductions")}</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold text-red-600 dark:text-red-400">{formatCurrency(record.deductions.totalDeductions)}</div>
@@ -805,7 +805,7 @@ export default function PayrollDetailPage() {
               </Card>
               <Card className="border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
                 <CardHeader className="pb-2">
-                  <CardTitle className="text-sm font-medium text-green-600 dark:text-green-400">Net Pay</CardTitle>
+                  <CardTitle className="text-sm font-medium text-green-600 dark:text-green-400">{t("payroll.recordDetail.netPay")}</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold text-green-600 dark:text-green-400">{formatCurrency(record.netPay)}</div>
@@ -813,7 +813,7 @@ export default function PayrollDetailPage() {
               </Card>
               <Card className="dark:bg-slate-800">
                 <CardHeader className="pb-2">
-                  <CardTitle className="text-sm font-medium dark:text-slate-200">Period</CardTitle>
+                  <CardTitle className="text-sm font-medium dark:text-slate-200">{t("payroll.recordDetail.period")}</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="text-lg font-bold dark:text-white">{record.period.monthName} {record.period.year}</div>
@@ -831,46 +831,46 @@ export default function PayrollDetailPage() {
               <CardContent>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                   <div>
-                    <p className="text-xs text-muted-foreground dark:text-slate-400">Full Name</p>
+                    <p className="text-xs text-muted-foreground dark:text-slate-400">{t("payroll.recordDetail.fullName")}</p>
                     <p className="font-medium dark:text-white">{record.employee.firstName} {record.employee.lastName}</p>
                   </div>
                   <div>
-                    <p className="text-xs text-muted-foreground dark:text-slate-400">Employee ID</p>
+                    <p className="text-xs text-muted-foreground dark:text-slate-400">{t("payroll.recordDetail.employeeId")}</p>
                     <p className="font-medium dark:text-white">{record.employee.employeeId}</p>
                   </div>
                   {record.employee.email && (
                     <div>
-                      <p className="text-xs text-muted-foreground dark:text-slate-400">Email</p>
+                      <p className="text-xs text-muted-foreground dark:text-slate-400">{t("payroll.recordDetail.email")}</p>
                       <p className="font-medium dark:text-white">{record.employee.email}</p>
                     </div>
                   )}
                   {record.employee.phone && (
                     <div>
-                      <p className="text-xs text-muted-foreground dark:text-slate-400">Phone</p>
+                      <p className="text-xs text-muted-foreground dark:text-slate-400">{t("payroll.recordDetail.phone")}</p>
                       <p className="font-medium dark:text-white">{record.employee.phone}</p>
                     </div>
                   )}
                   {record.employee.department && (
                     <div>
-                      <p className="text-xs text-muted-foreground dark:text-slate-400">Department</p>
+                      <p className="text-xs text-muted-foreground dark:text-slate-400">{t("payroll.recordDetail.department")}</p>
                       <p className="font-medium dark:text-white">{record.employee.department}</p>
                     </div>
                   )}
                   {record.employee.position && (
                     <div>
-                      <p className="text-xs text-muted-foreground dark:text-slate-400">Position</p>
+                      <p className="text-xs text-muted-foreground dark:text-slate-400">{t("payroll.recordDetail.position")}</p>
                       <p className="font-medium dark:text-white">{record.employee.position}</p>
                     </div>
                   )}
                   {record.employee.nationalId && (
                     <div>
-                      <p className="text-xs text-muted-foreground dark:text-slate-400">National ID</p>
+                      <p className="text-xs text-muted-foreground dark:text-slate-400">{t("payroll.recordDetail.nationalId")}</p>
                       <p className="font-medium dark:text-white">{record.employee.nationalId}</p>
                     </div>
                   )}
                   {record.employee.bankName && (
                     <div>
-                      <p className="text-xs text-muted-foreground dark:text-slate-400">Bank</p>
+                      <p className="text-xs text-muted-foreground dark:text-slate-400">{t("payroll.recordDetail.bank")}</p>
                       <p className="font-medium dark:text-white">{record.employee.bankName} - {record.employee.bankAccount}</p>
                     </div>
                   )}
@@ -888,47 +888,47 @@ export default function PayrollDetailPage() {
               <CardContent>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                   <div>
-                    <p className="text-xs text-muted-foreground dark:text-slate-400">Basic Salary</p>
+                    <p className="text-xs text-muted-foreground dark:text-slate-400">{t("payroll.recordDetail.basicSalary")}</p>
                     <p className="font-medium dark:text-white">{formatCurrency(record.salary.basicSalary)}</p>
                   </div>
                   <div>
-                    <p className="text-xs text-muted-foreground dark:text-slate-400">Transport Allowance</p>
+                    <p className="text-xs text-muted-foreground dark:text-slate-400">{t("payroll.recordDetail.transport")}</p>
                     <p className="font-medium dark:text-white">{formatCurrency(record.salary.transportAllowance)}</p>
                   </div>
                   <div>
-                    <p className="text-xs text-muted-foreground dark:text-slate-400">Housing Allowance</p>
+                    <p className="text-xs text-muted-foreground dark:text-slate-400">{t("payroll.recordDetail.housing")}</p>
                     <p className="font-medium dark:text-white">{formatCurrency(record.salary.housingAllowance)}</p>
                   </div>
                   <div>
-                    <p className="text-xs text-muted-foreground dark:text-slate-400">Other Allowances</p>
+                    <p className="text-xs text-muted-foreground dark:text-slate-400">{t("payroll.form.otherAllowances")}</p>
                     <p className="font-medium dark:text-white">{formatCurrency(record.salary.otherAllowances)}</p>
                   </div>
                   {record.additionalIncome && record.additionalIncome.overtime > 0 && (
                     <div>
-                      <p className="text-xs text-muted-foreground dark:text-slate-400">Overtime</p>
+                      <p className="text-xs text-muted-foreground dark:text-slate-400">{t("payroll.recordDetail.overtime")}</p>
                       <p className="font-medium dark:text-white">{formatCurrency(record.additionalIncome.overtime)}</p>
                     </div>
                   )}
                   {record.additionalIncome && record.additionalIncome.bonuses > 0 && (
                     <div>
-                      <p className="text-xs text-muted-foreground dark:text-slate-400">Bonuses</p>
+                      <p className="text-xs text-muted-foreground dark:text-slate-400">{t("payroll.recordDetail.bonuses")}</p>
                       <p className="font-medium dark:text-white">{formatCurrency(record.additionalIncome.bonuses)}</p>
                     </div>
                   )}
                   {record.additionalIncome && record.additionalIncome.commissions > 0 && (
                     <div>
-                      <p className="text-xs text-muted-foreground dark:text-slate-400">Commissions</p>
+                      <p className="text-xs text-muted-foreground dark:text-slate-400">{t("payroll.recordDetail.commissions")}</p>
                       <p className="font-medium dark:text-white">{formatCurrency(record.additionalIncome.commissions)}</p>
                     </div>
                   )}
                   {record.additionalIncome && record.additionalIncome.benefitsInKind > 0 && (
                     <div>
-                      <p className="text-xs text-muted-foreground dark:text-slate-400">Benefits in Kind (Taxable)</p>
+                      <p className="text-xs text-muted-foreground dark:text-slate-400">{t("payroll.recordDetail.benefitsTaxable")}</p>
                       <p className="font-medium dark:text-white">{formatCurrency(record.additionalIncome.benefitsInKind)}</p>
                     </div>
                   )}
                   <div className="col-span-2">
-                    <p className="text-xs text-muted-foreground dark:text-slate-400">Gross Salary</p>
+                    <p className="text-xs text-muted-foreground dark:text-slate-400">{t("payroll.recordDetail.grossSalary")}</p>
                     <p className="font-bold text-lg dark:text-white">{formatCurrency(record.salary.grossSalary)}</p>
                   </div>
                 </div>
@@ -945,7 +945,7 @@ export default function PayrollDetailPage() {
               <CardContent>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                   <div>
-                    <p className="text-xs text-muted-foreground dark:text-slate-400">PAYE</p>
+                    <p className="text-xs text-muted-foreground dark:text-slate-400">{t("payroll.recordDetail.paye")}</p>
                     <p className="font-medium text-red-600 dark:text-red-400">{formatCurrency(record.deductions.paye)}</p>
                   </div>
                   <div>
@@ -957,7 +957,7 @@ export default function PayrollDetailPage() {
                     <p className="font-medium text-orange-600 dark:text-orange-400">{formatCurrency(record.deductions.rssbEmployeeMaternity)}</p>
                   </div>
                   <div>
-                    <p className="text-xs text-muted-foreground dark:text-slate-400">Total Deductions</p>
+                    <p className="text-xs text-muted-foreground dark:text-slate-400">{t("payroll.recordDetail.totalDeductions")}</p>
                     <p className="font-bold text-red-700 dark:text-red-400">{formatCurrency(record.deductions.totalDeductions)}</p>
                   </div>
                   <div>
@@ -977,24 +977,24 @@ export default function PayrollDetailPage() {
                   </div>
                   {record.deductions.healthInsurance > 0 && (
                     <div>
-                      <p className="text-xs text-muted-foreground dark:text-slate-400">Health Insurance</p>
+                      <p className="text-xs text-muted-foreground dark:text-slate-400">{t("payroll.recordDetail.healthInsurance")}</p>
                       <p className="font-medium text-red-600 dark:text-red-400">{formatCurrency(record.deductions.healthInsurance)}</p>
                     </div>
                   )}
                   {record.deductions.loanDeductions > 0 && (
                     <div>
-                      <p className="text-xs text-muted-foreground dark:text-slate-400">Loan Repayments</p>
+                      <p className="text-xs text-muted-foreground dark:text-slate-400">{t("payroll.recordDetail.loanRepayments")}</p>
                       <p className="font-medium text-red-600 dark:text-red-400">{formatCurrency(record.deductions.loanDeductions)}</p>
                     </div>
                   )}
                   {record.deductions.otherDeductions > 0 && (
                     <div>
-                      <p className="text-xs text-muted-foreground dark:text-slate-400">Other Deductions</p>
+                      <p className="text-xs text-muted-foreground dark:text-slate-400">{t("payroll.recordDetail.otherDeductions")}</p>
                       <p className="font-medium text-red-600 dark:text-red-400">{formatCurrency(record.deductions.otherDeductions)}</p>
                     </div>
                   )}
                   <div>
-                    <p className="text-xs text-muted-foreground font-bold dark:text-slate-400">Net Pay</p>
+                    <p className="text-xs text-muted-foreground font-bold dark:text-slate-400">{t("payroll.recordDetail.netPay")}</p>
                     <p className="font-bold text-lg text-green-600 dark:text-green-400">{formatCurrency(record.netPay)}</p>
                   </div>
                 </div>
@@ -1005,7 +1005,7 @@ export default function PayrollDetailPage() {
             {record.notes && (
               <Card className="border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
                 <CardHeader>
-                  <CardTitle className="text-sm font-medium dark:text-white">Notes</CardTitle>
+                  <CardTitle className="text-sm font-medium dark:text-white">{t("payroll.recordDetail.notes")}</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <p className="text-sm text-muted-foreground dark:text-slate-400">{record.notes}</p>
@@ -1036,17 +1036,17 @@ export default function PayrollDetailPage() {
         </Dialog>
         <Dialog open={showPaymentDialog} onOpenChange={setShowPaymentDialog}>
           <DialogContent className="bg-white dark:bg-slate-900 dark:border-slate-800">
-            <DialogHeader><DialogTitle className="dark:text-white">Process payroll payment</DialogTitle><DialogDescription className="dark:text-slate-400">Pay {employeeName} {formatCurrency(record.netPay)}. This is available only for standalone payroll records.</DialogDescription></DialogHeader>
+            <DialogHeader><DialogTitle className="dark:text-white">{t("payroll.recordDetail.processTitle")}</DialogTitle><DialogDescription className="dark:text-slate-400">{t("payroll.recordDetail.payEmployee", { name: employeeName, amount: formatCurrency(record.netPay) })}</DialogDescription></DialogHeader>
             <div className="space-y-3 py-3">
-              <div className="space-y-1"><Label>Payment method</Label><Select value={paymentForm.paymentMethod} onValueChange={(value) => setPaymentForm({ ...paymentForm, paymentMethod: value, bankAccountId: '' })}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="bank_transfer">Bank transfer</SelectItem><SelectItem value="cash">Cash</SelectItem><SelectItem value="cheque">Cheque</SelectItem><SelectItem value="mobile_money">Mobile money</SelectItem></SelectContent></Select></div>
-              {paymentForm.paymentMethod !== 'cash' && <div className="space-y-1"><Label>Bank / mobile-money account</Label><Select value={paymentForm.bankAccountId} onValueChange={(value) => setPaymentForm({ ...paymentForm, bankAccountId: value })}><SelectTrigger><SelectValue placeholder="Select account" /></SelectTrigger><SelectContent>{paymentAccounts.map((account) => <SelectItem key={account._id} value={account._id}>{account.name}{account.accountNumber ? ` · ${account.accountNumber}` : ''}</SelectItem>)}</SelectContent></Select></div>}
-              <div className="space-y-1"><Label>Payment reference</Label><Input value={paymentForm.reference} onChange={(event) => setPaymentForm({ ...paymentForm, reference: event.target.value })} placeholder="Bank or transaction reference" /></div>
-              <div className="space-y-1"><Label>Notes (optional)</Label><Input value={paymentForm.notes} onChange={(event) => setPaymentForm({ ...paymentForm, notes: event.target.value })} /></div>
+              <div className="space-y-1"><Label>{t("payroll.recordDetail.paymentMethod")}</Label><Select value={paymentForm.paymentMethod} onValueChange={(value) => setPaymentForm({ ...paymentForm, paymentMethod: value, bankAccountId: '' })}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="bank_transfer">{t("payroll.recordDetail.bankTransfer")}</SelectItem><SelectItem value="cash">{t("payroll.recordDetail.cash")}</SelectItem><SelectItem value="cheque">{t("payroll.recordDetail.cheque")}</SelectItem><SelectItem value="mobile_money">{t("payroll.recordDetail.mobileMoney")}</SelectItem></SelectContent></Select></div>
+              {paymentForm.paymentMethod !== 'cash' && <div className="space-y-1"><Label>{t("payroll.recordDetail.bankMobileAccount")}</Label><Select value={paymentForm.bankAccountId} onValueChange={(value) => setPaymentForm({ ...paymentForm, bankAccountId: value })}><SelectTrigger><SelectValue placeholder={t("payroll.recordDetail.selectAccount")} /></SelectTrigger><SelectContent>{paymentAccounts.map((account) => <SelectItem key={account._id} value={account._id}>{account.name}{account.accountNumber ? ` · ${account.accountNumber}` : ''}</SelectItem>)}</SelectContent></Select></div>}
+              <div className="space-y-1"><Label>{t("payroll.recordDetail.paymentReference")}</Label><Input value={paymentForm.reference} onChange={(event) => setPaymentForm({ ...paymentForm, reference: event.target.value })} placeholder={t("payroll.recordDetail.bankTransactionReference")} /></div>
+              <div className="space-y-1"><Label>{t("payroll.recordDetail.optionalNotes")}</Label><Input value={paymentForm.notes} onChange={(event) => setPaymentForm({ ...paymentForm, notes: event.target.value })} /></div>
             </div>
-            <DialogFooter><Button variant="outline" onClick={() => setShowPaymentDialog(false)}>Cancel</Button><Button onClick={handleProcessPayment} disabled={paymentBusy || (paymentForm.paymentMethod !== 'cash' && !paymentForm.bankAccountId)}>{paymentBusy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Confirm payment</Button></DialogFooter>
+            <DialogFooter><Button variant="outline" onClick={() => setShowPaymentDialog(false)}>{t("payroll.recordDetail.cancel")}</Button><Button onClick={handleProcessPayment} disabled={paymentBusy || (paymentForm.paymentMethod !== 'cash' && !paymentForm.bankAccountId)}>{paymentBusy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Confirm payment</Button></DialogFooter>
           </DialogContent>
         </Dialog>
-        <PayrollAuditHistoryDialog open={showAudit} onOpenChange={setShowAudit} entityType="payroll" entityId={record._id} title="Payroll record audit history" />
+        <PayrollAuditHistoryDialog open={showAudit} onOpenChange={setShowAudit} entityType="payroll" entityId={record._id} title={t("payroll.recordDetail.auditTitle")} />
         </div>
       </div>
     </Layout>

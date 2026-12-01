@@ -55,6 +55,9 @@ export default function AuditDetailPage() {
 
   // Local state for edited quantities
   const [editedLines, setEditedLines] = useState<Record<string, string>>({});
+  const [editedBatchNumbers, setEditedBatchNumbers] = useState<Record<string, string>>({});
+  const [editedLotNumbers, setEditedLotNumbers] = useState<Record<string, string>>({});
+  const [editedExpiryDates, setEditedExpiryDates] = useState<Record<string, string>>({});
 
   // Post dialog
   const [postDialogOpen, setPostDialogOpen] = useState(false);
@@ -77,10 +80,19 @@ export default function AuditDetailPage() {
 
         // Initialize edited lines with current values
         const initialEdited: Record<string, string> = {};
+        const initialBatchNumbers: Record<string, string> = {};
+        const initialLotNumbers: Record<string, string> = {};
+        const initialExpiryDates: Record<string, string> = {};
         (response.data as StockAudit).items.forEach((item) => {
           initialEdited[item._id] = item.qtyCounted || '';
+          initialBatchNumbers[item._id] = item.batchNumber || '';
+          initialLotNumbers[item._id] = item.lotNumber || '';
+          initialExpiryDates[item._id] = item.expiryDate ? String(item.expiryDate).slice(0, 10) : '';
         });
         setEditedLines(initialEdited);
+        setEditedBatchNumbers(initialBatchNumbers);
+        setEditedLotNumbers(initialLotNumbers);
+        setEditedExpiryDates(initialExpiryDates);
       } else {
         setError(t('common.stockAudits.loadError'));
       }
@@ -104,6 +116,55 @@ export default function AuditDetailPage() {
     }));
   };
 
+  const batchTracked = (item: StockAuditLine) => Boolean(
+    item.product?.trackBatch || item.product?.trackingType === 'batch',
+  );
+
+  const batchFields = (item: StockAuditLine) => {
+    if (!batchTracked(item)) return null;
+    const count = Number(editedLines[item._id] ?? item.qtyCounted ?? 0);
+    const positiveVariance = count > Number(item.qtySystem || 0);
+    if (isCountingMode && positiveVariance) {
+      return (
+        <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 1, mt: 1 }}>
+          <TextField
+            size="small"
+            label="Batch number"
+            required
+            value={editedBatchNumbers[item._id] ?? ''}
+            onChange={(event) => setEditedBatchNumbers((prev) => ({ ...prev, [item._id]: event.target.value }))}
+          />
+          <TextField
+            size="small"
+            label="Lot number"
+            value={editedLotNumbers[item._id] ?? ''}
+            onChange={(event) => setEditedLotNumbers((prev) => ({ ...prev, [item._id]: event.target.value }))}
+          />
+          {item.product?.customFields?.pharmacy && (
+            <TextField
+              size="small"
+              type="date"
+              label="Expiry date"
+              required
+              value={editedExpiryDates[item._id] ?? ''}
+              onChange={(event) => setEditedExpiryDates((prev) => ({ ...prev, [item._id]: event.target.value }))}
+              InputLabelProps={{ shrink: true }}
+              sx={{ gridColumn: '1 / -1' }}
+            />
+          )}
+        </Box>
+      );
+    }
+    if (item.batchNumber) {
+      return (
+        <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.5 }}>
+          Batch {item.batchNumber}{item.expiryDate ? ` · Expires ${String(item.expiryDate).slice(0, 10)}` : ''}
+        </Typography>
+      );
+    }
+    return null;
+  };
+
   // Save counts
   const handleSaveCounts = async () => {
     if (!audit) return;
@@ -113,12 +174,36 @@ export default function AuditDetailPage() {
       const linesToUpdate = Object.entries(editedLines)
         .filter(([lineId, qty]) => {
           const originalLine = audit.items.find((item) => item._id === lineId);
-          return originalLine && originalLine.qtyCounted !== qty && qty !== '';
+          if (!originalLine || qty === '') return false;
+          return originalLine.qtyCounted !== qty
+            || originalLine.batchNumber !== (editedBatchNumbers[lineId] || null)
+            || originalLine.lotNumber !== (editedLotNumbers[lineId] || null)
+            || String(originalLine.expiryDate || '').slice(0, 10) !== (editedExpiryDates[lineId] || '');
         })
-        .map(([lineId, qty]) => ({
-          productId: audit.items.find((item) => item._id === lineId)?.product._id || '',
-          qtyCounted: parseFloat(qty) || 0,
-        }));
+        .map(([lineId, qty]) => {
+          const originalLine = audit.items.find((item) => item._id === lineId);
+          return {
+            productId: originalLine?.product._id || '',
+            qtyCounted: parseFloat(qty) || 0,
+            ...(batchTracked(originalLine!) ? {
+              batchNumber: editedBatchNumbers[lineId] || null,
+              lotNumber: editedLotNumbers[lineId] || null,
+              expiryDate: editedExpiryDates[lineId] || null,
+            } : {}),
+          };
+        });
+
+      const missingBatch = linesToUpdate.find((line) => {
+        const product = audit.items.find((item) => item.product._id === line.productId)?.product;
+        const variance = Number(line.qtyCounted) - Number(audit.items.find((item) => item.product._id === line.productId)?.qtySystem || 0);
+        return variance > 0 && batchTracked({ product } as StockAuditLine)
+          && (!line.batchNumber || (product?.customFields?.pharmacy && !line.expiryDate));
+      });
+      if (missingBatch) {
+        setError('Enter a batch number for positive variance, and an expiry date for Pharmacy products.');
+        setSaving(false);
+        return;
+      }
 
       if (linesToUpdate.length === 0) {
         setSaving(false);
@@ -130,10 +215,19 @@ export default function AuditDetailPage() {
         setAudit(response.data);
         // Reinitialize edited lines
         const initialEdited: Record<string, string> = {};
+        const initialBatchNumbers: Record<string, string> = {};
+        const initialLotNumbers: Record<string, string> = {};
+        const initialExpiryDates: Record<string, string> = {};
         response.data.items.forEach((item: StockAuditLine) => {
           initialEdited[item._id] = item.qtyCounted || '';
+          initialBatchNumbers[item._id] = item.batchNumber || '';
+          initialLotNumbers[item._id] = item.lotNumber || '';
+          initialExpiryDates[item._id] = item.expiryDate ? String(item.expiryDate).slice(0, 10) : '';
         });
         setEditedLines(initialEdited);
+        setEditedBatchNumbers(initialBatchNumbers);
+        setEditedLotNumbers(initialLotNumbers);
+        setEditedExpiryDates(initialExpiryDates);
       } else {
         setError(response.message || t('common.stockAudits.saveError'));
       }
@@ -364,7 +458,7 @@ export default function AuditDetailPage() {
                   <div className="flex items-start justify-between gap-3"><div className="min-w-0"><h3 className="break-words text-sm font-semibold">{item.product?.name || '-'}</h3><p className="mt-0.5 font-mono text-xs text-slate-500 dark:text-slate-400">{item.product?.sku || '-'}</p></div><span className={`shrink-0 rounded-full px-2 py-1 text-[10px] font-semibold ${isCounted ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300' : 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300'}`}>{isCounted ? t('common.stockAudits.counted', 'Counted') : t('common.stockAudits.notCounted', 'Not counted')}</span></div>
                   <dl className="mt-3 grid grid-cols-2 gap-3 border-t border-slate-200 pt-3 text-xs dark:border-slate-700">
                     <div><dt className="text-slate-500 dark:text-slate-400">{t('common.stockAudits.systemQty')}</dt><dd className="mt-0.5 font-medium">{formatCurrency(item.qtySystem)}</dd></div>
-                    <div><dt className="text-slate-500 dark:text-slate-400">{t('common.stockAudits.countedQty')}</dt><dd className="mt-0.5">{isCountingMode ? <TextField type="number" size="small" fullWidth value={editedLines[item._id] ?? ''} onChange={(e) => handleQuantityChange(item._id, e.target.value)} inputProps={{ min: 0, inputMode: 'decimal' }} /> : formatCurrency(item.qtyCounted || '0')}</dd></div>
+                    <div><dt className="text-slate-500 dark:text-slate-400">{t('common.stockAudits.countedQty')}</dt><dd className="mt-0.5">{isCountingMode ? <Box><TextField type="number" size="small" fullWidth value={editedLines[item._id] ?? ''} onChange={(e) => handleQuantityChange(item._id, e.target.value)} inputProps={{ min: 0, inputMode: 'decimal' }} />{batchFields(item)}</Box> : <>{formatCurrency(item.qtyCounted || '0')}{batchFields(item)}</>}</dd></div>
                     <div><dt className="text-slate-500 dark:text-slate-400">{t('common.stockAudits.variance')}</dt><dd className={`mt-0.5 font-semibold ${variance > 0 ? 'text-emerald-600 dark:text-emerald-400' : variance < 0 ? 'text-red-600 dark:text-red-400' : ''}`}>{variance > 0 ? '+' : ''}{formatCurrency(item.qtyVariance)}</dd></div>
                     <div><dt className="text-slate-500 dark:text-slate-400">{t('common.stockAudits.unitCost')}</dt><dd className="mt-0.5">{formatCurrency(item.unitCost)}</dd></div>
                     <div className="col-span-2 border-t border-slate-200 pt-2 dark:border-slate-700"><dt className="text-slate-500 dark:text-slate-400">{t('common.stockAudits.varianceValue')}</dt><dd className={`mt-0.5 font-semibold ${hasVariance ? parseFloat(item.varianceValue) > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400' : ''}`}>{formatCurrency(item.varianceValue)}</dd></div>
@@ -464,14 +558,17 @@ export default function AuditDetailPage() {
                       <TableCell align="right">{formatCurrency(item.qtySystem)}</TableCell>
                       <TableCell align="right">
                         {isCountingMode ? (
-                          <TextField
-                            type="number"
-                            size="small"
-                            value={editedLines[item._id] || ''}
-                            onChange={(e) => handleQuantityChange(item._id, e.target.value)}
-                            sx={{ width: 100 }}
-                            inputProps={{ min: 0 }}
-                          />
+                          <Box sx={{ minWidth: batchTracked(item) ? 280 : 100 }}>
+                            <TextField
+                              type="number"
+                              size="small"
+                              value={editedLines[item._id] || ''}
+                              onChange={(e) => handleQuantityChange(item._id, e.target.value)}
+                              sx={{ width: 100 }}
+                              inputProps={{ min: 0 }}
+                            />
+                            {batchFields(item)}
+                          </Box>
                         ) : (
                           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 1 }}>
                             {formatCurrency(item.qtyCounted || '0')}

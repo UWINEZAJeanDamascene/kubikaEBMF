@@ -6,13 +6,11 @@ import {
   ArrowLeft, 
   Save, 
   CheckCircle,
-  Package,
   Loader2,
   Trash2
 } from 'lucide-react';
 import { Button } from '@/app/components/ui/button';
 import { Input } from '@/app/components/ui/input';
-import { Textarea } from '@/app/components/ui/textarea';
 import { 
   Table, 
   TableBody, 
@@ -53,6 +51,10 @@ interface PurchaseOrder {
       name: string;
       sku: string;
       unit?: string;
+      trackingType?: 'none' | 'batch' | 'serial';
+      trackBatch?: boolean;
+      trackSerialNumbers?: boolean;
+      customFields?: { pharmacy?: unknown };
     };
     qtyOrdered: number;
     qtyReceived: number;
@@ -78,6 +80,7 @@ interface GRNLine {
   taxRate: number;
   purchaseOrderLine: string;
   trackingType?: 'none' | 'batch' | 'serial';
+  isPharmacyMedicine?: boolean;
   batchNo?: string;
   manufactureDate?: string;
   expiryDate?: string;
@@ -256,14 +259,20 @@ export default function GRNEditPage() {
         const grnLines: GRNLine[] = await Promise.all(
           po.lines.map(async (line: any) => {
             let trackingType: 'none' | 'batch' | 'serial' = 'none';
+            let isPharmacyMedicine = Boolean(line.product?.customFields?.pharmacy);
             try {
               const productResponse = await productsApi.getById(line.product._id);
               if (productResponse.success) {
                 const product = productResponse.data as any;
-                trackingType = product.trackingType || 'none';
+                trackingType = product.trackingType === 'serial' || product.trackSerialNumbers
+                  ? 'serial'
+                  : product.trackingType === 'batch' || product.trackBatch ? 'batch' : 'none';
+                isPharmacyMedicine = Boolean(product.customFields?.pharmacy);
               }
             } catch (e) {
-              trackingType = line.product?.trackingType || 'none';
+              trackingType = line.product?.trackingType === 'serial' || line.product?.trackSerialNumbers
+                ? 'serial'
+                : line.product?.trackingType === 'batch' || line.product?.trackBatch ? 'batch' : 'none';
             }
             
             return {
@@ -276,7 +285,8 @@ export default function GRNEditPage() {
               unitCost: line.unitCost,
               taxRate: line.taxRate || 0,
               purchaseOrderLine: line._id,
-              trackingType: trackingType
+              trackingType,
+              isPharmacyMedicine,
             };
           })
         );
@@ -365,7 +375,12 @@ export default function GRNEditPage() {
       const linesWithBatch = lines.filter(line => line.trackingType === 'batch' && line.qtyReceived > 0);
       for (const line of linesWithBatch) {
         if (!line.batchNo || line.batchNo.trim() === '') {
-          alert(`Batch number required for product ${line.productName || line.productSku || line.product}`);
+          alert(t("grn.batchRequired", "A batch number is required for {{product}}.", { product: line.productName || line.productSku || line.product }));
+          setSaving(false);
+          return;
+        }
+        if (line.isPharmacyMedicine && !line.expiryDate) {
+          alert(`An expiry date is required for Pharmacy batch ${line.batchNo}.`);
           setSaving(false);
           return;
         }
@@ -374,7 +389,7 @@ export default function GRNEditPage() {
       for (const line of linesWithSerial) {
         const serialCount = line.serialNumbers?.length || 0;
         if (serialCount !== line.qtyReceived) {
-          alert(`Serial numbers for ${line.productName || line.productSku || line.product}: entered ${serialCount}, need ${line.qtyReceived}. Use format: "SN001,SN002" or "SN001-SN${line.qtyReceived}"`);
+          alert(`${t("grn.serialCountRequired", "Enter {{expected}} serial number(s) for {{product}}. You entered {{entered}}.", { product: line.productName || line.productSku || line.product, expected: line.qtyReceived, entered: serialCount })} ${t("grn.serialFormat", "Use a comma-separated list or a range, for example SN001,SN002 or SN001-SN002.")}`);
           setSaving(false);
           return;
         }
@@ -395,7 +410,7 @@ export default function GRNEditPage() {
       }));
 
       if (validLines.length === 0) {
-        alert('Please enter at least one qty received');
+        alert(t("grn.qtyRequired", "Enter a received quantity for at least one item."));
         setSaving(false);
         return;
       }
@@ -449,7 +464,7 @@ export default function GRNEditPage() {
       }
     } catch (error) {
       console.error('Failed to delete GRN:', error);
-      alert('Failed to delete GRN. It may have already been confirmed.');
+      alert(t("grn.deleteFailed", "Failed to delete the goods received note. It may already be confirmed."));
     }
   };
 
@@ -602,6 +617,7 @@ export default function GRNEditPage() {
                                 <Input
                                   type="date"
                                   value={line.expiryDate || ''}
+                                  required={line.isPharmacyMedicine === true}
                                   onChange={(e) => handleLineChange(index, 'expiryDate', e.target.value)}
                                   className="w-28 bg-white dark:bg-slate-700 text-slate-900 dark:text-white border-slate-200 dark:border-slate-600"
                                 />

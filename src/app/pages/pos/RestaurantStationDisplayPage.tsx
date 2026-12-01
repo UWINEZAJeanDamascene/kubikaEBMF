@@ -7,6 +7,7 @@ import {
   ChefHat,
   CircleAlert,
   Clock3,
+  Flame,
   LoaderCircle,
   RefreshCw,
   Settings2,
@@ -21,6 +22,7 @@ import { buildPosAuthPath } from "@/app/pos-auth/posAuthNavigation";
 import { getRestaurantRealtimeSocket } from "@/lib/realtimeSync";
 import {
   getRestaurantStationTickets,
+  POS_APP_VERSION,
   PosAuthError,
   retryRestaurantTicket,
   updateRestaurantTicketStatus,
@@ -28,6 +30,14 @@ import {
   type RestaurantTicket,
 } from "@/services/posAuthService";
 import { playRestaurantAlert } from "./restaurantSound";
+import {
+  queueOfflineRestaurantOperation,
+} from "@/app/pages/sales-legacy/posOfflineQueueStore";
+import { syncNextRestaurantOfflineOperation } from "./restaurantOfflineSync";
+import {
+  getRestaurantOfflineValue,
+  saveRestaurantOfflineValue,
+} from "./restaurantOfflineCache";
 
 function requestKey() {
   return crypto.randomUUID();
@@ -39,7 +49,7 @@ function getErrorMessage(error: unknown, fallback: string) {
 
 export default function RestaurantStationDisplayPage() {
   const { station: stationParam } = useParams();
-  const station = stationParam === "bar" ? "bar" : "kitchen";
+  const station = stationParam === "bar" || stationParam === "grill" ? stationParam : "kitchen";
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const { binding, sessionToken, session, refreshSession } = usePosAuth();
@@ -47,29 +57,117 @@ export default function RestaurantStationDisplayPage() {
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [networkAvailable, setNetworkAvailable] = useState(() => (
+    typeof navigator === "undefined" || navigator.onLine
+  ));
+  const [offlineCacheSavedAt, setOfflineCacheSavedAt] = useState<string | null>(null);
+  const [offlineQueueRevision, setOfflineQueueRevision] = useState(0);
   const [workingTicketId, setWorkingTicketId] = useState<string | null>(null);
   const [error, setError] = useState("");
+  const [now, setNow] = useState(Date.now());
   const seenTicketIds = useRef(new Set<string>());
+  const offlineSyncInProgress = useRef(false);
   const displaySocketState = useRef<{ station: string; online: boolean } | null>(null);
   const soundEnabledRef = useRef(soundEnabled);
-  const stationTitle = station === "kitchen" ? t("restaurantOrders.kitchen") : t("restaurantOrders.bar");
-  const stationErrorName = station === "kitchen" ? "Kitchen" : "Bar";
-  const validStation = stationParam === "kitchen" || stationParam === "bar";
+  const stationTitle = station === "kitchen"
+    ? t("restaurantOrders.kitchen")
+    : station === "bar"
+      ? t("restaurantOrders.bar")
+      : t("restaurantOrders.grill", { defaultValue: "Grill" });
+  const stationErrorName = station === "kitchen" ? "Kitchen" : station === "bar" ? "Bar" : "Grill";
+  const validStation = stationParam === "kitchen" || stationParam === "bar" || stationParam === "grill";
+  const barAtmosphere = station === "bar";
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 30_000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     soundEnabledRef.current = soundEnabled;
   }, [soundEnabled]);
 
+  useEffect(() => {
+    const updateNetworkState = () => setNetworkAvailable(
+      typeof navigator === "undefined" || navigator.onLine,
+    );
+    window.addEventListener("online", updateNetworkState);
+    window.addEventListener("offline", updateNetworkState);
+    return () => {
+      window.removeEventListener("online", updateNetworkState);
+      window.removeEventListener("offline", updateNetworkState);
+    };
+  }, []);
+
   const refreshQueue = useCallback(async () => {
     if (!binding || !sessionToken) return;
+    const cacheKey = `station-${station}`;
+    if (typeof navigator !== "undefined" && !navigator.onLine) {
+      const cached = await getRestaurantOfflineValue<RestaurantStationQueue>(binding, cacheKey);
+      if (!cached) {
+        throw new Error("You are offline and no saved station tickets are available on this device.");
+      }
+      setQueue(cached.value);
+      setOfflineCacheSavedAt(cached.savedAt);
+      for (const ticket of cached.value.tickets) seenTicketIds.current.add(ticket.id);
+      return;
+    }
     const result = await getRestaurantStationTickets(station, binding, sessionToken);
     const socketState = displaySocketState.current;
-    setQueue({
+    const nextQueue = {
       ...result,
       displayOnline: socketState?.station === station ? socketState.online : result.displayOnline,
-    });
+    };
+    setQueue(nextQueue);
     for (const ticket of result.tickets) seenTicketIds.current.add(ticket.id);
+    try {
+      await saveRestaurantOfflineValue(binding, cacheKey, nextQueue);
+      setOfflineCacheSavedAt(new Date().toISOString());
+    } catch (cacheError: unknown) {
+      setError(getErrorMessage(
+        cacheError,
+        "Station tickets could not be saved securely for offline use.",
+      ));
+    }
   }, [binding, sessionToken, station]);
+
+  useEffect(() => {
+    if (!networkAvailable || !binding || !sessionToken || session?.status !== "active"
+      || offlineSyncInProgress.current) return;
+    let active = true;
+    let retryTimer: number | undefined;
+    const syncNext = async () => {
+      try {
+        offlineSyncInProgress.current = true;
+        const result = await syncNextRestaurantOfflineOperation(binding, sessionToken);
+        if (!active) return;
+        if (result.outcome === "waiting" || result.outcome === "retry") {
+          retryTimer = window.setTimeout(
+            () => setOfflineQueueRevision((revision) => revision + 1),
+            5_000,
+          );
+        } else if (result.outcome === "synced") {
+          setOfflineQueueRevision((revision) => revision + 1);
+          setError("");
+          await refreshQueue();
+        } else if (result.outcome === "review") {
+          setError(result.message || "A Restaurant operation needs manager review before later operations can sync.");
+        }
+      } catch (syncError: unknown) {
+        if (active) setError(getErrorMessage(
+          syncError,
+          "Restaurant offline work remains saved on this device and will retry when possible.",
+        ));
+      } finally {
+        offlineSyncInProgress.current = false;
+      }
+    };
+    void syncNext();
+    return () => {
+      active = false;
+      if (retryTimer !== undefined) window.clearTimeout(retryTimer);
+    };
+  }, [binding, networkAvailable, offlineQueueRevision, refreshQueue, session?.status, sessionToken]);
 
   const handleRefresh = async () => {
     if (!binding || !sessionToken || refreshing) return;
@@ -97,18 +195,13 @@ export default function RestaurantStationDisplayPage() {
     }
     setLoading(true);
     setError("");
-    void getRestaurantStationTickets(station, binding, sessionToken)
-      .then((result) => {
-        if (!active) return;
-        setQueue(result);
-        for (const ticket of result.tickets) seenTicketIds.current.add(ticket.id);
-      })
+    void refreshQueue()
       .catch((loadError: unknown) => {
         if (active) setError(getErrorMessage(loadError, t("restaurantOrders.loadFailed")));
       })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [binding, session?.status, sessionToken, station, t, validStation]);
+  }, [binding, refreshQueue, session?.status, sessionToken, station, t, validStation]);
 
   useEffect(() => {
     if (!queue || !binding || !sessionToken || session?.status !== "active" || !validStation) return;
@@ -195,6 +288,39 @@ export default function RestaurantStationDisplayPage() {
     setWorkingTicketId(ticket.id);
     setError("");
     try {
+      if (!networkAvailable) {
+        const cashierId = session?.user?.id;
+        const deviceId = String(binding.deviceId || "");
+        if (!cashierId || !deviceId) throw new Error("A signed-in cashier and enrolled POS device are required to queue station updates.");
+        const operationId = crypto.randomUUID();
+        await queueOfflineRestaurantOperation({
+          id: operationId,
+          operationId,
+          key: operationId,
+          companyId: binding.companyId,
+          cashierId,
+          deviceId,
+          registerId: binding.register.id,
+          createdAt: new Date().toISOString(),
+          requestData: {
+            command: "UPDATE_TICKET_STATUS",
+            data: { ticketId: ticket.id, status },
+          },
+        }, { appVersion: POS_APP_VERSION });
+        const nextQueue = queue ? {
+          ...queue,
+          tickets: queue.tickets.map((candidate) => candidate.id === ticket.id
+            ? { ...candidate, status, updatedAt: new Date().toISOString() }
+            : candidate),
+        } : null;
+        if (nextQueue) {
+          setQueue(nextQueue);
+          await saveRestaurantOfflineValue(binding, `station-${station}`, nextQueue);
+        }
+        setOfflineQueueRevision((revision) => revision + 1);
+        setError("Station update is provisional on this device and will reach the restaurant order only after reconnect.");
+        return;
+      }
       await updateRestaurantTicketStatus(ticket.id, status, binding, sessionToken, requestKey());
       try {
         await refreshQueue();
@@ -254,11 +380,7 @@ export default function RestaurantStationDisplayPage() {
           <p className="mt-2 text-sm text-slate-700 dark:text-slate-300">{t("restaurantOrders.sessionHelp")}</p>
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
             <button type="button" onClick={() => navigate(buildPosAuthPath(
-              station === "kitchen"
-                ? "/pos/restaurant/display/kitchen"
-                : station === "bar"
-                  ? "/pos/restaurant/display/bar"
-                  : "/pos/restaurant/orders",
+                `/pos/restaurant/display/${station}`,
             ))} className="inline-flex min-h-12 items-center justify-center rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground transition-colors hover:bg-primary/90">
               {t("restaurantOrders.openPosSession")}
             </button>
@@ -308,12 +430,34 @@ export default function RestaurantStationDisplayPage() {
   ];
 
   return (
-    <main className="restaurant-station-page mx-auto flex min-h-full min-w-0 w-full max-w-[1700px] flex-col gap-4 bg-background p-3 text-foreground sm:gap-5 sm:p-5 lg:p-6">
-      <header className="restaurant-station-header overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
+    <main className="restaurant-station-page relative isolate min-h-full w-full bg-background">
+      {barAtmosphere && (
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+          <div className="absolute -inset-8 scale-105 bg-[url('/images/kubika-restaurant-session-background.png')] bg-cover bg-center opacity-35 blur-[14px]" />
+          <div className="absolute inset-0 bg-white/45 dark:bg-slate-950/65" />
+          <div className="absolute inset-0 bg-gradient-to-br from-white/75 via-white/45 to-white/65 dark:from-slate-950/85 dark:via-slate-950/55 dark:to-slate-950/80" />
+          <div className="absolute -left-20 top-0 h-72 w-72 rounded-full bg-amber-400/20 blur-3xl dark:bg-amber-400/15" />
+          <div className="absolute bottom-0 right-[15%] h-80 w-80 rounded-full bg-violet-500/15 blur-3xl dark:bg-violet-500/10" />
+        </div>
+      )}
+      <div className="relative z-10 mx-auto flex min-h-full min-w-0 w-full max-w-[1700px] flex-col gap-4 p-3 text-foreground sm:gap-5 sm:p-5 lg:p-6">
+      {!networkAvailable && (
+        <p role="status" className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-300/30 dark:bg-amber-300/10 dark:text-amber-100">
+          {t("restaurantOrders.offlineStationCachedData", {
+            savedAt: offlineCacheSavedAt ? new Date(offlineCacheSavedAt).toLocaleString() : t("restaurantOrders.unknown", { defaultValue: "unknown" }),
+            defaultValue: "Offline. Showing saved station tickets from {{savedAt}}. Other devices will not receive updates until reconnect.",
+          })}
+        </p>
+      )}
+      <header className={`restaurant-station-header overflow-hidden rounded-3xl border shadow-sm ${barAtmosphere ? "border-amber-200/80 bg-white/85 shadow-xl shadow-amber-950/10 backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/75 dark:shadow-2xl dark:shadow-black/25" : "border-border bg-card"}`}>
         <div className="flex flex-col gap-5 p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between lg:p-6">
           <div className="restaurant-station-title flex min-w-0 items-center gap-3 sm:gap-4">
-            <span className={`grid h-14 w-14 shrink-0 place-items-center rounded-2xl text-white shadow-sm sm:h-16 sm:w-16 ${station === "kitchen" ? "bg-orange-500" : "bg-violet-600"}`}>
-              {station === "kitchen" ? <ChefHat className="h-7 w-7 sm:h-8 sm:w-8" /> : <Wine className="h-7 w-7 sm:h-8 sm:w-8" />}
+            <span className={`grid h-14 w-14 shrink-0 place-items-center rounded-2xl text-white shadow-sm sm:h-16 sm:w-16 ${station === "kitchen" ? "bg-orange-500" : station === "bar" ? "bg-violet-600" : "bg-amber-700"}`}>
+              {station === "kitchen"
+                ? <ChefHat className="h-7 w-7 sm:h-8 sm:w-8" />
+                : station === "bar"
+                  ? <Wine className="h-7 w-7 sm:h-8 sm:w-8" />
+                  : <Flame className="h-7 w-7 sm:h-8 sm:w-8" />}
             </span>
             <div className="min-w-0">
               <p className="text-[0.7rem] font-bold uppercase tracking-[0.18em] text-primary sm:text-xs">{t("restaurantOrders.stationDisplay")}</p>
@@ -340,7 +484,7 @@ export default function RestaurantStationDisplayPage() {
 
       <section className="grid grid-cols-3 gap-2 sm:gap-3" aria-label={t("restaurantOrders.workspaces")}>
         {summary.map((item) => (
-          <div key={item.title} className="flex min-w-0 items-center justify-between gap-2 rounded-2xl border border-border bg-card px-3 py-3 shadow-sm sm:px-4">
+          <div key={item.title} className={`flex min-w-0 items-center justify-between gap-2 rounded-2xl border px-3 py-3 shadow-sm sm:px-4 ${barAtmosphere ? "border-amber-200/80 bg-white/85 shadow-lg shadow-amber-950/10 backdrop-blur-lg dark:border-white/10 dark:bg-slate-950/70 dark:shadow-black/20" : "border-border bg-card"}`}>
             <div className="min-w-0">
               <p className="truncate text-[0.65rem] font-bold text-muted-foreground sm:text-sm">{item.title}</p>
               <p className={`mt-1 text-xl font-black tabular-nums sm:text-2xl ${item.color}`}>{item.count}</p>
@@ -356,25 +500,32 @@ export default function RestaurantStationDisplayPage() {
       {loading ? (
         <div className="grid min-h-[50vh] place-items-center text-muted-foreground"><LoaderCircle className="h-8 w-8 animate-spin" aria-label={t("restaurantOrders.loading")} /></div>
       ) : !queue ? (
-        <section className="mx-auto w-full max-w-4xl rounded-2xl border border-border bg-card p-6 text-center shadow-sm">
+        <section className={`mx-auto w-full max-w-4xl rounded-2xl border p-6 text-center shadow-sm ${barAtmosphere ? "border-amber-200/80 bg-white/90 backdrop-blur-lg dark:border-white/10 dark:bg-slate-950/75" : "border-border bg-card"}`}>
           <p className="font-semibold">{t("restaurantOrders.queueUnavailable")}</p>
           <button type="button" onClick={() => void handleRefresh()} disabled={refreshing} className="mt-3 rounded-lg bg-primary px-4 py-2 font-bold text-primary-foreground disabled:cursor-wait disabled:opacity-60">{refreshing ? t("restaurantOrders.working") : t("restaurantOrders.retry")}</button>
         </section>
       ) : queue.tickets.length === 0 ? (
-        <section className="grid min-h-[min(42vh,380px)] w-full flex-1 place-items-center rounded-3xl border border-dashed border-border bg-card p-8 text-center shadow-sm">
+        <section className={`grid min-h-[min(42vh,380px)] w-full flex-1 place-items-center rounded-3xl border border-dashed p-8 text-center shadow-sm ${barAtmosphere ? "border-amber-300/80 bg-white/75 backdrop-blur-lg dark:border-white/20 dark:bg-slate-950/65" : "border-border bg-card"}`}>
           <div><Check className="mx-auto h-14 w-14 rounded-2xl bg-emerald-100 p-4 text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300" /><h2 className="mt-4 text-xl font-bold sm:text-2xl">{t("restaurantOrders.noActiveTickets")}</h2><p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted-foreground">{t("restaurantOrders.waitingForOrders")}</p></div>
         </section>
       ) : (
         <div className="grid min-w-0 w-full flex-1 content-start items-start gap-3 sm:gap-4 md:grid-cols-2 lg:grid-cols-3">
           {columns.map((column) => (
-            <section key={column.status} aria-label={column.title} className={`min-h-48 min-w-0 rounded-2xl border bg-card p-3 shadow-sm sm:p-4 ${columnStyles[column.status].border}`}>
+            <section key={column.status} aria-label={column.title} className={`min-h-48 min-w-0 rounded-2xl border p-3 shadow-sm backdrop-blur-lg sm:p-4 ${barAtmosphere ? "bg-white/75 dark:bg-slate-950/65" : "bg-card"} ${columnStyles[column.status].border}`}>
               <header className="mb-3 flex items-center justify-between gap-3">
                 <h2 className="text-base font-extrabold sm:text-lg">{column.title}</h2>
                 <span className={`min-w-9 rounded-full px-2.5 py-1 text-center text-xs font-black tabular-nums ${columnStyles[column.status].badge}`}>{column.tickets.length}</span>
               </header>
               <div className="grid content-start gap-3">
                 {column.tickets.map((ticket) => {
-                  const location = ticket.payloadJson.tableName || ticket.payloadJson.tabName || t("restaurantOrders.counter");
+                  const offPremiseLabel = ticket.payloadJson.orderKind === "delivery"
+                    ? t("restaurantOrders.delivery")
+                    : ticket.payloadJson.orderKind === "takeaway"
+                      ? t("restaurantOrders.takeaway")
+                      : t("restaurantOrders.counter");
+                  const location = ticket.payloadJson.tableName
+                    || ticket.payloadJson.tabName
+                    || [offPremiseLabel, ticket.payloadJson.customerName].filter(Boolean).join(" · ");
                   const ticketColumn = ticket.status === "queued" ? "queued" : ticket.status === "preparing" ? "preparing" : "ready";
                   const actionStatus = ticket.status === "queued" ? "preparing" : "ready";
                   const actionLabel = ticket.status === "queued"
@@ -384,9 +535,13 @@ export default function RestaurantStationDisplayPage() {
                       : t("restaurantOrders.waitingForPickup");
                   const staleOfflineWarning = ticket.lastError === `${stationErrorName} display is offline. The ticket is saved and will appear when the display reconnects.`
                     || ticket.lastError === `${stationErrorName} display is offline. The ticket remains saved.`;
-                  const ticketError = queue.displayOnline && staleOfflineWarning ? null : ticket.lastError;
+                  const printerFallbackQueued = Boolean(ticket.lastError
+                    && (ticket.lastError.includes("printer ticket was queued on") || ticket.lastError.includes("Retrying on ")));
+                  const ticketError = (queue.displayOnline && staleOfflineWarning) || printerFallbackQueued ? null : ticket.lastError;
+                  const ticketStartedAt = ticket.status === "ready" ? Date.parse(ticket.updatedAt) : now;
+                  const elapsedMinutes = Math.max(0, Math.floor((ticketStartedAt - Date.parse(ticket.createdAt)) / 60_000));
                   return (
-                    <article key={ticket.id} className={`min-w-0 rounded-xl border border-l-4 bg-background p-3 shadow-sm transition-shadow hover:shadow-md sm:p-4 ${columnStyles[ticketColumn].border} ${columnStyles[ticketColumn].accent}`}>
+                    <article key={ticket.id} className={`min-w-0 rounded-xl border border-l-4 p-3 shadow-sm transition-shadow hover:shadow-md sm:p-4 ${barAtmosphere ? "bg-white/90 backdrop-blur-md dark:bg-slate-950/80" : "bg-background"} ${columnStyles[ticketColumn].border} ${columnStyles[ticketColumn].accent}`}>
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
                           <h3 className="break-words text-lg font-black sm:text-xl">{location}</h3>
@@ -408,6 +563,19 @@ export default function RestaurantStationDisplayPage() {
                               <span className="min-w-0 break-words">{item.name}</span>
                             </div>
                             {item.modifiers.length > 0 && <p className="ml-12 mt-1 text-sm leading-5 text-muted-foreground">{item.modifiers.map((modifier) => modifier.name).join(", ")}</p>}
+                            {item.prepTimeMinutes != null && item.prepTimeMinutes > 0 && (
+                              <p className={`ml-12 mt-1 text-xs font-semibold ${ticket.status !== "ready" && elapsedMinutes > item.prepTimeMinutes ? "text-rose-700 dark:text-rose-300" : "text-muted-foreground"}`}>
+                                {t("restaurantOrders.prepTargetStatus", {
+                                  defaultValue: "{{elapsed}} min elapsed · {{target}} min target{{overdue}}",
+                                  elapsed: elapsedMinutes,
+                                  target: item.prepTimeMinutes,
+                                  overdue: ticket.status !== "ready" && elapsedMinutes > item.prepTimeMinutes
+                                    ? ` · ${t("restaurantOrders.overdue", { defaultValue: "Overdue" })}`
+                                    : "",
+                                })}
+                              </p>
+                            )}
+                            {item.comped && <p className="ml-12 mt-1 text-xs font-bold text-violet-700 dark:text-violet-300">{t("restaurantOrders.comped", { defaultValue: "Comped" })}{item.compReason ? ` · ${item.compReason}` : ""}</p>}
                             {item.recipe?.length > 0 && (
                               <div className="ml-12 mt-2 rounded-lg border border-sky-200 bg-sky-50 px-2.5 py-2 dark:border-sky-300/20 dark:bg-sky-400/10">
                                 <p className="text-xs font-black uppercase tracking-wide text-sky-800 dark:text-sky-200">{t("restaurantOrders.recipe")}</p>
@@ -428,6 +596,7 @@ export default function RestaurantStationDisplayPage() {
                         ))}
                       </ul>
                       {ticketError && <p className="mt-3 rounded-lg border border-rose-300 bg-rose-50 p-2.5 text-xs text-rose-800 dark:border-rose-300/20 dark:bg-rose-300/10 dark:text-rose-200">{ticketError}</p>}
+                      {printerFallbackQueued && <p role="status" className="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-2.5 text-xs text-amber-900 dark:border-amber-300/20 dark:bg-amber-300/10 dark:text-amber-100">{ticket.lastError}</p>}
                       {ticketError && <button type="button" onClick={() => void retryTicket(ticket)} disabled={workingTicketId === ticket.id} className="mt-2 w-full rounded-lg border border-amber-300 px-3 py-2 text-sm font-bold text-amber-800 disabled:opacity-50 dark:border-amber-300/30 dark:text-amber-100">{workingTicketId === ticket.id ? t("restaurantOrders.working") : t("restaurantOrders.retryTicket")}</button>}
                       {ticket.status !== "ready" ? (
                         <button type="button" onClick={() => void updateStatus(ticket, actionStatus)} disabled={workingTicketId === ticket.id} className={`mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-black transition-colors disabled:cursor-wait disabled:opacity-50 ${columnStyles[ticketColumn].action}`}>
@@ -444,6 +613,7 @@ export default function RestaurantStationDisplayPage() {
           ))}
         </div>
       )}
+      </div>
     </main>
   );
 }

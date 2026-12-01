@@ -42,6 +42,7 @@ import { Label } from '@/app/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/app/components/ui/card';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
+import { useTranslation } from 'react-i18next';
 
 interface UserRow {
   _id: string;
@@ -174,6 +175,7 @@ function getStatusBadgeClass(isActive: boolean) {
 }
 
 export default function UsersPage() {
+  const { t } = useTranslation();
   const { isAdmin } = useAuth();
   const { data: capabilities } = useEffectiveCapabilities();
   const ebmEnabled = isModuleEnabled(capabilities, 'fiscal.ebm');
@@ -203,7 +205,10 @@ export default function UsersPage() {
   // Helper to get role display label
   const roleLabel = (roleName: string) => {
     const role = availableRoles.find(r => r.name === roleName);
-    return role ? formatRoleName(role.name) : formatRoleName(roleName);
+    if (!role) return formatRoleName(roleName);
+    const roleKeys: Record<string, string> = { admin: 'roleAdmin', stock_manager: 'roleStockManager', accountant: 'roleAccountant', viewer: 'roleViewer' };
+    const key = roleKeys[role.name];
+    return key ? t(`users.${key}`) : formatRoleName(role.name);
   };
 
   // Change role
@@ -221,7 +226,7 @@ export default function UsersPage() {
       setCurrentPage(Math.min(response.currentPage || page, pages));
       setSummary(response.summary || { total: response.total || 0, active: 0, inactive: 0, administrators: 0, roles: 0 });
     } catch (err: any) {
-      toast.error(err.message || 'Failed to load users');
+      toast.error(err.message || t("users.loadFailed"));
     } finally {
       setLoading(false);
     }
@@ -246,7 +251,7 @@ export default function UsersPage() {
         }
       } catch (err: any) {
         console.error('Failed to load roles:', err);
-        toast.error('Failed to load available roles');
+        toast.error(t("users.rolesLoadFailed"));
       } finally {
         setRolesLoading(false);
       }
@@ -257,7 +262,7 @@ export default function UsersPage() {
   useEffect(() => {
     departmentsApi.getAll({ isActive: true })
       .then((response) => setDepartments(response.data || []))
-      .catch((err: any) => toast.error(err.message || 'Failed to load departments'))
+      .catch((err: any) => toast.error(err.message || t("users.departmentsLoadFailed")))
       .finally(() => setDepartmentsLoading(false));
   }, []);
 
@@ -267,7 +272,7 @@ export default function UsersPage() {
         const data = Array.isArray(response.data) ? response.data as BranchOption[] : [];
         setBranches(data);
       })
-      .catch((err: any) => toast.error(err.message || 'Failed to load branches'))
+      .catch((err: any) => toast.error(err.message || t("users.branchesLoadFailed")))
       .finally(() => setBranchesLoading(false));
   }, []);
 
@@ -295,8 +300,8 @@ export default function UsersPage() {
         departmentId: inviteForm.departmentId || null,
         branch: inviteForm.branchId || null,
       });
-      if (response.invitationEmailSent) toast.success(`Invitation sent to ${inviteForm.email}`);
-      else toast.warning('The user was added, but the invitation email could not be delivered. Check email settings and try again.');
+      if (response.invitationEmailSent) toast.success(t("users.inviteSent", { email: inviteForm.email }));
+      else toast.warning(t("users.inviteEmailFailed"));
       if (ebmEnabled && response.branchUserSubmission?.status === 'blocked') {
         toast.warning(response.branchUserSubmission.message);
       }
@@ -320,8 +325,8 @@ export default function UsersPage() {
         departmentId: createForm.departmentId || null,
         branch: createForm.branchId || null,
       });
-      if (response.invitationEmailSent) toast.success(`Account created and setup invitation sent to ${createForm.email}`);
-      else toast.warning('The account was created, but the setup email could not be delivered. Check email settings and try again.');
+      if (response.invitationEmailSent) toast.success(t("users.accountInviteSent", { email: createForm.email }));
+      else toast.warning(t("users.setupEmailFailed"));
       if (ebmEnabled && response.branchUserSubmission?.status === 'blocked') {
         toast.warning(response.branchUserSubmission.message);
       }
@@ -346,26 +351,26 @@ export default function UsersPage() {
       if (ebmEnabled && response.branchUserSubmission?.status === 'blocked') {
         toast.warning(response.branchUserSubmission.message);
       } else {
-        toast.success('User access details updated');
+        toast.success(t("users.accessUpdated"));
       }
       closeDrawer();
       fetchUsers();
     } catch (err: any) {
-      toast.error(err.message || 'Failed to change role');
+      toast.error(err.message || t("users.changeRoleFailed"));
     } finally {
       setActionLoading(null);
     }
   };
 
   const handleDeactivate = async (user: UserRow) => {
-    if (!confirm(`${user.isActive ? 'Deactivate' : 'Activate'} ${user.name}?`)) return;
+    if (!confirm(user.isActive ? t("users.statusConfirmDeactivate", { name: user.name }) : t("users.statusConfirmActivate", { name: user.name }))) return;
     setActionLoading(user._id);
     try {
       await usersApi.toggleStatus(user._id);
-      toast.success(user.isActive ? `${user.name} deactivated` : `${user.name} activated`);
+      toast.success(user.isActive ? t("users.deactivated", { name: user.name }) : t("users.activated", { name: user.name }));
       fetchUsers();
     } catch (err: any) {
-      toast.error(err.message || 'Failed to update status');
+      toast.error(err.message || t("users.statusUpdated"));
     } finally {
       setActionLoading(null);
     }
@@ -375,10 +380,10 @@ export default function UsersPage() {
     setActionLoading('reset');
     try {
       const response = await usersApi.resetPassword(user._id);
-      if (response.emailSent) toast.success(`Secure password reset link sent to ${user.email}`);
-      else toast.error('Password reset email could not be delivered');
+      if (response.emailSent) toast.success(t("users.resetLinkSent", { email: user.email }));
+      else toast.error(t("users.resetEmailFailed"));
     } catch (err: any) {
-      toast.error(err.message || 'Failed to reset password');
+      toast.error(err.message || t("users.resetFailed"));
     } finally {
       setActionLoading(null);
     }
@@ -388,10 +393,10 @@ export default function UsersPage() {
     setActionLoading(`invite-${user._id}`);
     try {
       const response = await usersApi.resendInvitation(user._id);
-      if (response.invitationEmailSent) toast.success(`Password setup link sent to ${user.email}`);
-      else toast.error(response.message || 'Invitation email could not be delivered');
+      if (response.invitationEmailSent) toast.success(t("users.setupLinkSent", { email: user.email }));
+      else toast.error(response.message || t("users.invitationDeliveryFailed"));
     } catch (err: any) {
-      toast.error(err.message || 'Could not resend invitation');
+      toast.error(err.message || t("users.resendFailed"));
     } finally {
       setActionLoading(null);
     }
@@ -399,7 +404,7 @@ export default function UsersPage() {
 
   const copyToClipboard = (text: string) => {
     navigator.clipboard.writeText(text);
-    toast.success('Copied to clipboard');
+    toast.success(t("users.copied"));
   };
 
   const openChangeRole = (user: UserRow) => {
@@ -416,8 +421,8 @@ export default function UsersPage() {
         <div className="flex items-center justify-center py-16">
           <div className="text-center">
             <Shield className="h-12 w-12 mx-auto text-muted-foreground dark:text-slate-400 mb-4" />
-            <h2 className="text-xl font-semibold dark:text-white">Access Denied</h2>
-            <p className="text-muted-foreground dark:text-slate-400 mt-2">You need administrator privileges to manage users.</p>
+            <h2 className="text-xl font-semibold dark:text-white">{t("users.accessDenied")}</h2>
+            <p className="text-muted-foreground dark:text-slate-400 mt-2">{t("users.adminRequired")}</p>
           </div>
         </div>
       </Layout>
@@ -443,15 +448,13 @@ export default function UsersPage() {
                     <Users className="h-5 w-5" />
                   </div>
                   <h1 className="text-2xl font-bold tracking-tight text-slate-950 dark:text-white sm:text-3xl">
-                    User Management
-                  </h1>
+                    {t("users.pageTitle")}</h1>
                   <Badge variant="secondary" className="h-6">
-                    {totalUsers} total
+                    {totalUsers} {t("users.total")}
                   </Badge>
                 </div>
                 <p className="mt-2 max-w-3xl text-sm text-slate-500 dark:text-slate-400">
-                  Manage team members, roles, access credentials, and account status
-                </p>
+                  {t("users.pageSubtitle")}</p>
                 <div className="mt-5 flex flex-wrap gap-2">
                   <Button
                     onClick={() => setDrawerMode('invite')}
@@ -459,8 +462,8 @@ export default function UsersPage() {
                     className="h-10 gap-2 dark:border-slate-700 dark:text-slate-200"
                   >
                     <Mail className="h-4 w-4" />
-                    <span className="hidden sm:inline">Add Team Member</span>
-                    <span className="sm:hidden">Add user</span>
+                    <span className="hidden sm:inline">{t("users.addTeamMember")}</span>
+                    <span className="sm:hidden">{t("users.addUserShort")}</span>
                   </Button>
                   <Button
                     variant="outline"
@@ -470,26 +473,25 @@ export default function UsersPage() {
                     className="h-10 gap-2 dark:border-slate-700 dark:text-slate-200"
                   >
                     <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
-                    Refresh
-                  </Button>
+                    {t("users.refresh")}</Button>
                 </div>
               </div>
 
               <div className="grid grid-cols-3 gap-3 rounded-lg border border-slate-200 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-950/40">
                 <div className="rounded-lg bg-white p-3 shadow-sm dark:bg-slate-900">
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Active</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{t("users.active")}</p>
                   <p className="mt-1 text-xl font-bold text-emerald-600 dark:text-emerald-400">
                     {activeCount}
                   </p>
                 </div>
                 <div className="rounded-lg bg-white p-3 shadow-sm dark:bg-slate-900">
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Inactive</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{t("users.inactive")}</p>
                   <p className="mt-1 text-xl font-bold text-red-600 dark:text-red-400">
                     {inactiveCount}
                   </p>
                 </div>
                 <div className="rounded-lg bg-white p-3 shadow-sm dark:bg-slate-900">
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Roles</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{t("users.rolesCount")}</p>
                   <p className="mt-1 text-xl font-bold text-blue-600 dark:text-blue-400">
                     {roleCount}
                   </p>
@@ -501,37 +503,37 @@ export default function UsersPage() {
           {/* Metric Tiles */}
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
             <MetricCard
-              title="Total Users"
+              title={t("users.totalUsers")}
               value={String(totalUsers)}
-              subtitle={`${adminCount} administrator${adminCount !== 1 ? 's' : ''}`}
+              subtitle={t("users.administrators", { count: adminCount })}
               icon={<Users className="h-5 w-5" />}
               tone="blue"
               loading={loading}
             />
             <MetricCard
-              title="Active Accounts"
+              title={t("users.activeAccounts")}
               value={String(activeCount)}
               subtitle={
                 totalUsers > 0
-                  ? `${Math.round((activeCount / totalUsers) * 100)}% of team`
-                  : 'No users yet'
+                  ? t("users.teamShare", { percent: Math.round((activeCount / totalUsers) * 100) })
+                  : t("users.noUsersYet")
               }
               icon={<UserCheck className="h-5 w-5" />}
               tone="emerald"
               loading={loading}
             />
             <MetricCard
-              title="Inactive Accounts"
+              title={t("users.inactiveAccounts")}
               value={String(inactiveCount)}
-              subtitle="Require activation or review"
+              subtitle={t("users.activationReview")}
               icon={<UserX className="h-5 w-5" />}
               tone="amber"
               loading={loading}
             />
             <MetricCard
-              title="Role Coverage"
+              title={t("users.roleCoverage")}
               value={String(roleCount)}
-              subtitle={`${availableRoles.length} assignable role types`}
+              subtitle={t("users.roleTypes", { count: availableRoles.length })}
               icon={<Shield className="h-5 w-5" />}
               tone="violet"
               loading={loading}
@@ -542,7 +544,7 @@ export default function UsersPage() {
           <div className="relative">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
             <Input
-              placeholder="Search by name, email, or role..."
+              placeholder={t("users.search")}
               value={searchTerm}
               onChange={(e) => { setSearchTerm(e.target.value); setCurrentPage(1); }}
               className="pl-10 bg-white dark:bg-slate-950 dark:text-white dark:border-slate-800"
@@ -554,8 +556,7 @@ export default function UsersPage() {
             <CardHeader className="pb-3">
               <CardTitle className="flex items-center gap-2 text-base font-semibold text-slate-950 dark:text-white">
                 <UserCog className="h-4 w-4 text-blue-500" />
-                Team Members
-                <Badge variant="secondary" className="ml-2 h-5 px-1.5 text-[10px]">
+                {t("users.teamMembers")}<Badge variant="secondary" className="ml-2 h-5 px-1.5 text-[10px]">
                   {filteredUsers.length}
                 </Badge>
               </CardTitle>
@@ -564,14 +565,14 @@ export default function UsersPage() {
               <Table>
                 <TableHeader>
                   <TableRow className="hover:bg-transparent dark:border-slate-800">
-                    <TableHead className="text-slate-500 dark:text-slate-400">Name</TableHead>
-                    <TableHead className="text-slate-500 dark:text-slate-400">Email</TableHead>
-                    <TableHead className="text-slate-500 dark:text-slate-400">Role</TableHead>
-                    <TableHead className="text-slate-500 dark:text-slate-400">Department</TableHead>
-                    <TableHead className="text-slate-500 dark:text-slate-400">{ebmEnabled ? 'Branch / RRA user' : 'Branch'}</TableHead>
-                    <TableHead className="text-slate-500 dark:text-slate-400">Status</TableHead>
-                    <TableHead className="text-slate-500 dark:text-slate-400">Joined</TableHead>
-                    <TableHead className="text-right text-slate-500 dark:text-slate-400">Actions</TableHead>
+                    <TableHead className="text-slate-500 dark:text-slate-400">{t("users.name")}</TableHead>
+                    <TableHead className="text-slate-500 dark:text-slate-400">{t("users.email")}</TableHead>
+                    <TableHead className="text-slate-500 dark:text-slate-400">{t("users.role")}</TableHead>
+                    <TableHead className="text-slate-500 dark:text-slate-400">{t("users.department")}</TableHead>
+                    <TableHead className="text-slate-500 dark:text-slate-400">{ebmEnabled ? t("users.branchRra") : t("users.branch")}</TableHead>
+                    <TableHead className="text-slate-500 dark:text-slate-400">{t("users.status")}</TableHead>
+                    <TableHead className="text-slate-500 dark:text-slate-400">{t("users.joined")}</TableHead>
+                    <TableHead className="text-right text-slate-500 dark:text-slate-400">{t("users.actions")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -596,7 +597,7 @@ export default function UsersPage() {
                       >
                         <div className="flex flex-col items-center justify-center gap-2">
                           <Users className="h-8 w-8 text-slate-300 dark:text-slate-600" />
-                          <p className="text-sm">No users found</p>
+                          <p className="text-sm">{t("users.noUsers")}</p>
                         </div>
                       </TableCell>
                     </TableRow>
@@ -649,16 +650,16 @@ export default function UsersPage() {
                                 <p className="text-sm text-slate-700 dark:text-slate-200">{branch?.name || 'Not assigned'}</p>
                                 {ebmEnabled && branch?.rraBranchId ? (
                                   <>
-                                    <p className="text-xs text-amber-700 dark:text-amber-400" title={[submission?.error, submission?.resultMsg, submission?.requestId && `Request ID: ${submission.requestId}`].filter(Boolean).join('\n') || undefined}>
+                                    <p className="text-xs text-amber-700 dark:text-amber-400" title={[submission?.error, submission?.resultMsg, submission?.requestId && t("users.requestId", { id: submission.requestId })].filter(Boolean).join('\n') || undefined}>
                                       {submission?.status === 'blocked'
-                                        ? 'RRA submission blocked'
+                                        ? t("users.rraBlocked")
                                         : submission?.status
-                                          ? `RRA: ${submission.status.replace(/_/g, ' ')}`
-                                          : `RRA ${branch.rraBranchId}: not submitted`}
+                                          ? t("users.rraStatus", { status: submission.status.replace(/_/g, ' ') })
+                                          : t("users.rraNotSubmitted", { id: branch.rraBranchId })}
                                     </p>
                                     {submission && (
                                       <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                                        {submission.resultCd && <span>Code {submission.resultCd}</span>}
+                                        {submission.resultCd && <span>{t("users.code", { code: submission.resultCd })}</span>}
                                         {submission.lastAttemptAt && <span>{submission.resultCd ? ' · ' : ''}{new Date(submission.lastAttemptAt).toLocaleString()}</span>}
                                         {submission.resultMsg && <p className="mt-0.5 max-w-56 truncate" title={submission.resultMsg}>{submission.resultMsg}</p>}
                                       </div>
@@ -687,7 +688,7 @@ export default function UsersPage() {
                                 variant="ghost"
                                 size="icon"
                                 className="h-8 w-8 text-slate-500 hover:text-teal-700 dark:text-slate-400 dark:hover:text-teal-300"
-                                title="Resend password setup invitation"
+                                title={t("users.resendSetup")}
                                 onClick={() => handleResendInvitation(user)}
                                 disabled={actionLoading === `invite-${user._id}`}
                               >
@@ -698,7 +699,7 @@ export default function UsersPage() {
                               variant="ghost"
                               size="icon"
                               className="h-8 w-8 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
-                                title="Change role or department"
+                                title={t("users.changeRoleDepartment")}
                               onClick={() => openChangeRole(user)}
                             >
                               <Shield className="h-4 w-4" />
@@ -707,7 +708,7 @@ export default function UsersPage() {
                               variant="ghost"
                               size="icon"
                               className="h-8 w-8 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
-                              title="Reset Password"
+                              title={t("users.resetPassword")}
                               onClick={() => handleResetPassword(user)}
                               disabled={actionLoading === 'reset'}
                             >
@@ -725,7 +726,7 @@ export default function UsersPage() {
                                   ? 'text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300'
                                   : 'text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300'
                               }`}
-                              title={user.isActive ? 'Deactivate' : 'Activate'}
+                              title={user.isActive ? t("users.deactivate") : t("users.activate")}
                               onClick={() => handleDeactivate(user)}
                             >
                               <UserX className="h-4 w-4" />
@@ -741,12 +742,12 @@ export default function UsersPage() {
           </Card>
           <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300 sm:flex-row sm:items-center sm:justify-between">
             <p>
-              {totalUsers === 0 ? 'No team members found' : `Showing ${(currentPage - 1) * 50 + 1}–${Math.min(currentPage * 50, totalUsers)} of ${totalUsers} team members`}
+              {totalUsers === 0 ? t("users.noTeamMembers") : t("users.showingRange", { from: (currentPage - 1) * 50 + 1, to: Math.min(currentPage * 50, totalUsers), total: totalUsers })}
             </p>
             <div className="flex items-center gap-2">
-              <Button variant="outline" size="sm" onClick={() => setCurrentPage((page) => Math.max(1, page - 1))} disabled={loading || currentPage <= 1}>Previous</Button>
-              <span className="min-w-20 text-center">Page {currentPage} of {pageCount}</span>
-              <Button variant="outline" size="sm" onClick={() => setCurrentPage((page) => Math.min(pageCount, page + 1))} disabled={loading || currentPage >= pageCount}>Next</Button>
+              <Button variant="outline" size="sm" onClick={() => setCurrentPage((page) => Math.max(1, page - 1))} disabled={loading || currentPage <= 1}>{t("users.previous")}</Button>
+              <span className="min-w-20 text-center">{t("users.pageOf", { current: currentPage, total: pageCount })}</span>
+              <Button variant="outline" size="sm" onClick={() => setCurrentPage((page) => Math.min(pageCount, page + 1))} disabled={loading || currentPage >= pageCount}>{t("users.next")}</Button>
             </div>
           </div>
         </div>
@@ -763,11 +764,9 @@ export default function UsersPage() {
                     <div>
                       <h2 className="text-lg font-semibold flex items-center gap-2 text-slate-950 dark:text-white">
                         <Mail className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-                        Invite User
-                      </h2>
+                        {t("users.inviteUser")}</h2>
                       <p className="text-sm text-slate-500 dark:text-slate-400">
-                        Send an invitation to join your team
-                      </p>
+                        {t("users.inviteDescription")}</p>
                     </div>
                     <Button
                       variant="ghost"
@@ -781,34 +780,31 @@ export default function UsersPage() {
                   <form onSubmit={handleInviteUser} className="flex-1 p-6 space-y-4 overflow-y-auto">
                     <div className="space-y-2">
                       <Label className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                        Full Name *
-                      </Label>
+                        {t("users.fullName")}</Label>
                       <Input
                         value={inviteForm.name}
                         onChange={(e) => setInviteForm({ ...inviteForm, name: e.target.value })}
-                        placeholder="John Doe"
+                        placeholder={t("users.namePlaceholder")}
                         required
                         className="dark:bg-slate-900 dark:text-white dark:border-slate-700"
                       />
                     </div>
                     <div className="space-y-2">
                       <Label className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                        Email Address *
-                      </Label>
+                        {t("users.emailAddress")}</Label>
                       <Input
                         type="email"
                         value={inviteForm.email}
                         onChange={(e) => setInviteForm({ ...inviteForm, email: e.target.value })}
-                        placeholder="john@company.com"
+                        placeholder={t("users.emailPlaceholder")}
                         required
                         className="dark:bg-slate-900 dark:text-white dark:border-slate-700"
                       />
-                      <p className="text-xs leading-5 text-slate-500 dark:text-slate-400">For employee self-service and payslips, use the same email address as the employee record.</p>
+                      <p className="text-xs leading-5 text-slate-500 dark:text-slate-400">{t("users.employeeEmailHint")}</p>
                     </div>
                     <div className="space-y-2">
                       <Label className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                        Role
-                      </Label>
+                        {t("users.role")}</Label>
                       <Select
                         value={inviteForm.role}
                         onValueChange={(v) => setInviteForm({ ...inviteForm, role: v })}
@@ -820,33 +816,33 @@ export default function UsersPage() {
                         <SelectContent className="dark:bg-slate-900 dark:border-slate-700">
                           {availableRoles.map((r) => (
                             <SelectItem key={r.name} value={r.name}>
-                              {formatRoleName(r.name)}
+                              {roleLabel(r.name)}
                             </SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
                     </div>
                     <div className="space-y-2">
-                      <Label className="text-sm font-medium text-slate-700 dark:text-slate-300">Department</Label>
+                      <Label className="text-sm font-medium text-slate-700 dark:text-slate-300">{t("users.department")}</Label>
                       <Select value={inviteForm.departmentId || 'none'} onValueChange={(v) => setInviteForm({ ...inviteForm, departmentId: v === 'none' ? '' : v })} disabled={departmentsLoading}>
-                        <SelectTrigger className="dark:bg-slate-900 dark:text-white dark:border-slate-700"><SelectValue placeholder="Choose a department" /></SelectTrigger>
+                        <SelectTrigger className="dark:bg-slate-900 dark:text-white dark:border-slate-700"><SelectValue placeholder={t("users.chooseDepartment")} /></SelectTrigger>
                         <SelectContent className="dark:bg-slate-900 dark:border-slate-700">
-                          <SelectItem value="none">No department</SelectItem>
+                          <SelectItem value="none">{t("users.noDepartment")}</SelectItem>
                           {departments.map((department) => <SelectItem key={department._id} value={department._id}>{department.name}</SelectItem>)}
                         </SelectContent>
                       </Select>
                     </div>
                     <div className="space-y-2">
-                      <Label className="text-sm font-medium text-slate-700 dark:text-slate-300">Branch assignment</Label>
+                      <Label className="text-sm font-medium text-slate-700 dark:text-slate-300">{t("users.branchAssignment")}</Label>
                       <Select value={inviteForm.branchId || 'none'} onValueChange={(v) => setInviteForm({ ...inviteForm, branchId: v === 'none' ? '' : v })} disabled={branchesLoading}>
-                        <SelectTrigger className="dark:bg-slate-900 dark:text-white dark:border-slate-700"><SelectValue placeholder="Choose a branch" /></SelectTrigger>
+                        <SelectTrigger className="dark:bg-slate-900 dark:text-white dark:border-slate-700"><SelectValue placeholder={t("users.chooseBranch")} /></SelectTrigger>
                         <SelectContent className="dark:bg-slate-900 dark:border-slate-700">
-                          <SelectItem value="none">No branch</SelectItem>
+                          <SelectItem value="none">{t("users.noBranch")}</SelectItem>
                           {branches.map((branch) => <SelectItem key={branch._id} value={branch._id}>{branch.name}{branch.rraBranchId ? ` (RRA ${branch.rraBranchId})` : ''}</SelectItem>)}
                         </SelectContent>
                       </Select>
                     </div>
-                    <p className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs leading-5 text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">New team members receive a secure, one-time password setup link by email. Existing accounts keep their current password.</p>
+                    <p className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs leading-5 text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">{t("users.inviteSecurityNote")}</p>
                     <div className="pt-4">
                       <Button
                         type="submit"
@@ -858,8 +854,7 @@ export default function UsersPage() {
                         ) : (
                           <Send className="h-4 w-4" />
                         )}
-                        Send Invitation
-                      </Button>
+                        {t("users.sendInvitation")}</Button>
                     </div>
                   </form>
                 </>
@@ -872,11 +867,9 @@ export default function UsersPage() {
                     <div>
                       <h2 className="text-lg font-semibold flex items-center gap-2 text-slate-950 dark:text-white">
                         <UserPlus className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-                        Create User
-                      </h2>
+                        {t("users.createUser")}</h2>
                       <p className="text-sm text-slate-500 dark:text-slate-400">
-                        Create an account and send a secure setup invitation
-                      </p>
+                        {t("users.createDescription")}</p>
                     </div>
                     <Button
                       variant="ghost"
@@ -890,33 +883,30 @@ export default function UsersPage() {
                   <form onSubmit={handleCreateUser} className="flex-1 p-6 space-y-4 overflow-y-auto">
                     <div className="space-y-2">
                       <Label className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                        Full Name *
-                      </Label>
+                        {t("users.fullName")}</Label>
                       <Input
                         value={createForm.name}
                         onChange={(e) => setCreateForm({ ...createForm, name: e.target.value })}
-                        placeholder="John Doe"
+                        placeholder={t("users.namePlaceholder")}
                         required
                         className="dark:bg-slate-900 dark:text-white dark:border-slate-700"
                       />
                     </div>
                     <div className="space-y-2">
                       <Label className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                        Email Address *
-                      </Label>
+                        {t("users.emailAddress")}</Label>
                       <Input
                         type="email"
                         value={createForm.email}
                         onChange={(e) => setCreateForm({ ...createForm, email: e.target.value })}
-                        placeholder="john@company.com"
+                        placeholder={t("users.emailPlaceholder")}
                         required
                         className="dark:bg-slate-900 dark:text-white dark:border-slate-700"
                       />
                     </div>
                     <div className="space-y-2">
                       <Label className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                        Role
-                      </Label>
+                        {t("users.role")}</Label>
                       <Select
                         value={createForm.role}
                         onValueChange={(v) => setCreateForm({ ...createForm, role: v })}
@@ -928,33 +918,33 @@ export default function UsersPage() {
                         <SelectContent className="dark:bg-slate-900 dark:border-slate-700">
                           {availableRoles.map((r) => (
                             <SelectItem key={r.name} value={r.name}>
-                              {formatRoleName(r.name)}
+                              {roleLabel(r.name)}
                             </SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
                     </div>
                     <div className="space-y-2">
-                      <Label className="text-sm font-medium text-slate-700 dark:text-slate-300">Department</Label>
+                      <Label className="text-sm font-medium text-slate-700 dark:text-slate-300">{t("users.department")}</Label>
                       <Select value={createForm.departmentId || 'none'} onValueChange={(v) => setCreateForm({ ...createForm, departmentId: v === 'none' ? '' : v })} disabled={departmentsLoading}>
-                        <SelectTrigger className="dark:bg-slate-900 dark:text-white dark:border-slate-700"><SelectValue placeholder="Choose a department" /></SelectTrigger>
+                        <SelectTrigger className="dark:bg-slate-900 dark:text-white dark:border-slate-700"><SelectValue placeholder={t("users.chooseDepartment")} /></SelectTrigger>
                         <SelectContent className="dark:bg-slate-900 dark:border-slate-700">
-                          <SelectItem value="none">No department</SelectItem>
+                          <SelectItem value="none">{t("users.noDepartment")}</SelectItem>
                           {departments.map((department) => <SelectItem key={department._id} value={department._id}>{department.name}</SelectItem>)}
                         </SelectContent>
                       </Select>
                     </div>
                     <div className="space-y-2">
-                      <Label className="text-sm font-medium text-slate-700 dark:text-slate-300">Branch assignment</Label>
+                      <Label className="text-sm font-medium text-slate-700 dark:text-slate-300">{t("users.branchAssignment")}</Label>
                       <Select value={createForm.branchId || 'none'} onValueChange={(v) => setCreateForm({ ...createForm, branchId: v === 'none' ? '' : v })} disabled={branchesLoading}>
-                        <SelectTrigger className="dark:bg-slate-900 dark:text-white dark:border-slate-700"><SelectValue placeholder="Choose a branch" /></SelectTrigger>
+                        <SelectTrigger className="dark:bg-slate-900 dark:text-white dark:border-slate-700"><SelectValue placeholder={t("users.chooseBranch")} /></SelectTrigger>
                         <SelectContent className="dark:bg-slate-900 dark:border-slate-700">
-                          <SelectItem value="none">No branch</SelectItem>
+                          <SelectItem value="none">{t("users.noBranch")}</SelectItem>
                           {branches.map((branch) => <SelectItem key={branch._id} value={branch._id}>{branch.name}{branch.rraBranchId ? ` (RRA ${branch.rraBranchId})` : ''}</SelectItem>)}
                         </SelectContent>
                       </Select>
                     </div>
-                    <p className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs leading-5 text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">The user will set their own password from an expiring email link. Passwords are never sent by email.</p>
+                    <p className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs leading-5 text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">{t("users.createSecurityNote")}</p>
                     {!generatedPassword && (
                       <div className="pt-4">
                         <Button
@@ -967,8 +957,7 @@ export default function UsersPage() {
                           ) : (
                             <UserPlus className="h-4 w-4" />
                           )}
-                          Create User & Send Setup Link
-                        </Button>
+                          {t("users.createAndSendLink")}</Button>
                       </div>
                     )}
                     {generatedPassword && (
@@ -976,12 +965,10 @@ export default function UsersPage() {
                         <div className="flex items-center gap-2 mb-2">
                           <CheckCircle className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                           <span className="text-sm font-medium text-slate-900 dark:text-white">
-                            User created successfully
-                          </span>
+                            {t("users.userCreated")}</span>
                         </div>
                         <p className="text-xs text-slate-500 dark:text-slate-400 mb-2">
-                          Temporary password (share securely):
-                        </p>
+                          {t("users.temporaryPassword")}</p>
                         <div className="flex items-center gap-2">
                           <code className="flex-1 bg-white dark:bg-slate-900 px-3 py-2 rounded border border-slate-200 dark:border-slate-700 font-mono text-sm text-slate-900 dark:text-slate-200">
                             {generatedPassword}
@@ -1000,8 +987,7 @@ export default function UsersPage() {
                           className="w-full mt-3 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                           onClick={closeDrawer}
                         >
-                          Done
-                        </Button>
+                          {t("users.done")}</Button>
                       </div>
                     )}
                   </form>
@@ -1015,8 +1001,7 @@ export default function UsersPage() {
                     <div>
                       <h2 className="text-lg font-semibold flex items-center gap-2 text-slate-950 dark:text-white">
                         <Shield className="h-5 w-5 text-violet-600 dark:text-violet-400" />
-                        Update Access
-                      </h2>
+                        {t("users.updateAccess")}</h2>
                       <p className="text-sm text-slate-500 dark:text-slate-400">
                         {selectedUser.name}
                       </p>
@@ -1033,8 +1018,7 @@ export default function UsersPage() {
                   <div className="flex-1 p-6 space-y-4 overflow-y-auto">
                     <div className="space-y-2">
                       <Label className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                        Current Role
-                      </Label>
+                        {t("users.currentRole")}</Label>
                       <Badge
                         variant="outline"
                         className={`text-sm ${getRoleBadgeClass(selectedUser.role)}`}
@@ -1044,8 +1028,7 @@ export default function UsersPage() {
                     </div>
                     <div className="space-y-2">
                       <Label className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                        New Role
-                      </Label>
+                        {t("users.newRole")}</Label>
                       <Select
                         value={newRole}
                         onValueChange={(v) => setNewRole(v)}
@@ -1057,28 +1040,28 @@ export default function UsersPage() {
                         <SelectContent className="dark:bg-slate-900 dark:border-slate-700">
                           {availableRoles.map((r) => (
                             <SelectItem key={r.name} value={r.name}>
-                              {formatRoleName(r.name)}
+                              {roleLabel(r.name)}
                             </SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
                     </div>
                     <div className="space-y-2">
-                      <Label className="text-sm font-medium text-slate-700 dark:text-slate-300">Department</Label>
+                      <Label className="text-sm font-medium text-slate-700 dark:text-slate-300">{t("users.department")}</Label>
                       <Select value={newDepartmentId || 'none'} onValueChange={(v) => setNewDepartmentId(v === 'none' ? '' : v)} disabled={departmentsLoading}>
-                        <SelectTrigger className="dark:bg-slate-900 dark:text-white dark:border-slate-700"><SelectValue placeholder="Choose a department" /></SelectTrigger>
+                        <SelectTrigger className="dark:bg-slate-900 dark:text-white dark:border-slate-700"><SelectValue placeholder={t("users.chooseDepartment")} /></SelectTrigger>
                         <SelectContent className="dark:bg-slate-900 dark:border-slate-700">
-                          <SelectItem value="none">No department</SelectItem>
+                          <SelectItem value="none">{t("users.noDepartment")}</SelectItem>
                           {departments.map((department) => <SelectItem key={department._id} value={department._id}>{department.name}</SelectItem>)}
                         </SelectContent>
                       </Select>
                     </div>
                     <div className="space-y-2">
-                      <Label className="text-sm font-medium text-slate-700 dark:text-slate-300">Branch assignment</Label>
+                      <Label className="text-sm font-medium text-slate-700 dark:text-slate-300">{t("users.branchAssignment")}</Label>
                       <Select value={newBranchId || 'none'} onValueChange={(v) => setNewBranchId(v === 'none' ? '' : v)} disabled={branchesLoading}>
-                        <SelectTrigger className="dark:bg-slate-900 dark:text-white dark:border-slate-700"><SelectValue placeholder="Choose a branch" /></SelectTrigger>
+                        <SelectTrigger className="dark:bg-slate-900 dark:text-white dark:border-slate-700"><SelectValue placeholder={t("users.chooseBranch")} /></SelectTrigger>
                         <SelectContent className="dark:bg-slate-900 dark:border-slate-700">
-                          <SelectItem value="none">No branch</SelectItem>
+                          <SelectItem value="none">{t("users.noBranch")}</SelectItem>
                           {branches.map((branch) => <SelectItem key={branch._id} value={branch._id}>{branch.name}{branch.rraBranchId ? ` (RRA ${branch.rraBranchId})` : ''}</SelectItem>)}
                         </SelectContent>
                       </Select>
@@ -1091,8 +1074,7 @@ export default function UsersPage() {
                       {actionLoading === 'role' ? (
                         <Loader2 className="h-4 w-4 mr-2 animate-spin" />
                       ) : null}
-                      Save Access Details
-                    </Button>
+                      {t("users.saveAccess")}</Button>
                   </div>
                 </>
               )}
@@ -1104,8 +1086,7 @@ export default function UsersPage() {
                     <div>
                       <h2 className="text-lg font-semibold flex items-center gap-2 text-slate-950 dark:text-white">
                         <Key className="h-5 w-5 text-amber-600 dark:text-amber-400" />
-                        Password Reset
-                      </h2>
+                        {t("users.passwordReset")}</h2>
                       <p className="text-sm text-slate-500 dark:text-slate-400">
                         {selectedUser.name}
                       </p>
@@ -1122,8 +1103,7 @@ export default function UsersPage() {
                   <div className="flex-1 p-6 space-y-4 overflow-y-auto">
                     <div className="p-4 rounded-lg bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800">
                       <p className="text-sm font-medium mb-2 text-slate-900 dark:text-white">
-                        New temporary password:
-                      </p>
+                        {t("users.newTemporaryPassword")}</p>
                       <div className="flex items-center gap-2">
                         <code className="flex-1 bg-white dark:bg-slate-900 px-3 py-2 rounded border border-slate-200 dark:border-slate-700 font-mono text-sm text-slate-900 dark:text-slate-200">
                           {generatedPassword}
@@ -1138,17 +1118,14 @@ export default function UsersPage() {
                         </Button>
                       </div>
                       <p className="text-xs text-slate-500 dark:text-slate-400 mt-2">
-                        Share this password with the user securely. They will be prompted to
-                        change it on first login.
-                      </p>
+                        {t("users.sharePasswordNotice")}</p>
                     </div>
                     <Button
                       variant="outline"
                       className="w-full dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                       onClick={closeDrawer}
                     >
-                      Done
-                    </Button>
+                      {t("users.done")}</Button>
                   </div>
                 </>
               )}

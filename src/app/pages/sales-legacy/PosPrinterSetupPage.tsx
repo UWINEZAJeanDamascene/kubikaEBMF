@@ -91,7 +91,7 @@ const DEFAULT_DRAWER_POLICY = {
   shiftClose: false,
   noSale: true,
 };
-const DEFAULT_PRINTER_ROLES = { receipt: null, report: null, a4: null, kitchen: null, bar: null } as const;
+const DEFAULT_PRINTER_ROLES = { receipt: null, report: null, a4: null, kitchen: null, bar: null, grill: null } as const;
 type DrawerPolicy = typeof DEFAULT_DRAWER_POLICY;
 type PrinterRoles = Record<keyof typeof DEFAULT_PRINTER_ROLES, string | null>;
 type PrinterPath = 'agent' | 'serial' | 'browser';
@@ -194,7 +194,7 @@ export default function PosPrinterSetupPage() {
   const [autoKickDrawer, setAutoKickDrawer] = useState(false);
   const [deviceMessage, setDeviceMessage] = useState('');
   const [deviceBusy, setDeviceBusy] = useState(false);
-  const [printerRoleDraft, setPrinterRoleDraft] = useState<'receipt' | 'report' | 'a4' | 'kitchen' | 'bar'>('receipt');
+  const [printerRoleDraft, setPrinterRoleDraft] = useState<'receipt' | 'report' | 'a4' | 'kitchen' | 'bar' | 'grill'>('receipt');
   const [a4CopiesDraft, setA4CopiesDraft] = useState('1');
   const [a4TrayDraft, setA4TrayDraft] = useState('');
   const [a4DuplexDraft, setA4DuplexDraft] = useState(false);
@@ -496,7 +496,7 @@ export default function PosPrinterSetupPage() {
     setHardwareSettingsSaving(true);
     setHardwareSettingsMessage('');
     try {
-      const rolesToSave: PrinterRoles = { receipt: null, report: null, a4: null, kitchen: null, bar: null };
+      const rolesToSave: PrinterRoles = { receipt: null, report: null, a4: null, kitchen: null, bar: null, grill: null };
       for (const role of Object.keys(rolesToSave) as Array<keyof PrinterRoles>) {
         const selected = printerRolesDraft[role];
         rolesToSave[role] = hardwareScope === 'register' || !selected || !/^[a-f\d]{24}$/i.test(selected)
@@ -1384,7 +1384,7 @@ export default function PosPrinterSetupPage() {
                               && String(item.registerId?.id || item.registerId?._id || item.registerId) === String(registerId)
                             ));
                             const savedPrinter = registerAgent?.printers?.find((item: any) => item.name === printer.name);
-                            setPrinterRoleDraft(savedPrinter?.role === 'a4' || savedPrinter?.role === 'report' ? savedPrinter.role : 'receipt');
+                            setPrinterRoleDraft(['a4', 'report', 'kitchen', 'bar', 'grill'].includes(savedPrinter?.role) ? savedPrinter.role : 'receipt');
                             setA4CopiesDraft(String(savedPrinter?.copies || 1));
                             setA4TrayDraft(savedPrinter?.tray || '');
                             setA4DuplexDraft(Boolean(savedPrinter?.duplex));
@@ -1422,8 +1422,9 @@ export default function PosPrinterSetupPage() {
                           <option value="receipt">{tr('receiptRole')}</option>
                           <option value="report">{tr('reportRole')}</option>
                           <option value="a4">{tr('a4Role')}</option>
-                          <option value="kitchen">Kitchen</option>
-                          <option value="bar">Bar</option>
+                          <option value="kitchen">{tr('kitchenRole')}</option>
+                          <option value="bar">{tr('barRole')}</option>
+                          <option value="grill">{tr('grillRole')}</option>
                         </select>
                       </label>
                       {printerRoleDraft === 'a4' && (

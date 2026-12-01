@@ -34,6 +34,7 @@ import {
 } from "@/app/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/app/components/ui/tabs";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 
 const GENDER_OPTIONS = [
   { value: "male", label: "Male" },
@@ -194,6 +195,7 @@ function Field({ label, children, required }: FieldProps) {
 }
 
 export default function EmployeeFormPage() {
+  const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const user = useAuthStore((state) => state.user);
@@ -378,12 +380,12 @@ export default function EmployeeFormPage() {
           </Button>
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-slate-950 dark:text-white">
-              {isEdit ? "Edit Employee" : "Add New Employee"}
+              {isEdit ? t("employees.editEmployee") : t("employees.addNewEmployee")}
             </h1>
             <p className="text-sm text-slate-500 dark:text-slate-400">
               {isEdit
-                ? "Update employee details"
-                : "Create a new employee master record"}
+                ? t("employees.updateDetails")
+                : t("employees.createRecord")}
             </p>
           </div>
         </div>
@@ -392,20 +394,20 @@ export default function EmployeeFormPage() {
           <TabsList className="bg-slate-100 dark:bg-slate-900">
             <TabsTrigger value="personal">
               <User className="mr-2 h-4 w-4" />
-              Personal
+              {t("employees.form.personalDetails")}
             </TabsTrigger>
             <TabsTrigger value="organization">
               <Building2 className="mr-2 h-4 w-4" />
-              Organization
+              {t("employees.form.organization")}
             </TabsTrigger>
             <TabsTrigger value="bank">
               <CreditCard className="mr-2 h-4 w-4" />
-              Bank & Tax
+              {t("employees.form.bankAndTax")}
             </TabsTrigger>
             {!isEdit && canSetInitialSalary && (
               <TabsTrigger value="salary">
                 <DollarSign className="mr-2 h-4 w-4" />
-                Salary
+                {t("employees.form.salary")}
               </TabsTrigger>
             )}
           </TabsList>
@@ -415,7 +417,7 @@ export default function EmployeeFormPage() {
             <Card className="border-slate-200/80 bg-white dark:border-slate-800 dark:bg-slate-950">
               <CardHeader>
                 <CardTitle className="text-base font-semibold text-slate-950 dark:text-white">
-                  Personal Details
+                  {t("employees.form.personalDetails")}
                 </CardTitle>
               </CardHeader>
               <CardContent className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

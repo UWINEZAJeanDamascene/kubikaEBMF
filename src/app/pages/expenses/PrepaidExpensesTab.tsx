@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useState, useEffect, useCallback } from 'react';
 import { prepaidExpenseApi } from '@/lib/api';
 import type { PrepaidExpense } from '@/lib/api';
@@ -51,6 +52,7 @@ const EXPENSE_ACCOUNTS = [
 ];
 
 export default function PrepaidExpensesTab() {
+  const { t } = useTranslation();
   const [prepaids, setPrepaids] = useState<PrepaidExpense[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
@@ -84,7 +86,7 @@ export default function PrepaidExpensesTab() {
       }
     } catch (error) {
       console.error('Failed to fetch prepaid expenses:', error);
-      toast.error('Failed to load prepaid expenses');
+      toast.error(t("expenses.page.failedLoadPrepaid", "Failed to load prepaid expenses"));
     } finally {
       setLoading(false);
     }
@@ -97,7 +99,7 @@ export default function PrepaidExpensesTab() {
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.description || !form.totalAmount || parseFloat(form.totalAmount) <= 0 || !form.endDate) {
-      toast.error('Please fill in all required fields with valid values');
+      toast.error(t("expenses.page.formRequiredError", "Please fill in all required fields with valid values"));
       return;
     }
     setSubmitting(true);
@@ -114,7 +116,7 @@ export default function PrepaidExpensesTab() {
         notes: form.notes,
       });
       if (response.success) {
-        toast.success(response.message || 'Prepaid expense recorded');
+        toast.success(response.message || t('expenses.page.recordedPrepaid', 'Prepaid expense recorded'));
         setShowCreateDialog(false);
         setForm({
           vendor: '',
@@ -130,7 +132,7 @@ export default function PrepaidExpensesTab() {
         fetchPrepaids();
       }
     } catch (error: any) {
-      toast.error(error?.message || 'Failed to record prepaid expense');
+      toast.error(error?.message || t('expenses.page.failedRecordPrepaid', 'Failed to record prepaid expense'));
     } finally {
       setSubmitting(false);
     }
@@ -140,24 +142,24 @@ export default function PrepaidExpensesTab() {
     try {
       const response: any = await prepaidExpenseApi.postAmortization(prepaidId, amortizationId);
       if (response.success) {
-        toast.success('Amortization posted successfully');
+        toast.success(t("expenses.page.amortizedSuccess", "Amortization posted successfully"));
         fetchPrepaids();
       }
     } catch (error: any) {
-      toast.error(error?.message || 'Failed to post amortization');
+      toast.error(error?.message || t('expenses.page.failedAmortize', 'Failed to post amortization'));
     }
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm('Are you sure you want to delete this prepaid expense?')) return;
+    if (!confirm(t('expenses.page.deletePrepaidConfirm', 'Are you sure you want to delete this prepaid expense?'))) return;
     try {
       const response: any = await prepaidExpenseApi.delete(id);
       if (response.success) {
-        toast.success('Prepaid expense deleted');
+        toast.success(t("expenses.page.deletedPrepaid", "Prepaid expense deleted"));
         fetchPrepaids();
       }
     } catch (error: any) {
-      toast.error(error?.message || 'Failed to delete');
+      toast.error(error?.message || t('expenses.page.failedDelete', 'Failed to delete'));
     }
   };
 
@@ -178,7 +180,7 @@ export default function PrepaidExpensesTab() {
     return (
       <Badge variant="outline" className={`flex items-center gap-1 font-medium border-0 ${cfg.className}`}>
         <Icon className="h-3 w-3" />
-        {status.replace('_', ' ')}
+        {t(`expenses.page.prepaidStatus.${status}`, status.replace('_', ' '))}
       </Badge>
     );
   };
@@ -192,19 +194,19 @@ export default function PrepaidExpensesTab() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <Card className="bg-gradient-to-br from-indigo-50 to-white dark:from-indigo-950/30 dark:to-background border-indigo-100">
           <CardContent className="p-4">
-            <p className="text-xs font-medium text-muted-foreground uppercase">Total Prepaid</p>
+            <p className="text-xs font-medium text-muted-foreground uppercase">{t("expenses.page.totalPrepaid", "Total Prepaid")}</p>
             <p className="text-xl font-bold text-indigo-600 mt-1">{formatRWF(totalPrepaid)}</p>
           </CardContent>
         </Card>
         <Card className="bg-gradient-to-br from-amber-50 to-white dark:from-amber-950/30 dark:to-background border-amber-100">
           <CardContent className="p-4">
-            <p className="text-xs font-medium text-muted-foreground uppercase">Remaining Balance</p>
+            <p className="text-xs font-medium text-muted-foreground uppercase">{t("expenses.page.remainingBalance", "Remaining Balance")}</p>
             <p className="text-xl font-bold text-amber-600 mt-1">{formatRWF(totalActive)}</p>
           </CardContent>
         </Card>
         <Card className="bg-gradient-to-br from-emerald-50 to-white dark:from-emerald-950/30 dark:to-background border-emerald-100">
           <CardContent className="p-4">
-            <p className="text-xs font-medium text-muted-foreground uppercase">Total Amortized</p>
+            <p className="text-xs font-medium text-muted-foreground uppercase">{t("expenses.page.totalAmortized", "Total Amortized")}</p>
             <p className="text-xl font-bold text-emerald-600 mt-1">{formatRWF(totalAmortized)}</p>
           </CardContent>
         </Card>
@@ -220,7 +222,7 @@ export default function PrepaidExpensesTab() {
               size="sm"
               onClick={() => setStatusFilter(status)}
             >
-              {status === 'all' ? 'All' : status.replace('_', ' ')}
+              {status === 'all' ? t('expenses.page.all', 'All') : t(`expenses.page.prepaidStatus.${status}`, status.replace('_', ' '))}
             </Button>
           ))}
         </div>
@@ -228,7 +230,7 @@ export default function PrepaidExpensesTab() {
           <div className="relative min-w-0 sm:w-48">
             <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
-              placeholder="Search..."
+              placeholder={t("expenses.page.search", "Search...")}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="w-full pl-9"
@@ -239,7 +241,7 @@ export default function PrepaidExpensesTab() {
           </Button>
           <Button size="sm" onClick={() => setShowCreateDialog(true)}>
             <Plus className="h-4 w-4 mr-1" />
-            Record Prepayment
+            {t("expenses.page.recordPrepayment", "Record Prepayment")}
           </Button>
         </div>
       </div>
@@ -250,22 +252,22 @@ export default function PrepaidExpensesTab() {
           {loading ? (
             <div className="flex items-center justify-center py-12">
               <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-              <span className="ml-2 text-muted-foreground">Loading...</span>
+              <span className="ml-2 text-muted-foreground">{t("expenses.page.loading", "Loading...")}</span>
             </div>
           ) : prepaids.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 text-muted-foreground">
               <Wallet className="h-10 w-10 mb-3 opacity-30" />
-              <p className="text-sm font-medium">No prepaid expenses found</p>
+              <p className="text-sm font-medium">{t("expenses.page.noPrepaids", "No prepaid expenses found")}</p>
             </div>
           ) : (
             <>
             <div className="space-y-3 p-3 xl:hidden">
               {prepaids.map((prepaid) => (
                 <div key={prepaid._id} className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900">
-                  <div className="flex items-start justify-between gap-3"><button type="button" className="min-w-0 flex-1 text-left" onClick={() => setExpandedId(expandedId === prepaid._id ? null : prepaid._id)}><p className="font-mono text-xs font-semibold text-indigo-600 dark:text-indigo-300">{prepaid.referenceNo}</p><p className="mt-1 text-sm font-semibold dark:text-white">{prepaid.vendor || '-'}</p><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{prepaid.description}</p></button><div className="flex shrink-0 items-center gap-2">{getStatusBadge(prepaid.status)}{prepaid.status === 'active' && <Button type="button" variant="outline" size="icon" className="h-10 w-10 text-red-600" onClick={() => handleDelete(prepaid._id)} aria-label="Delete prepaid expense"><Trash2 className="h-4 w-4"/></Button>}</div></div>
-                  <div className="mt-3 grid grid-cols-2 gap-3 border-t border-slate-100 pt-3 dark:border-slate-800"><div><p className="text-xs text-slate-500">Prepaid amount</p><p className="mt-1 text-sm font-semibold dark:text-white">{formatRWF(prepaid.totalAmount)}</p></div><div><p className="text-xs text-slate-500">Remaining</p><p className="mt-1 text-sm font-semibold text-amber-600">{formatRWF(prepaid.remainingBalance)}</p></div><div className="col-span-2"><p className="text-xs text-slate-500">Period</p><p className="mt-1 text-xs dark:text-slate-300">{new Date(prepaid.startDate).toLocaleDateString()} – {new Date(prepaid.endDate).toLocaleDateString()}</p></div></div>
-                  <Button type="button" variant="ghost" size="sm" className="mt-2 min-h-10 w-full" onClick={() => setExpandedId(expandedId === prepaid._id ? null : prepaid._id)}><Calendar className="mr-2 h-4 w-4"/>{expandedId === prepaid._id ? 'Hide amortization schedule' : `View schedule · ${prepaid.frequency}`}</Button>
-                  {expandedId === prepaid._id && <div className="mt-2 space-y-2 border-t border-slate-100 pt-3 dark:border-slate-800"><p className="text-xs text-slate-500">Expense account: {EXPENSE_ACCOUNTS.find(a => a.code === prepaid.expenseAccountCode)?.name || prepaid.expenseAccountCode}</p>{prepaid.amortizations.map((amort: AmortizationEntry, idx: number) => {const isDue = new Date(amort.date).getTime() <= Date.now();return <div key={amort._id} className="rounded-lg border border-slate-200 p-3 dark:border-slate-700"><div className="flex items-start justify-between gap-2"><div><p className="text-xs text-slate-500">Installment {idx + 1} · {new Date(amort.date).toLocaleDateString()}</p><p className="mt-1 text-sm font-medium dark:text-white">{amort.description}</p></div><p className="shrink-0 text-sm font-semibold dark:text-white">{formatRWF(amort.amount)}</p></div><div className="mt-2 flex items-center justify-between gap-2">{amort.status === 'posted' ? <Badge variant="outline" className="border-0 bg-emerald-100 text-emerald-700"><CheckCircle2 className="mr-1 h-3 w-3"/>Posted</Badge> : isDue ? <Badge variant="outline" className="border-0 bg-amber-100 text-amber-700"><Clock className="mr-1 h-3 w-3"/>Due</Badge> : <Badge variant="outline" className="border-0 bg-slate-100 text-slate-600"><Clock className="mr-1 h-3 w-3"/>Scheduled</Badge>}{amort.status === 'pending' && prepaid.status === 'active' && isDue && <Button type="button" size="sm" variant="outline" className="min-h-10" onClick={() => handlePostAmortization(prepaid._id, amort._id)}><FileCheck className="mr-2 h-4 w-4"/>Post</Button>}</div></div>})}</div>}
+                  <div className="flex items-start justify-between gap-3"><button type="button" className="min-w-0 flex-1 text-left" onClick={() => setExpandedId(expandedId === prepaid._id ? null : prepaid._id)}><p className="font-mono text-xs font-semibold text-indigo-600 dark:text-indigo-300">{prepaid.referenceNo}</p><p className="mt-1 text-sm font-semibold dark:text-white">{prepaid.vendor || '-'}</p><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{prepaid.description}</p></button><div className="flex shrink-0 items-center gap-2">{getStatusBadge(prepaid.status)}{prepaid.status === 'active' && <Button type="button" variant="outline" size="icon" className="h-10 w-10 text-red-600" onClick={() => handleDelete(prepaid._id)} aria-label={t("expenses.page.deletePrepaid", "Delete prepaid expense")}><Trash2 className="h-4 w-4"/></Button>}</div></div>
+                  <div className="mt-3 grid grid-cols-2 gap-3 border-t border-slate-100 pt-3 dark:border-slate-800"><div><p className="text-xs text-slate-500">{t("expenses.page.prepaidAmount", "Prepaid amount")}</p><p className="mt-1 text-sm font-semibold dark:text-white">{formatRWF(prepaid.totalAmount)}</p></div><div><p className="text-xs text-slate-500">{t("expenses.page.remaining", "Remaining")}</p><p className="mt-1 text-sm font-semibold text-amber-600">{formatRWF(prepaid.remainingBalance)}</p></div><div className="col-span-2"><p className="text-xs text-slate-500">{t("expenses.page.period", "Period")}</p><p className="mt-1 text-xs dark:text-slate-300">{new Date(prepaid.startDate).toLocaleDateString()} – {new Date(prepaid.endDate).toLocaleDateString()}</p></div></div>
+                  <Button type="button" variant="ghost" size="sm" className="mt-2 min-h-10 w-full" onClick={() => setExpandedId(expandedId === prepaid._id ? null : prepaid._id)}><Calendar className="mr-2 h-4 w-4"/>{expandedId === prepaid._id ? t('expenses.page.hideSchedule', 'Hide amortization schedule') : t('expenses.page.viewSchedule', { frequency: t(`expenses.page.frequencyValue.${prepaid.frequency}`, prepaid.frequency) })}</Button>
+                  {expandedId === prepaid._id && <div className="mt-2 space-y-2 border-t border-slate-100 pt-3 dark:border-slate-800"><p className="text-xs text-slate-500">{t('expenses.page.expenseAccountPrefix', 'Expense account:')} {t(`expenses.page.accountTypes.${prepaid.expenseAccountCode}`, EXPENSE_ACCOUNTS.find(a => a.code === prepaid.expenseAccountCode)?.name || prepaid.expenseAccountCode)}</p>{prepaid.amortizations.map((amort: AmortizationEntry, idx: number) => {const isDue = new Date(amort.date).getTime() <= Date.now();return <div key={amort._id} className="rounded-lg border border-slate-200 p-3 dark:border-slate-700"><div className="flex items-start justify-between gap-2"><div><p className="text-xs text-slate-500">{t('expenses.page.installment', { number: idx + 1, date: new Date(amort.date).toLocaleDateString() })}</p><p className="mt-1 text-sm font-medium dark:text-white">{amort.description}</p></div><p className="shrink-0 text-sm font-semibold dark:text-white">{formatRWF(amort.amount)}</p></div><div className="mt-2 flex items-center justify-between gap-2">{amort.status === 'posted' ? <Badge variant="outline" className="border-0 bg-emerald-100 text-emerald-700"><CheckCircle2 className="mr-1 h-3 w-3"/>{t("expenses.page.posted", "Posted")}</Badge> : isDue ? <Badge variant="outline" className="border-0 bg-amber-100 text-amber-700"><Clock className="mr-1 h-3 w-3"/>{t("expenses.page.due", "Due")}</Badge> : <Badge variant="outline" className="border-0 bg-slate-100 text-slate-600"><Clock className="mr-1 h-3 w-3"/>{t("expenses.page.scheduled", "Scheduled")}</Badge>}{amort.status === 'pending' && prepaid.status === 'active' && isDue && <Button type="button" size="sm" variant="outline" className="min-h-10" onClick={() => handlePostAmortization(prepaid._id, amort._id)}><FileCheck className="mr-2 h-4 w-4"/>{t("expenses.page.post", "Post")}</Button>}</div></div>})}</div>}
                 </div>
               ))}
             </div>
@@ -274,14 +276,14 @@ export default function PrepaidExpensesTab() {
                 <TableHeader>
                   <TableRow className="bg-muted/40">
                     <TableHead className="text-xs font-semibold w-8"></TableHead>
-                    <TableHead className="text-xs font-semibold">Ref</TableHead>
-                    <TableHead className="text-xs font-semibold">Vendor</TableHead>
-                    <TableHead className="text-xs font-semibold">Description</TableHead>
-                    <TableHead className="text-xs font-semibold">Amount</TableHead>
-                    <TableHead className="text-xs font-semibold">Remaining</TableHead>
-                    <TableHead className="text-xs font-semibold">Period</TableHead>
-                    <TableHead className="text-xs font-semibold">Status</TableHead>
-                    <TableHead className="text-xs font-semibold text-right">Actions</TableHead>
+                    <TableHead className="text-xs font-semibold">{t("expenses.page.referenceShort", "Ref")}</TableHead>
+                    <TableHead className="text-xs font-semibold">{t("expenses.page.vendor", "Vendor")}</TableHead>
+                    <TableHead className="text-xs font-semibold">{t("expenses.page.description", "Description")}</TableHead>
+                    <TableHead className="text-xs font-semibold">{t("expenses.page.amount", "Amount")}</TableHead>
+                    <TableHead className="text-xs font-semibold">{t("expenses.page.remaining", "Remaining")}</TableHead>
+                    <TableHead className="text-xs font-semibold">{t("expenses.page.period", "Period")}</TableHead>
+                    <TableHead className="text-xs font-semibold">{t("expenses.page.statusLabel", "Status")}</TableHead>
+                    <TableHead className="text-xs font-semibold text-right">{t("expenses.page.actions", "Actions")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -333,7 +335,7 @@ export default function PrepaidExpensesTab() {
                               <div className="flex items-center justify-between">
                                 <h4 className="text-sm font-semibold flex items-center gap-2">
                                   <Calendar className="h-4 w-4 text-indigo-500" />
-                                  Amortization Schedule
+                                  {t("expenses.page.amortizationSchedule", "Amortization Schedule")}
                                 </h4>
                                 <div className="text-xs text-muted-foreground">
                                   {prepaid.frequency} · {EXPENSE_ACCOUNTS.find(a => a.code === prepaid.expenseAccountCode)?.name || prepaid.expenseAccountCode}
@@ -344,11 +346,11 @@ export default function PrepaidExpensesTab() {
                                   <TableHeader>
                                     <TableRow className="bg-muted/40">
                                       <TableHead className="text-xs">#</TableHead>
-                                      <TableHead className="text-xs">Date</TableHead>
-                                      <TableHead className="text-xs">Description</TableHead>
-                                      <TableHead className="text-xs">Amount</TableHead>
-                                      <TableHead className="text-xs">Status</TableHead>
-                                      <TableHead className="text-xs text-right">Action</TableHead>
+                                      <TableHead className="text-xs">{t("expenses.page.date", "Date")}</TableHead>
+                                      <TableHead className="text-xs">{t("expenses.page.description", "Description")}</TableHead>
+                                      <TableHead className="text-xs">{t("expenses.page.amount", "Amount")}</TableHead>
+                                      <TableHead className="text-xs">{t("expenses.page.statusLabel", "Status")}</TableHead>
+                                      <TableHead className="text-xs text-right">{t("expenses.page.action", "Action")}</TableHead>
                                     </TableRow>
                                   </TableHeader>
                                   <TableBody>
@@ -363,15 +365,15 @@ export default function PrepaidExpensesTab() {
                                         <TableCell>
                                           {amort.status === 'posted' ? (
                                             <Badge variant="outline" className="bg-emerald-100 text-emerald-700 border-0 font-medium">
-                                              <CheckCircle2 className="h-3 w-3 mr-1" /> Posted
+                                              <CheckCircle2 className="h-3 w-3 mr-1" /> {t("expenses.page.posted", "Posted")}
                                             </Badge>
                                           ) : isDue ? (
                                             <Badge variant="outline" className="bg-amber-100 text-amber-700 border-0 font-medium">
-                                              <Clock className="h-3 w-3 mr-1" /> Due
+                                              <Clock className="h-3 w-3 mr-1" /> {t("expenses.page.due", "Due")}
                                             </Badge>
                                           ) : (
                                             <Badge variant="outline" className="bg-slate-100 text-slate-600 border-0 font-medium">
-                                              <Clock className="h-3 w-3 mr-1" /> Scheduled
+                                              <Clock className="h-3 w-3 mr-1" /> {t("expenses.page.scheduled", "Scheduled")}
                                             </Badge>
                                           )}
                                         </TableCell>
@@ -383,7 +385,7 @@ export default function PrepaidExpensesTab() {
                                               onClick={() => handlePostAmortization(prepaid._id, amort._id)}
                                             >
                                               <FileCheck className="h-3 w-3 mr-1" />
-                                              Post
+                                              {t("expenses.page.post", "Post")}
                                             </Button>
                                           )}
                                         </TableCell>
@@ -413,27 +415,27 @@ export default function PrepaidExpensesTab() {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Receipt className="h-5 w-5 text-indigo-500" />
-              Record Prepaid Expense
+              {t("expenses.page.recordPrepaidTitle", "Record Prepaid Expense")}
             </DialogTitle>
             <DialogDescription>
-              Record a payment made in advance for future expenses.
+              {t("expenses.page.recordPrepaidDescription", "Record a payment made in advance for future expenses.")}
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleCreate} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="vendor">Vendor</Label>
+              <Label htmlFor="vendor">{t("expenses.page.vendor", "Vendor")}</Label>
               <Input
                 id="vendor"
-                placeholder="e.g. Kigali Office Park Ltd"
+                placeholder={t("expenses.page.vendorPlaceholder", "e.g. Kigali Office Park Ltd")}
                 value={form.vendor}
                 onChange={(e) => setForm({ ...form, vendor: e.target.value })}
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="description">Description *</Label>
+              <Label htmlFor="description">{t("expenses.page.descriptionRequired", "Description *")}</Label>
               <Input
                 id="description"
-                placeholder="e.g. Annual office rent"
+                placeholder={t("expenses.page.annualRentPlaceholder", "e.g. Annual office rent")}
                 value={form.description}
                 onChange={(e) => setForm({ ...form, description: e.target.value })}
                 required
@@ -441,7 +443,7 @@ export default function PrepaidExpensesTab() {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="totalAmount">Total Amount *</Label>
+                <Label htmlFor="totalAmount">{t("expenses.page.totalAmountRequired", "Total Amount *")}</Label>
                 <Input
                   id="totalAmount"
                   type="number"
@@ -454,14 +456,14 @@ export default function PrepaidExpensesTab() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="expenseAccountCode">Expense Account *</Label>
+                <Label htmlFor="expenseAccountCode">{t("expenses.page.expenseAccountRequired", "Expense Account *")}</Label>
                 <Select value={form.expenseAccountCode} onValueChange={(v) => setForm({ ...form, expenseAccountCode: v })}>
                   <SelectTrigger id="expenseAccountCode">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
                     {EXPENSE_ACCOUNTS.map((a) => (
-                      <SelectItem key={a.code} value={a.code}>{a.code} - {a.name}</SelectItem>
+                      <SelectItem key={a.code} value={a.code}>{a.code} - {t(`expenses.page.accountTypes.${a.code}`, a.name)}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
@@ -469,7 +471,7 @@ export default function PrepaidExpensesTab() {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="startDate">Start Date *</Label>
+                <Label htmlFor="startDate">{t("expenses.page.startDateRequired", "Start Date *")}</Label>
                 <Input
                   id="startDate"
                   type="date"
@@ -479,7 +481,7 @@ export default function PrepaidExpensesTab() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="endDate">End Date *</Label>
+                <Label htmlFor="endDate">{t("expenses.page.endDateRequired", "End Date *")}</Label>
                 <Input
                   id="endDate"
                   type="date"
@@ -491,39 +493,39 @@ export default function PrepaidExpensesTab() {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="frequency">Frequency *</Label>
+                <Label htmlFor="frequency">{t("expenses.page.frequencyRequired", "Frequency *")}</Label>
                 <Select value={form.frequency} onValueChange={(v) => setForm({ ...form, frequency: v })}>
                   <SelectTrigger id="frequency">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="monthly">Monthly</SelectItem>
-                    <SelectItem value="quarterly">Quarterly</SelectItem>
-                    <SelectItem value="annually">Annually</SelectItem>
+                    <SelectItem value="monthly">{t("expenses.page.monthly", "Monthly")}</SelectItem>
+                    <SelectItem value="quarterly">{t("expenses.page.quarterly", "Quarterly")}</SelectItem>
+                    <SelectItem value="annually">{t("expenses.page.annually", "Annually")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="paymentMethod">Payment Method *</Label>
+                <Label htmlFor="paymentMethod">{t("expenses.page.paymentMethodRequired", "Payment Method *")}</Label>
                 <Select value={form.paymentMethod} onValueChange={(v) => setForm({ ...form, paymentMethod: v })}>
                   <SelectTrigger id="paymentMethod">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="cash">Cash</SelectItem>
-                    <SelectItem value="bank_transfer">Bank Transfer</SelectItem>
-                    <SelectItem value="mobile_money">Mobile Money</SelectItem>
-                    <SelectItem value="cheque">Cheque</SelectItem>
-                    <SelectItem value="petty_cash">Petty Cash</SelectItem>
+                    <SelectItem value="cash">{t("expenses.page.cash", "Cash")}</SelectItem>
+                    <SelectItem value="bank_transfer">{t("expenses.page.bankTransfer", "Bank Transfer")}</SelectItem>
+                    <SelectItem value="mobile_money">{t("expenses.page.mobileMoney", "Mobile Money")}</SelectItem>
+                    <SelectItem value="cheque">{t("expenses.page.cheque", "Cheque")}</SelectItem>
+                    <SelectItem value="petty_cash">{t("expenses.page.pettyCash", "Petty Cash")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="notes">Notes</Label>
+              <Label htmlFor="notes">{t("expenses.page.notes", "Notes")}</Label>
               <Textarea
                 id="notes"
-                placeholder="Optional notes..."
+                placeholder={t("expenses.page.optionalNotes", "Optional notes...")}
                 value={form.notes}
                 onChange={(e) => setForm({ ...form, notes: e.target.value })}
                 rows={2}
@@ -531,7 +533,7 @@ export default function PrepaidExpensesTab() {
             </div>
             <DialogFooter className="gap-2">
               <Button type="button" variant="outline" onClick={() => setShowCreateDialog(false)}>
-                Cancel
+                {t("expenses.page.cancel", "Cancel")}
               </Button>
               <Button type="submit" disabled={submitting}>
                 {submitting && <Loader2 className="h-4 w-4 animate-spin mr-2" />}

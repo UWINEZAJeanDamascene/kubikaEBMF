@@ -28,7 +28,7 @@ describe("POS idle lock route guard", () => {
   });
 
   it("enables idle locking on Restaurant orders and station displays", () => {
-    for (const route of ["/pos/restaurant/orders", "/pos/restaurant/display/kitchen", "/pos/restaurant/display/bar"]) {
+    for (const route of ["/pos/restaurant/orders", "/pos/restaurant/display/kitchen", "/pos/restaurant/display/bar", "/pos/restaurant/display/grill"]) {
       idleLock.mockClear();
       const { unmount } = render(<MemoryRouter initialEntries={[route]}><GlobalPosGuard /></MemoryRouter>);
 

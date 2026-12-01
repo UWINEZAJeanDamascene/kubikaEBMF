@@ -885,11 +885,11 @@ export default function BudgetDetailPage() {
                       <CardTitle className="text-base font-semibold dark:text-white">{t("budgets.budgetLines", "Budget Lines")}</CardTitle>
                       <Badge variant="outline" className="gap-1 border-emerald-200 bg-emerald-50 text-emerald-700 text-xs dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-400">
                         <Link2 className="h-3 w-3" />
-                        Project / WBS ready
+                        {t("budgetUi.project_wbs_ready")}
                       </Badge>
                     </div>
                     <CardDescription className="text-xs sm:text-sm">
-                      Assign each budget line to a general ledger account and, where needed, link it to a project or WBS node for operational tracking.
+                      {t("budgetUi.assign_each_budget_line_to_a_general_ledger_account_and_where_needed_link_it_to_a_project_or_wbs_node_for_operational_tracking")}
                     </CardDescription>
                   </div>
                   {budget.status === "draft" && (
@@ -908,7 +908,7 @@ export default function BudgetDetailPage() {
                       <FolderTree className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
                     </div>
                     <div>
-                      <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Budget lines</p>
+                      <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("budgetUi.budget_lines")}</p>
                       <p className="text-lg font-bold text-slate-950 dark:text-white">{lines.length}</p>
                     </div>
                   </div>
@@ -917,7 +917,7 @@ export default function BudgetDetailPage() {
                       <Link2 className="h-4 w-4 text-blue-600 dark:text-blue-400" />
                     </div>
                     <div>
-                      <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Linked to projects</p>
+                      <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("budgetUi.linked_to_projects")}</p>
                       <p className="text-lg font-bold text-slate-950 dark:text-white">{linkedProjectLines}</p>
                     </div>
                   </div>
@@ -926,7 +926,7 @@ export default function BudgetDetailPage() {
                       <Layers className="h-4 w-4 text-slate-600 dark:text-slate-400" />
                     </div>
                     <div>
-                      <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Unassigned lines</p>
+                      <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("budgetUi.unassigned_lines")}</p>
                       <p className="text-lg font-bold text-slate-950 dark:text-white">{Math.max(0, lines.length - linkedProjectLines)}</p>
                     </div>
                   </div>
@@ -976,10 +976,10 @@ export default function BudgetDetailPage() {
                         </div>
                         <div>
                           <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
-                            Budget line allocation
+                            {t("budgetUi.budget_line_allocation")}
                           </h3>
                           <p className="mt-1 max-w-3xl text-sm leading-5 text-slate-600 dark:text-slate-400">
-                            Allocate an amount to an account and period. Link a project or WBS node to keep budget, actual, and encumbrance reporting aligned.
+                            {t("budgetUi.allocate_an_amount_to_an_account_and_period_link_a_project_or_wbs_node_to_keep_budget_actual_and_encumbrance_reporting_aligned")}
                           </p>
                         </div>
                       </div>
@@ -988,7 +988,7 @@ export default function BudgetDetailPage() {
                     <div className="space-y-5 p-5">
                       <div>
                         <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                          Allocation details
+                          {t("budgetUi.allocation_details")}
                         </p>
                         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-12">
                           <div className="space-y-1.5 xl:col-span-4">
@@ -1018,7 +1018,7 @@ export default function BudgetDetailPage() {
 
                           <div className="space-y-1.5 xl:col-span-5">
                             <Label className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                              Project / WBS <span className="font-normal text-slate-500">(optional)</span>
+                              {t("budgetUi.project_wbs")} <span className="font-normal text-slate-500">{t("budgetUi.optional")}</span>
                             </Label>
                             <Select
                               value={newLine.project_id || "__none__"}
@@ -1039,7 +1039,7 @@ export default function BudgetDetailPage() {
                               </SelectTrigger>
                               <SelectContent>
                                 <SelectItem value="__none__">
-                                  Unassigned / shared budget
+                                  {t("budgetUi.unassigned_shared_budget")}
                                 </SelectItem>
                                 {projects.map((p) => (
                                   <SelectItem key={p._id} value={p._id}>
@@ -1050,13 +1050,13 @@ export default function BudgetDetailPage() {
                               </SelectContent>
                             </Select>
                             <p className="text-xs leading-4 text-slate-500 dark:text-slate-400">
-                              Leave unassigned for costs shared across projects.
+                              {t("budgetUi.leave_unassigned_for_costs_shared_across_projects")}
                             </p>
                           </div>
 
                           <div className="space-y-1.5 xl:col-span-3">
                             <Label className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                              Category
+                              {t("budgetUi.category")}
                             </Label>
                             <Input
                               className="h-10 bg-white dark:bg-slate-950"
@@ -1075,7 +1075,7 @@ export default function BudgetDetailPage() {
 
                       <div className="border-t border-slate-100 pt-4 dark:border-slate-800">
                         <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                          Period and amount
+                          {t("budgetUi.period_and_amount")}
                         </p>
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-12">
                           <div className="space-y-1.5 xl:col-span-3">
@@ -1145,7 +1145,7 @@ export default function BudgetDetailPage() {
 
                           <div className="space-y-1.5 xl:col-span-3">
                             <Label className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                              Notes <span className="font-normal text-slate-500">(optional)</span>
+                              {t("budgetUi.notes")} <span className="font-normal text-slate-500">{t("budgetUi.optional")}</span>
                             </Label>
                             <Input
                               className="h-10 bg-white dark:bg-slate-950"
@@ -1169,7 +1169,7 @@ export default function BudgetDetailPage() {
                           onClick={() => setShowAddLine(false)}
                           disabled={submitting}
                         >
-                          Cancel
+                          {t("budgetUi.cancel")}
                         </Button>
                         <Button
                           type="button"
@@ -1182,7 +1182,7 @@ export default function BudgetDetailPage() {
                           ) : (
                             <Plus className="mr-2 h-4 w-4" />
                           )}
-                          Save line
+                          {t("budgetUi.save_line")}
                         </Button>
                       </div>
                     </div>
@@ -1203,8 +1203,8 @@ export default function BudgetDetailPage() {
                 ) : (
                   <>
                   <div className="space-y-3 xl:hidden">
-                    {lines.map((line) => { const util = getLineUtilization(line); const status = getLineStatus(line); const StatusIcon = status.icon; const projectMeta = getProjectMeta(line.project_id, line.wbs_code); return <article key={line._id} className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="text-sm font-semibold dark:text-white">{getAccountName(line.account_id)}</p><p className="mt-1 text-xs text-slate-500">{MONTHS.find((m) => m.value === line.period_month)?.label || line.period_month} {line.period_year}</p>{line.project_id && <button type="button" className="mt-1 block truncate text-left font-mono text-xs text-indigo-600 dark:text-indigo-300" onClick={() => projectMeta.id && navigate(`/projects/${projectMeta.id}`)}>{projectMeta.code}</button>}</div><Badge variant="outline" className={`shrink-0 gap-1 text-xs ${status.className}`}><StatusIcon className="h-3 w-3"/>{status.label}</Badge></div><div className="mt-3 grid grid-cols-2 gap-3 border-t border-slate-100 pt-3 text-xs dark:border-slate-800"><div className="text-slate-500">Budgeted<p className="mt-1 text-sm font-semibold text-slate-900 dark:text-white">{formatCurrency(line.budgeted_amount)}</p></div><div className="text-slate-500">Available<p className={`mt-1 text-sm font-semibold ${getLineAvailable(line) < 0 ? "text-red-600" : "text-emerald-600"}`}>{formatCurrency(getLineAvailable(line))}</p></div><div className="text-slate-500">Committed<p className="mt-1 text-sm text-slate-800 dark:text-slate-200">{formatCurrency(line.encumbered_amount || 0)}</p></div><div className="text-slate-500">Actual<p className="mt-1 text-sm text-slate-800 dark:text-slate-200">{formatCurrency(line.actual_amount || 0)}</p></div></div><div className="mt-3"><div className="flex justify-between text-xs text-slate-500"><span>Utilization</span><span>{util.toFixed(1)}%</span></div><div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"><div className={`h-full rounded-full ${util >= 85 ? "bg-red-500" : util >= 50 ? "bg-amber-500" : "bg-emerald-500"}`} style={{width: `${Math.min(util, 100)}%`}}/></div></div>{line.category && <p className="mt-2 text-xs text-slate-500">Category: {line.category}</p>}<Button variant="outline" size="sm" className="mt-3 min-h-10 w-full" onClick={() => openLineConsumption(line)}><Eye className="mr-2 h-4 w-4"/>View consumption</Button></article>; })}
-                    <div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-900"><p className="text-sm font-semibold">Totals</p><div className="mt-2 grid grid-cols-2 gap-2 text-xs"><span>Budgeted <b>{formatCurrency(totalBudgeted)}</b></span><span>Committed <b>{formatCurrency(totalCommitted)}</b></span><span>Actual <b>{formatCurrency(totalActualConsumed)}</b></span><span>Available <b>{formatCurrency(totalAvailable)}</b></span></div></div>
+                    {lines.map((line) => { const util = getLineUtilization(line); const status = getLineStatus(line); const StatusIcon = status.icon; const projectMeta = getProjectMeta(line.project_id, line.wbs_code); return <article key={line._id} className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="text-sm font-semibold dark:text-white">{getAccountName(line.account_id)}</p><p className="mt-1 text-xs text-slate-500">{MONTHS.find((m) => m.value === line.period_month)?.label || line.period_month} {line.period_year}</p>{line.project_id && <button type="button" className="mt-1 block truncate text-left font-mono text-xs text-indigo-600 dark:text-indigo-300" onClick={() => projectMeta.id && navigate(`/projects/${projectMeta.id}`)}>{projectMeta.code}</button>}</div><Badge variant="outline" className={`shrink-0 gap-1 text-xs ${status.className}`}><StatusIcon className="h-3 w-3"/>{status.label}</Badge></div><div className="mt-3 grid grid-cols-2 gap-3 border-t border-slate-100 pt-3 text-xs dark:border-slate-800"><div className="text-slate-500">{t("budgetUi.budgeted")}<p className="mt-1 text-sm font-semibold text-slate-900 dark:text-white">{formatCurrency(line.budgeted_amount)}</p></div><div className="text-slate-500">{t("budgetUi.available")}<p className={`mt-1 text-sm font-semibold ${getLineAvailable(line) < 0 ? "text-red-600" : "text-emerald-600"}`}>{formatCurrency(getLineAvailable(line))}</p></div><div className="text-slate-500">{t("budgetUi.committed")}<p className="mt-1 text-sm text-slate-800 dark:text-slate-200">{formatCurrency(line.encumbered_amount || 0)}</p></div><div className="text-slate-500">{t("budgetUi.actual")}<p className="mt-1 text-sm text-slate-800 dark:text-slate-200">{formatCurrency(line.actual_amount || 0)}</p></div></div><div className="mt-3"><div className="flex justify-between text-xs text-slate-500"><span>{t("budgetUi.utilization")}</span><span>{util.toFixed(1)}%</span></div><div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"><div className={`h-full rounded-full ${util >= 85 ? "bg-red-500" : util >= 50 ? "bg-amber-500" : "bg-emerald-500"}`} style={{width: `${Math.min(util, 100)}%`}}/></div></div>{line.category && <p className="mt-2 text-xs text-slate-500">{t("budgetUi.category")} {line.category}</p>}<Button variant="outline" size="sm" className="mt-3 min-h-10 w-full" onClick={() => openLineConsumption(line)}><Eye className="mr-2 h-4 w-4"/>{t("budgetUi.view_consumption")}</Button></article>; })}
+                    <div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-900"><p className="text-sm font-semibold">{t("budgetUi.totals")}</p><div className="mt-2 grid grid-cols-2 gap-2 text-xs"><span>{t("budgetUi.budgeted")} <b>{formatCurrency(totalBudgeted)}</b></span><span>{t("budgetUi.committed")} <b>{formatCurrency(totalCommitted)}</b></span><span>{t("budgetUi.actual")} <b>{formatCurrency(totalActualConsumed)}</b></span><span>{t("budgetUi.available")} <b>{formatCurrency(totalAvailable)}</b></span></div></div>
                   </div>
                   <div className="hidden overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800 xl:block">
                     <Table>
@@ -1275,7 +1275,7 @@ export default function BudgetDetailPage() {
                               <TableCell className="text-right">
                                 <Button variant="ghost" size="sm" onClick={() => openLineConsumption(line)} className="h-8 gap-1.5 px-2 text-xs dark:text-slate-300 dark:hover:bg-slate-800">
                                   <Eye className="h-3.5 w-3.5" />
-                                  View
+                                  {t("budgetUi.view")}
                                 </Button>
                               </TableCell>
                             </TableRow>
@@ -1361,7 +1361,7 @@ export default function BudgetDetailPage() {
                     {comparisonItems.length > 0 && (
                       <>
                       <div className="space-y-2 xl:hidden">
-                        {comparisonItems.map((item: any, idx: number) => <article key={idx} className="rounded-xl border border-slate-200 p-3 dark:border-slate-800"><div className="flex items-start justify-between gap-3"><p className="min-w-0 text-sm font-medium">{item.category || item.description || `Item ${idx + 1}`}</p><span className={`shrink-0 text-sm font-semibold ${(item.variance || 0) >= 0 ? "text-emerald-600" : "text-red-600"}`}>{formatCurrency(item.variance || 0)}</span></div><div className="mt-3 grid grid-cols-2 gap-2 border-t pt-3 text-xs dark:border-slate-800"><span className="text-slate-500">Budgeted<b className="mt-1 block text-sm text-slate-900 dark:text-white">{formatCurrency(item.budgetedAmount || 0)}</b></span><span className="text-slate-500">Actual<b className="mt-1 block text-sm text-slate-900 dark:text-white">{formatCurrency(item.actualAmount || 0)}</b></span></div><div className="mt-3"><div className="flex justify-between text-xs text-slate-500"><span>Utilization</span><span>{item.utilizationPercent !== undefined ? `${Number(item.utilizationPercent).toFixed(1)}%` : "—"}</span></div><div className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"><div className={`h-full ${Number(item.utilizationPercent || 0) >= 85 ? "bg-red-500" : Number(item.utilizationPercent || 0) >= 50 ? "bg-amber-500" : "bg-emerald-500"}`} style={{ width: `${Math.min(Number(item.utilizationPercent || 0), 100)}%` }} /></div></div></article>)}
+                        {comparisonItems.map((item: any, idx: number) => <article key={idx} className="rounded-xl border border-slate-200 p-3 dark:border-slate-800"><div className="flex items-start justify-between gap-3"><p className="min-w-0 text-sm font-medium">{item.category || item.description || `Item ${idx + 1}`}</p><span className={`shrink-0 text-sm font-semibold ${(item.variance || 0) >= 0 ? "text-emerald-600" : "text-red-600"}`}>{formatCurrency(item.variance || 0)}</span></div><div className="mt-3 grid grid-cols-2 gap-2 border-t pt-3 text-xs dark:border-slate-800"><span className="text-slate-500">{t("budgetUi.budgeted")}<b className="mt-1 block text-sm text-slate-900 dark:text-white">{formatCurrency(item.budgetedAmount || 0)}</b></span><span className="text-slate-500">{t("budgetUi.actual")}<b className="mt-1 block text-sm text-slate-900 dark:text-white">{formatCurrency(item.actualAmount || 0)}</b></span></div><div className="mt-3"><div className="flex justify-between text-xs text-slate-500"><span>{t("budgetUi.utilization")}</span><span>{item.utilizationPercent !== undefined ? `${Number(item.utilizationPercent).toFixed(1)}%` : "—"}</span></div><div className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"><div className={`h-full ${Number(item.utilizationPercent || 0) >= 85 ? "bg-red-500" : Number(item.utilizationPercent || 0) >= 50 ? "bg-amber-500" : "bg-emerald-500"}`} style={{ width: `${Math.min(Number(item.utilizationPercent || 0), 100)}%` }} /></div></div></article>)}
                       </div>
                       <div className="hidden overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800 xl:block">
                         <Table>
@@ -1804,9 +1804,9 @@ export default function BudgetDetailPage() {
       <Dialog open={lineConsumptionOpen} onOpenChange={setLineConsumptionOpen}>
         <DialogContent className="max-h-[90vh] w-[calc(100vw-1rem)] max-w-[1500px] gap-5 overflow-y-auto p-5 sm:w-[96vw] sm:p-6">
           <DialogHeader>
-            <DialogTitle>Budget line consumption</DialogTitle>
+            <DialogTitle>{t("budgetUi.budget_line_consumption")}</DialogTitle>
             <DialogDescription>
-              Review this line’s allocation, open commitments, and documents recorded as actual spend.
+              {t("budgetUi.budget_line_consumption_description")}
             </DialogDescription>
           </DialogHeader>
 
@@ -1814,11 +1814,11 @@ export default function BudgetDetailPage() {
             <div className="space-y-5">
               <section className="grid min-w-0 gap-3 md:grid-cols-2">
                 <div className="min-w-0 rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-900/70">
-                  <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Account</div>
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">{t("budgetUi.account")}</div>
                   <div className="mt-2 break-words text-sm font-semibold leading-5 text-slate-900 dark:text-white">{getAccountName(selectedLine.account_id, consumptionAccount)}</div>
                 </div>
                 <div className="min-w-0 rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-900/70">
-                  <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Project / WBS</div>
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">{t("budgetUi.project_wbs")}</div>
                   <div className="mt-2 break-words text-sm font-semibold leading-5 text-slate-900 dark:text-white">
                     {selectedLine.project_id ? getProjectMeta(selectedLine.project_id, selectedLine.wbs_code).label : "Unassigned"}
                   </div>
@@ -1827,22 +1827,22 @@ export default function BudgetDetailPage() {
 
               <section className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-950">
-                  <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Budgeted</div>
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">{t("budgetUi.budgeted")}</div>
                   <div className="mt-2 whitespace-nowrap text-base font-bold tabular-nums text-slate-900 dark:text-white">{formatCurrency(selectedLine.budgeted_amount)}</div>
                 </div>
                 <div className="min-w-0 rounded-xl border border-blue-200 bg-blue-50/60 p-4 dark:border-blue-900/60 dark:bg-blue-950/20">
-                  <div className="text-[11px] font-semibold uppercase tracking-wider text-blue-700 dark:text-blue-300">Committed</div>
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-blue-700 dark:text-blue-300">{t("budgetUi.committed")}</div>
                   <div className="mt-2 whitespace-nowrap text-base font-bold tabular-nums text-slate-900 dark:text-white">{formatCurrency(selectedLine.encumbered_amount || 0)}</div>
                 </div>
                 <div className="min-w-0 rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 dark:border-emerald-900/60 dark:bg-emerald-950/20 sm:col-span-2 xl:col-span-1">
-                  <div className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">Actual / Available</div>
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">{t("budgetUi.actual_available")}</div>
                   <div className="mt-2 grid grid-cols-2 gap-3">
                     <div className="min-w-0">
-                      <div className="text-xs text-slate-500 dark:text-slate-400">Actual</div>
+                      <div className="text-xs text-slate-500 dark:text-slate-400">{t("budgetUi.actual")}</div>
                       <div className="mt-1 whitespace-nowrap text-sm font-bold tabular-nums text-slate-900 dark:text-white">{formatCurrency(selectedLine.actual_amount || 0)}</div>
                     </div>
                     <div className="min-w-0">
-                      <div className="text-xs text-slate-500 dark:text-slate-400">Available</div>
+                      <div className="text-xs text-slate-500 dark:text-slate-400">{t("budgetUi.available")}</div>
                       <div className="mt-1 whitespace-nowrap text-sm font-bold tabular-nums text-slate-900 dark:text-white">{formatCurrency(getLineAvailable(selectedLine))}</div>
                     </div>
                   </div>
@@ -1854,9 +1854,9 @@ export default function BudgetDetailPage() {
                   <CardHeader className="border-b border-slate-100 bg-slate-50/70 px-5 py-4 dark:border-slate-800 dark:bg-slate-900/60">
                     <CardTitle className="flex items-center gap-2 text-base">
                       <FolderTree className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                      Commitments
+                      {t("budgetUi.commitments")}
                     </CardTitle>
-                    <CardDescription>Purchase orders and other encumbrances raised against this line.</CardDescription>
+                    <CardDescription>{t("budgetUi.purchase_orders_and_other_encumbrances_raised_against_this_line")}</CardDescription>
                   </CardHeader>
                   <CardContent className="p-4 sm:p-5">
                     {lineConsumptionLoading ? (
@@ -1864,17 +1864,17 @@ export default function BudgetDetailPage() {
                         <Loader2 className="h-6 w-6 animate-spin" />
                       </div>
                     ) : lineEncumbrances.length === 0 ? (
-                      <div className="rounded-lg border border-dashed border-slate-200 bg-slate-50/50 px-4 py-8 text-center text-sm text-muted-foreground dark:border-slate-800 dark:bg-slate-950/30">No encumbrances have been posted to this line.</div>
+                      <div className="rounded-lg border border-dashed border-slate-200 bg-slate-50/50 px-4 py-8 text-center text-sm text-muted-foreground dark:border-slate-800 dark:bg-slate-950/30">{t("budgetUi.no_encumbrances_have_been_posted_to_this_line")}</div>
                     ) : (
                       <>
-                      <div className="space-y-3 2xl:hidden">{lineEncumbrances.map((encumbrance) => <article key={encumbrance._id} className="min-w-0 rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-950"><div className="flex flex-wrap items-start justify-between gap-2"><div className="min-w-0 flex-1"><p className="break-words text-sm font-semibold text-slate-900 dark:text-white">{encumbrance.source_number || "Unnumbered source"}</p><p className="mt-1 break-words text-xs leading-5 text-muted-foreground">{encumbrance.source_type.replaceAll("_", " ")}{encumbrance.description ? ` · ${encumbrance.description}` : ""}</p></div><Badge variant="outline" className="shrink-0 capitalize">{encumbrance.status.replaceAll("_", " ")}</Badge></div><div className="mt-3 grid grid-cols-2 gap-3 border-t border-slate-100 pt-3 text-xs dark:border-slate-800"><span className="text-muted-foreground">Encumbered<b className="mt-1 block break-words text-sm font-semibold tabular-nums text-foreground">{formatCurrency(encumbrance.encumbered_amount)}</b></span><span className="text-muted-foreground">Remaining<b className="mt-1 block break-words text-sm font-semibold tabular-nums text-foreground">{formatCurrency(encumbrance.remaining_amount)}</b></span></div></article>)}</div>
+                      <div className="space-y-3 2xl:hidden">{lineEncumbrances.map((encumbrance) => <article key={encumbrance._id} className="min-w-0 rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-950"><div className="flex flex-wrap items-start justify-between gap-2"><div className="min-w-0 flex-1"><p className="break-words text-sm font-semibold text-slate-900 dark:text-white">{encumbrance.source_number || "Unnumbered source"}</p><p className="mt-1 break-words text-xs leading-5 text-muted-foreground">{encumbrance.source_type.replaceAll("_", " ")}{encumbrance.description ? ` · ${encumbrance.description}` : ""}</p></div><Badge variant="outline" className="shrink-0 capitalize">{encumbrance.status.replaceAll("_", " ")}</Badge></div><div className="mt-3 grid grid-cols-2 gap-3 border-t border-slate-100 pt-3 text-xs dark:border-slate-800"><span className="text-muted-foreground">{t("budgetUi.encumbered")}<b className="mt-1 block break-words text-sm font-semibold tabular-nums text-foreground">{formatCurrency(encumbrance.encumbered_amount)}</b></span><span className="text-muted-foreground">{t("budgetUi.remaining")}<b className="mt-1 block break-words text-sm font-semibold tabular-nums text-foreground">{formatCurrency(encumbrance.remaining_amount)}</b></span></div></article>)}</div>
                       <div className="hidden overflow-x-auto 2xl:block"><Table>
                         <TableHeader>
                           <TableRow>
-                            <TableHead>Source</TableHead>
-                            <TableHead>Status</TableHead>
-                            <TableHead className="text-right">Encumbered</TableHead>
-                            <TableHead className="text-right">Remaining</TableHead>
+                            <TableHead>{t("budgetUi.source")}</TableHead>
+                            <TableHead>{t("budgetUi.status")}</TableHead>
+                            <TableHead className="text-right">{t("budgetUi.encumbered")}</TableHead>
+                            <TableHead className="text-right">{t("budgetUi.remaining")}</TableHead>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -1904,9 +1904,9 @@ export default function BudgetDetailPage() {
                   <CardHeader className="border-b border-slate-100 bg-slate-50/70 px-5 py-4 dark:border-slate-800 dark:bg-slate-900/60">
                     <CardTitle className="flex items-center gap-2 text-base">
                       <Receipt className="h-4 w-4" />
-                      Actual consumption
+                      {t("budgetUi.actual_consumption")}
                     </CardTitle>
-                    <CardDescription>Liquidation and direct-spend documents recorded against this line.</CardDescription>
+                    <CardDescription>{t("budgetUi.liquidation_and_direct_spend_documents_recorded_against_this_line")}</CardDescription>
                   </CardHeader>
                   <CardContent className="p-4 sm:p-5">
                     {lineConsumptionLoading ? (
@@ -1915,7 +1915,7 @@ export default function BudgetDetailPage() {
                       </div>
                     ) : lineActualConsumptions.length === 0 ? (
                       <div className="rounded-lg border border-dashed border-slate-200 bg-slate-50/50 px-4 py-8 text-center text-sm text-muted-foreground dark:border-slate-800 dark:bg-slate-950/30">
-                        No actual consumption documents are linked to this line yet.
+                        {t("budgetUi.no_actual_consumption_documents_are_linked_to_this_line_yet")}
                       </div>
                     ) : (
                       <>
@@ -1923,10 +1923,10 @@ export default function BudgetDetailPage() {
                       <div className="hidden overflow-x-auto 2xl:block"><Table>
                         <TableHeader>
                           <TableRow>
-                            <TableHead>Document</TableHead>
-                            <TableHead>Date</TableHead>
-                            <TableHead>Origin</TableHead>
-                            <TableHead className="text-right">Amount</TableHead>
+                            <TableHead>{t("budgetUi.document")}</TableHead>
+                            <TableHead>{t("budgetUi.date")}</TableHead>
+                            <TableHead>{t("budgetUi.origin")}</TableHead>
+                            <TableHead className="text-right">{t("budgetUi.amount")}</TableHead>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -1963,7 +1963,7 @@ export default function BudgetDetailPage() {
 
           <DialogFooter>
             <Button variant="outline" onClick={() => setLineConsumptionOpen(false)}>
-              Close
+              {t("budgetUi.close")}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -715,12 +715,12 @@ export default function AssetCreatePage() {
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent className="dark:bg-slate-800">
-                          <SelectItem value="in_transit">In Transit (Not yet in service)</SelectItem>
-                          <SelectItem value="in_service">In Service (Active)</SelectItem>
-                          <SelectItem value="under_maintenance">Under Maintenance</SelectItem>
-                          <SelectItem value="idle">Idle</SelectItem>
-                          <SelectItem value="fully_depreciated">Fully Depreciated</SelectItem>
-                          <SelectItem value="disposed">Disposed</SelectItem>
+                          <SelectItem value="in_transit">{t("assets.page.inTransit", 'In Transit (Not yet in service)')}</SelectItem>
+                          <SelectItem value="in_service">{t("assets.page.inService", 'In Service (Active)')}</SelectItem>
+                          <SelectItem value="under_maintenance">{t("assets.page.underMaintenance", 'Under Maintenance')}</SelectItem>
+                          <SelectItem value="idle">{t("assets.page.idle", 'Idle')}</SelectItem>
+                          <SelectItem value="fully_depreciated">{t("assets.page.fullyDepreciated", 'Fully Depreciated')}</SelectItem>
+                          <SelectItem value="disposed">{t("assets.page.disposed", 'Disposed')}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
@@ -785,7 +785,7 @@ export default function AssetCreatePage() {
                     <div className="space-y-2">
                       <Label htmlFor="inServiceDate" className="dark:text-slate-200">
                         In-Service Date
-                        <span className="text-xs text-muted-foreground ml-1">(When depreciation starts)</span>
+                        <span className="text-xs text-muted-foreground ml-1">{t("assets.page.depreciationStartHint", "(When depreciation starts)")}</span>
                       </Label>
                       <Input
                         id="inServiceDate"
@@ -864,11 +864,11 @@ export default function AssetCreatePage() {
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent className="dark:bg-slate-800">
-                          <SelectItem value="purchase">Purchase (Buy)</SelectItem>
-                          <SelectItem value="construction">Construction (Built)</SelectItem>
-                          <SelectItem value="donation">Donation (Received)</SelectItem>
-                          <SelectItem value="exchange">Exchange (Trade-in)</SelectItem>
-                          <SelectItem value="transfer">Transfer (Internal)</SelectItem>
+                          <SelectItem value="purchase">{t("assets.page.acquisitionPurchase", 'Purchase (Buy)')}</SelectItem>
+                          <SelectItem value="construction">{t("assets.page.acquisitionConstruction", 'Construction (Built)')}</SelectItem>
+                          <SelectItem value="donation">{t("assets.page.acquisitionDonation", 'Donation (Received)')}</SelectItem>
+                          <SelectItem value="exchange">{t("assets.page.acquisitionExchange", 'Exchange (Trade-in)')}</SelectItem>
+                          <SelectItem value="transfer">{t("assets.page.acquisitionTransfer", 'Transfer (Internal)')}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
@@ -1012,8 +1012,8 @@ export default function AssetCreatePage() {
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent className="dark:bg-slate-800">
-                          <SelectItem value="straight_line">Straight Line (RWA: Buildings)</SelectItem>
-                          <SelectItem value="declining_balance">Declining Balance (RWA: Plant, Vehicles)</SelectItem>
+                          <SelectItem value="straight_line">{t("assets.page.straightLineRule", 'Straight Line (RWA: Buildings)')}</SelectItem>
+                          <SelectItem value="declining_balance">{t("assets.page.decliningBalanceRule", 'Declining Balance (RWA: Plant, Vehicles)')}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
@@ -1031,10 +1031,10 @@ export default function AssetCreatePage() {
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent className="dark:bg-slate-800">
-                          <SelectItem value="monthly">Monthly</SelectItem>
-                          <SelectItem value="quarterly">Quarterly</SelectItem>
-                          <SelectItem value="semi_annually">Semi-Annually</SelectItem>
-                          <SelectItem value="annually">Annually</SelectItem>
+                          <SelectItem value="monthly">{t("assets.page.monthly", 'Monthly')}</SelectItem>
+                          <SelectItem value="quarterly">{t("assets.page.quarterly", 'Quarterly')}</SelectItem>
+                          <SelectItem value="semi_annually">{t("assets.page.semiAnnually", 'Semi-Annually')}</SelectItem>
+                          <SelectItem value="annually">{t("assets.page.annually", 'Annually')}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
@@ -1207,11 +1207,11 @@ export default function AssetCreatePage() {
                       </Select>
                       {formData.bankAccountId ? (
                         <p className="text-xs text-muted-foreground dark:text-slate-400">
-                          Journal: DR Asset Account / CR Bank Account
+                          {t("assets.page.journalBank", "Journal: DR Asset Account / CR Bank Account")}
                         </p>
                       ) : (
                         <p className="text-xs text-muted-foreground dark:text-slate-400">
-                          Journal: DR Asset Account / CR Accounts Payable (2000)
+                          {t("assets.page.journalPayable", "Journal: DR Asset Account / CR Accounts Payable (2000)")}
                         </p>
                       )}
                     </div>

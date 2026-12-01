@@ -556,7 +556,7 @@ export default function PayrollRunDetailPage() {
         <div className="flex items-center justify-center min-h-[60vh]">
           <div className="text-center space-y-3">
             <Loader2 className="h-8 w-8 animate-spin text-blue-500 mx-auto" />
-            <p className="text-sm text-slate-500 dark:text-slate-400">Loading payroll run...</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">{t("payroll.runDetail.loading")}</p>
           </div>
         </div>
       </Layout>
@@ -637,19 +637,19 @@ export default function PayrollRunDetailPage() {
                 {/* Mini Stats */}
                 <div className="grid grid-cols-1 gap-3 rounded-lg border border-slate-200 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-950/40 sm:grid-cols-3">
                   <div className="rounded-lg bg-white p-3 shadow-sm dark:bg-slate-900">
-                    <p className="text-xs text-slate-500 dark:text-slate-400">Periods</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{t("payroll.runDetail.periods")}</p>
                     <p className="mt-1 text-xl font-bold text-indigo-600 dark:text-indigo-400">
                       {availablePeriods.length}
                     </p>
                   </div>
                   <div className="rounded-lg bg-white p-3 shadow-sm dark:bg-slate-900">
-                    <p className="text-xs text-slate-500 dark:text-slate-400">Employees</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{t("payroll.runDetail.employees")}</p>
                     <p className="mt-1 text-xl font-bold text-blue-600 dark:text-blue-400">
                       {totalAvailableEmployees}
                     </p>
                   </div>
                   <div className="rounded-lg bg-white p-3 shadow-sm dark:bg-slate-900">
-                    <p className="text-xs text-slate-500 dark:text-slate-400">Total Gross</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{t("payroll.runDetail.totalGross")}</p>
                     <p className="mt-1 text-lg font-bold text-emerald-600 dark:text-emerald-400 truncate">
                       {formatCurrency(totalAvailableGross)}
                     </p>
@@ -916,7 +916,7 @@ export default function PayrollRunDetailPage() {
                     </h4>
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
                       <div className="space-y-1">
-                        <Label className="text-slate-600 dark:text-slate-300">Pay Period Start</Label>
+                        <Label className="text-slate-600 dark:text-slate-300">{t("payroll.runDetail.payPeriodStart")}</Label>
                         <Input
                           type="date"
                           value={createForm.pay_period_start}
@@ -927,7 +927,7 @@ export default function PayrollRunDetailPage() {
                         />
                       </div>
                       <div className="space-y-1">
-                        <Label className="text-slate-600 dark:text-slate-300">Pay Period End</Label>
+                        <Label className="text-slate-600 dark:text-slate-300">{t("payroll.runDetail.payPeriodEnd")}</Label>
                         <Input
                           type="date"
                           value={createForm.pay_period_end}
@@ -938,7 +938,7 @@ export default function PayrollRunDetailPage() {
                         />
                       </div>
                       <div className="space-y-1">
-                        <Label className="text-slate-600 dark:text-slate-300">Payment Date *</Label>
+                        <Label className="text-slate-600 dark:text-slate-300">{t("payroll.runDetail.paymentDate")}</Label>
                         <Input
                           type="date"
                           value={createForm.payment_date}
@@ -948,7 +948,7 @@ export default function PayrollRunDetailPage() {
                           className="bg-white dark:bg-slate-800 dark:text-white dark:border-slate-700"
                         />
                         <p className="text-xs text-slate-400 dark:text-slate-500">
-                          Date salaries are disbursed
+                          {t("payroll.runDetail.dateDisbursed")}
                         </p>
                       </div>
                     </div>
@@ -958,11 +958,11 @@ export default function PayrollRunDetailPage() {
                   <div className="rounded-lg border border-slate-200 bg-slate-50/50 p-4 dark:border-slate-800 dark:bg-slate-900/50">
                     <h4 className="text-sm font-semibold text-slate-700 dark:text-slate-200 mb-3 flex items-center gap-2">
                       <Building2 className="h-4 w-4 text-slate-400" />
-                      Account Configuration
+                      {t("payroll.runDetail.accounts")}
                     </h4>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div className="space-y-1">
-                        <Label className="text-slate-600 dark:text-slate-300">Bank Account (Net Pay) *</Label>
+                        <Label className="text-slate-600 dark:text-slate-300">{t("payroll.runDetail.bankAccount")}</Label>
                         <Select
                           value={createForm.bank_account_id}
                           onValueChange={(v) =>
@@ -986,7 +986,7 @@ export default function PayrollRunDetailPage() {
                         </p>
                       </div>
                       <div className="space-y-1">
-                        <Label className="text-slate-600 dark:text-slate-300">Salary Expense Account *</Label>
+                        <Label className="text-slate-600 dark:text-slate-300">{t("payroll.runDetail.salaryExpense")}</Label>
                         <Select
                           value={createForm.salary_account_id}
                           onValueChange={(v) =>
@@ -1010,7 +1010,7 @@ export default function PayrollRunDetailPage() {
                         </p>
                       </div>
                       <div className="space-y-1">
-                        <Label className="text-slate-600 dark:text-slate-300">PAYE Tax Payable Account *</Label>
+                        <Label className="text-slate-600 dark:text-slate-300">{t("payroll.runDetail.payeAccount")}</Label>
                         <Select
                           value={createForm.tax_payable_account_id}
                           onValueChange={(v) =>
@@ -1035,7 +1035,7 @@ export default function PayrollRunDetailPage() {
                         </p>
                       </div>
                       <div className="space-y-1">
-                        <Label className="text-slate-600 dark:text-slate-300">RSSB Deductions Account</Label>
+                        <Label className="text-slate-600 dark:text-slate-300">{t("payroll.runDetail.rssbAccount")}</Label>
                         <Select
                           value={createForm.other_deductions_account_id}
                           onValueChange={(v) =>
@@ -1068,7 +1068,7 @@ export default function PayrollRunDetailPage() {
 
                   {/* Notes */}
                   <div className="rounded-lg border border-slate-200 bg-slate-50/50 p-4 dark:border-slate-800 dark:bg-slate-900/50">
-                    <Label className="text-slate-600 dark:text-slate-300">Notes (optional)</Label>
+                    <Label className="text-slate-600 dark:text-slate-300">{t("payroll.runDetail.notesOptional")}</Label>
                     <Input
                       value={createForm.notes}
                       onChange={(e) =>
@@ -1086,7 +1086,7 @@ export default function PayrollRunDetailPage() {
                       onClick={() => navigate("/payroll-runs")}
                       className="dark:border-slate-700 dark:text-slate-200"
                     >
-                      Cancel
+                      {t("payroll.runDetail.cancel")}
                     </Button>
                     <Button
                       onClick={handleCreateFromRecords}
@@ -1128,7 +1128,7 @@ export default function PayrollRunDetailPage() {
               <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800">
                 <AlertCircle className="h-8 w-8 text-slate-400 dark:text-slate-500" />
               </div>
-              <h2 className="text-xl font-semibold text-slate-950 dark:text-white mb-2">Payroll Run Not Found</h2>
+              <h2 className="text-xl font-semibold text-slate-950 dark:text-white mb-2">{t("payroll.runDetail.runNotFound")}</h2>
               <p className="text-slate-500 dark:text-slate-400 mb-6">The payroll run you're looking for doesn't exist or has been removed.</p>
               <Button
                 variant="outline"
@@ -1242,26 +1242,26 @@ export default function PayrollRunDetailPage() {
                     <Play className="h-4 w-4" />
                     All Runs
                   </Button>
-                  {hasPermission("payroll:read") && <Button variant="outline" onClick={() => setShowAudit(true)} className="h-10 gap-2"><History className="h-4 w-4" />Audit history</Button>}
+                  {hasPermission("payroll:read") && <Button variant="outline" onClick={() => setShowAudit(true)} className="h-10 gap-2"><History className="h-4 w-4" />{t("payroll.runDetail.audit")}</Button>}
                 </div>
               </div>
 
               {/* Mini Stats */}
               <div className="grid grid-cols-1 gap-3 rounded-lg border border-slate-200 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-950/40 sm:grid-cols-3">
                 <div className="rounded-lg bg-white p-3 shadow-sm dark:bg-slate-900">
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Net pay rate</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{t("payroll.runDetail.netPayRate")}</p>
                   <p className="mt-1 text-xl font-bold text-emerald-600 dark:text-emerald-400">
                     {netPayRate}%
                   </p>
                 </div>
                 <div className="rounded-lg bg-white p-3 shadow-sm dark:bg-slate-900">
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Deductions</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{t("payroll.runDetail.deductions")}</p>
                   <p className="mt-1 text-xl font-bold text-amber-600 dark:text-amber-400">
                     {deductionRate}%
                   </p>
                 </div>
                 <div className="rounded-lg bg-white p-3 shadow-sm dark:bg-slate-900">
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Employer load</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{t("payroll.runDetail.employerLoad")}</p>
                   <p className="mt-1 text-xl font-bold text-blue-600 dark:text-blue-400">
                     {employerRate}%
                   </p>
@@ -1386,7 +1386,7 @@ export default function PayrollRunDetailPage() {
               <CardContent className="space-y-4">
                 <div>
                   <div className="mb-2 flex items-center justify-between text-sm">
-                    <span className="text-slate-600 dark:text-slate-300">PAYE Tax</span>
+                    <span className="text-slate-600 dark:text-slate-300">{t("payroll.runDetail.payeTax")}</span>
                     <span className="font-mono font-semibold text-red-600 dark:text-red-400">
                       {formatCurrency(run.total_tax)}
                     </span>
@@ -1400,7 +1400,7 @@ export default function PayrollRunDetailPage() {
                 </div>
                 <div>
                   <div className="mb-2 flex items-center justify-between text-sm">
-                    <span className="text-slate-600 dark:text-slate-300">RSSB Employee</span>
+                    <span className="text-slate-600 dark:text-slate-300">{t("payroll.runDetail.rssbEmployee")}</span>
                     <span className="font-mono font-semibold text-orange-600 dark:text-orange-400">
                       {formatCurrency(run.total_other_deductions)}
                     </span>
@@ -1415,7 +1415,7 @@ export default function PayrollRunDetailPage() {
                 <div>
                   <div className="mb-2 flex items-center justify-between text-sm">
                     <div className="flex items-center gap-2">
-                      <span className="text-slate-600 dark:text-slate-300">RSSB Employer</span>
+                      <span className="text-slate-600 dark:text-slate-300">{t("payroll.runDetail.rssbEmployer")}</span>
                       <Badge variant="outline" className="text-[10px] border-blue-200 text-blue-700 dark:border-blue-800 dark:text-blue-400">6150 / 2310</Badge>
                     </div>
                     <span className="font-mono font-semibold text-blue-600 dark:text-blue-400">
@@ -1431,7 +1431,7 @@ export default function PayrollRunDetailPage() {
                 </div>
                 <div>
                   <div className="mb-2 flex items-center justify-between text-sm">
-                    <span className="text-slate-600 dark:text-slate-300 font-medium">Net Pay (Take-home)</span>
+                    <span className="text-slate-600 dark:text-slate-300 font-medium">{t("payroll.runDetail.netTakeHome")}</span>
                     <span className="font-mono font-semibold text-emerald-600 dark:text-emerald-400">
                       {formatCurrency(run.total_net)}
                     </span>
@@ -1461,7 +1461,7 @@ export default function PayrollRunDetailPage() {
                   </p>
                 </div>
                 <div className="rounded-lg border border-slate-200 p-3 dark:border-slate-800">
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Status</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{t("payroll.runDetail.status")}</p>
                   <div className="mt-1">
                     {getStatusBadge(run.status)}
                   </div>
@@ -1564,12 +1564,12 @@ export default function PayrollRunDetailPage() {
               <CardContent className="space-y-4">
                 <div className="rounded-lg border border-indigo-200 bg-indigo-50 p-3 text-sm dark:border-indigo-900 dark:bg-indigo-950/30">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-medium text-slate-900 dark:text-slate-100">Salary bank payment</span>
+                    <span className="font-medium text-slate-900 dark:text-slate-100">{t("payroll.runDetail.salaryBankPayment")}</span>
                     <Badge variant={run.bank_transfer?.status === "confirmed" ? "default" : "secondary"}>{run.bank_transfer?.status === "confirmed" ? "Confirmed" : "Confirmation pending"}</Badge>
                   </div>
                   <p className="mt-1 text-slate-600 dark:text-slate-400">Due {formatDate(run.payment_date)} · Ledger payment is created when this run is posted; confirmation records the bank evidence.</p>
-                  {run.bank_transfer?.status === "confirmed" && <p className="mt-1 text-slate-600 dark:text-slate-400">Ref: {run.bank_transfer.transfer_reference || "-"} · Evidence: {run.bank_transfer.evidence_reference || "-"}{run.bank_transfer.evidence_url && <> · <a className="underline" href={run.bank_transfer.evidence_url} target="_blank" rel="noreferrer">View</a></>}</p>}
-                  {run.bank_transfer?.status !== "confirmed" && hasPermission("payroll:pay") && <Button size="sm" className="mt-2" onClick={() => setShowBankConfirmDialog(true)}>Confirm bank payment</Button>}
+                  {run.bank_transfer?.status === "confirmed" && <p className="mt-1 text-slate-600 dark:text-slate-400">Ref: {run.bank_transfer.transfer_reference || "-"} · Evidence: {run.bank_transfer.evidence_reference || "-"}{run.bank_transfer.evidence_url && <> · <a className="underline" href={run.bank_transfer.evidence_url} target="_blank" rel="noreferrer">{t("payroll.runDetail.view")}</a></>}</p>}
+                  {run.bank_transfer?.status !== "confirmed" && hasPermission("payroll:pay") && <Button size="sm" className="mt-2" onClick={() => setShowBankConfirmDialog(true)}>{t("payroll.runDetail.confirmBankPayment")}</Button>}
                 </div>
                 <div className="grid gap-3 md:grid-cols-2">
                   {(["paye", "rssb"] as const).map((type) => {
@@ -1579,11 +1579,11 @@ export default function PayrollRunDetailPage() {
                     return <div key={type} className="rounded-lg border border-slate-200 p-3 dark:border-slate-800">
                       <div className="flex items-center justify-between"><span className="font-semibold">{label} filing</span><Badge variant={filing?.status === "submitted" ? "default" : deadline?.filing_status === "overdue" ? "destructive" : "secondary"}>{filing?.status === "submitted" ? "Filed" : deadline?.filing_status || "Pending"}</Badge></div>
                       <p className="mt-1 text-sm text-slate-500">Due {deadline?.due_date || "—"}{filing?.declaration_reference ? ` · Ref ${filing.declaration_reference}` : ""}</p>
-                      {filing?.evidence_reference && <p className="text-sm text-slate-500">Evidence: {filing.evidence_reference}{filing.evidence_url && <> · <a className="underline" href={filing.evidence_url} target="_blank" rel="noreferrer">View document</a></>}</p>}
+                      {filing?.evidence_reference && <p className="text-sm text-slate-500">Evidence: {filing.evidence_reference}{filing.evidence_url && <> · <a className="underline" href={filing.evidence_url} target="_blank" rel="noreferrer">{t("payroll.runDetail.viewDocument")}</a></>}</p>}
                       <p className="text-sm text-slate-500">Payment: {deadline?.payment_status || (run.remittance?.[type]?.remitted ? "complete" : "pending")} {deadline?.payment_reference ? `· Ref ${deadline.payment_reference}` : ""}</p>
                       <div className="mt-2 flex flex-wrap gap-2">
                         {hasPermission("payroll:export") && <Button size="sm" variant="outline" onClick={() => handleFilingExport(type)}>Export {label} CSV</Button>}
-                        {filing?.status !== "submitted" && hasPermission("payroll:file") && <Button size="sm" variant="outline" onClick={() => { setFilingForm({ declaration_reference: "", evidence_reference: "", evidence_url: "", submitted_at: localDateInputValue() }); setFilingType(type); }}>Record filing evidence</Button>}
+                        {filing?.status !== "submitted" && hasPermission("payroll:file") && <Button size="sm" variant="outline" onClick={() => { setFilingForm({ declaration_reference: "", evidence_reference: "", evidence_url: "", submitted_at: localDateInputValue() }); setFilingType(type); }}>{t("payroll.runDetail.recordFiling")}</Button>}
                       </div>
                     </div>;
                   })}
@@ -1624,12 +1624,12 @@ export default function PayrollRunDetailPage() {
                       </div>
                     </div>
                     <div className="text-sm space-y-1 text-slate-600 dark:text-slate-400">
-                      <p>Amount: <span className="font-semibold text-slate-950 dark:text-white">{formatCurrency(run.remittance?.paye?.amount || run.total_tax)}</span></p>
+                      <p>{t("payroll.runDetail.amount")} <span className="font-semibold text-slate-950 dark:text-white">{formatCurrency(run.remittance?.paye?.amount || run.total_tax)}</span></p>
                       {run.remittance?.paye?.remitted && (
                         <>
                           <p>Date: {formatDate(run.remittance.paye.remitted_date)}</p>
                           <p>Ref: {run.remittance.paye.reference_no || "-"}</p>
-                          <p>Evidence: {run.remittance.paye.evidence_reference || "-"}{run.remittance.paye.evidence_url && <> · <a className="underline" href={run.remittance.paye.evidence_url} target="_blank" rel="noreferrer">View</a></>}</p>
+                          <p>Evidence: {run.remittance.paye.evidence_reference || "-"}{run.remittance.paye.evidence_url && <> · <a className="underline" href={run.remittance.paye.evidence_url} target="_blank" rel="noreferrer">{t("payroll.runDetail.view")}</a></>}</p>
                         </>
                       )}
                     </div>
@@ -1682,7 +1682,7 @@ export default function PayrollRunDetailPage() {
                       </div>
                     </div>
                     <div className="text-sm space-y-1 text-slate-600 dark:text-slate-400">
-                      <p>Amount: <span className="font-semibold text-slate-950 dark:text-white">{formatCurrency(
+                      <p>{t("payroll.runDetail.amount")} <span className="font-semibold text-slate-950 dark:text-white">{formatCurrency(
                         run.remittance?.rssb?.amount ||
                         run.lines.reduce((s, l) => s + (l.rssb_employee_total || 0) + (l.rssb_employer_total || 0), 0)
                       )}</span></p>
@@ -1690,7 +1690,7 @@ export default function PayrollRunDetailPage() {
                         <>
                           <p>Date: {formatDate(run.remittance.rssb.remitted_date)}</p>
                           <p>Ref: {run.remittance.rssb.reference_no || "-"}</p>
-                          <p>Evidence: {run.remittance.rssb.evidence_reference || "-"}{run.remittance.rssb.evidence_url && <> · <a className="underline" href={run.remittance.rssb.evidence_url} target="_blank" rel="noreferrer">View</a></>}</p>
+                          <p>Evidence: {run.remittance.rssb.evidence_reference || "-"}{run.remittance.rssb.evidence_url && <> · <a className="underline" href={run.remittance.rssb.evidence_url} target="_blank" rel="noreferrer">{t("payroll.runDetail.view")}</a></>}</p>
                         </>
                       )}
                     </div>
@@ -1745,7 +1745,7 @@ export default function PayrollRunDetailPage() {
                             {Math.abs(totalDebit - totalCredit) < 0.01 ? "Balanced" : "Not balanced"}
                           </Badge>
                         </div>
-                        <div className="space-y-2 p-3 xl:hidden">{entry.lines.map((line, i) => <article key={`${entry.step}-mobile-${i}`} className="rounded-lg border p-3 dark:border-slate-700"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="font-mono text-xs text-muted-foreground">{line.accountCode}</p><p className="mt-1 break-words text-sm font-medium">{line.accountName}</p><p className="mt-1 break-words text-xs text-muted-foreground">{line.description}</p></div></div><div className="mt-3 grid grid-cols-2 gap-3 border-t pt-3 text-xs dark:border-slate-700"><div className="text-muted-foreground">Debit<p className="mt-1 text-sm font-medium text-foreground">{line.debit > 0 ? formatCurrency(line.debit) : "—"}</p></div><div className="text-muted-foreground">Credit<p className="mt-1 text-sm font-medium text-foreground">{line.credit > 0 ? formatCurrency(line.credit) : "—"}</p></div></div></article>)}<div className="grid grid-cols-2 gap-3 rounded-lg bg-slate-50 p-3 text-xs dark:bg-slate-800"><div className="text-muted-foreground">Total debit<p className="mt-1 text-sm font-semibold text-foreground">{formatCurrency(totalDebit)}</p></div><div className="text-muted-foreground">Total credit<p className="mt-1 text-sm font-semibold text-foreground">{formatCurrency(totalCredit)}</p></div></div></div>
+                        <div className="space-y-2 p-3 xl:hidden">{entry.lines.map((line, i) => <article key={`${entry.step}-mobile-${i}`} className="rounded-lg border p-3 dark:border-slate-700"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="font-mono text-xs text-muted-foreground">{line.accountCode}</p><p className="mt-1 break-words text-sm font-medium">{line.accountName}</p><p className="mt-1 break-words text-xs text-muted-foreground">{line.description}</p></div></div><div className="mt-3 grid grid-cols-2 gap-3 border-t pt-3 text-xs dark:border-slate-700"><div className="text-muted-foreground">{t("payroll.runDetail.debit")}<p className="mt-1 text-sm font-medium text-foreground">{line.debit > 0 ? formatCurrency(line.debit) : "—"}</p></div><div className="text-muted-foreground">{t("payroll.runDetail.credit")}<p className="mt-1 text-sm font-medium text-foreground">{line.credit > 0 ? formatCurrency(line.credit) : "—"}</p></div></div></article>)}<div className="grid grid-cols-2 gap-3 rounded-lg bg-slate-50 p-3 text-xs dark:bg-slate-800"><div className="text-muted-foreground">{t("payroll.runDetail.totalDebit")}<p className="mt-1 text-sm font-semibold text-foreground">{formatCurrency(totalDebit)}</p></div><div className="text-muted-foreground">{t("payroll.runDetail.totalCredit")}<p className="mt-1 text-sm font-semibold text-foreground">{formatCurrency(totalCredit)}</p></div></div></div>
                         <div className="hidden overflow-x-auto xl:block"><Table>
                           <TableHeader>
                             <TableRow className="dark:border-slate-700">
@@ -1767,7 +1767,7 @@ export default function PayrollRunDetailPage() {
                               </TableRow>
                             ))}
                             <TableRow className="bg-slate-50 font-bold dark:bg-slate-800">
-                              <TableCell colSpan={3} className="dark:text-white">TOTAL</TableCell>
+                              <TableCell colSpan={3} className="dark:text-white">{t("payroll.runDetail.total")}</TableCell>
                               <TableCell className="text-right dark:text-white">{formatCurrency(totalDebit)}</TableCell>
                               <TableCell className="text-right dark:text-white">{formatCurrency(totalCredit)}</TableCell>
                             </TableRow>
@@ -1779,7 +1779,7 @@ export default function PayrollRunDetailPage() {
                 </div>
               ) : (
               <>
-              <div className="space-y-3 p-3 xl:hidden">{run.lines.map((line, index) => <article key={`employee-mobile-${index}`} className="rounded-xl border border-slate-200 p-3 dark:border-slate-700"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="break-words text-sm font-semibold">{line.employee_name}</p><p className="mt-1 break-all font-mono text-xs text-muted-foreground">{line.employee_id}</p></div><span className="shrink-0 text-right text-xs text-muted-foreground">Net pay<p className="mt-1 text-sm font-semibold text-emerald-600">{formatCurrency(line.net_pay)}</p></span></div><div className="mt-3 grid grid-cols-2 gap-3 border-t pt-3 text-xs dark:border-slate-700"><div className="text-muted-foreground">Gross<p className="mt-1 text-sm text-foreground">{formatCurrency(line.gross_salary)}</p></div><div className="text-muted-foreground">PAYE<p className="mt-1 text-sm text-red-600">{formatCurrency(line.tax_deduction)}</p></div><div className="text-muted-foreground">Employee RSSB<p className="mt-1 text-sm text-orange-600">{formatCurrency(line.rssb_employee_total)}</p></div><div className="text-muted-foreground">Employer RSSB<p className="mt-1 text-sm text-blue-600">{formatCurrency(line.rssb_employer_total)}</p></div></div></article>)}<div className="rounded-lg bg-slate-50 p-3 text-xs dark:bg-slate-800"><p className="font-semibold">Run totals</p><div className="mt-2 grid grid-cols-2 gap-3"><span className="text-muted-foreground">Gross<b className="mt-1 block text-sm text-foreground">{formatCurrency(run.total_gross)}</b></span><span className="text-muted-foreground">PAYE<b className="mt-1 block text-sm text-red-600">{formatCurrency(run.total_tax)}</b></span><span className="text-muted-foreground">Employee RSSB<b className="mt-1 block text-sm text-orange-600">{formatCurrency(run.total_other_deductions)}</b></span><span className="text-muted-foreground">Employer RSSB<b className="mt-1 block text-sm text-blue-600">{formatCurrency(rssbEmployerTotal)}</b></span><span className="col-span-2 text-muted-foreground">Net pay<b className="mt-1 block text-sm text-emerald-600">{formatCurrency(run.total_net)}</b></span></div></div></div>
+              <div className="space-y-3 p-3 xl:hidden">{run.lines.map((line, index) => <article key={`employee-mobile-${index}`} className="rounded-xl border border-slate-200 p-3 dark:border-slate-700"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="break-words text-sm font-semibold">{line.employee_name}</p><p className="mt-1 break-all font-mono text-xs text-muted-foreground">{line.employee_id}</p></div><span className="shrink-0 text-right text-xs text-muted-foreground">Net pay<p className="mt-1 text-sm font-semibold text-emerald-600">{formatCurrency(line.net_pay)}</p></span></div><div className="mt-3 grid grid-cols-2 gap-3 border-t pt-3 text-xs dark:border-slate-700"><div className="text-muted-foreground">{t("payroll.runDetail.gross")}<p className="mt-1 text-sm text-foreground">{formatCurrency(line.gross_salary)}</p></div><div className="text-muted-foreground">PAYE<p className="mt-1 text-sm text-red-600">{formatCurrency(line.tax_deduction)}</p></div><div className="text-muted-foreground">{t("payroll.runDetail.employeeRssb")}<p className="mt-1 text-sm text-orange-600">{formatCurrency(line.rssb_employee_total)}</p></div><div className="text-muted-foreground">{t("payroll.runDetail.employerRssb")}<p className="mt-1 text-sm text-blue-600">{formatCurrency(line.rssb_employer_total)}</p></div></div></article>)}<div className="rounded-lg bg-slate-50 p-3 text-xs dark:bg-slate-800"><p className="font-semibold">{t("payroll.runDetail.runTotals")}</p><div className="mt-2 grid grid-cols-2 gap-3"><span className="text-muted-foreground">{t("payroll.runDetail.gross")}<b className="mt-1 block text-sm text-foreground">{formatCurrency(run.total_gross)}</b></span><span className="text-muted-foreground">PAYE<b className="mt-1 block text-sm text-red-600">{formatCurrency(run.total_tax)}</b></span><span className="text-muted-foreground">{t("payroll.runDetail.employeeRssb")}<b className="mt-1 block text-sm text-orange-600">{formatCurrency(run.total_other_deductions)}</b></span><span className="text-muted-foreground">{t("payroll.runDetail.employerRssb")}<b className="mt-1 block text-sm text-blue-600">{formatCurrency(rssbEmployerTotal)}</b></span><span className="col-span-2 text-muted-foreground">Net pay<b className="mt-1 block text-sm text-emerald-600">{formatCurrency(run.total_net)}</b></span></div></div></div>
               <div className="hidden overflow-x-auto xl:block"><Table>
                 <TableHeader>
                   <TableRow className="bg-slate-50 hover:bg-slate-50 dark:bg-slate-900/70 dark:hover:bg-slate-900/70">
@@ -1840,7 +1840,7 @@ export default function PayrollRunDetailPage() {
                     <TableCell colSpan={2} className="text-slate-950 dark:text-white">
                       <span className="flex items-center gap-2">
                         <div className="h-1.5 w-1.5 rounded-full bg-blue-500" />
-                        TOTAL
+                        {t("payroll.runDetail.total")}
                       </span>
                     </TableCell>
                     <TableCell className="text-right text-slate-950 dark:text-white">
@@ -1883,7 +1883,7 @@ export default function PayrollRunDetailPage() {
             <div className="max-h-[calc(90vh-9rem)] space-y-4 overflow-y-auto pr-1">
               <div className="grid gap-4 text-sm sm:grid-cols-3">
                 <div className="rounded-lg bg-slate-50 p-3 dark:bg-slate-800">
-                  <p className="text-slate-500 dark:text-slate-400">Employees</p>
+                  <p className="text-slate-500 dark:text-slate-400">{t("payroll.runDetail.employees")}</p>
                   <p className="font-bold dark:text-white">{preview.employeeCount}</p>
                 </div>
                 <div className="rounded-lg bg-slate-50 p-3 dark:bg-slate-800">
@@ -1909,7 +1909,7 @@ export default function PayrollRunDetailPage() {
                     : t("payroll.run.notBalanced")}
                 </Badge>
               </div>
-              <div className="space-y-2 xl:hidden">{preview.lines.map((line, i) => <article key={`journal-mobile-${i}`} className="rounded-lg border border-slate-200 p-3 dark:border-slate-700"><p className="font-mono text-xs text-muted-foreground">{line.accountCode}</p><p className="mt-1 break-words text-sm font-medium">{line.accountName}</p><p className="mt-1 break-words text-xs text-muted-foreground">{line.description}</p><div className="mt-3 grid grid-cols-2 gap-3 border-t pt-3 text-xs dark:border-slate-700"><div className="text-muted-foreground">Debit<p className="mt-1 text-sm font-medium text-foreground">{line.debit > 0 ? formatCurrency(line.debit) : "—"}</p></div><div className="text-muted-foreground">Credit<p className="mt-1 text-sm font-medium text-foreground">{line.credit > 0 ? formatCurrency(line.credit) : "—"}</p></div></div></article>)}<div className="grid grid-cols-2 gap-3 rounded-lg bg-slate-50 p-3 text-xs dark:bg-slate-800"><div className="text-muted-foreground">Total debit<p className="mt-1 text-sm font-semibold text-foreground">{formatCurrency(preview.lines.reduce((s, l) => s + l.debit, 0))}</p></div><div className="text-muted-foreground">Total credit<p className="mt-1 text-sm font-semibold text-foreground">{formatCurrency(preview.lines.reduce((s, l) => s + l.credit, 0))}</p></div></div></div>
+              <div className="space-y-2 xl:hidden">{preview.lines.map((line, i) => <article key={`journal-mobile-${i}`} className="rounded-lg border border-slate-200 p-3 dark:border-slate-700"><p className="font-mono text-xs text-muted-foreground">{line.accountCode}</p><p className="mt-1 break-words text-sm font-medium">{line.accountName}</p><p className="mt-1 break-words text-xs text-muted-foreground">{line.description}</p><div className="mt-3 grid grid-cols-2 gap-3 border-t pt-3 text-xs dark:border-slate-700"><div className="text-muted-foreground">{t("payroll.runDetail.debit")}<p className="mt-1 text-sm font-medium text-foreground">{line.debit > 0 ? formatCurrency(line.debit) : "—"}</p></div><div className="text-muted-foreground">{t("payroll.runDetail.credit")}<p className="mt-1 text-sm font-medium text-foreground">{line.credit > 0 ? formatCurrency(line.credit) : "—"}</p></div></div></article>)}<div className="grid grid-cols-2 gap-3 rounded-lg bg-slate-50 p-3 text-xs dark:bg-slate-800"><div className="text-muted-foreground">{t("payroll.runDetail.totalDebit")}<p className="mt-1 text-sm font-semibold text-foreground">{formatCurrency(preview.lines.reduce((s, l) => s + l.debit, 0))}</p></div><div className="text-muted-foreground">{t("payroll.runDetail.totalCredit")}<p className="mt-1 text-sm font-semibold text-foreground">{formatCurrency(preview.lines.reduce((s, l) => s + l.credit, 0))}</p></div></div></div>
               <div className="hidden overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800 xl:block">
                 <Table className="min-w-[920px]">
                   <TableHeader>
@@ -1944,7 +1944,7 @@ export default function PayrollRunDetailPage() {
                       </TableRow>
                     ))}
                     <TableRow className="font-bold bg-slate-50 dark:bg-slate-800">
-                      <TableCell colSpan={3} className="dark:text-white">TOTAL</TableCell>
+                      <TableCell colSpan={3} className="dark:text-white">{t("payroll.runDetail.total")}</TableCell>
                       <TableCell className="whitespace-nowrap text-right dark:text-white">
                         {formatCurrency(preview.lines.reduce((s, l) => s + l.debit, 0))}
                       </TableCell>
@@ -2050,14 +2050,14 @@ export default function PayrollRunDetailPage() {
       <Dialog open={showRemitPayeDialog} onOpenChange={setShowRemitPayeDialog}>
         <DialogContent className="bg-white dark:bg-slate-900 dark:border-slate-800">
           <DialogHeader>
-            <DialogTitle className="dark:text-white">Mark PAYE as Remitted</DialogTitle>
+            <DialogTitle className="dark:text-white">{t("payroll.runDetail.markPaye")}</DialogTitle>
             <DialogDescription className="dark:text-slate-400">
               Record PAYE remittance to RRA for this payroll run.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-4">
             <div className="space-y-1">
-              <Label className="dark:text-slate-200">Remittance Date</Label>
+              <Label className="dark:text-slate-200">{t("payroll.runDetail.remittanceDate")}</Label>
               <Input
                 type="date"
                 value={remitForm.remitted_date}
@@ -2066,7 +2066,7 @@ export default function PayrollRunDetailPage() {
               />
             </div>
             <div className="space-y-1">
-              <Label className="dark:text-slate-200">Reference / Receipt No</Label>
+              <Label className="dark:text-slate-200">{t("payroll.runDetail.receipt")}</Label>
               <Input
                 placeholder="e.g. RRA-123456"
                 value={remitForm.reference_no}
@@ -2074,10 +2074,10 @@ export default function PayrollRunDetailPage() {
                 className="bg-white dark:bg-slate-800 dark:text-white dark:border-slate-700"
               />
             </div>
-            <div className="space-y-1"><Label className="dark:text-slate-200">Evidence reference (required)</Label><Input value={remitForm.evidence_reference} onChange={(e) => setRemitForm({ ...remitForm, evidence_reference: e.target.value })} placeholder="Receipt or uploaded document ID" /></div>
-            <div className="space-y-1"><Label className="dark:text-slate-200">Evidence URL (optional)</Label><Input type="url" value={remitForm.evidence_url} onChange={(e) => setRemitForm({ ...remitForm, evidence_url: e.target.value })} placeholder="https://..." /></div>
+            <div className="space-y-1"><Label className="dark:text-slate-200">{t("payroll.runDetail.evidenceRef")}</Label><Input value={remitForm.evidence_reference} onChange={(e) => setRemitForm({ ...remitForm, evidence_reference: e.target.value })} placeholder="Receipt or uploaded document ID" /></div>
+            <div className="space-y-1"><Label className="dark:text-slate-200">{t("payroll.runDetail.evidenceUrl")}</Label><Input type="url" value={remitForm.evidence_url} onChange={(e) => setRemitForm({ ...remitForm, evidence_url: e.target.value })} placeholder="https://..." /></div>
             <div className="space-y-1">
-              <Label className="dark:text-slate-200">Amount (RWF)</Label>
+              <Label className="dark:text-slate-200">{t("payroll.runDetail.amountRwf")}</Label>
               <Input
                 type="number"
                 placeholder={run?.total_tax?.toString()}
@@ -2104,14 +2104,14 @@ export default function PayrollRunDetailPage() {
       <Dialog open={showRemitRssbDialog} onOpenChange={setShowRemitRssbDialog}>
         <DialogContent className="bg-white dark:bg-slate-900 dark:border-slate-800">
           <DialogHeader>
-            <DialogTitle className="dark:text-white">Mark RSSB as Remitted</DialogTitle>
+            <DialogTitle className="dark:text-white">{t("payroll.runDetail.markRssb")}</DialogTitle>
             <DialogDescription className="dark:text-slate-400">
               Record RSSB contribution remittance for this payroll run.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-4">
             <div className="space-y-1">
-              <Label className="dark:text-slate-200">Remittance Date</Label>
+              <Label className="dark:text-slate-200">{t("payroll.runDetail.remittanceDate")}</Label>
               <Input
                 type="date"
                 value={remitForm.remitted_date}
@@ -2120,7 +2120,7 @@ export default function PayrollRunDetailPage() {
               />
             </div>
             <div className="space-y-1">
-              <Label className="dark:text-slate-200">Reference / Receipt No</Label>
+              <Label className="dark:text-slate-200">{t("payroll.runDetail.receipt")}</Label>
               <Input
                 placeholder="e.g. RSSB-789012"
                 value={remitForm.reference_no}
@@ -2128,10 +2128,10 @@ export default function PayrollRunDetailPage() {
                 className="bg-white dark:bg-slate-800 dark:text-white dark:border-slate-700"
               />
             </div>
-            <div className="space-y-1"><Label className="dark:text-slate-200">Evidence reference (required)</Label><Input value={remitForm.evidence_reference} onChange={(e) => setRemitForm({ ...remitForm, evidence_reference: e.target.value })} placeholder="Receipt or uploaded document ID" /></div>
-            <div className="space-y-1"><Label className="dark:text-slate-200">Evidence URL (optional)</Label><Input type="url" value={remitForm.evidence_url} onChange={(e) => setRemitForm({ ...remitForm, evidence_url: e.target.value })} placeholder="https://..." /></div>
+            <div className="space-y-1"><Label className="dark:text-slate-200">{t("payroll.runDetail.evidenceRef")}</Label><Input value={remitForm.evidence_reference} onChange={(e) => setRemitForm({ ...remitForm, evidence_reference: e.target.value })} placeholder="Receipt or uploaded document ID" /></div>
+            <div className="space-y-1"><Label className="dark:text-slate-200">{t("payroll.runDetail.evidenceUrl")}</Label><Input type="url" value={remitForm.evidence_url} onChange={(e) => setRemitForm({ ...remitForm, evidence_url: e.target.value })} placeholder="https://..." /></div>
             <div className="space-y-1">
-              <Label className="dark:text-slate-200">Amount (RWF)</Label>
+              <Label className="dark:text-slate-200">{t("payroll.runDetail.amountRwf")}</Label>
               <Input
                 type="number"
                 value={remitForm.amount}
@@ -2158,27 +2158,27 @@ export default function PayrollRunDetailPage() {
       </Dialog>
       <Dialog open={showBankConfirmDialog} onOpenChange={setShowBankConfirmDialog}>
         <DialogContent className="bg-white dark:bg-slate-900 dark:border-slate-800">
-          <DialogHeader><DialogTitle>Confirm salary bank payment</DialogTitle><DialogDescription>Enter the bank transfer reference and retain the payment evidence. Expected amount: {formatCurrency(run?.total_net || 0)}.</DialogDescription></DialogHeader>
+          <DialogHeader><DialogTitle>{t("payroll.runDetail.bankConfirm")}</DialogTitle><DialogDescription>Enter the bank transfer reference and retain the payment evidence. Expected amount: {formatCurrency(run?.total_net || 0)}.</DialogDescription></DialogHeader>
           <div className="space-y-3 py-3">
-            <div><Label>Paid date</Label><Input type="date" value={bankConfirmForm.confirmed_at} onChange={(e) => setBankConfirmForm({ ...bankConfirmForm, confirmed_at: e.target.value })} /></div>
-            <div><Label>Bank transfer reference</Label><Input value={bankConfirmForm.transfer_reference} onChange={(e) => setBankConfirmForm({ ...bankConfirmForm, transfer_reference: e.target.value })} /></div>
-            <div><Label>Statement reference (optional)</Label><Input value={bankConfirmForm.bank_statement_reference} onChange={(e) => setBankConfirmForm({ ...bankConfirmForm, bank_statement_reference: e.target.value })} /></div>
+            <div><Label>{t("payroll.runDetail.paidDate")}</Label><Input type="date" value={bankConfirmForm.confirmed_at} onChange={(e) => setBankConfirmForm({ ...bankConfirmForm, confirmed_at: e.target.value })} /></div>
+            <div><Label>{t("payroll.runDetail.transferRef")}</Label><Input value={bankConfirmForm.transfer_reference} onChange={(e) => setBankConfirmForm({ ...bankConfirmForm, transfer_reference: e.target.value })} /></div>
+            <div><Label>{t("payroll.runDetail.statementRef")}</Label><Input value={bankConfirmForm.bank_statement_reference} onChange={(e) => setBankConfirmForm({ ...bankConfirmForm, bank_statement_reference: e.target.value })} /></div>
             <div><Label>Evidence reference</Label><Input value={bankConfirmForm.evidence_reference} onChange={(e) => setBankConfirmForm({ ...bankConfirmForm, evidence_reference: e.target.value })} /></div>
-            <div><Label>Evidence URL (optional)</Label><Input type="url" value={bankConfirmForm.evidence_url} onChange={(e) => setBankConfirmForm({ ...bankConfirmForm, evidence_url: e.target.value })} placeholder="https://..." /></div>
+            <div><Label>{t("payroll.runDetail.evidenceUrl")}</Label><Input type="url" value={bankConfirmForm.evidence_url} onChange={(e) => setBankConfirmForm({ ...bankConfirmForm, evidence_url: e.target.value })} placeholder="https://..." /></div>
           </div>
-          <DialogFooter><Button variant="outline" onClick={() => setShowBankConfirmDialog(false)}>Cancel</Button><Button onClick={handleConfirmBankPayment} disabled={submitting || !bankConfirmForm.transfer_reference || !bankConfirmForm.evidence_reference}>{submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Confirm payment</Button></DialogFooter>
+          <DialogFooter><Button variant="outline" onClick={() => setShowBankConfirmDialog(false)}>{t("payroll.runDetail.cancel")}</Button><Button onClick={handleConfirmBankPayment} disabled={submitting || !bankConfirmForm.transfer_reference || !bankConfirmForm.evidence_reference}>{submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Confirm payment</Button></DialogFooter>
         </DialogContent>
       </Dialog>
       <Dialog open={filingType !== null} onOpenChange={(open) => !open && setFilingType(null)}>
         <DialogContent className="bg-white dark:bg-slate-900 dark:border-slate-800">
           <DialogHeader><DialogTitle>Record {filingType?.toUpperCase()} filing evidence</DialogTitle><DialogDescription>Download the generated CSV and submit it through the statutory portal, then record the portal reference and retained evidence.</DialogDescription></DialogHeader>
           <div className="space-y-3 py-3">
-            <div><Label>Submitted date</Label><Input type="date" value={filingForm.submitted_at} onChange={(e) => setFilingForm({ ...filingForm, submitted_at: e.target.value })} /></div>
-            <div><Label>Declaration / portal reference</Label><Input value={filingForm.declaration_reference} onChange={(e) => setFilingForm({ ...filingForm, declaration_reference: e.target.value })} /></div>
+            <div><Label>{t("payroll.runDetail.submittedDate")}</Label><Input type="date" value={filingForm.submitted_at} onChange={(e) => setFilingForm({ ...filingForm, submitted_at: e.target.value })} /></div>
+            <div><Label>{t("payroll.runDetail.declarationRef")}</Label><Input value={filingForm.declaration_reference} onChange={(e) => setFilingForm({ ...filingForm, declaration_reference: e.target.value })} /></div>
             <div><Label>Evidence reference</Label><Input value={filingForm.evidence_reference} onChange={(e) => setFilingForm({ ...filingForm, evidence_reference: e.target.value })} /></div>
-            <div><Label>Evidence URL (optional)</Label><Input type="url" value={filingForm.evidence_url} onChange={(e) => setFilingForm({ ...filingForm, evidence_url: e.target.value })} placeholder="https://..." /></div>
+            <div><Label>{t("payroll.runDetail.evidenceUrl")}</Label><Input type="url" value={filingForm.evidence_url} onChange={(e) => setFilingForm({ ...filingForm, evidence_url: e.target.value })} placeholder="https://..." /></div>
           </div>
-          <DialogFooter><Button variant="outline" onClick={() => setFilingType(null)}>Cancel</Button><Button onClick={handleSubmitFiling} disabled={submitting || !filingForm.declaration_reference || !filingForm.evidence_reference}>{submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Record filing</Button></DialogFooter>
+          <DialogFooter><Button variant="outline" onClick={() => setFilingType(null)}>{t("payroll.runDetail.cancel")}</Button><Button onClick={handleSubmitFiling} disabled={submitting || !filingForm.declaration_reference || !filingForm.evidence_reference}>{submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Record filing</Button></DialogFooter>
         </DialogContent>
       </Dialog>
       <PayrollAuditHistoryDialog open={showAudit} onOpenChange={setShowAudit} entityType="payroll_run" entityId={run._id} title="Payroll run audit history" />

@@ -248,6 +248,7 @@ export default function CreditNoteCreatePage() {
   const { currency: companyCurrency } = useCompany();
 
   const [loading, setLoading] = useState(false);
+  const [invoiceLoadError, setInvoiceLoadError] = useState('');
   const [saving, setSaving] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [creditNote, setCreditNote] = useState<CreditNote | null>(null);
@@ -264,32 +265,31 @@ export default function CreditNoteCreatePage() {
   const [sendEmail, setSendEmail] = useState(false);
 
   const fetchInvoices = useCallback(async () => {
+    setInvoiceLoadError('');
     try {
-      const response = await invoicesApi.getAll({ 
-        status: 'confirmed,partially_paid,fully_paid,posted', 
-        limit: 200 
+      const response = await invoicesApi.getAll({
+        status: 'confirmed,partially_paid,fully_paid,posted',
+        page: 1,
+        limit: 100,
       });
-      console.log('[CreditNoteCreate] Invoices API response:', response);
-      
-      if (response.success && response.data) {
-        const data = response.data as any;
-        // Handle various response structures
-        let invoiceData = [];
-        if (Array.isArray(data)) {
-          invoiceData = data;
-        } else if (data.data && Array.isArray(data.data)) {
-          invoiceData = data.data;
-        } else if (data.invoices && Array.isArray(data.invoices)) {
-          invoiceData = data.invoices;
-        } else if (data.results && Array.isArray(data.results)) {
-          invoiceData = data.results;
-        }
-        
-        console.log('[CreditNoteCreate] Extracted invoices:', invoiceData.length);
-        setInvoices(invoiceData as Invoice[]);
-      }
+      if (!response.success) throw new Error('Could not load eligible invoices.');
+
+      const data = response.data as any;
+      const invoiceData = Array.isArray(data)
+        ? data
+        : Array.isArray(data?.data)
+          ? data.data
+          : Array.isArray(data?.invoices)
+            ? data.invoices
+            : Array.isArray(data?.results)
+              ? data.results
+              : null;
+      if (!invoiceData) throw new Error('Invoice list response was invalid.');
+      setInvoices(invoiceData as Invoice[]);
     } catch (error) {
       console.error('[CreditNoteCreate] Error fetching invoices:', error);
+      setInvoiceLoadError(error instanceof Error ? error.message : 'Could not load eligible invoices.');
+      setInvoices([]);
     }
   }, []);
 
@@ -754,6 +754,14 @@ export default function CreditNoteCreatePage() {
                           ))}
                         </SelectContent>
                       </Select>
+                      {invoiceLoadError && (
+                        <p role="alert" className="text-sm text-rose-600 dark:text-rose-400">
+                          {invoiceLoadError}{" "}
+                          <button type="button" className="font-semibold underline" onClick={() => void fetchInvoices()}>
+                            {t('creditNotes.retry')}
+                          </button>
+                        </p>
+                      )}
                     </div>
                     <div className="space-y-1.5">
                       <Label className="text-sm text-slate-700 dark:text-slate-300">{t('creditNotes.type')} *</Label>

@@ -185,7 +185,7 @@ export default function GRNListPage() {
       if (dateTo) params.date_to = dateTo;
 
       const response = await grnApi.getAll(params, signal);
-      if (!response.success) throw new Error("Failed to fetch GRNs");
+      if (!response.success) throw new Error(t("grn.fetchFailed", "Failed to load goods received notes"));
       return {
         items: (Array.isArray(response.data) ? response.data : (response.data as unknown[])) as GRN[],
         pagination: (response.pagination as PaginationInfo) ?? null,
@@ -253,7 +253,7 @@ export default function GRNListPage() {
     onError: (error: any, _id, context) => {
       context?.previous?.forEach(([key, value]: [any, any]) => queryClient.setQueryData(key, value));
       console.error("Failed to confirm GRN:", error);
-      alert(error?.message || "Failed to confirm GRN");
+      alert(error?.message || t("grn.confirmFailed", "Failed to confirm the goods received note"));
     },
     // Confirming posts stock and a journal entry, so the stock caches are stale too.
     onSettled: () => {
@@ -274,7 +274,7 @@ export default function GRNListPage() {
       void queryClient.invalidateQueries({ queryKey: ['grn'] });
     } catch (error) {
       console.error("Failed to delete GRN:", error);
-      alert("Failed to delete GRN. It may have already been confirmed.");
+      alert(t("grn.deleteFailed", "Failed to delete the goods received note"));
     }
   };
 
@@ -306,10 +306,10 @@ export default function GRNListPage() {
 
           {/* Stat Tiles */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <StatTile title="Total GRNs" value={stats.total} icon={<Box className="h-5 w-5" />} tone="indigo" />
-            <StatTile title="Draft" value={stats.draft} icon={<Clock className="h-5 w-5" />} tone="amber" />
-            <StatTile title="Confirmed" value={stats.confirmed} icon={<CheckCircle className="h-5 w-5" />} tone="emerald" />
-            <StatTile title="Total Value" value={formatCurrency(stats.totalValue, displayCurrency)} icon={<TrendingUp className="h-5 w-5" />} tone="blue" />
+            <StatTile title={t("grn.title", "Goods Received Notes")} value={stats.total} icon={<Box className="h-5 w-5" />} tone="indigo" />
+            <StatTile title={t("grn.status.draft", "Draft")} value={stats.draft} icon={<Clock className="h-5 w-5" />} tone="amber" />
+            <StatTile title={t("grn.status.confirmed", "Confirmed")} value={stats.confirmed} icon={<CheckCircle className="h-5 w-5" />} tone="emerald" />
+            <StatTile title={t("grn.totalAmount", "Total amount")} value={formatCurrency(stats.totalValue, displayCurrency)} icon={<TrendingUp className="h-5 w-5" />} tone="blue" />
           </div>
 
           {/* Filters */}
@@ -317,13 +317,13 @@ export default function GRNListPage() {
             <CardHeader className="pb-2">
               <CardTitle className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
                 <Filter className="h-4 w-4 text-slate-500" />
-                Filters
+                {t("common.filter", "Filter")}
               </CardTitle>
             </CardHeader>
             <CardContent>
               <div className={`grid grid-cols-1 gap-3 sm:grid-cols-2 ${ebmEnabled ? 'xl:grid-cols-5' : 'xl:grid-cols-4'}`}>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-slate-600 dark:text-slate-300">{t("grn.status", "Status")}</label>
+                  <label className="text-xs font-medium text-slate-600 dark:text-slate-300">{t("grn.status.label", "Status")}</label>
                   <Select value={statusFilter} onValueChange={setStatusFilter}>
                     <SelectTrigger className="h-9 dark:border-slate-700 dark:bg-slate-900 dark:text-white">
                       <SelectValue placeholder={t("grn.allStatuses", "All Statuses")} />
@@ -336,17 +336,17 @@ export default function GRNListPage() {
                   </Select>
                 </div>
                 {ebmEnabled && <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-slate-600 dark:text-slate-300">RRA Status</label>
+                  <label className="text-xs font-medium text-slate-600 dark:text-slate-300">{t('grn.rraStatus', 'RRA status')}</label>
                   <Select value={ebmStatusFilter} onValueChange={setEbmStatusFilter}>
                     <SelectTrigger className="h-9 dark:border-slate-700 dark:bg-slate-900 dark:text-white">
-                      <SelectValue placeholder="All RRA Status" />
+                      <SelectValue placeholder={t('grn.allRraStatuses', 'All RRA statuses') } />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">All RRA Status</SelectItem>
-                      <SelectItem value="not_submitted">Not Submitted</SelectItem>
-                      <SelectItem value="pending">Pending RRA</SelectItem>
-                      <SelectItem value="submitted">Certified</SelectItem>
-                      <SelectItem value="failed">Failed</SelectItem>
+                      <SelectItem value="all">{t('grn.allRraStatuses', 'All RRA statuses')}</SelectItem>
+                      <SelectItem value="not_submitted">{t('grn.rraNotSubmitted', 'Not submitted to RRA')}</SelectItem>
+                      <SelectItem value="pending">{t('grn.rraPending', 'Pending RRA response')}</SelectItem>
+                      <SelectItem value="submitted">{t('grn.rraCertified', 'Certified by RRA')}</SelectItem>
+                      <SelectItem value="failed">{t('grn.rraFailed', 'RRA submission failed')}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>}
@@ -404,7 +404,7 @@ export default function GRNListPage() {
                 {grnList.map((grn) => (
                   <article key={grn._id} className="rounded-lg border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                     <div className="flex items-start justify-between gap-3"><div className="min-w-0"><h2 className="break-all text-sm font-semibold text-slate-900 dark:text-white">{grn.referenceNo || 'N/A'}</h2><p className="mt-1 truncate text-xs text-slate-500 dark:text-slate-400">{grn.supplier?.name || '-'}</p></div><StatusBadge status={grn.status} /></div>
-                    <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 border-t border-slate-200 pt-3 text-xs dark:border-slate-700"><div><dt className="text-slate-500 dark:text-slate-400">{t('grn.poReference', 'PO Ref')}</dt><dd className="mt-0.5 break-all">{grn.purchaseOrder?.referenceNo || '-'}</dd></div><div><dt className="text-slate-500 dark:text-slate-400">{t('grn.receivedDate', 'Received')}</dt><dd className="mt-0.5">{formatDate(grn.receivedDate)}</dd></div><div><dt className="text-slate-500 dark:text-slate-400">{t('grn.totalAmount', 'Amount')}</dt><dd className="mt-0.5 font-semibold">{formatCurrency(Number(grn.totalAmount) || 0, grn.purchaseOrder?.currencyCode)}</dd></div><div><dt className="text-slate-500 dark:text-slate-400">{t('grn.paymentStatus', 'Payment')}</dt><dd className="mt-0.5"><PaymentStatusBadge status={grn.paymentStatus} /></dd></div>{ebmEnabled && <div className="col-span-2"><dt className="text-slate-500 dark:text-slate-400">RRA Status</dt><dd className="mt-0.5"><EBMStatusBadge ebmStatus={grn.ebm?.stockStatus || grn.ebm?.ebmStatus} /></dd></div>}</dl>
+                    <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 border-t border-slate-200 pt-3 text-xs dark:border-slate-700"><div><dt className="text-slate-500 dark:text-slate-400">{t('grn.poReference', 'PO Ref')}</dt><dd className="mt-0.5 break-all">{grn.purchaseOrder?.referenceNo || '-'}</dd></div><div><dt className="text-slate-500 dark:text-slate-400">{t('grn.receivedDate', 'Received')}</dt><dd className="mt-0.5">{formatDate(grn.receivedDate)}</dd></div><div><dt className="text-slate-500 dark:text-slate-400">{t('grn.totalAmount', 'Amount')}</dt><dd className="mt-0.5 font-semibold">{formatCurrency(Number(grn.totalAmount) || 0, grn.purchaseOrder?.currencyCode)}</dd></div><div><dt className="text-slate-500 dark:text-slate-400">{t('grn.paymentStatus', 'Payment')}</dt><dd className="mt-0.5"><PaymentStatusBadge status={grn.paymentStatus} /></dd></div>{ebmEnabled && <div className="col-span-2"><dt className="text-slate-500 dark:text-slate-400">{t('grn.rraStatus', 'RRA status')}</dt><dd className="mt-0.5"><EBMStatusBadge ebmStatus={grn.ebm?.stockStatus || grn.ebm?.ebmStatus} /></dd></div>}</dl>
                     <div className="mt-3 flex justify-end gap-1 border-t border-slate-200 pt-2 dark:border-slate-700"><Button variant="ghost" size="icon" onClick={() => navigate(`/grn/${grn._id}`)} title={t('common.view', 'View')} aria-label={`${t('common.view', 'View')} ${grn.referenceNo}`}><Eye className="h-4 w-4 text-slate-500" /></Button>{grn.status === 'draft' && <><Button variant="ghost" size="icon" onClick={() => handleEdit(grn._id)} title={t('common.edit', 'Edit')} aria-label={`${t('common.edit', 'Edit')} ${grn.referenceNo}`}><Pencil className="h-4 w-4 text-slate-500" /></Button><Button variant="ghost" size="icon" onClick={() => handleDelete(grn._id)} title={t('common.delete', 'Delete')} aria-label={`${t('common.delete', 'Delete')} ${grn.referenceNo}`}><Trash2 className="h-4 w-4 text-red-500" /></Button><Button variant="ghost" size="icon" onClick={() => handleConfirm(grn._id)} title={t('common.confirm', 'Confirm')} aria-label={`${t('common.confirm', 'Confirm')} ${grn.referenceNo}`}><CheckCircle className="h-4 w-4 text-emerald-500" /></Button></>}</div>
                   </article>
                 ))}
@@ -417,8 +417,8 @@ export default function GRNListPage() {
                       <TableHead className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("grn.poReference", "PO Ref")}</TableHead>
                       <TableHead className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("grn.supplier", "Supplier")}</TableHead>
                       <TableHead className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("grn.receivedDate", "Received")}</TableHead>
-                      <TableHead className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("grn.status", "Status")}</TableHead>
-                      {ebmEnabled && <TableHead className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">RRA Status</TableHead>}
+                      <TableHead className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("grn.status.label", "Status")}</TableHead>
+                      {ebmEnabled && <TableHead className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t('grn.rraStatus', 'RRA status')}</TableHead>}
                       <TableHead className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("grn.totalAmount", "Amount")}</TableHead>
                       <TableHead className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("grn.paymentStatus", "Payment")}</TableHead>
                       <TableHead className="text-right text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("common.actions", "Actions")}</TableHead>

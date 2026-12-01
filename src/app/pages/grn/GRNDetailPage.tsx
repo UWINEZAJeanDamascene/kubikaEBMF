@@ -258,7 +258,7 @@ export default function GRNDetailPage() {
       <Layout>
         <div className="min-h-screen bg-slate-50 px-3 py-6 dark:bg-slate-950 sm:px-6">
           <div className="mx-auto max-w-[1400px] 2xl:max-w-[2200px] text-center">
-            <p className="text-slate-500 dark:text-slate-400">GRN not found</p>
+            <p className="text-slate-500 dark:text-slate-400">{t('grn.notFound', 'Goods received note not found')}</p>
             <Button variant="link" onClick={() => navigate("/grn")}>{t("common.back", "Back to GRN List")}</Button>
           </div>
         </div>

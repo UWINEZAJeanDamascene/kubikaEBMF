@@ -11,28 +11,31 @@ import { projectsApi, timesheetsApi } from "@/lib/api";
 import { useAuthStore } from "@/store/authStore";
 import { toast } from "sonner";
 import { useQuery, useMutation } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import { ArrowLeft, CheckCircle, XCircle, Pencil, Loader2, Calendar, Send, PencilLine } from "lucide-react";
 
 const INTERNAL_TIME_CODES = [
-  { value: "leave", label: "Leave" },
-  { value: "administration", label: "Administration" },
-  { value: "training", label: "Training" },
-  { value: "other", label: "Other non-project time" },
+  { value: "leave", key: "internal_leave" },
+  { value: "administration", key: "internal_administration" },
+  { value: "training", key: "internal_training" },
+  { value: "other", key: "internal_other" },
 ];
 
-function allocationLabel(allocation: { projectTaskId?: string | null; internalCode?: string | null } | undefined, tasks: any[]) {
+function allocationLabel(allocation: { projectTaskId?: string | null; internalCode?: string | null } | undefined, tasks: any[], t: (key: string, options?: any) => string) {
   if (allocation?.projectTaskId) {
-    return tasks.find((task) => task._id === allocation.projectTaskId)?.name || `Task ${allocation.projectTaskId}`;
+    return tasks.find((task) => task._id === allocation.projectTaskId)?.name || t("timesheets.task_with_id", { id: allocation.projectTaskId });
   }
   if (allocation?.internalCode) {
-    return INTERNAL_TIME_CODES.find((code) => code.value === allocation.internalCode)?.label || allocation.internalCode;
+    const code = INTERNAL_TIME_CODES.find((item) => item.value === allocation.internalCode);
+    return code ? t(`timesheets.${code.key}`) : allocation.internalCode;
   }
-  return "Unallocated";
+  return t("timesheets.unallocated");
 }
 
 export default function TimesheetDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const user = useAuthStore((state) => state.user);
   const [correction, setCorrection] = useState<{
     lineIndex: number;
@@ -80,20 +83,20 @@ export default function TimesheetDetailPage() {
 
   const approveMutation = useMutation({
     mutationFn: () => timesheetsApi.approve(id!),
-    onSuccess: () => { toast.success("Timesheet approved"); refetch(); },
-    onError: (err: any) => toast.error(err.message || "Approval failed"),
+    onSuccess: () => { toast.success(t("timesheets.approved_success")); refetch(); },
+    onError: (err: any) => toast.error(err.message || t("timesheets.approval_failed")),
   });
 
   const rejectMutation = useMutation({
     mutationFn: () => timesheetsApi.reject(id!),
-    onSuccess: () => { toast.success("Timesheet rejected"); refetch(); },
-    onError: (err: any) => toast.error(err.message || "Rejection failed"),
+    onSuccess: () => { toast.success(t("timesheets.rejected_success")); refetch(); },
+    onError: (err: any) => toast.error(err.message || t("timesheets.rejection_failed")),
   });
 
   const submitMutation = useMutation({
     mutationFn: () => timesheetsApi.submit(id!),
-    onSuccess: () => { toast.success("Timesheet submitted"); refetch(); },
-    onError: (err: any) => toast.error(err.message || "Submit failed"),
+    onSuccess: () => { toast.success(t("timesheets.submitted_success")); refetch(); },
+    onError: (err: any) => toast.error(err.message || t("timesheets.submit_failed")),
   });
 
   const correctMutation = useMutation({
@@ -104,12 +107,12 @@ export default function TimesheetDetailPage() {
       reason: correction!.reason.trim(),
     }),
     onSuccess: () => {
-      toast.success("Timesheet allocation corrected");
+      toast.success(t("timesheets.allocation_corrected_success"));
       setCorrection(null);
       refetch();
       refetchAllocationAudit();
     },
-    onError: (err: any) => toast.error(err.message || "Allocation correction failed"),
+    onError: (err: any) => toast.error(err.message || t("timesheets.allocation_correction_failed")),
   });
 
   if (isLoading) {
@@ -123,7 +126,7 @@ export default function TimesheetDetailPage() {
   if (!data) {
     return (
       <Layout>
-        <div className="p-6 text-center text-slate-500">Timesheet not found</div>
+        <div className="p-6 text-center text-slate-500">{t("timesheets.not_found")}</div>
       </Layout>
     );
   }
@@ -150,36 +153,36 @@ export default function TimesheetDetailPage() {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <Badge className={statusColors[data.status] || "bg-slate-100"}>{data.status}</Badge>
+              <Badge className={statusColors[data.status] || "bg-slate-100"}>{t(`timesheets.status_${data.status}`, data.status)}</Badge>
             {data.status === "submitted" && (
               <>
-                <Button size="sm" variant="outline" onClick={() => rejectMutation.mutate()} disabled={rejectMutation.isPending}><XCircle className="mr-1 h-4 w-4" /> Reject</Button>
-                <Button size="sm" onClick={() => approveMutation.mutate()} disabled={approveMutation.isPending || unallocatedCount > 0}><CheckCircle className="mr-1 h-4 w-4" /> Approve</Button>
+                <Button size="sm" variant="outline" onClick={() => rejectMutation.mutate()} disabled={rejectMutation.isPending}><XCircle className="mr-1 h-4 w-4" /> {t("timesheets.reject")}</Button>
+                <Button size="sm" onClick={() => approveMutation.mutate()} disabled={approveMutation.isPending || unallocatedCount > 0}><CheckCircle className="mr-1 h-4 w-4" /> {t("timesheets.approve")}</Button>
               </>
             )}
             {data.status === "draft" && (
               <>
-                <Button size="sm" variant="outline" onClick={() => navigate(`/timesheets/${id}/edit`)}><Pencil className="mr-1 h-4 w-4" /> Edit</Button>
-                <Button size="sm" onClick={() => submitMutation.mutate()} disabled={submitMutation.isPending || unallocatedCount > 0}><Send className="mr-1 h-4 w-4" /> Submit</Button>
+                <Button size="sm" variant="outline" onClick={() => navigate(`/timesheets/${id}/edit`)}><Pencil className="mr-1 h-4 w-4" /> {t("timesheets.edit")}</Button>
+                <Button size="sm" onClick={() => submitMutation.mutate()} disabled={submitMutation.isPending || unallocatedCount > 0}><Send className="mr-1 h-4 w-4" /> {t("timesheets.submit")}</Button>
               </>
             )}
           </div>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-3">
-          <Card><CardContent className="pt-6"><p className="text-sm text-slate-500">Total Hours</p><p className="text-2xl font-bold">{data.totalHours || 0}</p></CardContent></Card>
-          <Card><CardContent className="pt-6"><p className="text-sm text-slate-500">Direct Hours</p><p className="text-2xl font-bold text-emerald-600">{data.directHours || 0}</p></CardContent></Card>
-          <Card><CardContent className="pt-6"><p className="text-sm text-slate-500">Indirect Hours</p><p className="text-2xl font-bold text-blue-600">{data.indirectHours || 0}</p></CardContent></Card>
+          <Card><CardContent className="pt-6"><p className="text-sm text-slate-500">{t("timesheets.total_hours")}</p><p className="text-2xl font-bold">{data.totalHours || 0}</p></CardContent></Card>
+          <Card><CardContent className="pt-6"><p className="text-sm text-slate-500">{t("timesheets.direct_hours")}</p><p className="text-2xl font-bold text-emerald-600">{data.directHours || 0}</p></CardContent></Card>
+          <Card><CardContent className="pt-6"><p className="text-sm text-slate-500">{t("timesheets.indirect_hours")}</p><p className="text-2xl font-bold text-blue-600">{data.indirectHours || 0}</p></CardContent></Card>
         </div>
 
         {unallocatedCount > 0 && (
           <div className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
-            {unallocatedCount} entr{unallocatedCount === 1 ? "y has" : "ies have"} no project task or internal code. Assign each entry before approval.
+            {t("timesheets.unallocated_detail_warning", { count: unallocatedCount })}
           </div>
         )}
 
         <Card>
-          <CardHeader><CardTitle className="text-base">Work Entries</CardTitle></CardHeader>
+          <CardHeader><CardTitle className="text-base">{t("timesheets.work_entries")}</CardTitle></CardHeader>
           <CardContent>
             <div className="divide-y">
               {(data.lines || []).map((line: any, i: number) => (
@@ -188,47 +191,47 @@ export default function TimesheetDetailPage() {
                     <div className="flex flex-wrap items-center gap-3">
                       <Calendar className="h-4 w-4 text-slate-400" />
                       <span className="font-medium">{line.date ? new Date(line.date).toLocaleDateString() : "—"}</span>
-                      <Badge variant="outline" className="capitalize text-xs">{line.activityType?.replace("_", " ")}</Badge>
-                      {line.projectTaskId && <span className="text-xs text-slate-500">Project task · {(projectTasks || []).find((task: any) => task._id === line.projectTaskId)?.name || line.projectTaskId} · labor {line.laborCost != null ? `${line.currencyCode || "RWF"} ${Number(line.laborCost).toLocaleString()}` : "cost set on approval"}</span>}
-                      {!line.projectTaskId && line.internalCode && <span className="text-xs text-slate-500">Internal · {INTERNAL_TIME_CODES.find((code) => code.value === line.internalCode)?.label || line.internalCode}</span>}
+                      <Badge variant="outline" className="capitalize text-xs">{line.activityType ? t(`timesheets.activity_${line.activityType}`, line.activityType.replaceAll("_", " ")) : ""}</Badge>
+                      {line.projectTaskId && <span className="text-xs text-slate-500">{t("timesheets.task_labor_cost", { task: (projectTasks || []).find((task: any) => task._id === line.projectTaskId)?.name || line.projectTaskId, cost: line.laborCost != null ? `${line.currencyCode || "RWF"} ${Number(line.laborCost).toLocaleString()}` : t("timesheets.labor_cost_set_on_approval") })}</span>}
+                      {!line.projectTaskId && line.internalCode && <span className="text-xs text-slate-500">{t("timesheets.internal_allocation", { code: t(`timesheets.internal_${line.internalCode}`, line.internalCode) })}</span>}
                     </div>
-                    <span className="font-semibold">{line.hoursWorked} hrs</span>
+                    <span className="font-semibold">{t("timesheets.total_hours_value", { count: line.hoursWorked })}</span>
                   </div>
                   {data.status === "approved" && canCorrectAllocation && (
                     correction?.lineIndex === i ? (
                       <div className="space-y-3 rounded-md border bg-slate-50 p-3 dark:bg-slate-900">
-                        <p className="text-sm font-medium">Employee, date, and hours are locked. Only this entry's allocation can change.</p>
-                        <p className="text-xs text-slate-500">Task changes must stay within the same project. Corrections are blocked after payroll is finalized or a payroll journal is posted.</p>
+                        <p className="text-sm font-medium">{t("timesheets.approved_entry_locked_notice")}</p>
+                        <p className="text-xs text-slate-500">{t("timesheets.allocation_correction_limits")}</p>
                         <div className="grid gap-3 sm:grid-cols-2">
                           <div className="space-y-1">
-                            <Label className="text-xs">Project task</Label>
+                            <Label className="text-xs">{t("timesheets.project_task")}</Label>
                             <Select
                               value={correction.projectTaskId || "__none__"}
                               onValueChange={(value) => setCorrection({ ...correction, projectTaskId: value === "__none__" ? "" : value, internalCode: "" })}
                             >
-                              <SelectTrigger><SelectValue placeholder="Choose a project task" /></SelectTrigger>
+                              <SelectTrigger><SelectValue placeholder={t("timesheets.choose_project_task")} /></SelectTrigger>
                               <SelectContent>
-                                <SelectItem value="__none__">No project task</SelectItem>
+                                <SelectItem value="__none__">{t("timesheets.no_project_task")}</SelectItem>
                                 {(projectTasks || []).map((task: any) => <SelectItem key={task._id} value={task._id}>{task.wbs_code} · {task.name}</SelectItem>)}
                               </SelectContent>
                             </Select>
                           </div>
                           <div className="space-y-1">
-                            <Label className="text-xs">Internal code</Label>
+                            <Label className="text-xs">{t("timesheets.internal_code")}</Label>
                             <Select
                               value={correction.internalCode || "__none__"}
                               onValueChange={(value) => setCorrection({ ...correction, internalCode: value === "__none__" ? "" : value, projectTaskId: "" })}
                             >
-                              <SelectTrigger><SelectValue placeholder="Choose an internal code" /></SelectTrigger>
+                              <SelectTrigger><SelectValue placeholder={t("timesheets.choose_internal_code")} /></SelectTrigger>
                               <SelectContent>
-                                <SelectItem value="__none__">Not internal time</SelectItem>
-                                {INTERNAL_TIME_CODES.map((code) => <SelectItem key={code.value} value={code.value}>{code.label}</SelectItem>)}
+                                <SelectItem value="__none__">{t("timesheets.not_internal_time")}</SelectItem>
+                                {INTERNAL_TIME_CODES.map((code) => <SelectItem key={code.value} value={code.value}>{t(`timesheets.${code.key}`)}</SelectItem>)}
                               </SelectContent>
                             </Select>
                           </div>
                         </div>
                         <div className="space-y-1">
-                          <Label className="text-xs">Correction reason (required)</Label>
+                          <Label className="text-xs">{t("timesheets.correction_reason_required")}</Label>
                           <Input value={correction.reason} onChange={(event) => setCorrection({ ...correction, reason: event.target.value })} maxLength={500} />
                         </div>
                         <div className="flex gap-2">
@@ -237,9 +240,9 @@ export default function TimesheetDetailPage() {
                             onClick={() => correctMutation.mutate()}
                             disabled={correctMutation.isPending || !correction.reason.trim() || (!correction.projectTaskId && !correction.internalCode)}
                           >
-                            {correctMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Save correction
+                            {correctMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} {t("timesheets.save_correction")}
                           </Button>
-                          <Button size="sm" variant="outline" onClick={() => setCorrection(null)}>Cancel</Button>
+                          <Button size="sm" variant="outline" onClick={() => setCorrection(null)}>{t("timesheets.cancel")}</Button>
                         </div>
                       </div>
                     ) : (
@@ -248,7 +251,7 @@ export default function TimesheetDetailPage() {
                         variant="outline"
                         onClick={() => setCorrection({ lineIndex: i, projectTaskId: line.projectTaskId || "", internalCode: line.internalCode || "", reason: "" })}
                       >
-                        <PencilLine className="mr-2 h-4 w-4" /> Correct allocation
+                        <PencilLine className="mr-2 h-4 w-4" /> {t("timesheets.correct_allocation")}
                       </Button>
                     )
                   )}
@@ -261,8 +264,8 @@ export default function TimesheetDetailPage() {
         {canViewCostingFormula && (costingFormula || []).length > 0 && (
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">Project labor cost calculation</CardTitle>
-              <p className="text-sm text-slate-500">Salary and formula inputs are visible only to administrators and finance users.</p>
+              <CardTitle className="text-base">{t("timesheets.project_labor_cost_calculation")}</CardTitle>
+              <p className="text-sm text-slate-500">{t("timesheets.costing_visibility_notice")}</p>
             </CardHeader>
             <CardContent className="divide-y">
               {costingFormula!.map((formula) => {
@@ -280,43 +283,40 @@ export default function TimesheetDetailPage() {
                 return (
                   <div key={formula.lineIndex} className="space-y-1 py-3 text-sm">
                     <p className="font-medium">
-                      Entry {formula.lineIndex + 1} · {formula.hours} hours · {formula.currencyCode} {formula.laborCost.toLocaleString()}
+                      {t("timesheets.costing_entry_summary", { entry: formula.lineIndex + 1, hours: formula.hours, currency: formula.currencyCode, amount: formula.laborCost.toLocaleString() })}
                     </p>
                     {!hasFormulaDetails ? (
                       <p className="text-slate-600 dark:text-slate-300">
-                        Saved hourly rate: {formula.currencyCode} {formula.hourlyRate.toLocaleString()} per hour. Formula details are unavailable for this entry.
+                          {basis === "gross_plus_employer_contributions" ? t("timesheets.gross_plus_contributions_formula", { currency: formula.currencyCode, gross: snapshot!.monthlyGross!.toLocaleString(), contributions: snapshot!.monthlyEmployerContributions!.toLocaleString(), hours: snapshot!.monthlyHours!.toLocaleString(), rate: formula.hourlyRate.toLocaleString() }) : t("timesheets.gross_only_formula", { currency: formula.currencyCode, gross: snapshot!.monthlyGross!.toLocaleString(), hours: snapshot!.monthlyHours!.toLocaleString(), rate: formula.hourlyRate.toLocaleString() })}
+                        {t("timesheets.saved_hourly_rate_unavailable", { currency: formula.currencyCode, rate: formula.hourlyRate.toLocaleString() })}
                       </p>
                     ) : isManual ? (
                       <p className="text-slate-600 dark:text-slate-300">
-                        Manual {basis.replace("manual_", "").replace("_", " ")} rate: {formula.currencyCode} {formula.hourlyRate.toLocaleString()} per hour.
+                        {t("timesheets.manual_hourly_rate", { basis: t("timesheets.basis_manual_employee_or_role"), currency: formula.currencyCode, rate: formula.hourlyRate.toLocaleString() })}
                       </p>
                     ) : (
                       <>
                         <p className="text-slate-600 dark:text-slate-300">
-                          ({formula.currencyCode} {snapshot!.monthlyGross!.toLocaleString()}
-                          {basis === "gross_plus_employer_contributions"
-                            ? ` + ${formula.currencyCode} ${snapshot.monthlyEmployerContributions.toLocaleString()} employer contributions`
-                            : ""}
-                          ) ÷ {snapshot!.monthlyHours!.toLocaleString()} monthly hours = {formula.currencyCode} {formula.hourlyRate.toLocaleString()} per hour.
+                          {basis === "gross_plus_employer_contributions" ? t("timesheets.gross_plus_contributions_formula", { currency: formula.currencyCode, gross: snapshot!.monthlyGross!.toLocaleString(), contributions: snapshot!.monthlyEmployerContributions!.toLocaleString(), hours: snapshot!.monthlyHours!.toLocaleString(), rate: formula.hourlyRate.toLocaleString() }) : t("timesheets.gross_only_formula", { currency: formula.currencyCode, gross: snapshot!.monthlyGross!.toLocaleString(), hours: snapshot!.monthlyHours!.toLocaleString(), rate: formula.hourlyRate.toLocaleString() })}
                         </p>
                         <p className="text-xs text-slate-500">
-                          {snapshot!.agreedWeeklyHours} agreed hours/week × 52 ÷ 12. Effective {snapshot!.effectiveDate}.
+                          {t("timesheets.weekly_hours_formula", { hours: snapshot!.agreedWeeklyHours, date: snapshot!.effectiveDate })}
                         </p>
                       </>
                     )}
                     {snapshot?.salaryInputs && (
                       <p className="text-xs text-slate-500">
-                        Salary inputs: base {formula.currencyCode} {Number(snapshot.salaryInputs.basicSalary || 0).toLocaleString()} + transport {Number(snapshot.salaryInputs.transportAllowance || 0).toLocaleString()} + housing {Number(snapshot.salaryInputs.housingAllowance || 0).toLocaleString()} + other allowances {Number(snapshot.salaryInputs.otherAllowances || 0).toLocaleString()}. Salary effective {snapshot.salaryInputs.salaryEffectiveDate || "date unavailable"}.
+                        {t("timesheets.salary_inputs", { currency: formula.currencyCode, base: Number(snapshot.salaryInputs.basicSalary || 0).toLocaleString(), transport: Number(snapshot.salaryInputs.transportAllowance || 0).toLocaleString(), housing: Number(snapshot.salaryInputs.housingAllowance || 0).toLocaleString(), other: Number(snapshot.salaryInputs.otherAllowances || 0).toLocaleString(), date: snapshot.salaryInputs.salaryEffectiveDate || t("timesheets.date_unavailable") })}
                       </p>
                     )}
                     {snapshot?.employerContributionDetails && (
                       <p className="text-xs text-slate-500">
-                        Employer contributions: pension {formula.currencyCode} {Number(snapshot.employerContributionDetails.rssbEmployerPension || 0).toLocaleString()} ({Number((snapshot.employerContributionDetails.rates?.pensionEmployerRate || 0) * 100).toLocaleString()}%), maternity {formula.currencyCode} {Number(snapshot.employerContributionDetails.rssbEmployerMaternity || 0).toLocaleString()} ({Number((snapshot.employerContributionDetails.rates?.maternityEmployerRate || 0) * 100).toLocaleString()}%), occupational hazards {formula.currencyCode} {Number(snapshot.employerContributionDetails.occupationalHazard || 0).toLocaleString()} ({Number((snapshot.employerContributionDetails.rates?.occupationalHazardEmployerRate || 0) * 100).toLocaleString()}%). Rule effective {snapshot.employerContributionDetails.ruleEffectiveDate || "date unavailable"}.
+                        {t("timesheets.employer_contributions", { currency: formula.currencyCode, pension: Number(snapshot.employerContributionDetails.rssbEmployerPension || 0).toLocaleString(), pensionRate: Number((snapshot.employerContributionDetails.rates?.pensionEmployerRate || 0) * 100).toLocaleString(), maternity: Number(snapshot.employerContributionDetails.rssbEmployerMaternity || 0).toLocaleString(), maternityRate: Number((snapshot.employerContributionDetails.rates?.maternityEmployerRate || 0) * 100).toLocaleString(), hazard: Number(snapshot.employerContributionDetails.occupationalHazard || 0).toLocaleString(), hazardRate: Number((snapshot.employerContributionDetails.rates?.occupationalHazardEmployerRate || 0) * 100).toLocaleString(), date: snapshot.employerContributionDetails.ruleEffectiveDate || t("timesheets.date_unavailable") })}
                       </p>
                     )}
                     {snapshot?.policy?.effectiveDate && (
                       <p className="text-xs text-slate-500">
-                        Company costing policy {snapshot.policy.id || "legacy"} effective {snapshot.policy.effectiveDate}.
+                        {t("timesheets.costing_policy", { id: snapshot.policy.id || t("timesheets.legacy_policy"), date: snapshot.policy.effectiveDate })}
                       </p>
                     )}
                   </div>
@@ -328,22 +328,22 @@ export default function TimesheetDetailPage() {
 
         {(allocationAudit || []).length > 0 && (
           <Card>
-            <CardHeader><CardTitle className="text-base">Allocation correction history</CardTitle></CardHeader>
+            <CardHeader><CardTitle className="text-base">{t("timesheets.allocation_correction_history")}</CardTitle></CardHeader>
             <CardContent>
               <div className="divide-y">
                 {allocationAudit!.map((event) => (
                   <div key={event.id} className="space-y-1 py-3 text-sm">
                     <p className="font-medium">
-                      Entry {Number(event.changes.lineIndex ?? 0) + 1} · {event.changes.date ? new Date(event.changes.date).toLocaleDateString() : "Date unavailable"} · {event.changes.hoursWorked ?? "—"} hrs
+                      {t("timesheets.correction_audit_entry", { entry: Number(event.changes.lineIndex ?? 0) + 1, date: event.changes.date ? new Date(event.changes.date).toLocaleDateString() : t("timesheets.date_unavailable"), hours: event.changes.hoursWorked ?? "?" })}
                     </p>
                     <p className="text-slate-600 dark:text-slate-300">
-                      {allocationLabel(event.changes.before, projectTasks || [])}
+                      {allocationLabel(event.changes.before, projectTasks || [], t)}
                       {" → "}
-                      {allocationLabel(event.changes.after, projectTasks || [])}
+                      {allocationLabel(event.changes.after, projectTasks || [], t)}
                     </p>
-                    <p className="text-slate-600 dark:text-slate-300">Reason: {event.changes.reason || "Not recorded"}</p>
+                    <p className="text-slate-600 dark:text-slate-300">{t("timesheets.reason_value", { reason: event.changes.reason || t("timesheets.not_recorded") })}</p>
                     <p className="text-xs text-slate-500">
-                      By {event.actorName || event.actorUserId || "Unknown user"} · {new Date(event.changes.correctedAt || event.createdAt).toLocaleString()}
+                      {t("timesheets.audit_changed_by", { actor: event.actorName || event.actorUserId || t("timesheets.unknown_user"), date: new Date(event.changes.correctedAt || event.createdAt).toLocaleString() })}
                     </p>
                   </div>
                 ))}

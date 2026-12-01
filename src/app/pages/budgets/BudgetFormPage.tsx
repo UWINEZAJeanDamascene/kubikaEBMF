@@ -70,23 +70,12 @@ interface UserOption {
   email?: string;
 }
 
-const MONTHS = [
-  { value: 1, label: "January" },
-  { value: 2, label: "February" },
-  { value: 3, label: "March" },
-  { value: 4, label: "April" },
-  { value: 5, label: "May" },
-  { value: 6, label: "June" },
-  { value: 7, label: "July" },
-  { value: 8, label: "August" },
-  { value: 9, label: "September" },
-  { value: 10, label: "October" },
-  { value: 11, label: "November" },
-  { value: 12, label: "December" },
-];
-
 export default function BudgetFormPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const MONTHS = Array.from({ length: 12 }, (_, index) => ({
+    value: index + 1,
+    label: new Intl.DateTimeFormat(i18n.resolvedLanguage || i18n.language || "en", { month: "long" }).format(new Date(2020, index, 1)),
+  }));
   const navigate = useNavigate();
   const { id } = useParams();
   const [searchParams] = useSearchParams();
@@ -679,15 +668,15 @@ export default function BudgetFormPage() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent className="border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
-                    <SelectItem value="manual" className="text-sm text-slate-700 dark:text-slate-200">Manual</SelectItem>
-                    <SelectItem value="top_down" className="text-sm text-slate-700 dark:text-slate-200">Top-down</SelectItem>
-                    <SelectItem value="bottom_up" className="text-sm text-slate-700 dark:text-slate-200">Bottom-up</SelectItem>
-                    <SelectItem value="percentage_split" className="text-sm text-slate-700 dark:text-slate-200">Percentage split</SelectItem>
+                    <SelectItem value="manual" className="text-sm text-slate-700 dark:text-slate-200">{t("budgetUi.manual")}</SelectItem>
+                    <SelectItem value="top_down" className="text-sm text-slate-700 dark:text-slate-200">{t("budgetUi.top_down")}</SelectItem>
+                    <SelectItem value="bottom_up" className="text-sm text-slate-700 dark:text-slate-200">{t("budgetUi.bottom_up")}</SelectItem>
+                    <SelectItem value="percentage_split" className="text-sm text-slate-700 dark:text-slate-200">{t("budgetUi.percentage_split")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label className="text-xs font-semibold text-slate-700 dark:text-slate-200">Entry Currency</Label>
+                <Label className="text-xs font-semibold text-slate-700 dark:text-slate-200">{t("budgetUi.entry_currency")}</Label>
                 <DocumentCurrencySelect onChange={(currency, rate) => {
                   setEntryRate({ currency, rate });
                   setForm((current) => ({
@@ -696,7 +685,7 @@ export default function BudgetFormPage() {
                     exchange_rate: rate ?? 1,
                   }));
                 }} />
-                <p className="text-xs text-slate-500 dark:text-slate-400">Budget line amounts are converted and stored in {baseCurrency}.</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">{t("budgetUi.budget_line_amounts_are_converted_and_stored_in")} {baseCurrency}.</p>
               </div>
               <div className="space-y-2">
                 <Label className="text-xs font-semibold text-slate-700 dark:text-slate-200">{t("budgets.exchangeRateType", "Exchange Rate Type")}</Label>
@@ -705,9 +694,9 @@ export default function BudgetFormPage() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent className="border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
-                    <SelectItem value="spot" className="text-sm text-slate-700 dark:text-slate-200">Spot</SelectItem>
-                    <SelectItem value="fixed" className="text-sm text-slate-700 dark:text-slate-200">Fixed</SelectItem>
-                    <SelectItem value="average" className="text-sm text-slate-700 dark:text-slate-200">Average</SelectItem>
+                    <SelectItem value="spot" className="text-sm text-slate-700 dark:text-slate-200">{t("budgetUi.spot")}</SelectItem>
+                    <SelectItem value="fixed" className="text-sm text-slate-700 dark:text-slate-200">{t("budgetUi.fixed")}</SelectItem>
+                    <SelectItem value="average" className="text-sm text-slate-700 dark:text-slate-200">{t("budgetUi.average")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -730,7 +719,7 @@ export default function BudgetFormPage() {
                   </SelectTrigger>
                   <SelectContent className="border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
                     <SelectItem value="no" className="text-sm text-slate-700 dark:text-slate-200">No</SelectItem>
-                    <SelectItem value="yes" className="text-sm text-slate-700 dark:text-slate-200">Yes</SelectItem>
+                    <SelectItem value="yes" className="text-sm text-slate-700 dark:text-slate-200">{t("budgetUi.yes")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -742,7 +731,7 @@ export default function BudgetFormPage() {
                   readOnly
                   className="border-slate-200 bg-slate-50 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:placeholder:text-slate-400"
                 />
-                <p className="text-xs text-slate-500 dark:text-slate-400">Calculated automatically from the budget line items below.</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">{t("budgetUi.calculated_automatically_from_the_budget_line_items_below")}</p>
               </div>
               <div className="space-y-2 col-span-2">
                 <Label className="text-xs font-semibold text-slate-700 dark:text-slate-200">{t("budgets.notes", "Notes")}</Label>
@@ -796,12 +785,12 @@ export default function BudgetFormPage() {
                   <div className="space-y-3 xl:hidden">
                     {lines.map((line, index) => (
                       <div key={index} className="space-y-3 rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900">
-                        <div className="flex items-center justify-between"><p className="text-sm font-semibold dark:text-white">Budget line {index + 1}</p><Button type="button" variant="ghost" size="icon" className="h-10 w-10 text-red-600" onClick={() => removeLine(index)} aria-label={`Remove budget line ${index + 1}`}><Trash2 className="h-4 w-4"/></Button></div>
-                        <div><Label className="text-xs text-slate-500">Account</Label><Select value={line.account_id} onValueChange={(value) => updateLine(index, "account_id", value)}><SelectTrigger className="mt-1 min-h-11 dark:border-slate-700 dark:bg-slate-900 dark:text-white"><SelectValue placeholder={t("budgets.selectAccount", "Select account")}/></SelectTrigger><SelectContent>{filteredAccounts.map((acc) => <SelectItem key={acc._id} value={acc._id}>{acc.code} - {acc.name}</SelectItem>)}</SelectContent></Select></div>
-                        <div><Label className="text-xs text-slate-500">Project / WBS</Label><Select value={line.project_id || "__none__"} onValueChange={(value) => updateLine(index, "project_id", value === "__none__" ? "" : value)}><SelectTrigger className="mt-1 min-h-11 dark:border-slate-700 dark:bg-slate-900 dark:text-white"><SelectValue placeholder="No project"/></SelectTrigger><SelectContent><SelectItem value="__none__">No project</SelectItem>{projects.map((project) => <SelectItem key={project._id} value={project._id}>{project.wbs_code} · {project.name}</SelectItem>)}</SelectContent></Select></div>
-                        <div className="grid grid-cols-2 gap-3"><div><Label className="text-xs text-slate-500">Month</Label><Select value={line.period_month.toString()} onValueChange={(value) => updateLine(index, "period_month", parseInt(value))}><SelectTrigger className="mt-1 min-h-11 dark:border-slate-700 dark:bg-slate-900 dark:text-white"><SelectValue/></SelectTrigger><SelectContent>{MONTHS.map((month) => <SelectItem key={month.value} value={month.value.toString()}>{month.label}</SelectItem>)}</SelectContent></Select></div><div><Label className="text-xs text-slate-500">Year</Label><Input type="number" inputMode="numeric" className="mt-1 min-h-11 dark:border-slate-700 dark:bg-slate-900 dark:text-white" value={line.period_year} onChange={(e) => updateLine(index, "period_year", parseInt(e.target.value) || currentYear)}/></div></div>
+                        <div className="flex items-center justify-between"><p className="text-sm font-semibold dark:text-white">{t("budgetUi.budget_line")} {index + 1}</p><Button type="button" variant="ghost" size="icon" className="h-10 w-10 text-red-600" onClick={() => removeLine(index)} aria-label={`Remove budget line ${index + 1}`}><Trash2 className="h-4 w-4"/></Button></div>
+                        <div><Label className="text-xs text-slate-500">{t("budgetUi.account")}</Label><Select value={line.account_id} onValueChange={(value) => updateLine(index, "account_id", value)}><SelectTrigger className="mt-1 min-h-11 dark:border-slate-700 dark:bg-slate-900 dark:text-white"><SelectValue placeholder={t("budgets.selectAccount", "Select account")}/></SelectTrigger><SelectContent>{filteredAccounts.map((acc) => <SelectItem key={acc._id} value={acc._id}>{acc.code} - {acc.name}</SelectItem>)}</SelectContent></Select></div>
+                        <div><Label className="text-xs text-slate-500">{t("budgetUi.project_wbs")}</Label><Select value={line.project_id || "__none__"} onValueChange={(value) => updateLine(index, "project_id", value === "__none__" ? "" : value)}><SelectTrigger className="mt-1 min-h-11 dark:border-slate-700 dark:bg-slate-900 dark:text-white"><SelectValue placeholder={t("budgetUi.no_project")}/></SelectTrigger><SelectContent><SelectItem value="__none__">{t("budgetUi.no_project")}</SelectItem>{projects.map((project) => <SelectItem key={project._id} value={project._id}>{project.wbs_code} · {project.name}</SelectItem>)}</SelectContent></Select></div>
+                        <div className="grid grid-cols-2 gap-3"><div><Label className="text-xs text-slate-500">{t("budgetUi.month")}</Label><Select value={line.period_month.toString()} onValueChange={(value) => updateLine(index, "period_month", parseInt(value))}><SelectTrigger className="mt-1 min-h-11 dark:border-slate-700 dark:bg-slate-900 dark:text-white"><SelectValue/></SelectTrigger><SelectContent>{MONTHS.map((month) => <SelectItem key={month.value} value={month.value.toString()}>{month.label}</SelectItem>)}</SelectContent></Select></div><div><Label className="text-xs text-slate-500">{t("budgetUi.year")}</Label><Input type="number" inputMode="numeric" className="mt-1 min-h-11 dark:border-slate-700 dark:bg-slate-900 dark:text-white" value={line.period_year} onChange={(e) => updateLine(index, "period_year", parseInt(e.target.value) || currentYear)}/></div></div>
                         <div>
-                          <Label className="text-xs text-slate-500">Budgeted amount ({displayCurrency})</Label>
+                          <Label className="text-xs text-slate-500">{t("budgetUi.budgeted_amount")}{displayCurrency})</Label>
                           <Input
                             type="number"
                             inputMode="decimal"
@@ -823,7 +812,7 @@ export default function BudgetFormPage() {
                             }
                           />
                         </div>
-                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2"><div><Label className="text-xs text-slate-500">Category</Label><Input className="mt-1 min-h-11 dark:border-slate-700 dark:bg-slate-900 dark:text-white" placeholder={t("budgets.categoryPlaceholder", "Category")} value={line.category} onChange={(e) => updateLine(index, "category", e.target.value)}/></div><div><Label className="text-xs text-slate-500">Notes</Label><Input className="mt-1 min-h-11 dark:border-slate-700 dark:bg-slate-900 dark:text-white" placeholder={t("budgets.notesPlaceholder", "Notes")} value={line.notes} onChange={(e) => updateLine(index, "notes", e.target.value)}/></div></div>
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2"><div><Label className="text-xs text-slate-500">{t("budgetUi.category")}</Label><Input className="mt-1 min-h-11 dark:border-slate-700 dark:bg-slate-900 dark:text-white" placeholder={t("budgets.categoryPlaceholder", "Category")} value={line.category} onChange={(e) => updateLine(index, "category", e.target.value)}/></div><div><Label className="text-xs text-slate-500">{t("budgetUi.notes")}</Label><Input className="mt-1 min-h-11 dark:border-slate-700 dark:bg-slate-900 dark:text-white" placeholder={t("budgets.notesPlaceholder", "Notes")} value={line.notes} onChange={(e) => updateLine(index, "notes", e.target.value)}/></div></div>
                       </div>
                     ))}
                     <div className="flex items-center justify-between rounded-xl bg-slate-50 p-3 dark:bg-slate-900"><span className="text-sm text-slate-500">{t("budgets.totalLineAmount", "Total Line Amount")}</span><span className="text-lg font-bold dark:text-white">{formatCurrency(totalLineAmount)}</span></div>
@@ -833,7 +822,7 @@ export default function BudgetFormPage() {
                       <TableHeader>
                         <TableRow className="border-b border-slate-100 bg-slate-50/50 hover:bg-slate-50/50 dark:border-slate-800 dark:bg-slate-900/50 dark:hover:bg-slate-900/50">
                           <TableHead className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("budgets.account", "Account")}</TableHead>
-                          <TableHead className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Project / WBS</TableHead>
+                          <TableHead className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("budgetUi.project_wbs")}</TableHead>
                           <TableHead className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("budgets.month", "Month")}</TableHead>
                           <TableHead className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("budgets.year", "Year")}</TableHead>
                           <TableHead className="text-right text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("budgets.budgetedAmount", "Budgeted Amount")} ({displayCurrency})</TableHead>
@@ -864,7 +853,7 @@ export default function BudgetFormPage() {
                               </SelectContent>
                             </Select>
                           </TableCell>
-                          <TableCell className="min-w-[220px]"><Select value={line.project_id || "__none__"} onValueChange={(value) => updateLine(index, "project_id", value === "__none__" ? "" : value)}><SelectTrigger className="border-slate-200 bg-slate-50 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white"><SelectValue placeholder="No project" /></SelectTrigger><SelectContent><SelectItem value="__none__">No project</SelectItem>{projects.map((project) => <SelectItem key={project._id} value={project._id}><span className="font-mono text-xs">{project.wbs_code}</span> · {project.name}</SelectItem>)}</SelectContent></Select></TableCell>
+                          <TableCell className="min-w-[220px]"><Select value={line.project_id || "__none__"} onValueChange={(value) => updateLine(index, "project_id", value === "__none__" ? "" : value)}><SelectTrigger className="border-slate-200 bg-slate-50 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white"><SelectValue placeholder={t("budgetUi.no_project")} /></SelectTrigger><SelectContent><SelectItem value="__none__">{t("budgetUi.no_project")}</SelectItem>{projects.map((project) => <SelectItem key={project._id} value={project._id}><span className="font-mono text-xs">{project.wbs_code}</span> · {project.name}</SelectItem>)}</SelectContent></Select></TableCell>
                           <TableCell>
                             <Select
                               value={line.period_month.toString()}

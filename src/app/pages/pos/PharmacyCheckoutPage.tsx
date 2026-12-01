@@ -73,7 +73,6 @@ import {
   searchPharmacyPatients,
   pushPosOfflineOperations,
   POS_APP_VERSION,
-  type PharmacyCheckoutBatch,
   type PharmacyCheckoutCustomer,
   type PharmacyCheckoutPaymentFlow,
   type PharmacyCheckoutSalePayload,
@@ -90,9 +89,68 @@ import { usePosAuth } from "@/app/pos-auth/PosAuthProvider";
 type CheckoutLine = {
   product: PosProduct;
   quantity: number;
+  salesUnitCode?: string;
   prescriptionLineId?: string;
-  batch?: PharmacyCheckoutBatch | null;
 };
+
+type PharmacySellingUnit = {
+  code: string;
+  label: string;
+  baseQuantity: number;
+  priceRwf: number;
+  priceTiers: Array<{ minQuantity: number; priceRwf: number; customerGroupTag: string }>;
+  customerGroupPrices: Array<{ customerGroupTag: string; priceRwf: number }>;
+};
+
+type PharmacySignedSellingUnit = {
+  code: string;
+  label: string;
+  baseQuantity: number;
+  priceRwf: number;
+  priceTiers: Array<{ minQuantity: number; priceRwf: number }>;
+};
+
+function getPharmacySellingUnit(product: PosProduct, salesUnitCode?: string): PharmacySellingUnit {
+  const code = salesUnitCode || "base";
+  const configured = product.pharmacy?.sellingUnits?.find((unit) => unit.code === code);
+  if (configured) return configured;
+  return {
+    code: "base",
+    label: product.unit || "unit",
+    baseQuantity: 1,
+    priceRwf: Math.round(Number(product.sellingPrice) || 0),
+    priceTiers: [],
+    customerGroupPrices: [],
+  };
+}
+
+function getPharmacySellingUnitPrice(
+  product: PosProduct,
+  salesUnitCode: string | undefined,
+  quantity: number,
+  customerGroupTag?: string | null,
+): number {
+  const unit = getPharmacySellingUnit(product, salesUnitCode);
+  const groupTag = String(customerGroupTag || "").trim().toLowerCase();
+  const tiers = unit.priceTiers.filter((tier) => (
+    !tier.customerGroupTag || tier.customerGroupTag.toLowerCase() === groupTag
+  ));
+  const groupTiers = tiers.filter((tier) => tier.customerGroupTag.toLowerCase() === groupTag);
+  const eligibleTiers = groupTiers.length
+    ? groupTiers
+    : tiers.filter((tier) => !tier.customerGroupTag);
+  const tier = [...eligibleTiers].reverse().find((entry) => quantity >= entry.minQuantity);
+  const groupPrice = unit.customerGroupPrices.find((entry) => (
+    entry.customerGroupTag.toLowerCase() === groupTag
+  ));
+  return tier?.priceRwf ?? groupPrice?.priceRwf ?? (
+    unit.code === "base" ? Math.round(Number(product.sellingPrice) || 0) : unit.priceRwf
+  );
+}
+
+function getCheckoutLineKey(line: CheckoutLine): string {
+  return `${line.product._id}:${line.prescriptionLineId || "otc"}:${line.salesUnitCode || "base"}`;
+}
 
 type PaymentDraft = {
   method: "CASH" | "CARD" | "BANK_TRANSFER" | "CHEQUE" | "CREDIT" | "MTN_MOMO" | "AIRTEL_MONEY" | "INSURANCE";
@@ -224,7 +282,6 @@ type HeldSale = {
     product: PosProduct;
     quantity: number;
     prescriptionLineId?: string;
-    batch?: PharmacyCheckoutBatch | null;
   }>;
 };
 
@@ -333,15 +390,11 @@ function BatchPicker({
   warehouseId,
   binding,
   sessionToken,
-  selectedBatch,
-  onChange,
 }: {
   product: PosProduct;
   warehouseId: string;
   binding: PosDeviceBinding;
   sessionToken: string;
-  selectedBatch: PharmacyCheckoutBatch | null | undefined;
-  onChange: (batch: PharmacyCheckoutBatch | null) => void;
 }) {
   const batchesQuery = useQuery({
     queryKey: ["pharmacyCheckoutBatches", binding.companyId, binding.register.id, warehouseId, product._id],
@@ -352,22 +405,20 @@ function BatchPicker({
 
   return (
     <div className="pharmacy-checkout-batch-picker mt-2">
-      <label className="pharmacy-checkout-batch-label mb-1 block text-xs font-semibold" htmlFor={`batch-${product._id}`}>Batch / expiry</label>
-      <select
-        id={`batch-${product._id}`}
-        className={`pharmacy-checkout-batch-select ${fieldClass} h-10`}
-        value={selectedBatch?.id || ""}
-        onChange={(event) => onChange(batchesQuery.data?.find((batch) => batch.id === event.target.value) || null)}
-      >
-        <option value="">Automatic FEFO selection</option>
-        {(batchesQuery.data || []).map((batch) => (
-          <option key={batch.id} value={batch.id}>
-            {batch.batchNo || "Unnumbered"} · {batch.expiryDate ? `expires ${new Date(batch.expiryDate).toLocaleDateString()}` : "no expiry date"} · {batch.availableQuantity} available
-          </option>
-        ))}
-      </select>
+      <p className="pharmacy-checkout-batch-label mb-1 block text-xs font-semibold">Batch / expiry</p>
+      <div className={`${fieldClass} min-h-10 rounded-lg px-3 py-2 text-xs`} role="status">
+        <span className="font-semibold">Automatic FEFO allocation</span>
+        {(batchesQuery.data || []).length > 0 && (
+          <span className="ml-2 text-muted-foreground">
+            Next: {(batchesQuery.data || [])[0].batchNo || "Unnumbered"} · expires {new Date((batchesQuery.data || [])[0].expiryDate!).toLocaleDateString()}
+            {(batchesQuery.data || [])[0].pharmacyPriceCeiling != null && ` · ceiling ${formatCurrency(Number((batchesQuery.data || [])[0].pharmacyPriceCeiling))} / base unit`}
+          </span>
+        )}
+      </div>
+      <p className="mt-1 text-xs text-muted-foreground">The earliest-expiring safe batch is used first. Later batches are used only when earlier stock is insufficient.</p>
       {batchesQuery.isLoading && <p className="mt-1 text-xs text-muted-foreground">Loading eligible batches…</p>}
       {batchesQuery.isError && <p role="alert" className="mt-1 text-xs text-rose-700">Batch list unavailable: {asErrorMessage(batchesQuery.error)}. Automatic FEFO remains available.</p>}
+      {!batchesQuery.isLoading && !batchesQuery.isError && !(batchesQuery.data || []).length && <p className="mt-1 text-xs text-amber-700">No eligible batches with a recorded expiry date are available.</p>}
     </div>
   );
 }
@@ -435,6 +486,11 @@ export default function PharmacyCheckoutPage() {
   const [discountMessage, setDiscountMessage] = useState("");
   const [discountApplyBusy, setDiscountApplyBusy] = useState(false);
   const [activeDialog, setActiveDialog] = useState<"patient" | "payment" | "heldSales" | "scanner" | "xReport" | "insuranceClaims" | "customerStatement" | null>(null);
+  useEffect(() => {
+    if (new URLSearchParams(location.search).get("open") === "insuranceClaims" && canViewInsuranceClaims) {
+      setActiveDialog("insuranceClaims");
+    }
+  }, [canViewInsuranceClaims, location.search]);
   const [selectedInsuranceClaimId, setSelectedInsuranceClaimId] = useState("");
   const [claimSubmissionReference, setClaimSubmissionReference] = useState("");
   const [claimDecisionStatus, setClaimDecisionStatus] = useState<"accepted" | "partially_accepted" | "rejected">("accepted");
@@ -457,6 +513,7 @@ export default function PharmacyCheckoutPage() {
   ));
   const [controlledReference, setControlledReference] = useState(handoff.controlledReference || "");
   const [lines, setLines] = useState<CheckoutLine[]>([]);
+  const [selectedSalesUnits, setSelectedSalesUnits] = useState<Record<string, string>>({});
   const [payments, setPayments] = useState<PaymentDraft[]>([{ method: "CASH", amount: "", reference: "" }]);
   const [pendingSaleId, setPendingSaleId] = useState("");
   const [pendingReference, setPendingReference] = useState("");
@@ -675,6 +732,26 @@ export default function PharmacyCheckoutPage() {
   const availablePaymentMethods = useMemo(() => configuredPaymentMethods.filter((option) => (
     (option.method !== "CREDIT" || (creditConfigured && canSellCredit && Boolean(selectedCustomer)))
   )), [canSellCredit, configuredPaymentMethods, creditConfigured, selectedCustomer]);
+  const effectiveCustomerGroupTag = navigator.onLine ? selectedCustomer?.groupTag : null;
+  const getUnitPrice = (
+    product: PosProduct,
+    salesUnitCode: string | undefined,
+    quantity: number,
+    customerGroupTag: string | null | undefined = effectiveCustomerGroupTag,
+  ) => {
+    if (!navigator.onLine && offlineContext) {
+      const code = salesUnitCode || "base";
+      const units = offlineContext.capability.pharmacySellingUnitsByProduct?.[product._id] as PharmacySignedSellingUnit[] | undefined;
+      const unit = units?.find((candidate) => candidate.code === code);
+      if (!unit) return Number.NaN;
+      const tier = [...unit.priceTiers]
+        .sort((left, right) => left.minQuantity - right.minQuantity)
+        .reverse()
+        .find((candidate) => quantity >= candidate.minQuantity);
+      return Number(tier?.priceRwf ?? unit.priceRwf);
+    }
+    return getPharmacySellingUnitPrice(product, salesUnitCode, quantity, customerGroupTag);
+  };
   useEffect(() => {
     if (!paymentFlowQuery.data || availablePaymentMethods.length === 0) return;
     setPayments((current) => {
@@ -694,20 +771,25 @@ export default function PharmacyCheckoutPage() {
     });
   }, [availablePaymentMethods, paymentFlowQuery.data]);
   const cartQuantity = lines.reduce((sum, line) => sum + line.quantity, 0);
-  const subtotal = lines.reduce((sum, line) => sum + line.product.sellingPrice * line.quantity, 0);
+  const subtotal = lines.reduce((sum, line) => (
+    sum + getUnitPrice(line.product, line.salesUnitCode, line.quantity, effectiveCustomerGroupTag) * line.quantity
+  ), 0);
   const estimatedTaxTotal = lines.reduce((sum, line) => (
-    sum + line.product.sellingPrice * line.quantity * (Number(line.product.taxRate || 0) / 100)
+    sum + getUnitPrice(line.product, line.salesUnitCode, line.quantity, effectiveCustomerGroupTag)
+      * line.quantity * (Number(line.product.taxRate || 0) / 100)
   ), 0);
   const discountRequestPayload = {
     items: lines.map((line) => ({
       productId: line.product._id,
       quantity: line.quantity,
-      unitPrice: line.product.sellingPrice,
-      catalogUnitPrice: line.product.sellingPrice,
+      ...(line.salesUnitCode && line.salesUnitCode !== "base" ? { salesUnitCode: line.salesUnitCode } : {}),
+      unitPrice: getUnitPrice(line.product, line.salesUnitCode, line.quantity, effectiveCustomerGroupTag),
+      catalogUnitPrice: getUnitPrice(line.product, line.salesUnitCode, line.quantity, effectiveCustomerGroupTag),
       discountPct: 0,
       discountReason: "",
     })),
     warehouseId,
+    ...(selectedCustomer ? { clientId: selectedCustomer.id } : {}),
     cartDiscountPct: Number(cartDiscountPct) || 0,
     cartDiscountReason,
     tillSession: tillQuery.data?.status === "open" ? {
@@ -990,15 +1072,24 @@ export default function PharmacyCheckoutPage() {
     selectedPrescription ? remainingForLine(selectedPrescription, line.id, line.prescribedQuantity) : 0
   );
 
-  const setLineQuantity = (productId: string, quantity: number) => {
-    setLines((current) => current.map((line) => line.product._id === productId
+  const setLineQuantity = (lineKey: string, quantity: number) => {
+    setLines((current) => current.map((line) => getCheckoutLineKey(line) === lineKey
       ? { ...line, quantity }
       : line));
   };
 
-  const addProduct = (product: PosProduct, prescriptionLineId?: string, quantity = 1) => {
+  const addProduct = (product: PosProduct, salesUnitCode = "base", prescriptionLineId?: string, quantity = 1) => {
+    const unit = getPharmacySellingUnit(product, salesUnitCode);
+    if (!navigator.onLine && !Number.isFinite(getUnitPrice(product, unit.code, quantity, null))) {
+      toast.error(`${product.name} selling units are missing from the signed offline catalog. Reconnect and refresh the till.`);
+      return;
+    }
     const classification = product.pharmacy?.prescriptionStatus || "OTC";
     if (classification !== "OTC") {
+      if (unit.code !== "base") {
+        toast.error("Prescription quantities must be dispensed in the prescribed base unit.");
+        return;
+      }
       const prescriptionLine = selectedPrescription?.lines.find((line) => (
         line.id === prescriptionLineId && line.productId === product._id
       ));
@@ -1016,24 +1107,41 @@ export default function PharmacyCheckoutPage() {
         return;
       }
     }
-    const existing = lines.find((line) => line.product._id === product._id);
-    if (existing && existing.prescriptionLineId !== prescriptionLineId) {
+    const newBaseQuantity = quantity * unit.baseQuantity;
+    const candidateLine: CheckoutLine = {
+      product,
+      quantity,
+      salesUnitCode: unit.code,
+      ...(prescriptionLineId ? { prescriptionLineId } : {}),
+    };
+    const lineKey = getCheckoutLineKey(candidateLine);
+    const existing = lines.find((line) => getCheckoutLineKey(line) === lineKey);
+    const existingProductLine = lines.find((line) => line.product._id === product._id);
+    if (existingProductLine && existingProductLine.prescriptionLineId !== prescriptionLineId) {
       toast.error("This medicine is already attached to another prescription line.");
       return;
     }
-    if (quantity + (existing?.quantity || 0) > Number(product.currentStock || 0)) {
-      toast.error(`Only ${Number(product.currentStock || 0)} ${product.unit || "units"} are available for ${product.name}.`);
+    const alreadyInCartBaseQuantity = lines
+      .filter((line) => line.product._id === product._id)
+      .reduce((sum, line) => sum + line.quantity * getPharmacySellingUnit(product, line.salesUnitCode).baseQuantity, 0);
+    if (alreadyInCartBaseQuantity + newBaseQuantity > Number(product.currentStock || 0)) {
+      toast.error(`Only ${Number(product.currentStock || 0)} ${product.unit || "base units"} are available for ${product.name}.`);
       return;
     }
     setLines((current) => {
-      const currentLine = current.find((line) => line.product._id === product._id);
+      const currentLine = current.find((line) => getCheckoutLineKey(line) === lineKey);
       if (currentLine) {
-        return current.map((line) => line.product._id === product._id
+        return current.map((line) => getCheckoutLineKey(line) === lineKey
           ? { ...line, quantity: line.quantity + quantity }
           : line);
       }
-      return [...current, { product, quantity, ...(prescriptionLineId ? { prescriptionLineId } : {}) }];
+      return [...current, candidateLine];
     });
+    const selectedPrice = getUnitPrice(product, unit.code, (existing?.quantity || 0) + quantity, selectedCustomer?.groupTag);
+    const basePrice = getUnitPrice(product, "base", 1, selectedCustomer?.groupTag);
+    if (unit.code !== "base" && selectedPrice > basePrice * unit.baseQuantity) {
+      toast.warning(`${unit.label} costs more than the same quantity of ${product.unit || "base units"}.`);
+    }
     setSearch("");
   };
 
@@ -1049,7 +1157,7 @@ export default function PharmacyCheckoutPage() {
       const productPage = await searchPharmacyCheckoutProducts(line.productName, warehouseId, binding, sessionToken);
       const product = productPage.products.find((candidate) => candidate._id === line.productId);
       if (!product) throw new Error(`Could not find ${line.productName} in this stock location.`);
-      addProduct(product, line.id, quantity);
+      addProduct(product, "base", line.id, quantity);
       setLineQuantities((current) => ({ ...current, [line.id]: String(quantity) }));
     } catch (error) {
       toast.error(asErrorMessage(error));
@@ -1251,11 +1359,20 @@ export default function PharmacyCheckoutPage() {
       if (lines.some((line) => line.quantity <= 0 || !Number.isFinite(line.quantity))) {
         throw new Error("Every medicine quantity must be greater than zero.");
       }
-      if (lines.some((line) => line.quantity > Number(line.product.currentStock || 0))) {
-        throw new Error("One or more medicine quantities exceed available stock. Refresh stock and adjust the sale.");
+      if (lines.some((line) => (
+        getPharmacySellingUnit(line.product, line.salesUnitCode).code !== "base" && !Number.isInteger(line.quantity)
+      ))) {
+        throw new Error("Pack quantities must be whole numbers. Use the base unit to sell a partial pack.");
       }
-      if (lines.some((line) => line.batch && line.quantity > line.batch.availableQuantity)) {
-        throw new Error("A selected batch has insufficient available stock. Choose another batch or automatic FEFO.");
+      const baseUnitsByProduct = new Map<string, number>();
+      for (const line of lines) {
+        const baseQuantity = line.quantity * getPharmacySellingUnit(line.product, line.salesUnitCode).baseQuantity;
+        baseUnitsByProduct.set(line.product._id, (baseUnitsByProduct.get(line.product._id) || 0) + baseQuantity);
+      }
+      if (lines.some((line) => (
+        (baseUnitsByProduct.get(line.product._id) || 0) > Number(line.product.currentStock || 0)
+      ))) {
+        throw new Error("One or more medicine quantities exceed available stock. Refresh stock and adjust the sale.");
       }
       if (navigator.onLine && availablePaymentMethods.length === 0) throw new Error("No supported payment methods are enabled for this Pharmacy register.");
       if (navigator.onLine && payments.some((payment) => !availablePaymentMethods.some((option) => option.method === payment.method))) {
@@ -1352,17 +1469,24 @@ export default function PharmacyCheckoutPage() {
         items: lines.map((line) => ({
           productId: line.product._id,
           quantity: line.quantity,
-          ...(activeDiscountQuote ? {
-            unitPrice: line.product.sellingPrice,
-            catalogUnitPrice: line.product.sellingPrice,
-            discountPct: 0,
-            discountReason: "",
-          } : {}),
+          ...(line.salesUnitCode && line.salesUnitCode !== "base" ? { salesUnitCode: line.salesUnitCode } : {}),
+          unitPrice: getUnitPrice(
+            line.product,
+            line.salesUnitCode,
+            line.quantity,
+            navigator.onLine ? selectedCustomer?.groupTag : null,
+          ),
+          catalogUnitPrice: getUnitPrice(
+            line.product,
+            line.salesUnitCode,
+            line.quantity,
+            navigator.onLine ? selectedCustomer?.groupTag : null,
+          ),
+          ...(activeDiscountQuote ? { discountPct: 0, discountReason: "" } : {}),
           ...(line.prescriptionLineId && selectedPrescription ? {
             pharmacyPrescriptionId: selectedPrescription.id,
             pharmacyPrescriptionLineId: line.prescriptionLineId,
           } : {}),
-          ...(line.batch ? { batchAllocations: [{ batchId: line.batch.id, quantity: line.quantity }] } : {}),
         })),
         warehouseId,
         ...(activeDiscountQuote ? {
@@ -1469,13 +1593,16 @@ export default function PharmacyCheckoutPage() {
         const offlineItems = salePayload.items.map((item, index) => {
           const line = lines[index];
           if (line.product.trackingType !== "batch") return item;
+          const signedUnit = capability.pharmacySellingUnitsByProduct?.[item.productId]
+            ?.find((unit) => unit.code === String(item.salesUnitCode || "base"));
+          if (item.salesUnitCode && !signedUnit) {
+            throw new Error(`The signed offline catalog does not contain the ${line.product.name} selling unit. Reconnect and refresh the till.`);
+          }
+          const baseQuantity = Number(item.quantity) * Number(signedUnit?.baseQuantity || 1);
           const snapshotBatches = capability.batchesByProduct?.[item.productId] || [];
-          const availableBatches = line.batch
-            ? snapshotBatches.filter((batch) => batch.id === line.batch?.id)
-            : snapshotBatches;
           const allocations = allocateOfflineBatches(
-            availableBatches,
-            item.quantity,
+            snapshotBatches,
+            baseQuantity,
             reservedByBatch,
             new Date(createdAt),
           );
@@ -1522,9 +1649,11 @@ export default function PharmacyCheckoutPage() {
             registerName: binding.register.name,
             items: lines.map((line) => ({
               productId: line.product._id,
-              description: line.product.name,
+              description: getPharmacySellingUnit(line.product, line.salesUnitCode).code === "base"
+                ? line.product.name
+                : `${line.product.name} · ${getPharmacySellingUnit(line.product, line.salesUnitCode).label}`,
               quantity: line.quantity,
-              unitPrice: line.product.sellingPrice,
+              unitPrice: getUnitPrice(line.product, line.salesUnitCode, line.quantity, null),
             })),
             total,
             paymentMethod: "cash",
@@ -1537,7 +1666,8 @@ export default function PharmacyCheckoutPage() {
         void registerPosOutboxBackgroundSync();
         const quantities = new Map<string, number>();
         for (const line of lines) {
-          quantities.set(line.product._id, (quantities.get(line.product._id) || 0) + line.quantity);
+          quantities.set(line.product._id, (quantities.get(line.product._id) || 0)
+            + line.quantity * getPharmacySellingUnit(line.product, line.salesUnitCode).baseQuantity);
         }
         const nextCatalog = (offlineCatalog.length ? offlineCatalog : products).map((product) => {
           const amount = quantities.get(product._id);
@@ -1579,6 +1709,7 @@ export default function PharmacyCheckoutPage() {
           id: String(sale.id || sale._id || ""),
           referenceNo: sale.referenceNo,
           totalAmount: Number(sale.totalAmount ?? total),
+          insuranceClaimNumber: undefined,
         };
       }
 
@@ -1742,7 +1873,7 @@ export default function PharmacyCheckoutPage() {
       }
       if (balanceDue > 0.01) throw new Error(`The Pharmacy sale still has a balance of ${formatCurrency(balanceDue)}.`);
       const completeKey = `${saleId}-pharmacy-complete`;
-      await completePosPendingSale(binding, sessionToken, saleId, completeKey);
+      const completedSale = await completePosPendingSale(binding, sessionToken, saleId, completeKey);
       let insuranceClaimNumber: string | undefined;
       if (insurancePayments.length) {
         if (!insuranceEligibilityId) throw new Error("The insurer eligibility record is missing for this sale.");
@@ -1757,7 +1888,13 @@ export default function PharmacyCheckoutPage() {
         );
         insuranceClaimNumber = claim.claim.claimNumber;
       }
-      return { id: saleId, referenceNo, totalAmount: saleTotal ?? total, insuranceClaimNumber };
+      return {
+        id: saleId,
+        referenceNo,
+        totalAmount: saleTotal ?? total,
+        insuranceClaimNumber,
+        ...(completedSale?.reorderWarnings ? { reorderWarnings: completedSale.reorderWarnings } : {}),
+      };
     },
     onSuccess: async (sale) => {
       if ("offline" in sale && sale.offline) {
@@ -1780,6 +1917,10 @@ export default function PharmacyCheckoutPage() {
         patientName,
         ...(hasPrescriptionItems && selectedPrescription ? { prescriptionId: selectedPrescription.id } : {}),
       });
+      if ("reorderWarnings" in sale && Array.isArray(sale.reorderWarnings) && sale.reorderWarnings.length) {
+        const names = sale.reorderWarnings.map((item) => item.productName).join(", ");
+        toast.warning(`Reorder point reached for: ${names}. Checkout is complete; review Pharmacy stock and reorder suggestions.`);
+      }
       setLines([]);
       setPayments([{ method: availablePaymentMethods[0]?.method || "CASH", amount: "", reference: "" }]);
       setInsuranceDraft({
@@ -2119,7 +2260,7 @@ export default function PharmacyCheckoutPage() {
             }}>
               <div className="relative min-w-0 flex-1">
                 <Search className="pointer-events-none absolute left-3 top-2 h-4 w-4 text-muted-foreground" />
-                <input id="pharmacy-checkout-search" className={`${fieldClass} h-8 pl-9`} value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Barcode, medicine name, SKU, or generic name" autoComplete="off" disabled={!warehouseId || pendingSaleId !== ""} />
+                <input id="pharmacy-checkout-search" className={`${fieldClass} h-8 pl-9`} value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Barcode, name, generic, ingredient, manufacturer, or ATC code" autoComplete="off" disabled={!warehouseId || pendingSaleId !== ""} />
               </div>
               <button type="submit" className="inline-flex h-11 min-h-11 shrink-0 items-center justify-center gap-1 rounded-lg border border-cyan-500 bg-cyan-700 px-2.5 text-xs font-semibold text-white shadow-sm hover:bg-cyan-800 disabled:cursor-not-allowed disabled:opacity-80" aria-label="Search medicines" title="Search medicines" disabled={!warehouseId || search.trim().length < 1 || productsQuery.isFetching}><Search className="h-4 w-4 text-white" aria-hidden="true" /><span>Search</span></button>
             </form>
@@ -2325,8 +2466,20 @@ export default function PharmacyCheckoutPage() {
                       {visibleProducts.map((product) => {
                     const rx = product.pharmacy?.prescriptionStatus !== "OTC";
                     const matchingLine = selectedPrescription?.lines.find((line) => line.productId === product._id);
-                    const addDisabled = pendingSaleId !== "" || product.currentStock <= 0 || (rx && (!matchingLine || !selectedPrescription || !canDispense));
-                    const addToSale = () => addProduct(product, matchingLine?.id, 1);
+                    const salesUnits = product.pharmacy?.sellingUnits || [getPharmacySellingUnit(product)];
+                    const selectedUnitCode = rx ? "base" : selectedSalesUnits[product._id] || "base";
+                    const selectedUnit = getPharmacySellingUnit(product, selectedUnitCode);
+                    const selectedUnitPrice = getUnitPrice(
+                      product,
+                      selectedUnitCode,
+                      1,
+                      effectiveCustomerGroupTag,
+                    );
+                    const baseUnitPrice = getUnitPrice(product, "base", 1, effectiveCustomerGroupTag);
+                    const addDisabled = pendingSaleId !== ""
+                      || product.currentStock < selectedUnit.baseQuantity
+                      || (rx && (!matchingLine || !selectedPrescription || !canDispense));
+                    const addToSale = () => addProduct(product, selectedUnitCode, matchingLine?.id, 1);
                     return (
                       <article key={product._id} className="pharmacy-medicine-card flex aspect-square w-full self-start flex-col justify-between rounded-xl border border-border bg-background p-2.5 transition hover:border-cyan-600 hover:shadow-sm">
                         <div
@@ -2351,6 +2504,17 @@ export default function PharmacyCheckoutPage() {
                             </div>
                             <p className="pharmacy-medicine-name line-clamp-2 text-sm font-semibold leading-5">{product.name}</p>
                             <p className="pharmacy-medicine-subtitle mt-0.5 line-clamp-1 text-[11px] leading-4 text-muted-foreground">{product.pharmacy?.genericName || "Pharmacy medicine"}{product.pharmacy?.strength ? ` · ${product.pharmacy.strength}` : ""}</p>
+                            {(product.pharmacy?.activeIngredients?.length || product.pharmacy?.manufacturerName || product.pharmacy?.atcCode) && (
+                              <p className="pharmacy-medicine-catalog-meta mt-0.5 line-clamp-1 text-[10px] leading-4 text-muted-foreground">
+                                {[
+                                  product.pharmacy?.activeIngredients?.length
+                                    ? product.pharmacy?.activeIngredients?.map((ingredient) => `${ingredient.name} ${ingredient.strength}`).join(" + ")
+                                    : "",
+                                  product.pharmacy?.manufacturerName,
+                                  product.pharmacy?.atcCode ? `ATC ${product.pharmacy.atcCode}${product.pharmacy.atcName ? ` · ${product.pharmacy.atcName}` : ""}` : "",
+                                ].filter(Boolean).join(" · ")}
+                              </p>
+                            )}
                             <p className="pharmacy-medicine-code mt-0.5 line-clamp-1 text-[11px] leading-4 text-muted-foreground">{product.pharmacy?.dosageForm || product.unit}{product.barcode ? ` · ${product.barcode}` : ` · ${product.sku}`}</p>
                           </div>
                           <div className="pharmacy-medicine-summary mt-2">
@@ -2362,16 +2526,42 @@ export default function PharmacyCheckoutPage() {
                                 {product.pharmacy?.prescriptionStatus || "OTC"}
                               </span>
                             </div>
-                            <p className="pharmacy-medicine-price mb-1.5 font-bold">{formatCurrency(product.sellingPrice)}</p>
+                            <p className="pharmacy-medicine-price mb-1.5 font-bold">{formatCurrency(selectedUnitPrice)} / {selectedUnit.label}</p>
                           </div>
                         </div>
+                        {!rx && salesUnits.length > 1 && (
+                          <label className="mb-1 block text-[10px] font-semibold text-muted-foreground">
+                            Sell as
+                            <select
+                              className="mt-1 h-8 w-full rounded-md border border-input bg-background px-2 text-xs text-foreground"
+                              aria-label={`Selling unit for ${product.name}`}
+                              value={selectedUnitCode}
+                              disabled={pendingSaleId !== ""}
+                              onClick={(event) => event.stopPropagation()}
+                              onChange={(event) => setSelectedSalesUnits((current) => ({ ...current, [product._id]: event.target.value }))}
+                            >
+                              {salesUnits.map((unit) => (
+                                <option key={unit.code} value={unit.code}>
+                                  {unit.label} · {unit.baseQuantity} {product.unit || "units"} · {formatCurrency(unit.priceRwf)}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                        )}
+                        {selectedUnit.code !== "base" && selectedUnitPrice > baseUnitPrice * selectedUnit.baseQuantity && (
+                          <p role="status" className="mb-1 rounded bg-amber-50 px-1.5 py-1 text-[10px] font-medium text-amber-900">
+                            Pack price is above the equivalent singles.
+                          </p>
+                        )}
                         <button
                           type="button"
                           className={`${rx ? secondaryButtonClass : primaryButtonClass} pharmacy-checkout-add-button h-8 min-h-8 w-full px-2 py-1 text-xs ${rx ? "" : "pharmacy-checkout-add-button-otc"}`}
                           disabled={addDisabled}
                           onClick={addToSale}
                         >
-                          {rx ? matchingLine ? "Add prescribed medicine" : "Select matching prescription" : "Add to sale"}
+                          {rx
+                            ? matchingLine ? "Add prescribed medicine" : "Select matching prescription"
+                            : selectedUnit.code === "base" ? "Add to sale" : `Add ${selectedUnit.label}`}
                         </button>
                       </article>
                     );
@@ -2565,7 +2755,7 @@ export default function PharmacyCheckoutPage() {
             )}
           </div>
 
-          <div className="pharmacy-checkout-sale-panel mx-auto flex w-full max-w-md flex-col gap-2 xl:mx-0 xl:ml-auto xl:h-full xl:min-h-0">
+          <div className={`pharmacy-checkout-sale-panel mx-auto flex w-full max-w-md flex-col gap-2 xl:mx-0 xl:ml-auto${lines.length === 0 ? " pharmacy-checkout-sale-panel-empty" : " xl:h-full xl:min-h-0"}`}>
             <section className="flex min-h-0 flex-1 flex-col rounded-2xl border border-border bg-card p-3 shadow-sm sm:p-4">
               <div className="mb-2 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2"><ClipboardList className="h-5 w-5 text-cyan-700" /><h2 className="font-bold">Medicines in this sale</h2></div>
@@ -2577,28 +2767,38 @@ export default function PharmacyCheckoutPage() {
                 </p>
               )}
               {lines.length === 0 ? (
-                <div className="grid min-h-28 flex-1 place-content-center rounded-xl border border-dashed border-border p-4 text-center">
+                <div className="pharmacy-checkout-empty-cart-state grid min-h-28 flex-1 place-content-center rounded-xl border border-dashed border-border p-4 text-center">
                   <Pill className="mx-auto h-6 w-6 text-muted-foreground" />
                   <p className="mt-1 font-semibold">No medicines added</p>
                   <p className="mt-1 text-sm text-muted-foreground">Scan or search the Pharmacy catalogue.</p>
                 </div>
               ) : (
                 <div className="min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain">
-                  {lines.map((line) => (
-                    <article key={`${line.product._id}-${line.prescriptionLineId || "otc"}`} className="pharmacy-checkout-cart-line rounded-xl border border-border p-3">
+                  {lines.map((line) => {
+                    const lineKey = getCheckoutLineKey(line);
+                    const unit = getPharmacySellingUnit(line.product, line.salesUnitCode);
+                    const unitPrice = getUnitPrice(
+                      line.product,
+                      line.salesUnitCode,
+                      line.quantity,
+                      effectiveCustomerGroupTag,
+                    );
+                    const baseQuantity = line.quantity * unit.baseQuantity;
+                    return (
+                    <article key={lineKey} className="pharmacy-checkout-cart-line rounded-xl border border-border p-3">
                       <div className="pharmacy-checkout-cart-line-header flex items-start justify-between gap-3">
                         <div className="min-w-0">
                           <p className="pharmacy-checkout-cart-line-name font-semibold">{line.product.name}</p>
-                          <p className="pharmacy-checkout-cart-line-meta text-xs text-muted-foreground">{line.product.pharmacy?.genericName || line.product.sku} · {line.product.pharmacy?.prescriptionStatus || "OTC"}</p>
-                          <p className="pharmacy-checkout-cart-line-price mt-1 text-xs text-muted-foreground">{formatCurrency(line.product.sellingPrice)} each</p>
+                          <p className="pharmacy-checkout-cart-line-meta text-xs text-muted-foreground">{line.product.pharmacy?.genericName || line.product.sku} · {unit.label} · {baseQuantity} {line.product.unit || "base units"} · {line.product.pharmacy?.prescriptionStatus || "OTC"}</p>
+                          <p className="pharmacy-checkout-cart-line-price mt-1 text-xs text-muted-foreground">{formatCurrency(unitPrice)} per {unit.label}</p>
                         </div>
                         <button type="button" aria-label={`Remove ${line.product.name}`} className="pharmacy-checkout-cart-remove rounded-lg p-2 text-rose-700 hover:bg-rose-50" disabled={pendingSaleId !== ""} onClick={() => setLines((current) => current.filter((item) => item !== line))}><Trash2 className="h-4 w-4" /></button>
                       </div>
                       <div className="pharmacy-checkout-cart-quantity-row mt-3 flex items-end justify-between gap-3">
                         <label className="pharmacy-checkout-cart-quantity w-32 text-xs font-semibold">Quantity
-                          <input className={`pharmacy-checkout-cart-quantity-input ${fieldClass} mt-1 h-10`} type="number" min="0.0001" step="0.0001" value={line.quantity} disabled={pendingSaleId !== ""} onChange={(event) => setLineQuantity(line.product._id, Number(event.target.value))} />
+                          <input className={`pharmacy-checkout-cart-quantity-input ${fieldClass} mt-1 h-10`} type="number" min={unit.code === "base" ? "0.0001" : "1"} step={unit.code === "base" ? "0.0001" : "1"} value={line.quantity} disabled={pendingSaleId !== ""} onChange={(event) => setLineQuantity(lineKey, Number(event.target.value))} />
                         </label>
-                        <p className="pharmacy-checkout-cart-total pb-2 text-sm font-bold">{formatCurrency(line.product.sellingPrice * line.quantity)}</p>
+                        <p className="pharmacy-checkout-cart-total pb-2 text-sm font-bold">{formatCurrency(unitPrice * line.quantity)}</p>
                       </div>
                       {line.product.trackingType === "batch" && warehouseId && binding && sessionToken && (
                         <BatchPicker
@@ -2606,12 +2806,11 @@ export default function PharmacyCheckoutPage() {
                           warehouseId={warehouseId}
                           binding={binding}
                           sessionToken={sessionToken}
-                          selectedBatch={line.batch}
-                          onChange={(batch) => setLines((current) => current.map((item) => item.product._id === line.product._id ? { ...item, batch } : item))}
                         />
                       )}
                     </article>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
               <div className="mt-2 space-y-1.5 border-t border-border pt-2 text-sm">

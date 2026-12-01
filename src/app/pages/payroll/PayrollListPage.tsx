@@ -932,19 +932,19 @@ export default function PayrollListPage() {
 
               <div className="grid grid-cols-1 gap-3 rounded-lg border border-slate-200 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-950/40 sm:grid-cols-3">
                 <div className="rounded-lg bg-white p-3 shadow-sm dark:bg-slate-900">
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Net pay rate</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{t("payroll.listExtras.netPayRate")}</p>
                   <p className="mt-1 text-xl font-bold text-emerald-600 dark:text-emerald-400">
                     {netPayRate}%
                   </p>
                 </div>
                 <div className="rounded-lg bg-white p-3 shadow-sm dark:bg-slate-900">
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Deductions</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{t("payroll.listExtras.deductions")}</p>
                   <p className="mt-1 text-xl font-bold text-amber-600 dark:text-amber-400">
                     {deductionLoad}%
                   </p>
                 </div>
                 <div className="rounded-lg bg-white p-3 shadow-sm dark:bg-slate-900">
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Employer load</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{t("payroll.listExtras.employerLoad")}</p>
                   <p className="mt-1 text-xl font-bold text-blue-600 dark:text-blue-400">
                     {employerLoad}%
                   </p>
@@ -993,7 +993,7 @@ export default function PayrollListPage() {
                   : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-300'
               }`}
             >
-              Timesheets
+              {t("payroll.listExtras.timesheets")}
             </button>
           </div>
 
@@ -1094,7 +1094,7 @@ export default function PayrollListPage() {
               <CardContent className="space-y-4">
                 <div>
                   <div className="mb-2 flex items-center justify-between text-sm">
-                    <span className="text-slate-600 dark:text-slate-300">PAYE</span>
+                    <span className="text-slate-600 dark:text-slate-300">{t("payroll.listExtras.paye")}</span>
                     <span className="font-mono font-semibold text-red-600 dark:text-red-400">
                       {formatCurrency(summary.totalPAYE)}
                     </span>
@@ -1161,13 +1161,13 @@ export default function PayrollListPage() {
               </CardHeader>
               <CardContent className="grid grid-cols-2 gap-3">
                 <div className="rounded-lg border border-slate-200 p-3 dark:border-slate-800">
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Period</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{t("payroll.listExtras.period")}</p>
                   <p className="mt-1 font-semibold text-slate-950 dark:text-white">
                     {selectedPeriodLabel}
                   </p>
                 </div>
                 <div className="rounded-lg border border-slate-200 p-3 dark:border-slate-800">
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Selected</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{t("payroll.listExtras.selected")}</p>
                   <p className="mt-1 font-semibold text-slate-950 dark:text-white">
                     {selectedIds.size}
                   </p>
@@ -1359,7 +1359,7 @@ export default function PayrollListPage() {
               </div>
             ) : (
               <>
-                <div className="space-y-3 p-3 xl:hidden">{records.map((record) => <article key={record._id} className="rounded-xl border border-slate-200 p-3 dark:border-slate-800"><div className="flex items-start gap-3"><div className="min-w-0 flex-1"><div className="flex items-center gap-2">{canFinalise(record) && <input type="checkbox" checked={selectedIds.has(record._id)} onChange={() => toggleSelect(record._id)} aria-label={`Select ${record.employee.firstName} ${record.employee.lastName}`} className="h-4 w-4 rounded border-gray-300 dark:border-slate-500"/>}<div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-sm font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200">{record.employee.firstName?.charAt(0) || ""}{record.employee.lastName?.charAt(0) || ""}</div><div className="min-w-0"><button type="button" className="block max-w-full truncate text-left text-sm font-semibold text-blue-700 dark:text-blue-300" onClick={() => navigate(`/payroll/${record._id}`)}>{record.employee.firstName} {record.employee.lastName}</button><p className="truncate text-xs text-slate-500 dark:text-slate-400">{record.employee.employeeId} · {record.employee.department || record.employee.position || "Payroll employee"}</p></div></div></div>{getStatusBadge(record)}</div><div className="mt-3 grid grid-cols-2 gap-3 border-t pt-3 text-xs dark:border-slate-800"><div className="text-muted-foreground">Gross<p className="mt-1 text-sm font-medium text-foreground">{formatCurrency(record.salary.grossSalary)}</p></div><div className="text-muted-foreground">PAYE<p className="mt-1 text-sm text-red-600 dark:text-red-400">{formatCurrency(record.deductions.paye)}</p></div><div className="text-muted-foreground">Employee RSSB<p className="mt-1 text-sm text-orange-600 dark:text-orange-400">{formatCurrency(record.deductions.rssbEmployeePension + record.deductions.rssbEmployeeMaternity)}</p></div><div className="text-muted-foreground">Employer RSSB<p className="mt-1 text-sm text-blue-600 dark:text-blue-400">{formatCurrency((record.contributions?.rssbEmployerPension || 0) + (record.contributions?.rssbEmployerMaternity || 0))}</p></div><div className="col-span-2 text-muted-foreground">Net pay<p className="mt-1 text-base font-semibold text-green-600 dark:text-green-400">{formatCurrency(record.netPay)}</p></div></div><div className="mt-3 flex flex-wrap gap-2 border-t pt-3 dark:border-slate-800"><Button size="sm" variant="outline" onClick={() => navigate(`/payroll/${record._id}`)}><Eye className="mr-1.5 h-4 w-4"/>View</Button>{canEdit(record) && hasPermission("payroll:update") && <Button size="sm" variant="outline" onClick={() => navigate(`/payroll/${record._id}/edit`)}><Edit className="mr-1.5 h-4 w-4"/>Edit</Button>}{canDelete(record) && hasPermission("payroll:delete") && <Button size="sm" variant="outline" onClick={() => { setSelectedRecord(record); setShowDeleteDialog(true); }}><Trash2 className="mr-1.5 h-4 w-4"/>Delete</Button>}</div></article>)}</div>
+                <div className="space-y-3 p-3 xl:hidden">{records.map((record) => <article key={record._id} className="rounded-xl border border-slate-200 p-3 dark:border-slate-800"><div className="flex items-start gap-3"><div className="min-w-0 flex-1"><div className="flex items-center gap-2">{canFinalise(record) && <input type="checkbox" checked={selectedIds.has(record._id)} onChange={() => toggleSelect(record._id)} aria-label={`Select ${record.employee.firstName} ${record.employee.lastName}`} className="h-4 w-4 rounded border-gray-300 dark:border-slate-500"/>}<div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-sm font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200">{record.employee.firstName?.charAt(0) || ""}{record.employee.lastName?.charAt(0) || ""}</div><div className="min-w-0"><button type="button" className="block max-w-full truncate text-left text-sm font-semibold text-blue-700 dark:text-blue-300" onClick={() => navigate(`/payroll/${record._id}`)}>{record.employee.firstName} {record.employee.lastName}</button><p className="truncate text-xs text-slate-500 dark:text-slate-400">{record.employee.employeeId} · {record.employee.department || record.employee.position || "Payroll employee"}</p></div></div></div>{getStatusBadge(record)}</div><div className="mt-3 grid grid-cols-2 gap-3 border-t pt-3 text-xs dark:border-slate-800"><div className="text-muted-foreground">{t("payroll.listExtras.gross")}<p className="mt-1 text-sm font-medium text-foreground">{formatCurrency(record.salary.grossSalary)}</p></div><div className="text-muted-foreground">{t("payroll.listExtras.paye")}<p className="mt-1 text-sm text-red-600 dark:text-red-400">{formatCurrency(record.deductions.paye)}</p></div><div className="text-muted-foreground">{t("payroll.listExtras.employeeRssb")}<p className="mt-1 text-sm text-orange-600 dark:text-orange-400">{formatCurrency(record.deductions.rssbEmployeePension + record.deductions.rssbEmployeeMaternity)}</p></div><div className="text-muted-foreground">{t("payroll.listExtras.employerRssb")}<p className="mt-1 text-sm text-blue-600 dark:text-blue-400">{formatCurrency((record.contributions?.rssbEmployerPension || 0) + (record.contributions?.rssbEmployerMaternity || 0))}</p></div><div className="col-span-2 text-muted-foreground">{t("payroll.listExtras.netPay")}<p className="mt-1 text-base font-semibold text-green-600 dark:text-green-400">{formatCurrency(record.netPay)}</p></div></div><div className="mt-3 flex flex-wrap gap-2 border-t pt-3 dark:border-slate-800"><Button size="sm" variant="outline" onClick={() => navigate(`/payroll/${record._id}`)}><Eye className="mr-1.5 h-4 w-4"/>{t("payroll.listExtras.view")}</Button>{canEdit(record) && hasPermission("payroll:update") && <Button size="sm" variant="outline" onClick={() => navigate(`/payroll/${record._id}/edit`)}><Edit className="mr-1.5 h-4 w-4"/>{t("payroll.listExtras.edit")}</Button>}{canDelete(record) && hasPermission("payroll:delete") && <Button size="sm" variant="outline" onClick={() => { setSelectedRecord(record); setShowDeleteDialog(true); }}><Trash2 className="mr-1.5 h-4 w-4"/>{t("payroll.listExtras.delete")}</Button>}</div></article>)}</div>
                 <div className="hidden overflow-x-auto xl:block"><Table className="min-w-[1180px]">
                   <TableHeader>
                     <TableRow className="bg-slate-50 hover:bg-slate-50 dark:bg-slate-900/70 dark:hover:bg-slate-900/70">
@@ -1608,7 +1608,7 @@ export default function PayrollListPage() {
                   <Users className="h-4 w-4" />{" "}
                   {t("payroll.form.employeeInformation")}
                   {selectedEmployeeId && !createManualMode && (
-                    <Badge variant="outline" className="ml-2 text-xs font-normal dark:border-slate-600 dark:text-slate-300">Read-only</Badge>
+                    <Badge variant="outline" className="ml-2 text-xs font-normal dark:border-slate-600 dark:text-slate-300">{t("payroll.listExtras.readOnly")}</Badge>
                   )}
                 </h3>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -1897,7 +1897,7 @@ export default function PayrollListPage() {
                 </h3>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                   <div className="space-y-1">
-                    <Label className="dark:text-slate-200">Overtime</Label>
+                    <Label className="dark:text-slate-200">{t("payroll.listExtras.overtime")}</Label>
                     <Input
                       type="number"
                       min="0"
@@ -1907,7 +1907,7 @@ export default function PayrollListPage() {
                     />
                   </div>
                   <div className="space-y-1">
-                    <Label className="dark:text-slate-200">Bonuses</Label>
+                    <Label className="dark:text-slate-200">{t("payroll.listExtras.bonuses")}</Label>
                     <Input
                       type="number"
                       min="0"
@@ -1917,7 +1917,7 @@ export default function PayrollListPage() {
                     />
                   </div>
                   <div className="space-y-1">
-                    <Label className="dark:text-slate-200">Commissions</Label>
+                    <Label className="dark:text-slate-200">{t("payroll.listExtras.commissions")}</Label>
                     <Input
                       type="number"
                       min="0"
@@ -1927,7 +1927,7 @@ export default function PayrollListPage() {
                     />
                   </div>
                   <div className="space-y-1">
-                    <Label className="dark:text-slate-200">Benefits in Kind (Taxable)</Label>
+                    <Label className="dark:text-slate-200">{t("payroll.listExtras.benefitsTaxable")}</Label>
                     <Input
                       type="number"
                       min="0"
@@ -1950,11 +1950,11 @@ export default function PayrollListPage() {
               {/* Additional Deductions (Rwanda-specific) */}
               <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900/70">
                 <h3 className="text-sm font-semibold mb-3 flex items-center gap-2 dark:text-white">
-                  <TrendingDown className="h-4 w-4" /> Other Deductions
+                  <TrendingDown className="h-4 w-4" /> {t("payroll.listExtras.otherDeductions")}
                 </h3>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                   <div className="space-y-1">
-                    <Label className="dark:text-slate-200">Health Insurance</Label>
+                    <Label className="dark:text-slate-200">{t("payroll.listExtras.healthInsurance")}</Label>
                     <Input
                       type="number"
                       min="0"
@@ -1964,7 +1964,7 @@ export default function PayrollListPage() {
                     />
                   </div>
                   <div className="space-y-1">
-                    <Label className="dark:text-slate-200">Loan Repayments</Label>
+                    <Label className="dark:text-slate-200">{t("payroll.listExtras.loanRepayments")}</Label>
                     <Input
                       type="number"
                       min="0"
@@ -1974,7 +1974,7 @@ export default function PayrollListPage() {
                     />
                   </div>
                   <div className="space-y-1">
-                    <Label className="dark:text-slate-200">Other Deductions</Label>
+                    <Label className="dark:text-slate-200">{t("payroll.listExtras.otherDeductions")}</Label>
                     <Input
                       type="number"
                       min="0"
@@ -1984,7 +1984,7 @@ export default function PayrollListPage() {
                     />
                   </div>
                   <div className="space-y-1 text-sm dark:text-slate-200">
-                    <Label>Occupational hazard rate</Label>
+                    <Label>{t("payroll.listExtras.occupationalHazardRate")}</Label>
                     <p className="pt-2">Statutory rate: {calculations.occupationalHazardRate}%</p>
                   </div>
                 </div>
@@ -2014,7 +2014,7 @@ export default function PayrollListPage() {
                     </p>
                   </div>
                   <div className="space-y-0.5">
-                    <p className="text-xs text-muted-foreground dark:text-slate-400">Taxable employment income</p>
+                    <p className="text-xs text-muted-foreground dark:text-slate-400">{t("payroll.listExtras.taxableIncome")}</p>
                     <p className="text-lg font-bold dark:text-white">{formatCurrency(calculations.taxableBase)}</p>
                   </div>
                   <div className="space-y-0.5">
@@ -2154,7 +2154,7 @@ export default function PayrollListPage() {
                   <Select value={lcMonth} onValueChange={setLcMonth}>
                     <SelectTrigger className="w-40 dark:bg-slate-900 dark:text-white dark:border-slate-700"><SelectValue placeholder="All months" /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">All months</SelectItem>
+                      <SelectItem value="all">{t("payroll.listExtras.allMonths")}</SelectItem>
                       {Array.from({ length: 12 }, (_, i) => (
                         <SelectItem key={i + 1} value={String(i + 1)}>{new Date(0, i).toLocaleString("en", { month: "long" })}</SelectItem>
                       ))}
@@ -2163,10 +2163,10 @@ export default function PayrollListPage() {
                   <Select value={lcViewBy} onValueChange={setLcViewBy}>
                     <SelectTrigger className="w-48 dark:bg-slate-900 dark:text-white dark:border-slate-700"><SelectValue placeholder="View by" /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="employee">By Employee</SelectItem>
-                      <SelectItem value="department">By Department</SelectItem>
-                      <SelectItem value="account">By Account</SelectItem>
-                      <SelectItem value="trend">Trend Over Time</SelectItem>
+                      <SelectItem value="employee">{t("payroll.listExtras.byEmployee")}</SelectItem>
+                      <SelectItem value="department">{t("payroll.listExtras.byDepartment")}</SelectItem>
+                      <SelectItem value="account">{t("payroll.listExtras.byAccount")}</SelectItem>
+                      <SelectItem value="trend">{t("payroll.listExtras.trendOverTime")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </CardContent>
@@ -2213,7 +2213,7 @@ export default function PayrollListPage() {
               {/* Report Data */}
               <Card className="overflow-hidden border-slate-200/80 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
                 <CardHeader>
-                  <CardTitle className="text-base font-semibold text-slate-950 dark:text-white">Report Data</CardTitle>
+                  <CardTitle className="text-base font-semibold text-slate-950 dark:text-white">{t("payroll.listExtras.reportData")}</CardTitle>
                 </CardHeader>
                 <CardContent>
                   {lcLoading ? (
@@ -2221,8 +2221,8 @@ export default function PayrollListPage() {
                   ) : !lcData || (Array.isArray(lcData) && lcData.length === 0) ? (
                     <div className="flex flex-col items-center justify-center py-10 text-slate-400">
                       <TrendingUp className="h-10 w-10 mb-2" />
-                      <p>No data found</p>
-                      <p className="text-xs mt-1">Try adjusting the year, month, or view filters</p>
+                      <p>{t("payroll.listExtras.noData")}</p>
+                      <p className="text-xs mt-1">{t("payroll.listExtras.adjustFilters")}</p>
                     </div>
                   ) : lcViewBy === "trend" ? (
                     <div className="divide-y dark:divide-slate-800">
@@ -2246,7 +2246,7 @@ export default function PayrollListPage() {
                         </div>
                       ))}
                       <div className="flex justify-between pt-3 font-bold text-slate-900 dark:text-white border-t dark:border-slate-800">
-                        <span>Total</span>
+                        <span>{t("payroll.listExtras.total")}</span>
                         <span>{formatCurrency(lcData.total || 0)}</span>
                       </div>
                     </div>
@@ -2298,11 +2298,11 @@ export default function PayrollListPage() {
 
                   <Card className="overflow-hidden border-slate-200/80 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
                     <CardHeader className="pb-2">
-                      <CardTitle className="text-base font-semibold text-slate-950 dark:text-white">Employee & Period</CardTitle>
+                      <CardTitle className="text-base font-semibold text-slate-950 dark:text-white">{t("payroll.listExtras.employeePeriod")}</CardTitle>
                     </CardHeader>
                     <CardContent className="grid gap-4 sm:grid-cols-2 pt-2">
                       <div className="space-y-1">
-                        <Label className="text-sm text-slate-600 dark:text-slate-400">Employee</Label>
+                        <Label className="text-sm text-slate-600 dark:text-slate-400">{t("payroll.listExtras.employee")}</Label>
                         <Select value={tsFormEmployeeId} onValueChange={setTsFormEmployeeId}>
                           <SelectTrigger className="dark:bg-slate-900 dark:text-white dark:border-slate-700"><SelectValue placeholder="Select employee" /></SelectTrigger>
                           <SelectContent className="dark:bg-slate-800 dark:border-slate-700">
@@ -2313,7 +2313,7 @@ export default function PayrollListPage() {
                         </Select>
                       </div>
                       <div className="space-y-1">
-                        <Label className="text-sm text-slate-600 dark:text-slate-400">Period</Label>
+                        <Label className="text-sm text-slate-600 dark:text-slate-400">{t("payroll.listExtras.period")}</Label>
                         <Input type="month" value={tsFormPeriod} onChange={(e) => setTsFormPeriod(e.target.value)} className="dark:bg-slate-900 dark:text-white dark:border-slate-700" />
                       </div>
                     </CardContent>
@@ -2321,22 +2321,22 @@ export default function PayrollListPage() {
 
                   <Card className="overflow-hidden border-slate-200/80 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
                     <CardHeader className="pb-2 flex flex-row items-center justify-between">
-                      <div><CardTitle className="text-base font-semibold text-slate-950 dark:text-white">Work Entries</CardTitle><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Approved task hours use the employee salary effective on the work date, divided by 173.33 standard hours per month.</p></div>
+                      <div><CardTitle className="text-base font-semibold text-slate-950 dark:text-white">{t("payroll.listExtras.workEntries")}</CardTitle><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Approved task hours use the employee salary effective on the work date, divided by 173.33 standard hours per month.</p></div>
                       <span className="text-sm text-slate-500 dark:text-slate-400">Total: {tsTotalHours.toFixed(1)} hrs</span>
                     </CardHeader>
                     <CardContent className="space-y-3 pt-2">
                       {tsFormLines.map((line, i) => (
                         <div key={i} className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-6 items-end border p-3 rounded-md bg-slate-50 dark:bg-slate-900 dark:border-slate-700">
                           <div className="space-y-1 sm:col-span-1">
-                            <Label className="text-xs text-slate-600 dark:text-slate-400">Date</Label>
+                            <Label className="text-xs text-slate-600 dark:text-slate-400">{t("payroll.listExtras.date")}</Label>
                             <Input type="date" value={line.date} onChange={(e) => tsUpdateLine(i, "date", e.target.value)} className="dark:bg-slate-800 dark:text-white dark:border-slate-700" />
                           </div>
                           <div className="space-y-1 sm:col-span-1">
-                            <Label className="text-xs text-slate-600 dark:text-slate-400">Hours</Label>
+                            <Label className="text-xs text-slate-600 dark:text-slate-400">{t("payroll.listExtras.hours")}</Label>
                             <Input type="number" min={0} max={24} step={0.5} value={line.hoursWorked} onChange={(e) => tsUpdateLine(i, "hoursWorked", e.target.value)} className="dark:bg-slate-800 dark:text-white dark:border-slate-700" />
                           </div>
                           <div className="space-y-1 sm:col-span-1">
-                            <Label className="text-xs text-slate-600 dark:text-slate-400">Activity</Label>
+                            <Label className="text-xs text-slate-600 dark:text-slate-400">{t("payroll.listExtras.activity")}</Label>
                             <Select value={line.activityType} onValueChange={(v) => tsUpdateLine(i, "activityType", v)}>
                               <SelectTrigger className="dark:bg-slate-800 dark:text-white dark:border-slate-700"><SelectValue placeholder="Select activity" /></SelectTrigger>
                               <SelectContent className="dark:bg-slate-800 dark:border-slate-700">
@@ -2344,7 +2344,7 @@ export default function PayrollListPage() {
                               </SelectContent>
                             </Select>
                           </div>
-                          <div className="space-y-1 sm:col-span-2"><Label className="text-xs text-slate-600 dark:text-slate-400">Project task (optional)</Label><Select value={line.projectTaskId || "__none__"} onValueChange={(value) => tsUpdateLine(i, "projectTaskId", value === "__none__" ? "" : value)}><SelectTrigger className="dark:bg-slate-800 dark:text-white dark:border-slate-700"><SelectValue placeholder="No project task" /></SelectTrigger><SelectContent className="dark:bg-slate-800 dark:border-slate-700"><SelectItem value="__none__">No project task</SelectItem>{(tsProjectTasks || []).map((task) => <SelectItem key={task._id} value={task._id}>{task.wbs_code} · {task.name}</SelectItem>)}</SelectContent></Select></div>
+                          <div className="space-y-1 sm:col-span-2"><Label className="text-xs text-slate-600 dark:text-slate-400">{t("payroll.listExtras.projectTaskOptional")}</Label><Select value={line.projectTaskId || "__none__"} onValueChange={(value) => tsUpdateLine(i, "projectTaskId", value === "__none__" ? "" : value)}><SelectTrigger className="dark:bg-slate-800 dark:text-white dark:border-slate-700"><SelectValue placeholder="No project task" /></SelectTrigger><SelectContent className="dark:bg-slate-800 dark:border-slate-700"><SelectItem value="__none__">{t("payroll.listExtras.noProjectTask")}</SelectItem>{(tsProjectTasks || []).map((task) => <SelectItem key={task._id} value={task._id}>{task.wbs_code} · {task.name}</SelectItem>)}</SelectContent></Select></div>
                           <div className="flex gap-2 sm:col-span-1">
                             <Button variant="outline" size="sm" className="flex-1 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800" onClick={() => tsRemoveLine(i)}><Trash2 className="h-4 w-4" /></Button>
                           </div>
@@ -2357,7 +2357,7 @@ export default function PayrollListPage() {
                   </Card>
 
                   <div className="flex justify-end gap-3">
-                    <Button variant="outline" onClick={() => { setTsShowForm(false); setTsEditingId(null); }} className="dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800">Cancel</Button>
+                    <Button variant="outline" onClick={() => { setTsShowForm(false); setTsEditingId(null); }} className="dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800">{t("payroll.listExtras.cancel")}</Button>
                     <Button onClick={() => tsSaveMutation.mutate()} disabled={tsSaveMutation.isPending || !tsFormEmployeeId} className="bg-slate-900 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200">
                       {tsSaveMutation.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
                       Save
@@ -2368,8 +2368,8 @@ export default function PayrollListPage() {
                 <>
                   <div className="flex items-center justify-between">
                     <div>
-                      <h2 className="text-lg font-semibold text-slate-950 dark:text-white">Timesheets</h2>
-                      <p className="text-sm text-slate-500 dark:text-slate-400">Employee work hour tracking</p>
+                      <h2 className="text-lg font-semibold text-slate-950 dark:text-white">{t("payroll.listExtras.timesheets")}</h2>
+                      <p className="text-sm text-slate-500 dark:text-slate-400">{t("payroll.listExtras.timesheetSubtitle")}</p>
                     </div>
                     <Button onClick={() => { setTsEditingId(null); setTsShowForm(true); }} className="bg-slate-900 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200">
                       <Plus className="mr-2 h-4 w-4" /> New Timesheet
@@ -2396,7 +2396,7 @@ export default function PayrollListPage() {
 
                   <Card className="overflow-hidden border-slate-200/80 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
                     <CardHeader className="pb-2">
-                      <CardTitle className="text-base font-semibold text-slate-950 dark:text-white">All Timesheets</CardTitle>
+                      <CardTitle className="text-base font-semibold text-slate-950 dark:text-white">{t("payroll.listExtras.allTimesheets")}</CardTitle>
                     </CardHeader>
                     <CardContent>
                       {tsLoading ? (
@@ -2404,7 +2404,7 @@ export default function PayrollListPage() {
                       ) : tsItems.length === 0 ? (
                         <div className="flex flex-col items-center justify-center py-10 text-slate-400">
                           <ClipboardList className="h-10 w-10 mb-2" />
-                          <p>No timesheets found for this period</p>
+                          <p>{t("payroll.listExtras.noTimesheets")}</p>
                         </div>
                       ) : (
                         <div className="divide-y dark:divide-slate-800">

@@ -168,6 +168,14 @@ export interface RestaurantModifierOption {
   priceDelta: string | number;
   sortOrder: number;
   isActive: boolean;
+  stockEffects?: Array<{
+    productId: string;
+    productName: string;
+    effectType: "consume" | "remove";
+    quantity: string;
+    unitCode: string;
+    unit: string;
+  }>;
 }
 
 export interface RestaurantModifierGroup {
@@ -184,23 +192,89 @@ export interface RestaurantModifierGroup {
 
 export interface RestaurantMenuCategory {
   id: string;
-  categoryId: string;
   name: string;
   sortOrder: number;
   isEnabled: boolean;
-  categoryActive: boolean;
+}
+
+export interface RestaurantMenuVariant {
+  id: string;
+  name: string;
+  price: string;
+  displayOrder: number;
+  isAvailable: boolean;
+  recipeIngredients: Array<{
+    productId: string;
+    productName: string;
+    productSku: string;
+    quantity: string;
+    unitCode: string;
+    unit: string;
+  }>;
+}
+
+export interface RestaurantMenuComboGroup {
+  id: string;
+  name: string;
+  minSelections: number;
+  maxSelections: number;
+  sortOrder: number;
+  options: Array<{
+    id: string;
+    menuItemId: string;
+    quantity: string;
+    displayOrder: number;
+    menuItem: {
+      id: string;
+      productId: string;
+      name: string;
+      stationId: string | null;
+      isAvailable: boolean;
+      variants: RestaurantMenuVariant[];
+    };
+  }>;
+}
+
+export interface RestaurantCourse {
+  id: string;
+  name: string;
+  sortOrder: number;
+  isActive: boolean;
+}
+
+export interface RestaurantProductCategory {
+  id: string;
+  name: string;
+  isActive: boolean;
 }
 
 export interface RestaurantMenuItem {
   id: string;
   productId: string;
-  categoryId: string;
-  stationId: string | null;
+  favoriteRegisterIds?: string[];
+  isBarFavorite?: boolean;
+  menuCategoryId: string;
+  stationId: "kitchen" | "bar" | "grill" | null;
+  prepTimeMinutes: number | null;
   sortOrder: number;
   isAvailable: boolean;
   serviceChargeExempt: boolean;
   stockMode: "none" | "recipe" | "goods";
+  restaurantPrice: string | null;
+  priceUsesProduct: boolean;
+  restaurantTaxRateId: string | null;
+  taxCode: string | null;
+  taxRate: string | null;
+  taxUsesProduct: boolean;
+  taxOverrideStatus: "none" | "valid" | "mismatch" | "unavailable";
+  classification: "goods" | "service" | null;
   menuName: string | null;
+  menuDescription: string | null;
+  stockAvailability?: {
+    status: "available" | "shortage" | "not_tracked" | "setup_required";
+    blocksOrder: boolean;
+    reason?: string;
+  };
   barMeasure: {
     stockProductId: string | null;
     stockProductName: string;
@@ -254,6 +328,8 @@ export interface RestaurantMenuItem {
     sortOrder: number;
     modifierGroup: RestaurantModifierGroup;
   }>;
+  variants: RestaurantMenuVariant[];
+  comboGroups: RestaurantMenuComboGroup[];
 }
 
 export interface RestaurantFloorTable {
@@ -264,6 +340,7 @@ export interface RestaurantFloorTable {
   sortOrder: number;
   state: string;
   guestCount: number;
+  mergedIntoTableId?: string | null;
 }
 
 export interface RestaurantFloorArea {
@@ -274,9 +351,22 @@ export interface RestaurantFloorArea {
   tables: RestaurantFloorTable[];
 }
 
+export interface RestaurantReservation {
+  id: string;
+  tableId: string;
+  guestName: string;
+  guestPhone: string;
+  guestCount: number;
+  startsAt: string;
+  endsAt: string;
+  status: "reserved" | "seated" | "cancelled";
+  seatedOrderId: string | null;
+  offlinePendingAction?: "create" | "cancel";
+}
+
 export interface RestaurantPreparationStation {
   id: string;
-  code: "KITCHEN" | "BAR";
+  code: "KITCHEN" | "BAR" | "GRILL";
   name: string;
   displayLabel: string | null;
   isActive: boolean;
@@ -286,12 +376,30 @@ export interface RestaurantSetup {
   products: RestaurantSetupProduct[];
   companyTimeZone: string;
   categories: RestaurantMenuCategory[];
+  productCategories: RestaurantProductCategory[];
   menuItems: RestaurantMenuItem[];
+  restaurantRegisters?: Array<{ id: string; name: string }>;
+  taxClasses: Array<{ id: string; name: string; code: string; ratePct: number }>;
+  taxOverrideIssues: RestaurantMenuItem[];
+  refusedTaxOverrideIssues: Array<{
+    id: string;
+    menuItemId: string | null;
+    productId: string;
+    productName: string;
+    productTaxCode: string | null;
+    productTaxRate: string | number | null;
+    requestedTaxCode: string;
+    requestedTaxRate: string | number;
+    createdAt: string;
+  }>;
+  unclassifiedItems: RestaurantMenuItem[];
   modifierGroups: RestaurantModifierGroup[];
+  courses: RestaurantCourse[];
   areas: RestaurantFloorArea[];
   stations: RestaurantPreparationStation[];
   inventorySettings: {
     recipeShortageMode: "warn" | "require_manager" | "block";
+    unclassifiedItemMode: "warn" | "block";
     stationWarehouseOverrides: Record<string, string>;
   };
   warehouses: Array<{ id: string; name: string; code: string }>;
@@ -303,10 +411,39 @@ export interface RestaurantOrderItem {
   name: string;
   sku: string;
   quantity: number;
+  variantId?: string | null;
+  variantName?: string | null;
+  comboComponents?: Array<{
+    optionId?: string;
+    groupId?: string;
+    menuItemId: string;
+    productId: string;
+    name: string;
+    quantity: string;
+    variantId: string | null;
+    variantName: string | null;
+    station: "kitchen" | "bar" | "grill" | "none";
+    prepTimeMinutes: number | null;
+    classification: "goods" | "service" | null;
+    stockMode: "none" | "recipe" | "goods";
+    recipeIngredients: Array<{ productId: string; productName: string; quantity: string; unitCode: string; unit: string }>;
+    barStockProductId: string | null;
+    barPurchaseUnitCode: string | null;
+    barServingVolume: string | null;
+    barServingUnit: string | null;
+  }>;
+  courseId?: string | null;
+  courseName?: string | null;
+  seatNumber?: number | null;
   unitPrice: string | null;
   promotionSnapshot?: { unitPrice?: string | number | null } | null;
   taxCode: string | null;
   taxRate: string | null;
+  priceSource?: "product" | "restaurant";
+  taxRateId?: string | null;
+  taxSource?: "product" | "restaurant";
+  taxOverrideStatus?: "none" | "valid" | "mismatch" | "unavailable";
+  classification?: "goods" | "service" | null;
   isCustom?: boolean;
   customPricingStatus?: "pending" | "approved";
   customPricing?: {
@@ -315,12 +452,26 @@ export interface RestaurantOrderItem {
     approvedAt: string;
   };
   serviceChargeExempt: boolean;
-  station: "kitchen" | "bar" | "none";
+  station: "kitchen" | "bar" | "grill" | "none";
+  prepTimeMinutes?: number | null;
   modifiers: Array<{ id: string; groupId: string; groupName: string; name: string; priceAdjustment: string }>;
   note: string;
   status: "unsent" | "sent" | "voided";
   roundNumber: number | null;
   voidReason?: string;
+  comped?: boolean;
+  compReason?: string | null;
+  actionApproval?: {
+    action: "void" | "comp";
+    status: "pending" | "approved" | "rejected";
+    reason: string;
+    decision?: "waste" | "return" | null;
+    requestedById: string;
+    requestedAt: string;
+    decidedById?: string;
+    decidedAt?: string;
+    decisionReason?: string;
+  };
 }
 
 export interface RestaurantCustomItemProduct {
@@ -334,17 +485,24 @@ export interface RestaurantCustomItemProduct {
 
 export interface RestaurantOrderRecord {
   id: string;
+  registerId?: string;
   tableId: string | null;
-  orderKind: "dining" | "bar_tab" | "quick_sale";
+  orderKind: "dining" | "bar_tab" | "quick_sale" | "takeaway" | "delivery";
   status: string;
   version: number;
   guestCount: number;
   waiterId: string | null;
+  waiterName?: string | null;
   tabName: string | null;
+  customerName: string | null;
+  customerPhone: string | null;
+  deliveryAddress: string | null;
   openedAt: string;
   updatedAt: string;
   items: RestaurantOrderItem[];
+  classificationWarnings?: Array<{ itemId: string; name: string }>;
   rounds: Array<{ roundNumber: number; sentAt: string; ticketIds: string[] }>;
+  heldCourseIds?: string[];
   trainingMode: boolean;
 }
 
@@ -362,16 +520,19 @@ export interface RestaurantTicket {
   id: string;
   orderId: string;
   roundNumber: number;
-  station: "kitchen" | "bar";
+  station: "kitchen" | "bar" | "grill";
   status: "queued" | "preparing" | "ready" | "picked_up";
   payloadJson: {
     tableName?: string | null;
     tabName?: string | null;
+    orderKind?: RestaurantOrderRecord["orderKind"];
+    customerName?: string | null;
     waiterName?: string;
     roundNumber?: number;
     sentAt?: string;
     items: Array<{
       id: string;
+      orderItemId?: string;
       productId?: string | null;
       name: string;
       quantity: number;
@@ -379,6 +540,13 @@ export interface RestaurantTicket {
       note: string;
       status: string;
       recipe: Array<{ productId: string; name: string; quantity: string; unit: string }>;
+      variantName?: string | null;
+      seatNumber?: number | null;
+      courseName?: string | null;
+      prepTimeMinutes?: number | null;
+      comped?: boolean;
+      compReason?: string | null;
+      actionApproval?: RestaurantOrderItem["actionApproval"];
     }>;
   };
   lastError: string | null;
@@ -387,12 +555,15 @@ export interface RestaurantTicket {
 }
 
 export interface RestaurantOrdersOverview {
+  companyTimeZone: string;
   categories: RestaurantMenuCategory[];
   menuItems: RestaurantMenuItem[];
+  courses: RestaurantCourse[];
   areas: RestaurantFloorArea[];
+  reservations: RestaurantReservation[];
   orders: RestaurantOrderRecord[];
   readyTickets: RestaurantTicket[];
-  displays: { kitchen: boolean; bar: boolean };
+  displays: { kitchen: boolean; bar: boolean; grill: boolean };
 }
 
 export interface RestaurantBillLine {
@@ -409,6 +580,8 @@ export interface RestaurantBillLine {
   description: string;
   discountPct: number;
   discountAmount: number;
+  comped?: boolean;
+  compReason?: string | null;
   subtotal: number;
   taxAmount: number;
   total: number;
@@ -457,7 +630,7 @@ export interface RestaurantBillCheck {
 
 export interface RestaurantBill {
   orderId: string;
-  splitType: "single" | "item" | "equal" | "amount";
+  splitType: "single" | "item" | "seat" | "equal" | "amount";
   status: string;
   totalAmount: number;
   amountPaid: number;
@@ -490,6 +663,7 @@ type RestaurantBillServiceChargeOverride = {
 
 export type RestaurantBillSplitPlan =
   | ({ splitType: "single" } & RestaurantBillServiceChargeOverride)
+  | ({ splitType: "seat" } & RestaurantBillServiceChargeOverride)
   | ({ splitType: "equal"; guestCount: number } & RestaurantBillServiceChargeOverride)
   | ({ splitType: "amount"; payerAllocations: Array<{ guestNumber: number; amount?: number }> } & RestaurantBillServiceChargeOverride)
   | ({ splitType: "item"; guestCount: number; checks: Array<{ guestNumber: number; items: Array<{ itemId: string; quantity: number }> }> } & RestaurantBillServiceChargeOverride);
@@ -519,7 +693,7 @@ export interface RestaurantWaiterTipBalance {
 }
 
 export interface RestaurantStationQueue {
-  station: "kitchen" | "bar";
+  station: "kitchen" | "bar" | "grill";
   displayOnline: boolean;
   tickets: RestaurantTicket[];
 }
@@ -560,6 +734,55 @@ export function getRestaurantOrdersOverview(
   sessionToken: string,
 ): Promise<RestaurantOrdersOverview> {
   return restaurantOrderRequest("/orders/overview", binding, sessionToken);
+}
+
+export function createRestaurantReservation(
+  body: {
+    tableId: string;
+    guestName: string;
+    guestPhone: string;
+    guestCount: number;
+    startsAt: string;
+    endsAt: string;
+    offlineReservationId?: string;
+  },
+  binding: PosDeviceBinding,
+  sessionToken: string,
+  idempotencyKey: string,
+): Promise<RestaurantReservation> {
+  return restaurantOrderRequest("/reservations", binding, sessionToken, "POST", body, idempotencyKey);
+}
+
+export function cancelRestaurantReservation(
+  reservationId: string,
+  binding: PosDeviceBinding,
+  sessionToken: string,
+  idempotencyKey: string,
+): Promise<RestaurantReservation> {
+  return restaurantOrderRequest(
+    `/reservations/${encodeURIComponent(reservationId)}/cancel`,
+    binding,
+    sessionToken,
+    "PATCH",
+    {},
+    idempotencyKey,
+  );
+}
+
+export function markRestaurantTableCleaned(
+  tableId: string,
+  binding: PosDeviceBinding,
+  sessionToken: string,
+  idempotencyKey: string,
+): Promise<{ id: string; state: string }> {
+  return restaurantOrderRequest(
+    `/tables/${encodeURIComponent(tableId)}/cleaned`,
+    binding,
+    sessionToken,
+    "PATCH",
+    {},
+    idempotencyKey,
+  );
 }
 
 export function getRestaurantOrder(
@@ -738,7 +961,16 @@ export function releaseRestaurantBillPaymentLock(
 }
 
 export function openRestaurantOrder(
-  body: { orderKind: RestaurantOrderRecord["orderKind"]; tableId?: string; tabName?: string; guestCount?: number },
+  body: {
+    orderKind: RestaurantOrderRecord["orderKind"];
+    tableId?: string;
+    reservationId?: string;
+    tabName?: string;
+    guestCount?: number;
+    customerName?: string;
+    customerPhone?: string;
+    deliveryAddress?: string;
+  },
   binding: PosDeviceBinding,
   sessionToken: string,
   idempotencyKey: string,
@@ -751,8 +983,26 @@ export function updateRestaurantUnsentItems(
   body: {
     expectedVersion: number;
     items: Array<
-      | { type: "menu"; productId: string; quantity: number; modifierOptionIds: string[]; note?: string }
-      | { type: "custom"; name: string; station: "kitchen" | "bar"; quantity: number; note?: string }
+      | {
+        type: "menu";
+        productId: string;
+        quantity: number;
+        modifierOptionIds: string[];
+        variantId?: string | null;
+        comboSelections?: Array<{ optionId: string; variantId?: string | null }>;
+        courseId?: string | null;
+        seatNumber?: number | null;
+        note?: string;
+      }
+      | {
+        type: "custom";
+        name: string;
+        station: "kitchen" | "bar" | "grill";
+        quantity: number;
+        courseId?: string | null;
+        seatNumber?: number | null;
+        note?: string;
+      }
     >;
   },
   binding: PosDeviceBinding,
@@ -764,7 +1014,7 @@ export function updateRestaurantUnsentItems(
 
 export function sendRestaurantRound(
   orderId: string,
-  body: { expectedVersion: number; stockApprovalReason?: string },
+  body: { expectedVersion: number; stockApprovalReason?: string; courseId?: string },
   binding: PosDeviceBinding,
   sessionToken: string,
   idempotencyKey: string,
@@ -772,13 +1022,66 @@ export function sendRestaurantRound(
   order: RestaurantOrderRecord;
   tickets: RestaurantTicket[];
   stockWarnings: RestaurantStockWarning[];
+  classificationWarnings: Array<{ itemId: string; name: string }>;
   stationDelivery: Record<string, { online: boolean; ticketCreated: boolean }>;
 }> {
   return restaurantOrderRequest(`/orders/${encodeURIComponent(orderId)}/send`, binding, sessionToken, "POST", body, idempotencyKey);
 }
 
+export function setRestaurantCourseHold(
+  orderId: string,
+  courseId: string,
+  body: { expectedVersion: number; held: boolean },
+  binding: PosDeviceBinding,
+  sessionToken: string,
+  idempotencyKey: string,
+): Promise<RestaurantOrderRecord> {
+  return restaurantOrderRequest(
+    `/orders/${encodeURIComponent(orderId)}/courses/${encodeURIComponent(courseId)}/hold`,
+    binding,
+    sessionToken,
+    "PATCH",
+    body,
+    idempotencyKey,
+  );
+}
+
+export function transferRestaurantOrderToTable(
+  orderId: string,
+  body: { expectedVersion: number; targetTableId: string },
+  binding: PosDeviceBinding,
+  sessionToken: string,
+  idempotencyKey: string,
+): Promise<RestaurantOrderRecord> {
+  return restaurantOrderRequest(
+    `/orders/${encodeURIComponent(orderId)}/transfer-table`,
+    binding,
+    sessionToken,
+    "POST",
+    body,
+    idempotencyKey,
+  );
+}
+
+export function mergeRestaurantOrders(
+  orderId: string,
+  body: { expectedVersion: number; targetOrderId: string; targetExpectedVersion: number },
+  binding: PosDeviceBinding,
+  sessionToken: string,
+  idempotencyKey: string,
+): Promise<RestaurantOrderRecord> {
+  return restaurantOrderRequest(
+    `/orders/${encodeURIComponent(orderId)}/merge`,
+    binding,
+    sessionToken,
+    "POST",
+    body,
+    idempotencyKey,
+  );
+}
+
 export function getRestaurantStationTickets(
-  station: "kitchen" | "bar",
+  station: "kitchen" | "bar" | "grill",
   binding: PosDeviceBinding,
   sessionToken: string,
 ): Promise<RestaurantStationQueue> {
@@ -815,13 +1118,42 @@ export function voidRestaurantSentItem(
   return restaurantOrderRequest(`/orders/${encodeURIComponent(orderId)}/items/${encodeURIComponent(itemId)}/void`, binding, sessionToken, "POST", body, idempotencyKey);
 }
 
+export function compRestaurantSentItem(
+  orderId: string,
+  itemId: string,
+  body: { reason: string },
+  binding: PosDeviceBinding,
+  sessionToken: string,
+  idempotencyKey: string,
+): Promise<RestaurantOrderRecord> {
+  return restaurantOrderRequest(`/orders/${encodeURIComponent(orderId)}/items/${encodeURIComponent(itemId)}/comp`, binding, sessionToken, "POST", body, idempotencyKey);
+}
+
+export function resolveRestaurantSentItemAction(
+  orderId: string,
+  itemId: string,
+  body: { approved: boolean; decisionReason?: string },
+  binding: PosDeviceBinding,
+  sessionToken: string,
+  idempotencyKey: string,
+): Promise<RestaurantOrderRecord> {
+  return restaurantOrderRequest(
+    `/orders/${encodeURIComponent(orderId)}/items/${encodeURIComponent(itemId)}/action-approval`,
+    binding,
+    sessionToken,
+    "POST",
+    body,
+    idempotencyKey,
+  );
+}
+
 export function getRestaurantSetup(appToken: string, companyId: string, productSearch = ""): Promise<RestaurantSetup> {
   const query = productSearch.trim() ? `?productSearch=${encodeURIComponent(productSearch.trim())}` : "";
   return restaurantSetupRequest<RestaurantSetup>(query, appToken, companyId);
 }
 
 export function createRestaurantMenuCategory(
-  body: { categoryId: string; sortOrder?: number },
+  body: { name: string; sortOrder?: number },
   appToken: string,
   companyId: string,
 ): Promise<unknown> {
@@ -830,19 +1162,51 @@ export function createRestaurantMenuCategory(
 
 export function updateRestaurantMenuCategory(
   id: string,
-  body: Partial<Pick<RestaurantMenuCategory, "sortOrder" | "isEnabled">>,
+  body: Partial<Pick<RestaurantMenuCategory, "name" | "sortOrder" | "isEnabled">>,
   appToken: string,
   companyId: string,
 ): Promise<unknown> {
   return restaurantSetupRequest(`/categories/${encodeURIComponent(id)}`, appToken, companyId, "PATCH", body);
 }
 
+export function createRestaurantCourse(
+  body: { name: string; sortOrder?: number },
+  appToken: string,
+  companyId: string,
+): Promise<RestaurantCourse> {
+  return restaurantSetupRequest("/courses", appToken, companyId, "POST", body);
+}
+
+export function updateRestaurantCourse(
+  id: string,
+  body: Partial<Pick<RestaurantCourse, "name" | "sortOrder" | "isActive">>,
+  appToken: string,
+  companyId: string,
+): Promise<RestaurantCourse> {
+  return restaurantSetupRequest(`/courses/${encodeURIComponent(id)}`, appToken, companyId, "PATCH", body);
+}
+
+export function bulkAssignRestaurantCategoryClassification(
+  body: { categoryId: string; classification: "goods" | "service" },
+  appToken: string,
+  companyId: string,
+): Promise<{ categoryId: string; classification: "goods" | "service"; updatedCount: number }> {
+  return restaurantSetupRequest("/category-classification", appToken, companyId, "PUT", body);
+}
+
 export function createRestaurantMenuItem(
   body: {
     productId: string;
+    menuCategoryId: string;
     stationId: string;
+    prepTimeMinutes?: number | null;
     serviceChargeExempt?: boolean;
     stockMode?: RestaurantMenuItem["stockMode"];
+    restaurantPrice?: string | null;
+    restaurantTaxRateId?: string | null;
+    classification?: RestaurantMenuItem["classification"];
+    menuName?: string | null;
+    menuDescription?: string | null;
     barMeasure?: {
       enabled: boolean;
       stockProductId?: string;
@@ -863,6 +1227,20 @@ export function createRestaurantMenuItem(
       startsAt?: string | null;
       endsAt?: string | null;
     }>;
+    variants?: Array<{
+      name: string;
+      price: number;
+      displayOrder?: number;
+      isAvailable?: boolean;
+      recipeIngredients: Array<{ productId: string; quantity: number; unitCode: string }>;
+    }>;
+    comboGroups?: Array<{
+      name: string;
+      minSelections: number;
+      maxSelections: number;
+      displayOrder?: number;
+      options: Array<{ menuItemId: string; quantity: number; displayOrder?: number }>;
+    }>;
     sortOrder?: number;
     modifierGroups: Array<{ modifierGroupId: string; sortOrder?: number }>;
   },
@@ -875,6 +1253,7 @@ export function createRestaurantMenuItem(
 export function updateRestaurantInventorySettings(
   body: {
     recipeShortageMode?: "warn" | "require_manager" | "block";
+    unclassifiedItemMode?: "warn" | "block";
     stationWarehouseOverrides?: Record<string, string | null>;
   },
   appToken: string,
@@ -885,8 +1264,14 @@ export function updateRestaurantInventorySettings(
 
 export function updateRestaurantMenuItem(
   id: string,
-  body: Partial<Pick<RestaurantMenuItem, "stationId" | "sortOrder" | "isAvailable" | "serviceChargeExempt" | "stockMode">>
+  body: Partial<Omit<Pick<RestaurantMenuItem, "stationId" | "prepTimeMinutes" | "sortOrder" | "isAvailable" | "serviceChargeExempt" | "stockMode" | "menuName" | "menuDescription">, "stationId">>
     & {
+      stationId?: string | null;
+      restaurantPrice?: string | null;
+      restaurantTaxRateId?: string | null;
+      classification?: RestaurantMenuItem["classification"];
+      menuCategoryId?: string;
+      favoriteRegisterIds?: string[];
       barMeasure?: {
         enabled: boolean;
         stockProductId?: string;
@@ -908,6 +1293,20 @@ export function updateRestaurantMenuItem(
         startsAt?: string | null;
         endsAt?: string | null;
       }>;
+      variants?: Array<{
+        name: string;
+        price: number;
+        displayOrder?: number;
+        isAvailable?: boolean;
+        recipeIngredients: Array<{ productId: string; quantity: number; unitCode: string }>;
+      }>;
+      comboGroups?: Array<{
+        name: string;
+        minSelections: number;
+        maxSelections: number;
+        displayOrder?: number;
+        options: Array<{ menuItemId: string; quantity: number; displayOrder?: number }>;
+      }>;
     }
     & { modifierGroups?: Array<{ modifierGroupId: string; sortOrder?: number }> },
   appToken: string,
@@ -922,7 +1321,12 @@ export function createRestaurantModifierGroup(
     selectionMode: "single" | "multiple";
     isRequired: boolean;
     maxSelections: number;
-    options: Array<{ name: string; priceDelta: string; sortOrder?: number }>;
+    options: Array<{
+      name: string;
+      priceDelta: string;
+      sortOrder?: number;
+      stockEffects?: Array<{ productId: string; effectType: "consume" | "remove"; quantity: string; unitCode: string }>;
+    }>;
   },
   appToken: string,
   companyId: string,
@@ -939,7 +1343,10 @@ export function updateRestaurantModifierGroup(
     minSelections: number;
     maxSelections: number;
     isActive: boolean;
-    options: Array<Pick<RestaurantModifierOption, "name" | "priceDelta" | "sortOrder" | "isActive"> & { id?: string }>;
+    options: Array<Pick<RestaurantModifierOption, "name" | "priceDelta" | "sortOrder" | "isActive"> & {
+      id?: string;
+      stockEffects?: Array<{ productId: string; effectType: "consume" | "remove"; quantity: string; unitCode: string }>;
+    }>;
   },
   appToken: string,
   companyId: string,
@@ -1072,7 +1479,7 @@ export interface PosShift {
 
 export interface PosShiftRestaurantOrder {
   id: string;
-  orderKind: "dining" | "bar_tab" | "quick_sale";
+  orderKind: "dining" | "bar_tab" | "quick_sale" | "takeaway" | "delivery";
   status: "open" | "billed";
   tableId: string | null;
   tableName: string | null;
@@ -1084,10 +1491,13 @@ export interface PosShiftRestaurantOrder {
 
 export type RestaurantReportType =
   | "sales-by-item"
+  | "sales-by-category"
+  | "sales-by-payment-method"
   | "open-orders"
   | "service-charges"
   | "tips"
   | "voids"
+  | "comps"
   | "shifts"
   | "sales-by-hour"
   | "waiter-performance"
@@ -1120,6 +1530,9 @@ export interface RestaurantReport {
   totalTips?: number;
   totalPayouts?: number;
   totalReversals?: number;
+  totalQuantity?: number;
+  totalValue?: number;
+  paymentCount?: number;
   netCashEffect?: number;
   waiters?: RestaurantAdvancedReportRow[];
   tips?: Array<{
@@ -1398,7 +1811,7 @@ export interface PosPaymentSettings {
   paidSaleRefundApprovalAmount: number;
   paidSaleRefundApprovalCount: number;
   writeOffApprovalThresholdRwf: number;
-  writeOffApprovalThresholdByTillType: Partial<Record<"retail" | "restaurant", number>>;
+  writeOffApprovalThresholdByTillType: Partial<Record<"retail" | "restaurant" | "pharmacy", number>>;
   momoTimeoutSec: number;
   cashRounding: number | null;
   allowOverCreditLimit: boolean;
@@ -1530,6 +1943,7 @@ interface RequestOptions {
   headers?: Record<string, string>;
   cache?: RequestCache;
   timeoutMs?: number;
+  responseType?: "blob";
 }
 
 const DEVICE_BINDING_KEY = "kubika:pos-auth-device";
@@ -1599,7 +2013,8 @@ async function requestEnvelope<T>(path: string, options: RequestOptions = {}): P
     headers["Idempotency-Key"] = bodyKey || await getPosRequestIdempotencyKey(method, path, options.body);
   }
   idempotencyKey = String(headers["Idempotency-Key"] || "");
-  if (options.body !== undefined) headers["Content-Type"] = "application/json";
+  const isFormData = typeof FormData !== "undefined" && options.body instanceof FormData;
+  if (options.body !== undefined && !isFormData) headers["Content-Type"] = "application/json";
   let activeSessionToken = options.sessionToken || options.appToken || "";
   if (options.sessionBinding && options.sessionToken) {
     const saved = getSavedSessionCredentials(options.sessionBinding);
@@ -1626,7 +2041,9 @@ async function requestEnvelope<T>(path: string, options: RequestOptions = {}): P
       headers: requestHeaders,
       cache: options.cache,
       signal: abortController?.signal,
-      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      body: options.body === undefined
+        ? undefined
+        : isFormData ? options.body as FormData : JSON.stringify(options.body),
       });
     };
     response = await fetchRequest(activeSessionToken);
@@ -1647,7 +2064,9 @@ async function requestEnvelope<T>(path: string, options: RequestOptions = {}): P
   }
   let payload: ApiEnvelope<T>;
   try {
-    payload = await response.json() as ApiEnvelope<T>;
+    payload = response.ok && options.responseType === "blob"
+      ? { success: true, data: await response.blob() as T }
+      : await response.json() as ApiEnvelope<T>;
   } catch {
     throw new PosAuthError("The POS service returned an unreadable response.", "POS_INVALID_RESPONSE", response.status);
   }
@@ -1675,6 +2094,14 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
   const payload = await requestEnvelope<T>(path, options);
   if (payload.data === undefined) {
     throw new PosAuthError("The POS service returned an incomplete response.", "POS_INVALID_RESPONSE");
+  }
+  return payload.data;
+}
+
+async function requestBlob(path: string, options: RequestOptions = {}): Promise<Blob> {
+  const payload = await requestEnvelope<Blob>(path, { ...options, responseType: "blob" });
+  if (!(payload.data instanceof Blob)) {
+    throw new PosAuthError("The POS service returned an incomplete document.", "POS_INVALID_RESPONSE");
   }
   return payload.data;
 }
@@ -1728,6 +2155,22 @@ export function pushPosOfflineOperations(
       if (response.results.some((result) => result.status !== "synced")) break;
     }
     return { results, unusedReceiptNumbersRetired };
+  });
+}
+
+export function cancelRestaurantOfflineOperations(
+  binding: PosDeviceBinding,
+  sessionToken: string,
+  operations: object[],
+  reason: string,
+  cashReconciled: boolean,
+): Promise<{ cancelledOperationIds: string[] }> {
+  return request<{ cancelledOperationIds: string[] }>("/pos/restaurant/offline-queue/cancel", {
+    method: "POST",
+    sessionToken,
+    deviceToken: binding.deviceToken,
+    companyId: binding.companyId,
+    body: { operations, reason, cashReconciled },
   });
 }
 
@@ -2595,13 +3038,29 @@ export function completePosPendingSale(
   sessionToken: string,
   saleId: string,
   idempotencyKey: string,
-): Promise<{ id: string; status: string }> {
-  return request(`/pos/payments-v2/sales/${encodeURIComponent(saleId)}/complete`, {
+): Promise<{
+  id: string;
+  status: string;
+  reorderWarnings?: Array<{ productId: string; productName: string; currentStock: number; reorderPoint: number; unit: string }>;
+}> {
+  const path = `/pos/payments-v2/sales/${encodeURIComponent(saleId)}/complete`;
+  return requestEnvelope<{ id: string; status: string }>(path, {
     method: "POST",
     ...sessionAuth(binding, sessionToken),
     headers: { "Idempotency-Key": idempotencyKey },
     body: {},
-  });
+  }).then((response) => ({
+    ...response.data!,
+    ...(Array.isArray(response.reorderWarnings) ? {
+      reorderWarnings: response.reorderWarnings as Array<{
+        productId: string;
+        productName: string;
+        currentStock: number;
+        reorderPoint: number;
+        unit: string;
+      }>,
+    } : {}),
+  }));
 }
 
 export function cancelPharmacyPendingSale(
@@ -2900,9 +3359,113 @@ export interface PharmacyInsuranceProvider {
   email: string | null;
   submissionInstructions: string | null;
   requiresPreauthorization: boolean;
+  enforceFormulary: boolean;
   isActive: boolean;
   createdAt?: string;
   updatedAt?: string;
+}
+
+export interface PharmacyInsuranceFormularyItem {
+  id: string;
+  providerId: string;
+  productId: string;
+  isCovered: boolean;
+  reimbursableUnitPrice: number | string;
+  requiresAuthorization: boolean;
+  maxQuantityPerClaim: number | string | null;
+  effectiveFrom: string | null;
+  effectiveTo: string | null;
+  isActive: boolean;
+  product: { id: string; name: string; sku: string; customFields?: { pharmacy?: Record<string, unknown> } };
+}
+
+export interface PharmacyTemperatureLog {
+  id: string;
+  temperatureC: number | string;
+  minimumTemperatureC: number | string;
+  maximumTemperatureC: number | string;
+  status: "in_range" | "excursion";
+  quarantinedBatchCount: number;
+  note: string | null;
+  recordedById: string;
+  recordedAt: string;
+}
+
+export interface PharmacyColdStorageUnit {
+  id: string;
+  warehouseId: string;
+  code: string;
+  name: string;
+  minimumTemperatureC: number | string;
+  maximumTemperatureC: number | string;
+  maximumLogIntervalMinutes: number;
+  isActive: boolean;
+  status: "awaiting_reading" | "normal" | "excursion" | "review_required";
+  lastTemperatureC: number | string | null;
+  lastLoggedAt: string | null;
+  lastExcursionAt: string | null;
+  lastResolutionAt: string | null;
+  lastResolutionReason: string | null;
+  warehouse: { id: string; name: string; code: string };
+  temperatureLogs: PharmacyTemperatureLog[];
+}
+
+export interface PharmacyColdChainWarehouse {
+  id: string;
+  name: string;
+  code: string;
+}
+
+export interface PharmacyColdChainUnitInput {
+  warehouseId?: string;
+  code?: string;
+  name?: string;
+  minimumTemperatureC?: number;
+  maximumTemperatureC?: number;
+  maximumLogIntervalMinutes?: number;
+  isActive?: boolean;
+}
+
+export function getPharmacyColdStorageUnits(appToken: string, companyId: string): Promise<{
+  warehouses: PharmacyColdChainWarehouse[];
+  units: PharmacyColdStorageUnit[];
+}> {
+  return request("/pos/admin/pharmacy/cold-chain/units", { appToken, companyId });
+}
+
+export function createPharmacyColdStorageUnit(
+  input: Required<Pick<PharmacyColdChainUnitInput, "warehouseId" | "code" | "name" | "minimumTemperatureC" | "maximumTemperatureC" | "maximumLogIntervalMinutes">>,
+  appToken: string,
+  companyId: string,
+): Promise<{ unit: PharmacyColdStorageUnit }> {
+  return request("/pos/admin/pharmacy/cold-chain/units", { method: "POST", appToken, companyId, body: input });
+}
+
+export function updatePharmacyColdStorageUnit(
+  unitId: string,
+  input: PharmacyColdChainUnitInput,
+  appToken: string,
+  companyId: string,
+): Promise<{ unit: PharmacyColdStorageUnit }> {
+  return request(`/pos/admin/pharmacy/cold-chain/units/${encodeURIComponent(unitId)}`, { method: "PUT", appToken, companyId, body: input });
+}
+
+export function recordPharmacyTemperature(
+  unitId: string,
+  input: { temperatureC: number; note?: string },
+  appToken: string,
+  companyId: string,
+): Promise<{ unit: PharmacyColdStorageUnit; log: PharmacyTemperatureLog; quarantinedBatchCount: number }> {
+  return request(`/pos/admin/pharmacy/cold-chain/units/${encodeURIComponent(unitId)}/temperature-logs`, { method: "POST", appToken, companyId, body: input });
+}
+
+export function resolvePharmacyTemperatureExcursion(
+  unitId: string,
+  reason: string,
+  appToken: string,
+  companyId: string,
+): Promise<{ unit: PharmacyColdStorageUnit; releasedBatchCount: number }> {
+  return request(`/pos/admin/pharmacy/cold-chain/units/${encodeURIComponent(unitId)}/resolve-excursion`, { method: "POST", appToken, companyId, body: { reason } });
 }
 
 export function getPharmacyInsuranceProviders(
@@ -2939,6 +3502,37 @@ export function updatePharmacyInsuranceProvider(
   });
 }
 
+export function getPharmacyInsuranceFormulary(
+  providerId: string,
+  appToken: string,
+  companyId: string,
+): Promise<{ provider: Pick<PharmacyInsuranceProvider, "id" | "name" | "enforceFormulary">; items: PharmacyInsuranceFormularyItem[] }> {
+  return request(`/pos/admin/pharmacy-insurance/providers/${encodeURIComponent(providerId)}/formulary`, { appToken, companyId });
+}
+
+export function upsertPharmacyInsuranceFormularyItem(
+  providerId: string,
+  productId: string,
+  values: {
+    isCovered: boolean;
+    isActive: boolean;
+    reimbursableUnitPrice: number;
+    requiresAuthorization?: boolean;
+    maxQuantityPerClaim?: number | null;
+    effectiveFrom?: string | null;
+    effectiveTo?: string | null;
+  },
+  appToken: string,
+  companyId: string,
+): Promise<{ item: PharmacyInsuranceFormularyItem }> {
+  return request(`/pos/admin/pharmacy-insurance/providers/${encodeURIComponent(providerId)}/formulary/${encodeURIComponent(productId)}`, {
+    method: "PUT",
+    appToken,
+    companyId,
+    body: values,
+  });
+}
+
 export function getPharmacySettings(appToken: string, companyId: string): Promise<{
   settings: PharmacySettings;
   features: Array<{ code: string; name: string; category: string; status: string }>;
@@ -2959,6 +3553,80 @@ export function updatePharmacySettings(
     appToken,
     companyId,
     body: { settings },
+  });
+}
+
+export interface PharmacyBranchProfile {
+  id: string | null;
+  branchId: string;
+  branchName: string;
+  branchCode: string;
+  pharmacyLicenseNumber: string;
+  licenseIssuer: string;
+  licenseExpiry: string | null;
+  premisesPermit: string;
+  responsiblePharmacistName: string;
+  responsiblePharmacistId: string;
+  controlledMedicineAuthorized: boolean;
+  insurerProviderIds: string[];
+  priceListId: string | null;
+  reviewStatus: "draft" | "prepared" | "approved";
+  updatedAt: string | null;
+}
+
+export interface PharmacyBranchProfileOptions {
+  branches: PharmacyBranchProfile[];
+  providers: Array<{ id: string; code: string; name: string }>;
+  priceLists: Array<{ id: string; name: string }>;
+}
+
+export function getPharmacyBranchProfiles(appToken: string, companyId: string): Promise<PharmacyBranchProfileOptions> {
+  return request("/pos/admin/pharmacy-settings/branches", { appToken, companyId });
+}
+
+export function updatePharmacyBranchProfile(
+  branchId: string,
+  profile: Omit<PharmacyBranchProfile, "id" | "branchId" | "branchName" | "branchCode" | "updatedAt">,
+  appToken: string,
+  companyId: string,
+): Promise<{ profile: PharmacyBranchProfile }> {
+  return request(`/pos/admin/pharmacy-settings/branches/${encodeURIComponent(branchId)}`, {
+    method: "PUT",
+    appToken,
+    companyId,
+    body: { profile },
+  });
+}
+
+export interface PharmacyStaffRegistration {
+  userId: string;
+  name: string;
+  email: string;
+  role: string;
+  registrationNumber: string;
+  licenseExpiresAt: string;
+  verifiedAt: string | null;
+  verifiedById: string | null;
+}
+
+export function getPharmacyStaffRegistrations(
+  appToken: string,
+  companyId: string,
+): Promise<{ staff: PharmacyStaffRegistration[] }> {
+  return request("/pos/admin/pharmacy-pharmacists", { appToken, companyId });
+}
+
+export function updatePharmacyStaffRegistration(
+  userId: string,
+  registration: { registrationNumber: string; licenseExpiresAt: string; verified: boolean },
+  appToken: string,
+  companyId: string,
+): Promise<Pick<PharmacyStaffRegistration, "userId" | "registrationNumber" | "licenseExpiresAt" | "verifiedAt" | "verifiedById">> {
+  return request(`/pos/admin/pharmacy-pharmacists/${encodeURIComponent(userId)}`, {
+    method: "PUT",
+    appToken,
+    companyId,
+    body: registration,
   });
 }
 
@@ -2985,11 +3653,42 @@ export interface PharmacyPatientRecord {
   dateOfBirth: string | null;
 }
 
+export interface PharmacyPatientClinicalProfile {
+  id: string;
+  allergies: Array<{ id: string; allergen: string; reaction: string | null; severity: "UNKNOWN" | "MILD" | "MODERATE" | "SEVERE"; status: "ACTIVE" | "INACTIVE" | "UNCONFIRMED" }>;
+  currentMedications: Array<{ id: string; name: string; ingredients: Array<{ name: string; strength: string }>; status: "ACTIVE" | "INACTIVE" }>;
+  allergyHistoryStatus: "UNKNOWN" | "NONE_KNOWN" | "RECORDED";
+  medicationHistoryStatus: "UNKNOWN" | "NONE_REPORTED" | "RECORDED";
+}
+
+export interface PharmacyClinicalSafetyAlert {
+  code: string;
+  severity: "MODERATE" | "HIGH" | "CONTRAINDICATED" | "INFO";
+  title: string;
+  message: string;
+  recommendedAction?: string;
+  sourceReference?: string;
+  ruleId?: string;
+  ingredientKeys?: string[];
+}
+
+export interface PharmacyDrugInteractionRule {
+  id: string;
+  ingredientA: string;
+  ingredientB: string;
+  severity: "INFO" | "MODERATE" | "HIGH" | "CONTRAINDICATED";
+  description: string;
+  recommendedAction: string;
+  sourceReference: string;
+  isActive: boolean;
+}
+
 export interface PharmacyCheckoutCustomer {
   id: string;
   name: string;
   code: string;
   phone: string | null;
+  groupTag?: string | null;
 }
 
 export interface PharmacyCheckoutFiscalReceipt {
@@ -3037,6 +3736,7 @@ export interface PharmacyCheckoutBatch {
   batchNo: string;
   expiryDate: string | null;
   availableQuantity: number;
+  pharmacyPriceCeiling?: number | null;
 }
 
 export interface PharmacyCheckoutSalePayload {
@@ -3047,6 +3747,7 @@ export interface PharmacyCheckoutSalePayload {
   items: Array<{
     productId: string;
     quantity: number;
+    salesUnitCode?: string;
     unitPrice?: number;
     catalogUnitPrice?: number;
     discountPct?: number;
@@ -3076,6 +3777,12 @@ export interface PharmacyMedicineRecord {
   name: string;
   sku: string;
   genericName: string;
+  brandName?: string;
+  manufacturerName?: string;
+  activeIngredients?: Array<{ name: string; strength: string }>;
+  atcCode?: string;
+  atcName?: string;
+  atcLevel?: string | null;
   strength: string;
   dosageForm: string;
   prescriptionStatus: "PRESCRIPTION" | "RESTRICTED";
@@ -3093,6 +3800,7 @@ export interface PharmacyPrescriptionRecord {
   refillsAuthorized: number;
   refillsUsed: number;
   createdAt: string;
+  scan: PharmacyPrescriptionScan | null;
   patient: PharmacyPatientRecord;
   lines: Array<{
     id: string;
@@ -3101,6 +3809,7 @@ export interface PharmacyPrescriptionRecord {
     genericName: string;
     strength: string;
     dosageForm: string;
+    activeIngredients?: Array<{ name: string; strength: string }>;
     prescriptionStatus: "PRESCRIPTION" | "RESTRICTED";
     controlled: boolean;
     prescribedQuantity: string;
@@ -3114,12 +3823,24 @@ export interface PharmacyPrescriptionRecord {
     reviewedById: string | null;
     reviewedAt: string | null;
     reviewNote: string | null;
+    safetyCheckHash: string | null;
+    safetyAcknowledgedAt: string | null;
+    safetyAcknowledgedById: string | null;
     holdReason: string | null;
     dispensedQuantities: Record<string, string>;
   } | null;
 }
 
+export interface PharmacyPrescriptionScan {
+  fileName: string;
+  mimeType: "application/pdf" | "image/jpeg" | "image/png";
+  fileSize: number;
+  sha256: string;
+  uploadedAt: string;
+}
+
 export interface PharmacyPrescriptionLabel {
+  language: "en" | "fr" | "rw";
   prescriptionNumber: string;
   patientName: string;
   patientCode: string;
@@ -3150,11 +3871,202 @@ function pharmacyRequest<T>(
   });
 }
 
+export interface PharmacyOperationalReport {
+  period: { from: string; to: string };
+  summary: {
+    sales: number;
+    invoices: number;
+    grossMargin: number;
+    prescriptionFills: number;
+    expiringBatches: number;
+    reorderItems: number;
+  };
+  salesAndMargin: {
+    netSales: number;
+    costOfGoods: number;
+    grossMargin: number;
+    marginPercent: number;
+    tax: number;
+    invoiceTotal: number;
+  };
+  prescriptionPerformance: {
+    statuses: Array<{ status: string; count: number }>;
+    fillsByStatus: Array<{ status: string; count: number }>;
+    reviewedFills: number;
+    dispenses: number;
+  };
+  expiryForecast: {
+    windowDays: number;
+    expired: number;
+    dueWithin30Days: number;
+    dueWithin60Days: number;
+    dueWithin90Days: number;
+    dueWithinWindow: number;
+    buckets: Array<{ label: string; count: number }>;
+    batches: Array<{
+      id: string;
+      batchNo: string;
+      productName: string;
+      expiryDate: string | null;
+      daysToExpiry: number | null;
+      quantity: number;
+      recallStatus: string;
+      isQuarantined: boolean;
+    }>;
+    listLimit?: number;
+    complete?: boolean;
+  };
+  reorder: {
+    total: number;
+    items: Array<{
+      productId: string;
+      name: string;
+      currentStock: number;
+      reorderPoint: number;
+      suggestedQuantity: number;
+      estimatedValue: number;
+    }>;
+    listLimit?: number;
+  };
+  stockTurn: {
+    costOfGoods: number;
+    currentInventoryValue: number;
+    ratio: number | null;
+    basis: string;
+  };
+  batchReport: {
+    onHandBatchCount: number;
+    onHandQuantity: number;
+    dispositions: Array<{ recallStatus: string; isQuarantined: boolean; count: number; quantity: number }>;
+  };
+  insuranceAgeing: {
+    statuses: Array<{ status: string; count: number; claimAmount: number; settledAmount: number }>;
+    buckets: Array<{ bucket: string; claimCount: number; outstandingAmount: number }>;
+  };
+  controlledMedicines: Array<{ medicine: string; dispensedQuantity: number; lineCount: number }>;
+  fiscalReconciliation: {
+    invoices: Array<{ fiscalStatus: string; postingStatus: string; count: number; amount: number }>;
+    ebmSubmissions: Array<{ status: string; count: number }>;
+    journal: { debit: number; credit: number };
+    invoiceTotal: number;
+    costOfGoods: number;
+    expectedJournalTotal: number;
+    debitDifference: number;
+    creditDifference: number;
+    matched: boolean;
+  };
+  stockLedgerReconciliation: {
+    productQuantity: number;
+    stockLevelQuantity: number;
+    difference: number;
+    matched: boolean;
+  };
+  zReports: {
+    count: number;
+    recent: Array<{ id: string; registerId: string; registerName: string; branchId: string | null; branchName: string; zNumber: number; generatedAt: string; salesTotal: number }>;
+  };
+  pharmacistWorkload: Array<{ userId: string; name: string; reviewedFills: number; statuses: Record<string, number> }>;
+  salesBreakdown: {
+    products: Array<{ id: string; name: string; quantity: number; sales: number; tax: number; costOfGoods: number; grossMargin: number }>;
+    categories: Array<{ id: string; name: string; quantity: number; sales: number; tax: number; costOfGoods: number; grossMargin: number }>;
+    users: Array<{ userId: string; name: string; invoices: number; sales: number; tax: number }>;
+    paymentMethods: Array<{ method: string; transactions: number; amount: number }>;
+  };
+  shiftReconciliation: { count: number; shifts: Array<{
+    shiftId: string; shiftNumber: number; status: string; registerId: string; registerName: string;
+    branchId: string | null; cashierName: string; openedAt: string | null; closedAt: string | null;
+    openingFloat: number; expectedCash: number | null; countedCash: number | null; variance: number | null;
+    paymentBreakdown: Record<string, number>;
+  }> };
+  shrinkageAndLoss: Array<{ reason: string; count: number; quantity: number; value: number }>;
+  branchComparison: Array<{ branchId: string | null; branchName: string; registerCount: number; invoices: number; sales: number }>;
+  registerComparison?: Array<{ registerId: string; registerName: string; branchId: string | null; branchName: string; invoices: number; sales: number }>;
+  alerts: Array<{ code: string; severity: "critical" | "warning"; count: number; message: string; actionPath: string; actionLabel: string }>;
+  sourceData: { includesPatientIdentifiers: false; [key: string]: string | boolean };
+}
+
+export interface PharmacyDailySnapshot {
+  periodStart: string;
+  periodEnd: string;
+  generatedAt: string;
+  summary: PharmacyOperationalReport["summary"];
+}
+
+export function getPharmacyReports(
+  from: string,
+  to: string,
+  binding: PosDeviceBinding,
+  sessionToken: string,
+): Promise<{ report: PharmacyOperationalReport; latestDailySnapshot: PharmacyDailySnapshot | null }> {
+  const query = new URLSearchParams({ from, to });
+  return pharmacyRequest(`/reports?${query.toString()}`, binding, sessionToken);
+}
+
+export function exportPharmacyReports(
+  from: string,
+  to: string,
+  format: "xlsx" | "pdf",
+  binding: PosDeviceBinding,
+  sessionToken: string,
+): Promise<Blob> {
+  const query = new URLSearchParams({ from, to, format });
+  return requestBlob(`/pos/pharmacy/reports/export?${query.toString()}`, sessionAuth(binding, sessionToken));
+}
+
+export interface PharmacyControlledLedgerEntry {
+  id: string;
+  movementType: "OPENING" | "RECEIPT" | "ADJUSTMENT" | "DISPENSE";
+  quantity: string | number;
+  balanceAfter: string | number;
+  occurredAt: string;
+  batchNo: string | null;
+  prescriptionNumber: string | null;
+  patientName: string | null;
+  patientCode: string | null;
+  prescriberName: string | null;
+  prescriberLicense: string | null;
+  controlledReference: string | null;
+  reason: string | null;
+  product: { name: string; unit: string };
+};
+
+export interface PharmacyControlledStockOption {
+  productId: string;
+  productName: string;
+  unit: string;
+  warehouseId: string;
+  warehouseName: string;
+  onHand: number;
+}
+
+export function getPharmacyControlledLedger(
+  binding: PosDeviceBinding,
+  sessionToken: string,
+): Promise<{ entries: PharmacyControlledLedgerEntry[]; stockOptions: PharmacyControlledStockOption[] }> {
+  return pharmacyRequest("/controlled-ledger", binding, sessionToken);
+}
+
+export function recordPharmacyControlledStockMovement(
+  payload: {
+    productId: string;
+    warehouseId: string;
+    movementType: "OPENING" | "RECEIPT" | "ADJUSTMENT";
+    quantity: number;
+    batchNo?: string;
+    reason: string;
+  },
+  binding: PosDeviceBinding,
+  sessionToken: string,
+): Promise<PharmacyControlledLedgerEntry> {
+  return pharmacyRequest("/controlled-ledger/movements", binding, sessionToken, "POST", payload);
+}
+
 export interface PharmacyInsuranceProviderOption {
   id: string;
   code: string;
   name: string;
   requiresPreauthorization: boolean;
+  enforceFormulary: boolean;
 }
 
 export interface PharmacyInsuranceMemberRecord {
@@ -3458,13 +4370,35 @@ export function createPharmacyCheckoutSale(
   binding: PosDeviceBinding,
   sessionToken: string,
   idempotencyKey: string,
-): Promise<{ id?: string; _id?: string; referenceNo?: string; totalAmount?: number }> {
-  return request("/pos/pharmacy/checkout", {
+): Promise<{
+  id?: string;
+  _id?: string;
+  referenceNo?: string;
+  totalAmount?: number;
+  reorderWarnings?: Array<{ productId: string; productName: string; currentStock: number; reorderPoint: number; unit: string }>;
+}> {
+  return requestEnvelope<{
+    id?: string;
+    _id?: string;
+    referenceNo?: string;
+    totalAmount?: number;
+  }>("/pos/pharmacy/checkout", {
     method: "POST",
     ...sessionAuth(binding, sessionToken),
     headers: { "Idempotency-Key": idempotencyKey },
     body: payload,
-  });
+  }).then((response) => ({
+    ...response.data!,
+    ...(Array.isArray(response.reorderWarnings) ? {
+      reorderWarnings: response.reorderWarnings as Array<{
+        productId: string;
+        productName: string;
+        currentStock: number;
+        reorderPoint: number;
+        unit: string;
+      }>,
+    } : {}),
+  }));
 }
 
 export function searchPharmacyPatients(
@@ -3473,6 +4407,47 @@ export function searchPharmacyPatients(
   sessionToken: string,
 ): Promise<PharmacyPatientRecord[]> {
   return pharmacyRequest(`/patients?q=${encodeURIComponent(query)}`, binding, sessionToken);
+}
+
+export function getPharmacyPatientClinicalProfile(
+  patientId: string,
+  binding: PosDeviceBinding,
+  sessionToken: string,
+): Promise<PharmacyPatientClinicalProfile> {
+  return pharmacyRequest(`/patients/${encodeURIComponent(patientId)}/clinical-profile`, binding, sessionToken);
+}
+
+export function updatePharmacyPatientClinicalProfile(
+  patientId: string,
+  profile: Omit<PharmacyPatientClinicalProfile, "id">,
+  binding: PosDeviceBinding,
+  sessionToken: string,
+): Promise<PharmacyPatientClinicalProfile> {
+  return pharmacyRequest(`/patients/${encodeURIComponent(patientId)}/clinical-profile`, binding, sessionToken, "PUT", profile);
+}
+
+export function getPharmacyPrescriptionSafetyCheck(
+  prescriptionId: string,
+  binding: PosDeviceBinding,
+  sessionToken: string,
+): Promise<{ patientId: string; alerts: PharmacyClinicalSafetyAlert[]; checkHash: string; coverageNote: string }> {
+  return pharmacyRequest(`/prescriptions/${encodeURIComponent(prescriptionId)}/safety-check`, binding, sessionToken);
+}
+
+export function listPharmacyDrugInteractionRules(
+  binding: PosDeviceBinding,
+  sessionToken: string,
+): Promise<PharmacyDrugInteractionRule[]> {
+  return pharmacyRequest("/interaction-rules", binding, sessionToken);
+}
+
+export function savePharmacyDrugInteractionRule(
+  rule: Omit<PharmacyDrugInteractionRule, "id">,
+  binding: PosDeviceBinding,
+  sessionToken: string,
+  ruleId?: string,
+): Promise<PharmacyDrugInteractionRule> {
+  return pharmacyRequest(ruleId ? `/interaction-rules/${encodeURIComponent(ruleId)}` : "/interaction-rules", binding, sessionToken, ruleId ? "PUT" : "POST", rule);
 }
 
 export function createPharmacyPatient(
@@ -3520,14 +4495,34 @@ export function createPharmacyPrescription(
   return pharmacyRequest("/prescriptions", binding, sessionToken, "POST", prescription);
 }
 
+export function uploadPharmacyPrescriptionScan(
+  prescriptionId: string,
+  file: File,
+  binding: PosDeviceBinding,
+  sessionToken: string,
+): Promise<{ scan: PharmacyPrescriptionScan }> {
+  const body = new FormData();
+  body.append("file", file, file.name);
+  return pharmacyRequest(`/prescriptions/${encodeURIComponent(prescriptionId)}/scan`, binding, sessionToken, "POST", body);
+}
+
+export function getPharmacyPrescriptionScan(
+  prescriptionId: string,
+  binding: PosDeviceBinding,
+  sessionToken: string,
+): Promise<Blob> {
+  return requestBlob(`/pos/pharmacy/prescriptions/${encodeURIComponent(prescriptionId)}/scan`, sessionAuth(binding, sessionToken));
+}
+
 export function reviewPharmacyPrescription(
   prescriptionId: string,
   decision: "approve" | "reject",
   reviewNote: string,
   binding: PosDeviceBinding,
   sessionToken: string,
+  safetyAcknowledgement = "",
 ): Promise<PharmacyPrescriptionRecord> {
-  return pharmacyRequest(`/prescriptions/${encodeURIComponent(prescriptionId)}/review`, binding, sessionToken, "POST", { decision, reviewNote });
+  return pharmacyRequest(`/prescriptions/${encodeURIComponent(prescriptionId)}/review`, binding, sessionToken, "POST", { decision, reviewNote, safetyAcknowledgement });
 }
 
 export function holdPharmacyPrescription(
@@ -3560,6 +4555,7 @@ export function recordPharmacyDispense(
   prescriptionId: string,
   payload: {
     controlledReference?: string;
+    warehouseId?: string;
     lines: Array<{
       prescriptionLineId: string;
       quantity: number;
@@ -3577,6 +4573,7 @@ export function getPharmacyPrescriptionLabel(
   prescriptionId: string,
   binding: PosDeviceBinding,
   sessionToken: string,
+  language: "en" | "fr" | "rw" = "en",
 ): Promise<PharmacyPrescriptionLabel> {
-  return pharmacyRequest(`/prescriptions/${encodeURIComponent(prescriptionId)}/label`, binding, sessionToken);
+  return pharmacyRequest(`/prescriptions/${encodeURIComponent(prescriptionId)}/label?language=${language}`, binding, sessionToken);
 }

@@ -2886,6 +2886,7 @@ export const stockApi = {
     type: "in" | "out";
     reason: "damage" | "loss" | "theft" | "expired" | "correction" | "transfer" | "transfer_in" | "transfer_out";
     referenceNumber: string;
+    batchId?: string;
     reversalOfMovement?: string;
     notes?: string;
   }) =>
@@ -3216,10 +3217,31 @@ export interface PosProduct {
   trackingType?: 'none' | 'batch' | 'serial';
   pharmacy?: {
     genericName: string;
+    brandName?: string;
+    manufacturerName?: string;
+    activeIngredients?: Array<{ name: string; strength: string }>;
+    atcCode?: string;
+    atcName?: string;
+    atcLevel?: string | null;
     strength: string;
     dosageForm: string;
     prescriptionStatus: 'OTC' | 'PRESCRIPTION' | 'RESTRICTED';
     controlled: boolean;
+    sellingUnits?: Array<{
+      code: string;
+      label: string;
+      baseQuantity: number;
+      priceRwf: number;
+      priceTiers: Array<{
+        minQuantity: number;
+        priceRwf: number;
+        customerGroupTag: string;
+      }>;
+      customerGroupPrices: Array<{
+        customerGroupTag: string;
+        priceRwf: number;
+      }>;
+    }>;
   } | null;
   incomingTransfers?: PosTransferSummary[];
   outgoingTransfers?: PosTransferSummary[];
@@ -3418,7 +3440,7 @@ export const salesLegacyApi = {
     binding: { deviceId: string; registerId: string; warehouseId: string },
     posAuth: { sessionToken: string; deviceToken: string },
   ) =>
-    request<{ success: boolean; data: { capability: string; issuedAt: string; expiresAt: string; queueLimit: number; maxHours: number; offlinePolicy: { enabled: boolean; requiresFiscalSubmission: boolean; provisionalFiscalReceiptsAllowed: boolean; maxHours: number; maxSales: number; maxSingleSaleRwf: number; maxTotalValueRwf: number; actions: Record<string, boolean> }; offlineActionCaps: PosOfflineActionCaps; offlineManagerApproval: PosOfflineManagerApprovalPolicy; paymentFlow: 'LEGACY' | 'PAYMENTS_V2'; receiptNumbers: string[]; productCount: number; serialNumbersByProduct: Record<string, string[]>; batchesByProduct: Record<string, Array<{ id: string; batchNo: string; availableQuantity: number; expiryDate: string | null }>>; transfersByProduct: Record<string, { incoming: PosTransferSummary[]; outgoing: PosTransferSummary[] }> } }>('/sales-legacy/offline-snapshot', {
+    request<{ success: boolean; data: { capability: string; issuedAt: string; expiresAt: string; queueLimit: number; maxHours: number; offlinePolicy: { enabled: boolean; requiresFiscalSubmission: boolean; provisionalFiscalReceiptsAllowed: boolean; maxHours: number; maxSales: number; maxSingleSaleRwf: number; maxTotalValueRwf: number; actions: Record<string, boolean> }; offlineActionCaps: PosOfflineActionCaps; offlineManagerApproval: PosOfflineManagerApprovalPolicy; paymentFlow: 'LEGACY' | 'PAYMENTS_V2'; receiptNumbers: string[]; productCount: number; pharmacySellingUnitsByProduct?: Record<string, Array<{ code: string; label: string; baseQuantity: number; priceRwf: number; priceTiers: Array<{ minQuantity: number; priceRwf: number }> }>>; serialNumbersByProduct: Record<string, string[]>; batchesByProduct: Record<string, Array<{ id: string; batchNo: string; availableQuantity: number; expiryDate: string | null }>>; transfersByProduct: Record<string, { incoming: PosTransferSummary[]; outgoing: PosTransferSummary[] }> } }>('/sales-legacy/offline-snapshot', {
       method: 'POST',
       headers: { 'X-POS-Session': posAuth.sessionToken, 'X-Device-Token': posAuth.deviceToken },
       body: binding,
@@ -3762,7 +3784,7 @@ export const posPrintAgentApi = {
     paperWidthMm: 58 | 80 | 210;
     columns: number;
     codePage: 16 | 19;
-    role?: 'receipt' | 'report' | 'a4' | 'kitchen' | 'bar';
+    role?: 'receipt' | 'report' | 'a4' | 'kitchen' | 'bar' | 'grill';
     paperSize?: 'thermal' | 'a4';
     copies?: number;
     tray?: string | null;
@@ -3791,7 +3813,7 @@ export const posPrintAgentApi = {
       shiftClose: boolean;
       noSale: boolean;
     };
-    printerRoles?: Record<'receipt' | 'report' | 'a4', string | null>;
+    printerRoles?: Record<'receipt' | 'report' | 'a4' | 'kitchen' | 'bar' | 'grill', string | null>;
     printRouting?: { order: Array<'agent' | 'serial' | 'browser'>; pinnedPath: 'agent' | 'serial' | 'browser' | null; allowFallback: boolean };
   }) =>
     request<{ success: boolean; data: any }>('/pos/print-agent/admin/hardware-settings', {
@@ -3847,6 +3869,7 @@ export const posDrawerApi = {
 export const tillApi = {
   getDeviceRegister: (deviceId: string) => request<{ success: boolean; data: { _id: string; registerId: string; registerName: string; location?: string; branchId?: string | null; branchName?: string; isActive: boolean; claimed: boolean; trainingMode?: boolean; systemTillType?: string; discountLabel?: string | null } | null }>(`/tills/registers/device/${encodeURIComponent(deviceId)}`),
   getPharmacyMode: () => request<{ success: boolean; data: { pharmacyConfigured: boolean } }>('/tills/pharmacy-mode'),
+  getRestaurantMode: () => request<{ success: boolean; data: { restaurantConfigured: boolean } }>('/tills/restaurant-mode'),
   createDeviceRecoveryChallenge: (deviceId: string, requestId: string) => request<{ success: boolean; data: { protocol: "KUBIKA_POS_DEVICE_RECOVERY_V1"; companyId: string; registerId: string; deviceId: string; challenge: string; expiresAt: string } }>("/tills/registers/device-recovery/challenge", {
     method: "POST", body: { deviceId, requestId },
   }),
@@ -4251,6 +4274,7 @@ export type PosAccountingProfile = {
 
 export type PosRestaurantBillingSettings = {
   tipsEnabled: boolean;
+  fiscalGateOpen: boolean;
   tipAttribution: "closing_waiter" | "table_waiter";
   largeTipConfirmationPct: number;
   serviceChargeMode: "off" | "income" | "pass-through";
@@ -4264,6 +4288,14 @@ export type PosRestaurantBillingSettings = {
     registerName: string;
     ready: boolean;
     missingMappings: Array<{ key: string; message: string }>;
+    tipsPrerequisites: {
+      ready: boolean;
+      missingMappings: Array<{ key: string; message: string }>;
+    };
+    serviceChargePrerequisites: {
+      income: { ready: boolean; missingMappings: Array<{ key: string; message: string }> };
+      passThrough: { ready: boolean; missingMappings: Array<{ key: string; message: string }> };
+    };
   }>;
   taxClasses: Array<{
     id: string;
@@ -6343,7 +6375,7 @@ export const stockAuditApi = {
   // Bulk update audit lines (counted quantities)
   bulkUpdateLines: (
     id: string,
-    lines: { productId: string; qtyCounted: number }[],
+    lines: { productId: string; qtyCounted: number; batchNumber?: string | null; lotNumber?: string | null; expiryDate?: string | null }[],
   ) =>
     request<{ success: boolean; message: string; data: StockAudit }>(
       `/stock-audits/${id}/lines`,
@@ -6353,7 +6385,7 @@ export const stockAuditApi = {
   updateLine: (
     id: string,
     lineId: string,
-    data: { qtyCounted?: number; notes?: string },
+    data: { qtyCounted?: number; notes?: string; batchNumber?: string | null; lotNumber?: string | null; expiryDate?: string | null },
   ) =>
     request<{ success: boolean; message: string; data: StockAuditLine }>(
       `/stock-audits/${id}/lines/${lineId}`,
@@ -6380,12 +6412,18 @@ export interface StockAuditLine {
     _id: string;
     name: string;
     sku: string;
+    trackBatch?: boolean;
+    trackingType?: string;
+    customFields?: { pharmacy?: Record<string, unknown> };
   };
   qtySystem: string;
   qtyCounted: string | null;
   qtyVariance: string;
   unitCost: string;
   varianceValue: string;
+  batchNumber?: string | null;
+  lotNumber?: string | null;
+  expiryDate?: string | null;
   journalEntry?: string;
   notes?: string;
 }
@@ -6432,6 +6470,7 @@ export interface StockBatch {
     name: string;
     sku: string;
     trackingType?: string;
+    customFields?: { pharmacy?: Record<string, unknown> };
   };
   warehouse: {
     _id: string;
@@ -6446,11 +6485,13 @@ export interface StockBatch {
   qtyOnHand: string;
   reservedQuantity?: string | number;
   unitCost: string;
+  pharmacyPriceCeiling?: number | string | null;
   manufactureDate?: string;
   expiryDate?: string;
   lotNumber?: string | null;
   recallStatus?: "active" | "recalled" | "closed";
   isQuarantined: boolean;
+  quarantineReason?: string | null;
   notes?: string;
   createdAt: string;
   updatedAt: string;
@@ -6466,6 +6507,7 @@ export const stockBatchApi = {
     search?: string;
     isQuarantined?: boolean;
     recallStatus?: "active" | "recalled" | "closed";
+    expiryPriority?: boolean;
   }) => {
     const query = buildQuery(params as Record<string, any>);
     return request<{
@@ -6490,15 +6532,22 @@ export const stockBatchApi = {
       `/batches/${id}/quarantine`,
       { method: "PUT", body: { isQuarantined } },
     ),
-  setRecall: (id: string, recallStatus: "active" | "recalled" | "closed") =>
+  setRecall: (id: string, recallStatus: "active" | "recalled" | "closed", reason: string) =>
     request<{ success: boolean; data: StockBatch }>(
       `/batches/${id}/recall`,
-      { method: "PUT", body: { recallStatus } },
+      { method: "PUT", body: { recallStatus, reason } },
     ),
-  getGenealogy: (id: string) =>
-    request<{ success: boolean; data: { batch: StockBatch; genealogy: { receipt: unknown; openingAndMovements: unknown[] } } }>(
-      `/batches/${id}/genealogy`,
-    ),
+  update: (id: string, values: { pharmacyPriceCeiling: number | null }) =>
+    request<{ success: boolean; data: StockBatch }>(`/batches/${id}`, {
+      method: "PUT",
+      body: values,
+    }),
+  getGenealogy: (id: string, params?: { page?: number; limit?: number }) => {
+    const query = buildQuery(params);
+    return request<{ success: boolean; data: { batch: StockBatch; genealogy: { receipt: unknown; openingAndMovements: unknown[]; unlinkedInvoiceSales?: Array<{ invoiceId: string; invoiceNumber: string | null; movementDate: string; batchNumberText: string }>; soldToCustomers?: Array<{ invoiceId: string; invoiceNumber: string; invoiceDate: string; invoiceStatus: string; customerName: string; customerPhone: string | null; productName: string; invoiceLineQuantity: string; batchQuantity: string; batchNo: string }>; soldToCustomersPagination?: { page: number; limit: number; total: number; totalPages: number }; salesTraceSource?: string } } }>(
+      `/batches/${id}/genealogy${query ? `?${query}` : ""}`,
+    );
+  },
 };
 
 // Advanced Stock API - Reorder Points
@@ -8746,6 +8795,7 @@ export const smartImportsApi = {
       data: Array<{ key: string; label: string; fields: SmartImportField[] }>;
       fiscalEbmEnabled: boolean;
       fiscalEntitlementVersion: number;
+      pharmacyConfigured: boolean;
     }>("/imports/entity-types"),
   parseHeaders: (entityType: string, file: File) => {
     const formData = new FormData();
@@ -8775,6 +8825,7 @@ export const smartImportsApi = {
     rows?: any[];
     file?: File | null;
     fiscalEntitlementVersion?: number;
+    pharmacyConfigured?: boolean;
   }) => {
     if (payload.file) {
       const formData = new FormData();
@@ -8782,6 +8833,9 @@ export const smartImportsApi = {
       formData.append("columnMapping", JSON.stringify(payload.columnMapping));
       if (payload.fiscalEntitlementVersion != null) {
         formData.append("fiscalEntitlementVersion", String(payload.fiscalEntitlementVersion));
+      }
+      if (payload.pharmacyConfigured != null) {
+        formData.append("pharmacyConfigured", String(payload.pharmacyConfigured));
       }
       formData.append("file", payload.file);
       return fetch(`${API_BASE_URL}/imports/validate`, {
@@ -8802,6 +8856,7 @@ export const smartImportsApi = {
     rows: any[];
     columnMapping?: Record<string, string>;
     fiscalEntitlementVersion?: number;
+    pharmacyConfigured?: boolean;
     duplicateAction: "skip" | "update" | "create";
     templateId?: string | null;
   }) =>

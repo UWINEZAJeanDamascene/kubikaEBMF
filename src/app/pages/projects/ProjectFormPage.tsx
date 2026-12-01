@@ -80,8 +80,7 @@ const REQUIRED_PROJECT_FIELDS = [
 ] as const;
 
 export default function ProjectFormPage() {
-  const { t } = useTranslation();
-  const navigate = useNavigate();
+  const { t } = useTranslation(); const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const [searchParams] = useSearchParams();
   const isEditing = Boolean(id);
@@ -371,7 +370,7 @@ export default function ProjectFormPage() {
                 </h1>
               </div>
               <p className="max-w-3xl text-sm text-slate-600 dark:text-slate-300">
-                Register project governance, WBS ownership, budget controls, dates, and billing rules in one structured record.
+                {t("projectUi.register_project_governance_wbs_ownership_budget_controls_dates_and_billing_rules_in_one_structured_record")}
               </p>
             </div>
           </div>
@@ -411,9 +410,9 @@ export default function ProjectFormPage() {
             <CardContent className="space-y-5 p-5">
               {!isEditing && templates.length > 0 && (
                 <div className="space-y-2 rounded-lg border border-indigo-200 bg-indigo-50/50 p-4 dark:border-indigo-900 dark:bg-indigo-950/20">
-                  <Label>Start from a project template</Label>
+                  <Label>{t("projectUi.start_from_a_project_template")}</Label>
                   <Select onValueChange={applyTemplate}>
-                    <SelectTrigger className="h-10"><SelectValue placeholder="Choose a saved template (optional)" /></SelectTrigger>
+                    <SelectTrigger className="h-10"><SelectValue placeholder={t("projectUi.choose_a_saved_template_optional")} /></SelectTrigger>
                     <SelectContent>{templates.map((template) => <SelectItem key={template._id} value={template._id}>{template.name} · {template.project_code}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
@@ -428,10 +427,10 @@ export default function ProjectFormPage() {
                     id="project_code"
                     value={formData.project_code || (isEditing ? "" : "Generated when saved")}
                     readOnly
-                    placeholder="Generated automatically"
+                    placeholder={t("projectUi.generated_automatically")}
                     disabled
                   />
-                  {!isEditing && <p className="text-xs text-slate-500">A unique company project code is assigned when you save.</p>}
+                  {!isEditing && <p className="text-xs text-slate-500">{t("projectUi.a_unique_company_project_code_is_assigned_when_you_save")}</p>}
                 </div>
                 <div className="space-y-2">
                   <Label className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" htmlFor="name">
@@ -465,7 +464,7 @@ export default function ProjectFormPage() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Project Category</Label>
+                  <Label className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("projectUi.project_category")}</Label>
                   <Select value={formData.project_category} onValueChange={(value: any) => setFormData({ ...formData, project_category: value })}>
                     <SelectTrigger className="h-11"><SelectValue /></SelectTrigger>
                     <SelectContent>{PROJECT_CATEGORIES.map((category) => <SelectItem key={category.value} value={category.value}>{category.label}</SelectItem>)}</SelectContent>
@@ -564,41 +563,41 @@ export default function ProjectFormPage() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 border-t border-slate-100 pt-5 dark:border-slate-800">
                 <div className="space-y-2">
-                  <Label>Client / Customer{(formData.project_category === "client_job" && !formData.is_template || typeSettings.find((item) => item.category === formData.project_category)?.required_fields.includes("client_id")) && <span className="ml-1 text-red-500">*</span>}</Label>
+                  <Label>{t("projectUi.client_customer")}{(formData.project_category === "client_job" && !formData.is_template || typeSettings.find((item) => item.category === formData.project_category)?.required_fields.includes("client_id")) && <span className="ml-1 text-red-500">*</span>}</Label>
                   <Select value={formData.client_id || "__none__"} onValueChange={(value) => setFormData({ ...formData, client_id: value === "__none__" ? "" : value })}>
-                    <SelectTrigger className="h-11"><SelectValue placeholder="Select client" /></SelectTrigger>
+                    <SelectTrigger className="h-11"><SelectValue placeholder={t("projectUi.select_client")} /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="__none__">No client</SelectItem>
+                      <SelectItem value="__none__">{t("projectUi.no_client")}</SelectItem>
                       {(setupOptions?.clients || []).map((client) => <SelectItem key={client._id} value={client._id}>{client.name} · {client.code}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label>Project Manager{typeSettings.find((item) => item.category === formData.project_category)?.required_fields.includes("manager_id") && <span className="ml-1 text-red-500">*</span>}</Label>
+                  <Label>{t("projectUi.project_manager")}{typeSettings.find((item) => item.category === formData.project_category)?.required_fields.includes("manager_id") && <span className="ml-1 text-red-500">*</span>}</Label>
                   <Select value={formData.manager_id || "__none__"} onValueChange={(value) => setFormData({ ...formData, manager_id: value === "__none__" ? "" : value })}>
-                    <SelectTrigger className="h-11"><SelectValue placeholder="Assign a manager" /></SelectTrigger>
-                    <SelectContent><SelectItem value="__none__">Unassigned</SelectItem>{(setupOptions?.users || []).map((user) => <SelectItem key={user._id} value={user._id}>{user.name} · {user.email}</SelectItem>)}</SelectContent>
+                    <SelectTrigger className="h-11"><SelectValue placeholder={t("projectUi.assign_a_manager")} /></SelectTrigger>
+                    <SelectContent><SelectItem value="__none__">{t("projectUi.unassigned")}</SelectItem>{(setupOptions?.users || []).map((user) => <SelectItem key={user._id} value={user._id}>{user.name} · {user.email}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label>Sponsor</Label>
+                  <Label>{t("projectUi.sponsor")}</Label>
                   <Select value={formData.sponsor_id || "__none__"} onValueChange={(value) => setFormData({ ...formData, sponsor_id: value === "__none__" ? "" : value })}>
-                    <SelectTrigger className="h-11"><SelectValue placeholder="Assign a sponsor" /></SelectTrigger>
-                    <SelectContent><SelectItem value="__none__">No sponsor</SelectItem>{(setupOptions?.users || []).map((user) => <SelectItem key={user._id} value={user._id}>{user.name} · {user.email}</SelectItem>)}</SelectContent>
+                    <SelectTrigger className="h-11"><SelectValue placeholder={t("projectUi.assign_a_sponsor")} /></SelectTrigger>
+                    <SelectContent><SelectItem value="__none__">{t("projectUi.no_sponsor")}</SelectItem>{(setupOptions?.users || []).map((user) => <SelectItem key={user._id} value={user._id}>{user.name} · {user.email}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label>Purpose</Label>
-                  <Input className="h-11" value={formData.purpose} onChange={(e) => setFormData({ ...formData, purpose: e.target.value })} placeholder="Why this project exists" />
+                  <Label>{t("projectUi.purpose")}</Label>
+                  <Input className="h-11" value={formData.purpose} onChange={(e) => setFormData({ ...formData, purpose: e.target.value })} placeholder={t("projectUi.why_this_project_exists")} />
                 </div>
                 <div className="space-y-2 md:col-span-2">
-                  <Label>Project Team</Label>
+                  <Label>{t("projectUi.project_team")}</Label>
                   <div className="grid max-h-40 grid-cols-1 gap-2 overflow-y-auto rounded-md border p-3 sm:grid-cols-2 dark:border-slate-700">
                     {(setupOptions?.users || []).map((user) => {
                       const checked = formData.team_member_ids?.includes(user._id) || false;
                       return <label key={user._id} className="flex cursor-pointer items-center gap-2 text-sm"><input type="checkbox" checked={checked} onChange={() => setFormData({ ...formData, team_member_ids: checked ? (formData.team_member_ids || []).filter((memberId) => memberId !== user._id) : [...(formData.team_member_ids || []), user._id] })} /><span>{user.name}</span><span className="truncate text-xs text-slate-500">{user.email}</span></label>;
                     })}
-                    {setupOptions && setupOptions.users.length === 0 && <p className="text-sm text-slate-500">No active users are available.</p>}
+                    {setupOptions && setupOptions.users.length === 0 && <p className="text-sm text-slate-500">{t("projectUi.no_active_users_are_available")}</p>}
                   </div>
                 </div>
               </div>
@@ -615,7 +614,7 @@ export default function ProjectFormPage() {
                 {t("projects.budgetInfo", "Commercial Controls")}
               </CardTitle>
               <CardDescription>
-                Capture approved budget, contract value, and billing method for budget versus actual reporting.
+                {t("projectUi.capture_approved_budget_contract_value_and_billing_method_for_budget_versus_actual_reporting")}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-5 p-5">
@@ -677,38 +676,38 @@ export default function ProjectFormPage() {
               </div>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div className="space-y-2">
-                  <Label>Budget Currency</Label>
+                  <Label>{t("projectUi.budget_currency")}</Label>
                   <Select value={formData.currency_code} onValueChange={(value) => setFormData({ ...formData, currency_code: value })}>
                     <SelectTrigger className="h-11"><SelectValue /></SelectTrigger>
                     <SelectContent>{(setupOptions?.currencies || []).map((currency) => <SelectItem key={currency.code} value={currency.code}>{currency.code} · {currency.name}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label>Tax Rate</Label>
+                  <Label>{t("projectUi.tax_rate")}</Label>
                   <Select value={formData.tax_rate_id || "__none__"} onValueChange={(value) => {
                     const tax = setupOptions?.tax_rates.find((item) => item._id === value);
                     setFormData({ ...formData, tax_rate_id: value === "__none__" ? "" : value, tax_rate_pct: tax?.rate_pct || 0 });
                   }}>
-                    <SelectTrigger className="h-11"><SelectValue placeholder="No project tax" /></SelectTrigger>
-                    <SelectContent><SelectItem value="__none__">No project tax</SelectItem>{(setupOptions?.tax_rates || []).map((tax) => <SelectItem key={tax._id} value={tax._id}>{tax.name} · {tax.rate_pct}%</SelectItem>)}</SelectContent>
+                    <SelectTrigger className="h-11"><SelectValue placeholder={t("projectUi.no_project_tax")} /></SelectTrigger>
+                    <SelectContent><SelectItem value="__none__">{t("projectUi.no_project_tax")}</SelectItem>{(setupOptions?.tax_rates || []).map((tax) => <SelectItem key={tax._id} value={tax._id}>{tax.name} · {tax.rate_pct}%</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
                 <label className="flex items-center gap-2 text-sm md:col-span-2">
                   <input type="checkbox" checked={formData.tax_inclusive} onChange={(e) => setFormData({ ...formData, tax_inclusive: e.target.checked })} />
-                  Contract value includes the selected tax
+                  {t("projectUi.contract_value_includes_the_selected_tax")}
                 </label>
               </div>
               <label className="flex items-center gap-2 rounded-md border p-3 text-sm dark:border-slate-700">
                 <input type="checkbox" checked={formData.is_template} onChange={(e) => setFormData({ ...formData, is_template: e.target.checked })} />
-                Save as a reusable project template
+                {t("projectUi.save_as_a_reusable_project_template")}
               </label>
             </CardContent>
           </Card>
 
           <Card className="overflow-hidden border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
             <CardHeader className="border-b border-slate-100 bg-slate-50/70 px-5 py-4 dark:border-slate-800 dark:bg-slate-900/40">
-              <CardTitle>Scope and Delivery Conditions</CardTitle>
-              <CardDescription>Record what the project includes and the assumptions or constraints governing delivery.</CardDescription>
+              <CardTitle>{t("projectUi.scope_and_delivery_conditions")}</CardTitle>
+              <CardDescription>{t("projectUi.record_what_the_project_includes_and_the_assumptions_or_constraints_governing_delivery")}</CardDescription>
             </CardHeader>
             <CardContent className="grid gap-4 p-5 md:grid-cols-2">
               {([ ["scope", "Scope"], ["exclusions", "Exclusions"], ["assumptions", "Assumptions"], ["constraints", "Constraints"] ] as const).map(([key, label]) => (
@@ -730,7 +729,7 @@ export default function ProjectFormPage() {
                 {t("projects.timeline", "Delivery Timeline")}
               </CardTitle>
               <CardDescription>
-                Set planned start and finish dates for scheduling and progress review.
+                {t("projectUi.set_planned_start_and_finish_dates_for_scheduling_and_progress_review")}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-5 p-5">
@@ -763,11 +762,11 @@ export default function ProjectFormPage() {
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 border-t border-slate-100 pt-5 dark:border-slate-800">
                 <div className="space-y-2">
-                  <Label htmlFor="actual_start_date">Actual Start Date</Label>
+                  <Label htmlFor="actual_start_date">{t("projectUi.actual_start_date")}</Label>
                   <Input className="h-11" id="actual_start_date" type="date" value={formData.actual_start_date || ""} onChange={(e) => setFormData({ ...formData, actual_start_date: e.target.value })} />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="actual_end_date">Actual End Date</Label>
+                  <Label htmlFor="actual_end_date">{t("projectUi.actual_end_date")}</Label>
                   <Input className="h-11" id="actual_end_date" type="date" value={formData.actual_end_date || ""} onChange={(e) => setFormData({ ...formData, actual_end_date: e.target.value })} />
                 </div>
               </div>
@@ -783,13 +782,13 @@ export default function ProjectFormPage() {
                   <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 dark:bg-indigo-500/15">
                     <ShieldCheck className="h-4 w-4 text-indigo-600 dark:text-indigo-300" />
                   </span>
-                  Control Summary
+                  {t("projectUi.control_summary")}
                 </CardTitle>
-                <CardDescription>Live review before saving.</CardDescription>
+                <CardDescription>{t("projectUi.live_review_before_saving")}</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4 p-5 text-sm">
                 <div className="rounded-lg border border-indigo-200 bg-indigo-50 p-4 dark:border-indigo-400/25 dark:bg-indigo-500/10">
-                  <div className="text-xs font-semibold uppercase tracking-wide text-indigo-700 dark:text-indigo-200">Project</div>
+                  <div className="text-xs font-semibold uppercase tracking-wide text-indigo-700 dark:text-indigo-200">{t("projectUi.project")}</div>
                   <div className="mt-1 font-semibold text-slate-950 dark:text-white">
                     {formData.name || "Untitled project"}
                   </div>
@@ -799,33 +798,33 @@ export default function ProjectFormPage() {
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div className="rounded-lg border border-slate-200 p-3 dark:border-slate-800">
-                    <div className="text-xs text-slate-500">Status</div>
+                    <div className="text-xs text-slate-500">{t("projectUi.status")}</div>
                     <div className="font-medium capitalize">{formData.status?.replace("_", " ")}</div>
                   </div>
                   <div className="rounded-lg border border-slate-200 p-3 dark:border-slate-800">
-                    <div className="text-xs text-slate-500">Priority</div>
+                    <div className="text-xs text-slate-500">{t("projectUi.priority")}</div>
                     <div className="font-medium capitalize">{formData.priority}</div>
                   </div>
                   <div className="rounded-lg border border-slate-200 p-3 dark:border-slate-800">
-                    <div className="text-xs text-slate-500">Budget</div>
+                    <div className="text-xs text-slate-500">{t("projectUi.budget")}</div>
                     <div className="font-medium">{formatCurrency(formData.budget_allocated)}</div>
                   </div>
                   <div className="rounded-lg border border-slate-200 p-3 dark:border-slate-800">
-                    <div className="text-xs text-slate-500">Contract</div>
+                    <div className="text-xs text-slate-500">{t("projectUi.contract")}</div>
                     <div className="font-medium">{formatCurrency(formData.contract_value)}</div>
                   </div>
                 </div>
                 <div className="rounded-lg border border-slate-200 p-4 dark:border-slate-800">
                   <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
                     <FolderTree className="h-3.5 w-3.5" />
-                    WBS Placement
+                    {t("projectUi.wbs_placement")}
                   </div>
                   <div className="mt-2 text-slate-900 dark:text-slate-100">
                     {selectedParent ? `${selectedParent.wbs_code} - ${selectedParent.name}` : "Top-level project"}
                   </div>
                 </div>
                 <div className="rounded-lg border border-slate-200 p-4 dark:border-slate-800">
-                  <div className="text-xs text-slate-500">Projected margin</div>
+                  <div className="text-xs text-slate-500">{t("projectUi.projected_margin")}</div>
                   <div className={`mt-1 text-lg font-semibold ${projectedMargin < 0 ? "text-red-600" : "text-emerald-600"}`}>
                     {formatCurrency(projectedMargin)}
                   </div>
@@ -841,12 +840,12 @@ export default function ProjectFormPage() {
 
         <Card className="border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
           <CardHeader className="border-b border-slate-100 dark:border-slate-800">
-            <CardTitle>Required Fields by Project Category</CardTitle>
-            <CardDescription>Choose which setup fields users must complete for each category. Client is always required for a client job.</CardDescription>
+            <CardTitle>{t("projectUi.required_fields_by_project_category")}</CardTitle>
+            <CardDescription>{t("projectUi.choose_which_setup_fields_users_must_complete_for_each_category_client_is_always_required_for_a_client_job")}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4 p-5">
             <div className="max-w-sm space-y-2">
-              <Label>Project Category</Label>
+              <Label>{t("projectUi.project_category")}</Label>
               <Select value={settingsCategory} onValueChange={(value: any) => setSettingsCategory(value)}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>{PROJECT_CATEGORIES.map((category) => <SelectItem key={category.value} value={category.value}>{category.label}</SelectItem>)}</SelectContent>
@@ -860,7 +859,7 @@ export default function ProjectFormPage() {
             </div>
             <Button type="button" variant="outline" onClick={saveRequiredFields} disabled={savingTypeSettings}>
               {savingTypeSettings ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
-              Save Category Requirements
+              {t("projectUi.save_category_requirements")}
             </Button>
           </CardContent>
         </Card>

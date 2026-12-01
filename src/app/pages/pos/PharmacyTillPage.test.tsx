@@ -3,7 +3,17 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
-import { searchPharmacyPrescriptionProducts } from "@/services/posAuthService";
+import {
+  getPharmacyPatientClinicalProfile,
+  getPharmacyPrescriptionSafetyCheck,
+  listPharmacyDrugInteractionRules,
+  listPharmacyPrescriptions,
+  searchPharmacyPrescriptionProducts,
+  savePharmacyDrugInteractionRule,
+  updatePharmacyPatientClinicalProfile,
+  uploadPharmacyPrescriptionScan,
+  type PharmacyPrescriptionRecord,
+} from "@/services/posAuthService";
 import PharmacyTillPage from "./PharmacyTillPage";
 
 const { mockAuth, mockAppAuth } = vi.hoisted(() => ({
@@ -36,12 +46,18 @@ vi.mock("@/services/posAuthService", () => ({
   createPharmacyPrescription: vi.fn(),
   getPharmacyDashboard: vi.fn().mockResolvedValue({ registerName: "Pharmacy register" }),
   getPharmacyPrescriptionLabel: vi.fn(),
+  getPharmacyPatientClinicalProfile: vi.fn().mockResolvedValue({ id: "patient-1", allergies: [], currentMedications: [], allergyHistoryStatus: "UNKNOWN", medicationHistoryStatus: "UNKNOWN" }),
+  getPharmacyPrescriptionSafetyCheck: vi.fn().mockResolvedValue({ patientId: "patient-1", alerts: [], checkHash: "b".repeat(64), coverageNote: "Tenant configured rules only." }),
+  listPharmacyDrugInteractionRules: vi.fn().mockResolvedValue([]),
   holdPharmacyPrescription: vi.fn(),
   listPharmacyPrescriptions: vi.fn().mockResolvedValue([]),
   requestPharmacyRefill: vi.fn(),
   reviewPharmacyPrescription: vi.fn(),
+  savePharmacyDrugInteractionRule: vi.fn(),
   searchPharmacyPrescriptionProducts: vi.fn().mockResolvedValue([]),
   searchPharmacyPatients: vi.fn().mockResolvedValue([]),
+  updatePharmacyPatientClinicalProfile: vi.fn(),
+  uploadPharmacyPrescriptionScan: vi.fn().mockResolvedValue({ scan: { fileName: "rx.pdf" } }),
 }));
 
 function CurrentPath() {
@@ -64,7 +80,7 @@ describe("Pharmacy Till signed-out state", () => {
     const queryClient = new QueryClient({
       defaultOptions: { queries: { retry: false } },
     });
-    render(
+    const { container } = render(
       <MemoryRouter initialEntries={["/pos/pharmacy/till"]}>
         <QueryClientProvider client={queryClient}>
           <Routes>
@@ -77,6 +93,7 @@ describe("Pharmacy Till signed-out state", () => {
     );
 
     expect(screen.getByRole("heading", { name: "Pharmacy register session required" })).toBeTruthy();
+    expect(container.querySelector('section > div[style*="pharmacy-session-background.png"]')).toBeTruthy();
     expect(screen.getByRole("button", { name: "Open Pharmacy setup" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Open POS session" }));
 
@@ -117,6 +134,15 @@ describe("Pharmacy Till mobile navigation", () => {
     mockAppAuth.hasPermission.mockReset().mockImplementation((permission) => permission === "pos.admin:settings");
     mockAppAuth.user = { role: "cashier", roles: [] };
     vi.mocked(searchPharmacyPrescriptionProducts).mockReset().mockResolvedValue([]);
+    vi.mocked(getPharmacyPatientClinicalProfile).mockReset().mockResolvedValue({ id: "patient-1", allergies: [], currentMedications: [], allergyHistoryStatus: "UNKNOWN", medicationHistoryStatus: "UNKNOWN" });
+    vi.mocked(getPharmacyPrescriptionSafetyCheck).mockReset().mockResolvedValue({ patientId: "patient-1", alerts: [], checkHash: "b".repeat(64), coverageNote: "Tenant configured rules only." });
+    vi.mocked(listPharmacyDrugInteractionRules).mockReset().mockResolvedValue([]);
+    vi.mocked(savePharmacyDrugInteractionRule).mockReset();
+    vi.mocked(updatePharmacyPatientClinicalProfile).mockReset();
+    vi.mocked(listPharmacyPrescriptions).mockReset().mockResolvedValue([]);
+    vi.mocked(uploadPharmacyPrescriptionScan).mockReset().mockResolvedValue({
+      scan: { fileName: "rx.pdf", mimeType: "application/pdf", fileSize: 12, sha256: "a".repeat(64), uploadedAt: "2026-11-30T00:00:00.000Z" },
+    });
   });
 
   it("switches between capture, queue, and review sections", async () => {
@@ -142,6 +168,9 @@ describe("Pharmacy Till mobile navigation", () => {
 
     const navigation = await screen.findByRole("navigation", { name: "Pharmacy sections" });
     const workspace = document.querySelector(".pharmacy-till-workspace");
+    expect(document.querySelector(".pharmacy-till-overview")).toBeNull();
+    expect(screen.queryByText("Prescription review, safe dispensing records, and patient profiles")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Open Pharmacy checkout" })).toBeNull();
     expect(workspace?.getAttribute("data-mobile-section")).toBe("capture");
     expect(screen.getByRole("heading", { name: "Patient profile" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Capture prescription" })).toBeTruthy();
@@ -159,7 +188,7 @@ describe("Pharmacy Till mobile navigation", () => {
     expect(navigation).toBeTruthy();
   });
 
-  it("opens Pharmacy setup from the active till header", async () => {
+  it("does not render the removed overview banner on the active till", async () => {
     mockAuth.binding = {
       companyId: "company-1",
       register: { id: "register-1", name: "Pharmacy register", systemTillType: "pharmacy" },
@@ -175,17 +204,15 @@ describe("Pharmacy Till mobile navigation", () => {
     render(
       <MemoryRouter initialEntries={["/pos/pharmacy/till"]}>
         <QueryClientProvider client={queryClient}>
-          <Routes>
-            <Route path="/pos/pharmacy/till" element={<PharmacyTillPage />} />
-            <Route path="/pos/admin/pharmacy-setup" element={<CurrentPath />} />
-          </Routes>
+          <PharmacyTillPage />
         </QueryClientProvider>
       </MemoryRouter>,
     );
 
-    fireEvent.click(await screen.findByRole("button", { name: "Open Pharmacy setup" }));
-
-    expect(screen.getByTestId("current-path").textContent).toBe("/pos/admin/pharmacy-setup");
+    expect(await screen.findByText(/does not have permission to view patient prescriptions/)).toBeTruthy();
+    expect(document.querySelector(".pharmacy-till-overview")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Open Pharmacy setup" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Pharmacy reports" })).toBeNull();
   });
 
   it("shows dosage validation beside the add-line action and adds the line when complete", async () => {
@@ -202,6 +229,11 @@ describe("Pharmacy Till mobile navigation", () => {
       name: "Amoxicillin",
       sku: "MED-001",
       genericName: "Amoxicillin",
+      manufacturerName: "Example Labs",
+      activeIngredients: [{ name: "Amoxicillin", strength: "625 mg" }],
+      atcCode: "J01CA04",
+      atcName: "Ampicillin",
+      atcLevel: "Chemical substance",
       strength: "625 mg",
       dosageForm: "tablet",
       prescriptionStatus: "PRESCRIPTION",
@@ -221,6 +253,7 @@ describe("Pharmacy Till mobile navigation", () => {
 
     fireEvent.change(screen.getByLabelText("Search prescription medicine"), { target: { value: "am" } });
     fireEvent.click(await screen.findByRole("button", { name: /Amoxicillin · 625 mg/ }));
+    expect(screen.getByText(/Amoxicillin 625 mg · Example Labs · ATC J01CA04 · Ampicillin/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Add prescription line" }));
     expect(screen.getByText("Enter dosage instructions before adding this line.")).toBeTruthy();
 
@@ -228,6 +261,77 @@ describe("Pharmacy Till mobile navigation", () => {
     fireEvent.click(screen.getByRole("button", { name: "Add prescription line" }));
 
     expect(screen.getByText(/Amoxicillin · 1 · Take one tablet daily/)).toBeTruthy();
+  });
+
+  it("attaches a private prescription scan from the review screen", async () => {
+    mockAuth.binding = {
+      companyId: "company-1",
+      register: { id: "register-1", name: "Pharmacy register", systemTillType: "pharmacy" },
+    };
+    mockAuth.session = { status: "active" };
+    mockAuth.sessionToken = "session-token";
+    mockAuth.user = { id: "capture-user", name: "Capture staff" };
+    mockAuth.can.mockReturnValue(true);
+    const prescription: PharmacyPrescriptionRecord = {
+      id: "prescription-1",
+      prescriptionNumber: "RX-2026-1",
+      prescriberName: "Dr Example",
+      prescriberLicense: "LIC-1",
+      issueDate: "2026-11-30",
+      expiryDate: "2026-12-30",
+      status: "pending_review",
+      refillsAuthorized: 0,
+      refillsUsed: 0,
+      createdAt: "2026-11-30T00:00:00.000Z",
+      scan: null,
+      patient: { id: "patient-1", patientCode: "PAT-1", fullName: "Test Patient", phone: null, dateOfBirth: null },
+      lines: [{
+        id: "line-1",
+        productId: "medicine-1",
+        productName: "Medicine",
+        genericName: "Ingredient",
+        strength: "10 mg",
+        dosageForm: "tablet",
+        prescriptionStatus: "PRESCRIPTION",
+        controlled: false,
+        prescribedQuantity: "2",
+        dosageInstructions: "Take once daily",
+        substitutionAllowed: false,
+      }],
+      currentFill: {
+        id: "fill-1",
+        fillNumber: 1,
+        status: "pending_review",
+        reviewedById: null,
+        reviewedAt: null,
+        reviewNote: null,
+        safetyCheckHash: null,
+        safetyAcknowledgedAt: null,
+        safetyAcknowledgedById: null,
+        holdReason: null,
+        dispensedQuantities: {},
+      },
+    };
+    vi.mocked(listPharmacyPrescriptions).mockResolvedValue([prescription]);
+
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <MemoryRouter initialEntries={["/pos/pharmacy/till"]}>
+        <QueryClientProvider client={queryClient}><PharmacyTillPage /></QueryClientProvider>
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(await screen.findByRole("button", { name: /RX-2026-1/ }));
+    const file = new File([new Uint8Array([37, 80, 68, 70, 45, 49])], "prescription.pdf", { type: "application/pdf" });
+    fireEvent.change(screen.getByLabelText("Attach scan"), { target: { files: [file] } });
+    fireEvent.click(screen.getByRole("button", { name: "Save scan attachment" }));
+
+    await waitFor(() => expect(uploadPharmacyPrescriptionScan).toHaveBeenCalledWith(
+      "prescription-1",
+      file,
+      mockAuth.binding,
+      "session-token",
+    ));
   });
 
   it("offers a session permission refresh when prescription access is missing", async () => {

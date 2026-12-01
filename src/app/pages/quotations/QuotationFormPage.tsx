@@ -568,7 +568,7 @@ export default function QuotationFormPage() {
                           onClick={async () => {
                             const url = `${window.location.origin}/quotations/public/${quotation.publicAcceptToken}/accept`;
                             await navigator.clipboard.writeText(url);
-                            toast.success('Share link copied');
+                            toast.success(t('quotation.shareLinkCopied', 'Share link copied'));
                           }}
                         >
                           <Link2 className="h-4 w-4" />
@@ -583,7 +583,7 @@ export default function QuotationFormPage() {
                           onClick={async () => {
                             const url = `${window.location.origin}/quotations/public/${quotation.publicRejectToken}/reject`;
                             await navigator.clipboard.writeText(url);
-                            toast.success('Reject link copied');
+                            toast.success(t('quotation.rejectLinkCopied', 'Reject link copied'));
                           }}
                         >
                           <Link2 className="h-4 w-4" />

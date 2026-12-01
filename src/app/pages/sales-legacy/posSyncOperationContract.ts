@@ -3,7 +3,7 @@ export const POS_SYNC_SCHEMA_VERSION = 2 as const;
 export const POS_SYNC_PAYMENT_FLOWS = ['LEGACY', 'PAYMENTS_V2'] as const;
 export type PosSyncPaymentFlow = typeof POS_SYNC_PAYMENT_FLOWS[number];
 
-export const POS_SYNC_OPERATION_TYPES = ['SALE_COMPLETE', 'CASH_MOVEMENT'] as const;
+export const POS_SYNC_OPERATION_TYPES = ['SALE_COMPLETE', 'CASH_MOVEMENT', 'RESTAURANT_COMMAND'] as const;
 export type PosSyncOperationType = typeof POS_SYNC_OPERATION_TYPES[number];
 
 export const POS_SYNC_OPERATION_STATES = [

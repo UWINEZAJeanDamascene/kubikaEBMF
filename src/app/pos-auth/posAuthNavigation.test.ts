@@ -20,6 +20,9 @@ describe("POS authentication return navigation", () => {
     expect(getCurrentPosReturnPath("/pos/restaurant/display/bar", "")).toBe(
       "/pos/restaurant/display/bar",
     );
+    expect(getCurrentPosReturnPath("/pos/restaurant/display/grill", "")).toBe(
+      "/pos/restaurant/display/grill",
+    );
     expect(getCurrentPosReturnPath("/pos/restaurant/reports", "")).toBe(
       "/pos/restaurant/reports",
     );
