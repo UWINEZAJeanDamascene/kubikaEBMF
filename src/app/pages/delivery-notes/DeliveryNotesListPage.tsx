@@ -425,6 +425,7 @@ export default function DeliveryNotesListPage() {
                 </div>
                 <div className="mt-5 flex flex-wrap gap-2">
                   <Button
+                    permission="delivery_notes:create"
                     onClick={() => navigate('/delivery-notes/new')}
                     className="h-10 gap-2 bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-600 dark:hover:bg-indigo-500"
                   >
@@ -440,7 +441,7 @@ export default function DeliveryNotesListPage() {
                     <RefreshCw className="h-4 w-4" />
                     {t('common.refresh', 'Refresh')}
                   </Button>
-                  <Button variant="outline" size="sm" onClick={handleExport} className="h-10 gap-2 dark:border-slate-700 dark:text-slate-200">
+                  <Button permission="delivery_notes:export" variant="outline" size="sm" onClick={handleExport} className="h-10 gap-2 dark:border-slate-700 dark:text-slate-200">
                     <Download className="h-4 w-4" />
                     {t('common.export', 'Export')}
                   </Button>
@@ -660,7 +661,7 @@ export default function DeliveryNotesListPage() {
                   title={t('deliveryNote.noDeliveryNotesYet', 'No delivery notes yet')}
                   description={t('deliveryNote.noDeliveryNotesYetDescription', 'Create a delivery note to record and track shipments sent to customers.')}
                   action={
-                    <Button onClick={() => navigate('/delivery-notes/new')} className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-white shadow-md shadow-cyan-500/30 hover:brightness-110">
+                    <Button permission="delivery_notes:create" onClick={() => navigate('/delivery-notes/new')} className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-white shadow-md shadow-cyan-500/30 hover:brightness-110">
                       <Plus className="h-4 w-4 mr-2" />
                       {t('deliveryNote.newDeliveryNote', 'New Delivery Note')}
                     </Button>
@@ -670,7 +671,7 @@ export default function DeliveryNotesListPage() {
               ) : (
                 <>
                 <div className="space-y-3 p-3 xl:hidden">
-                  {filteredDeliveryNotes.map((dn) => <article key={dn._id} className="rounded-xl border border-slate-200 p-3 dark:border-slate-700 dark:bg-slate-900"><div className="flex items-start justify-between gap-2"><div><h3 className="font-semibold">{dn.referenceNo}</h3><p className="text-sm text-slate-500">{dn.client?.name || '—'}</p></div>{getStatusBadge(dn.status)}</div><p className="mt-1 text-xs text-slate-500">{formatDate(dn.deliveryDate)} · {dn.carrier || '—'}</p><p className="mt-2 text-right font-semibold">{formatCurrency(toNumber(dn.grandTotal))}</p><div className="mt-3 flex flex-wrap gap-2 border-t border-slate-200 pt-3 dark:border-slate-700"><Button variant="outline" size="sm" onClick={() => navigate(`/delivery-notes/${dn._id}`)}><Eye className="mr-1 h-4 w-4" />{t('deliveryNote.actionView')}</Button>{dn.status === 'draft' && <><Button variant="outline" size="sm" onClick={() => navigate(`/delivery-notes/${dn._id}/edit`)}><Edit className="mr-1 h-4 w-4" />{t('deliveryNote.actionEdit')}</Button><Button variant="outline" size="sm" onClick={() => handleConfirm(dn._id)}><CheckCircle className="mr-1 h-4 w-4" />{t('deliveryNote.actionConfirm')}</Button><Button variant="outline" size="sm" onClick={() => handleDelete(dn._id)}><Trash2 className="mr-1 h-4 w-4" />{t('deliveryNote.actionDelete')}</Button></>}{dn.status === 'confirmed' && <><Button variant="outline" size="sm" onClick={() => handleDispatch(dn._id)}><Truck className="mr-1 h-4 w-4" />{t('deliveryNote.actionDispatch')}</Button><Button variant="outline" size="sm" onClick={() => handleCancel(dn._id)}><XCircle className="mr-1 h-4 w-4" />{t('deliveryNote.actionCancel')}</Button></>}{dn.status === 'delivered' && <Button variant="outline" size="sm" onClick={() => handleCreateInvoice(dn._id)}><FilePlus className="mr-1 h-4 w-4" />{t('deliveryNote.invoice')}</Button>}</div></article>)}
+                  {filteredDeliveryNotes.map((dn) => <article key={dn._id} className="rounded-xl border border-slate-200 p-3 dark:border-slate-700 dark:bg-slate-900"><div className="flex items-start justify-between gap-2"><div><h3 className="font-semibold">{dn.referenceNo}</h3><p className="text-sm text-slate-500">{dn.client?.name || '—'}</p></div>{getStatusBadge(dn.status)}</div><p className="mt-1 text-xs text-slate-500">{formatDate(dn.deliveryDate)} · {dn.carrier || '—'}</p><p className="mt-2 text-right font-semibold">{formatCurrency(toNumber(dn.grandTotal))}</p><div className="mt-3 flex flex-wrap gap-2 border-t border-slate-200 pt-3 dark:border-slate-700"><Button variant="outline" size="sm" onClick={() => navigate(`/delivery-notes/${dn._id}`)}><Eye className="mr-1 h-4 w-4" />{t('deliveryNote.actionView')}</Button>{dn.status === 'draft' && <><Button permission="delivery_notes:update" variant="outline" size="sm" onClick={() => navigate(`/delivery-notes/${dn._id}/edit`)}><Edit className="mr-1 h-4 w-4" />{t('deliveryNote.actionEdit')}</Button><Button permission="delivery_notes:update" variant="outline" size="sm" onClick={() => handleConfirm(dn._id)}><CheckCircle className="mr-1 h-4 w-4" />{t('deliveryNote.actionConfirm')}</Button><Button permission="delivery_notes:delete" variant="outline" size="sm" onClick={() => handleDelete(dn._id)}><Trash2 className="mr-1 h-4 w-4" />{t('deliveryNote.actionDelete')}</Button></>}{dn.status === 'confirmed' && <><Button permission="delivery_notes:update" variant="outline" size="sm" onClick={() => handleDispatch(dn._id)}><Truck className="mr-1 h-4 w-4" />{t('deliveryNote.actionDispatch')}</Button><Button permission="delivery_notes:delete" variant="outline" size="sm" onClick={() => handleCancel(dn._id)}><XCircle className="mr-1 h-4 w-4" />{t('deliveryNote.actionCancel')}</Button></>}{dn.status === 'delivered' && <Button permission="delivery_notes:update" variant="outline" size="sm" onClick={() => handleCreateInvoice(dn._id)}><FilePlus className="mr-1 h-4 w-4" />{t('deliveryNote.invoice')}</Button>}</div></article>)}
                 </div>
                 <div className="hidden overflow-x-auto xl:block">
                   <Table>
@@ -725,6 +726,7 @@ export default function DeliveryNotesListPage() {
                               {dn.status === 'draft' && (
                                 <>
                                   <Button
+                                    permission="delivery_notes:update"
                                     variant="ghost"
                                     size="sm"
                                     onClick={() => navigate(`/delivery-notes/${dn._id}/edit`)}
@@ -734,6 +736,7 @@ export default function DeliveryNotesListPage() {
                                     <Edit className="h-4 w-4" />
                                   </Button>
                                   <Button
+                                    permission="delivery_notes:update"
                                     variant="ghost"
                                     size="sm"
                                     onClick={() => handleConfirm(dn._id)}
@@ -743,6 +746,7 @@ export default function DeliveryNotesListPage() {
                                     <CheckCircle className="h-4 w-4" />
                                   </Button>
                                   <Button
+                                    permission="delivery_notes:delete"
                                     variant="ghost"
                                     size="sm"
                                     onClick={() => handleDelete(dn._id)}
@@ -756,6 +760,7 @@ export default function DeliveryNotesListPage() {
                               {dn.status === 'confirmed' && (
                                 <>
                                   <Button
+                                    permission="delivery_notes:update"
                                     variant="ghost"
                                     size="sm"
                                     onClick={() => handleDispatch(dn._id)}
@@ -765,6 +770,7 @@ export default function DeliveryNotesListPage() {
                                     <Truck className="h-4 w-4" />
                                   </Button>
                                   <Button
+                                    permission="delivery_notes:delete"
                                     variant="ghost"
                                     size="sm"
                                     onClick={() => handleCancel(dn._id)}
@@ -777,6 +783,7 @@ export default function DeliveryNotesListPage() {
                               )}
                               {dn.status === 'delivered' && (
                                 <Button
+                                  permission="delivery_notes:update"
                                   variant="ghost"
                                   size="sm"
                                   onClick={() => handleCreateInvoice(dn._id)}

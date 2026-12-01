@@ -191,7 +191,7 @@ export default function PayrollRunsListPage() {
                 <p className="mt-2 max-w-3xl text-sm text-slate-500 dark:text-slate-400">{t('payroll.run.subtitle')}</p>
 
                 <div className="mt-5 flex flex-wrap gap-2">
-                  {hasPermission('payroll:create') && <Button onClick={() => navigate('/payroll-runs/new')} className="h-10 gap-2 bg-blue-600 hover:bg-blue-700">
+                  {hasPermission('payroll:create') && <Button onClick={() => navigate('/payroll-runs/new')} className="h-10 gap-2 bg-blue-600 hover:bg-blue-700" permission="payroll:create">
                     <Play className="h-4 w-4" />
                     {t('payroll.run.createFromRecords') || 'New Payroll Run'}
                   </Button>}
@@ -267,7 +267,7 @@ export default function PayrollRunsListPage() {
                 </div>
               ) : (
                 <>
-                <div className="space-y-3 p-3 xl:hidden">{runs.map((run) => <article key={run._id} className="rounded-xl border border-slate-200 p-3 dark:border-slate-700"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="break-all font-mono text-sm font-semibold text-slate-900 dark:text-white">{run.reference_no}</p><p className="mt-1 text-xs text-muted-foreground">{formatPeriod(run.pay_period_start, run.pay_period_end)}</p></div>{getStatusBadge(run.status)}</div><div className="mt-3 grid grid-cols-2 gap-3 border-t pt-3 text-xs dark:border-slate-700"><div className="text-muted-foreground">{t("payroll.runsList.paymentDate")}<p className="mt-1 text-sm text-foreground">{formatDate(run.payment_date)}</p></div><div className="text-muted-foreground">{t("payroll.runsList.employees")}<p className="mt-1 text-sm text-foreground">{run.employee_count}</p></div><div className="text-muted-foreground">{t("payroll.runsList.gross")}<p className="mt-1 text-sm font-medium text-foreground">{formatCurrency(run.total_gross)}</p></div><div className="text-muted-foreground">{t("payroll.runsList.rssb")}<p className="mt-1 text-sm text-orange-600 dark:text-orange-400">{formatCurrency(run.total_other_deductions)}</p></div><div className="col-span-2 text-muted-foreground">{t("payroll.runsList.netPay")}<p className="mt-1 text-base font-semibold text-green-600 dark:text-green-400">{formatCurrency(run.total_net)}</p></div></div><div className="mt-3 flex flex-wrap gap-2 border-t pt-3 dark:border-slate-700"><Button size="sm" variant="outline" onClick={() => navigate(`/payroll-runs/${run._id}`)}><Eye className="mr-1.5 h-4 w-4"/>{t("payroll.runsList.details")}</Button>{run.status === 'draft' && hasPermission('payroll:post') && <Button size="sm" variant="outline" onClick={() => handlePost(run)} disabled={submitting || String(run.created_by || '') === String(user?._id || '')}><CheckCircle className="mr-1.5 h-4 w-4"/>{t("payroll.runsList.post")}</Button>}{run.status === 'draft' && hasPermission('payroll:delete') && <Button size="sm" variant="outline" onClick={() => { setSelectedRun(run); setShowDeleteDialog(true); }}><Trash2 className="mr-1.5 h-4 w-4"/>{t("payroll.runsList.delete")}</Button>}{run.status === 'posted' && hasPermission('payroll:admin') && <Button size="sm" variant="outline" onClick={() => { setSelectedRun(run); setShowReverseDialog(true); }}><RotateCcw className="mr-1.5 h-4 w-4"/>{t("payroll.runsList.reverse")}</Button>}</div></article>)}</div>
+                <div className="space-y-3 p-3 xl:hidden">{runs.map((run) => <article key={run._id} className="rounded-xl border border-slate-200 p-3 dark:border-slate-700"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="break-all font-mono text-sm font-semibold text-slate-900 dark:text-white">{run.reference_no}</p><p className="mt-1 text-xs text-muted-foreground">{formatPeriod(run.pay_period_start, run.pay_period_end)}</p></div>{getStatusBadge(run.status)}</div><div className="mt-3 grid grid-cols-2 gap-3 border-t pt-3 text-xs dark:border-slate-700"><div className="text-muted-foreground">{t("payroll.runsList.paymentDate")}<p className="mt-1 text-sm text-foreground">{formatDate(run.payment_date)}</p></div><div className="text-muted-foreground">{t("payroll.runsList.employees")}<p className="mt-1 text-sm text-foreground">{run.employee_count}</p></div><div className="text-muted-foreground">{t("payroll.runsList.gross")}<p className="mt-1 text-sm font-medium text-foreground">{formatCurrency(run.total_gross)}</p></div><div className="text-muted-foreground">{t("payroll.runsList.rssb")}<p className="mt-1 text-sm text-orange-600 dark:text-orange-400">{formatCurrency(run.total_other_deductions)}</p></div><div className="col-span-2 text-muted-foreground">{t("payroll.runsList.netPay")}<p className="mt-1 text-base font-semibold text-green-600 dark:text-green-400">{formatCurrency(run.total_net)}</p></div></div><div className="mt-3 flex flex-wrap gap-2 border-t pt-3 dark:border-slate-700"><Button size="sm" variant="outline" onClick={() => navigate(`/payroll-runs/${run._id}`)} permission="payroll:create"><Eye className="mr-1.5 h-4 w-4"/>{t("payroll.runsList.details")}</Button>{run.status === 'draft' && hasPermission('payroll:post') && <Button size="sm" variant="outline" onClick={() => handlePost(run)} disabled={submitting || String(run.created_by || '') === String(user?._id || '')} permission="payroll:post"><CheckCircle className="mr-1.5 h-4 w-4"/>{t("payroll.runsList.post")}</Button>}{run.status === 'draft' && hasPermission('payroll:delete') && <Button size="sm" variant="outline" onClick={() => { setSelectedRun(run); setShowDeleteDialog(true); }} permission="payroll:delete"><Trash2 className="mr-1.5 h-4 w-4"/>{t("payroll.runsList.delete")}</Button>}{run.status === 'posted' && hasPermission('payroll:admin') && <Button size="sm" variant="outline" onClick={() => { setSelectedRun(run); setShowReverseDialog(true); }} permission="payroll:update"><RotateCcw className="mr-1.5 h-4 w-4"/>{t("payroll.runsList.reverse")}</Button>}</div></article>)}</div>
                 <div className="hidden overflow-x-auto xl:block">
                   <Table className="min-w-full">
                     <TableHeader>
@@ -296,21 +296,21 @@ export default function PayrollRunsListPage() {
                           <TableCell>{getStatusBadge(run.status)}</TableCell>
                           <TableCell className="text-right">
                             <div className="flex justify-end gap-1">
-                              <Button variant="ghost" size="icon" onClick={() => navigate(`/payroll-runs/${run._id}`)} title={t('payroll.run.viewDetails')} className="dark:text-slate-300 dark:hover:bg-slate-700">
+                              <Button variant="ghost" size="icon" onClick={() => navigate(`/payroll-runs/${run._id}`)} title={t('payroll.run.viewDetails')} className="dark:text-slate-300 dark:hover:bg-slate-700" permission="payroll:create">
                                 <Eye className="h-4 w-4" />
                               </Button>
                               {run.status === 'draft' && (
                                 <>
-                                  {hasPermission('payroll:post') && <Button variant="ghost" size="icon" onClick={() => handlePost(run)} disabled={submitting || String(run.created_by || '') === String(user?._id || '')} title={String(run.created_by || '') === String(user?._id || '') ? t('payroll.runsList.differentPoster') : t('payroll.run.postRun')} className="dark:text-green-400 dark:hover:bg-slate-700">
+                                  {hasPermission('payroll:post') && <Button variant="ghost" size="icon" onClick={() => handlePost(run)} disabled={submitting || String(run.created_by || '') === String(user?._id || '')} title={String(run.created_by || '') === String(user?._id || '') ? t('payroll.runsList.differentPoster') : t('payroll.run.postRun')} className="dark:text-green-400 dark:hover:bg-slate-700" permission="payroll:post">
                                     <CheckCircle className="h-4 w-4 text-green-600 dark:text-green-400" />
                                   </Button>}
-                                  {hasPermission('payroll:delete') && <Button variant="ghost" size="icon" onClick={() => { setSelectedRun(run); setShowDeleteDialog(true); }} title={t('payroll.run.deleteRun')} className="dark:text-red-400 dark:hover:bg-slate-700">
+                                  {hasPermission('payroll:delete') && <Button variant="ghost" size="icon" onClick={() => { setSelectedRun(run); setShowDeleteDialog(true); }} title={t('payroll.run.deleteRun')} className="dark:text-red-400 dark:hover:bg-slate-700" permission="payroll:create">
                                     <Trash2 className="h-4 w-4 text-red-500 dark:text-red-400" />
                                   </Button>}
                                 </>
                               )}
                               {run.status === 'posted' && hasPermission('payroll:admin') && (
-                                <Button variant="ghost" size="icon" onClick={() => { setSelectedRun(run); setShowReverseDialog(true); }} title={t('payroll.run.reverseRun')} className="dark:text-orange-400 dark:hover:bg-slate-700">
+                                <Button variant="ghost" size="icon" onClick={() => { setSelectedRun(run); setShowReverseDialog(true); }} title={t('payroll.run.reverseRun')} className="dark:text-orange-400 dark:hover:bg-slate-700" permission="payroll:create">
                                   <RotateCcw className="h-4 w-4 text-orange-500 dark:text-orange-400" />
                                 </Button>
                               )}
@@ -352,7 +352,7 @@ export default function PayrollRunsListPage() {
               </DialogHeader>
               <DialogFooter>
                 <Button variant="outline" onClick={() => setShowDeleteDialog(false)} className="dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700">{t('common.cancel')}</Button>
-                <Button variant="destructive" onClick={handleDelete} disabled={submitting}>
+                <Button variant="destructive" onClick={handleDelete} disabled={submitting} permission="payroll:delete">
                   {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                   {t('common.delete')}
                 </Button>
@@ -375,7 +375,7 @@ export default function PayrollRunsListPage() {
               </div>
               <DialogFooter>
                 <Button variant="outline" onClick={() => setShowReverseDialog(false)} className="dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700">{t('common.cancel')}</Button>
-                <Button variant="destructive" onClick={handleReverse} disabled={submitting}>
+                <Button variant="destructive" onClick={handleReverse} disabled={submitting} permission="payroll:create">
                   {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                   {t('payroll.run.reverseRun')}
                 </Button>

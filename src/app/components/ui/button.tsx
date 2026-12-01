@@ -3,6 +3,7 @@ import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "./utils";
+import { useAuth } from "@/contexts/AuthContext";
 
 const buttonVariants = cva(
   "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-semibold transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
@@ -35,16 +36,31 @@ const buttonVariants = cva(
 );
 
 const Button = React.forwardRef<HTMLElement, React.ComponentProps<"button"> &
-  VariantProps<typeof buttonVariants> & { asChild?: boolean }>(
-  ({ className, variant, size, asChild = false, ...props }, ref) => {
+  VariantProps<typeof buttonVariants> & { asChild?: boolean; permission?: string }>(
+  ({ className, variant, size, asChild = false, permission, disabled, onClick, onClickCapture, ...props }, ref) => {
     const Comp: any = asChild ? Slot : "button";
+    const { hasPermission } = useAuth();
+    const permitted = !permission || hasPermission(permission);
+    const handleClickCapture = (event: React.MouseEvent<HTMLButtonElement>) => {
+      if (!permitted) {
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
+      onClickCapture?.(event);
+    };
 
     return (
       <Comp
         ref={ref}
         data-slot="button"
         data-variant={variant ?? "default"}
-        className={cn(buttonVariants({ variant, size, className }))}
+        className={cn(buttonVariants({ variant, size, className }), !permitted && "pointer-events-none opacity-50")}
+        disabled={disabled || !permitted}
+        aria-disabled={!permitted || undefined}
+        tabIndex={!permitted && asChild ? -1 : props.tabIndex}
+        onClickCapture={handleClickCapture}
+        onClick={onClick}
         {...props}
       />
     );

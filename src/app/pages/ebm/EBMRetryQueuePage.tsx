@@ -406,7 +406,7 @@ export function EBMRetryQueueContent() {
             <p className="text-sm text-slate-500 dark:text-slate-400">Pending, failed, and abandoned VSDC submissions across document workflows.</p>
           </div>
           <div className="flex gap-2">
-            <Button onClick={bulkRetry} disabled={!selected.length || busyId === "bulk"} variant="outline">
+            <Button onClick={bulkRetry} permission="ebm:update" disabled={!selected.length || busyId === "bulk"} variant="outline">
               <RotateCcw className="mr-2 h-4 w-4" />
               Bulk Retry
             </Button>
@@ -445,10 +445,10 @@ export function EBMRetryQueueContent() {
                     <div className="truncate text-xs text-slate-500">{alert.lastErrorMessage || "Abandoned after max retries"}</div>
                   </div>
                   <div className="flex gap-2">
-                    <Button size="sm" variant="ghost" onClick={() => ebmApi.acknowledgeAlert(alert._id).then(() => load()).then(() => toast.success("Alert acknowledged"))}>
+                    <Button size="sm" variant="ghost" permission="ebm:update" onClick={() => ebmApi.acknowledgeAlert(alert._id).then(() => load()).then(() => toast.success("Alert acknowledged"))}>
                       Ack
                     </Button>
-                    <Button size="sm" variant="outline" onClick={() => ebmApi.resetAlert(alert._id).then(() => load()).then(() => toast.success("Alert reset"))}>
+                    <Button size="sm" variant="outline" permission="ebm:update" onClick={() => ebmApi.resetAlert(alert._id).then(() => load()).then(() => toast.success("Alert reset"))}>
                       Reset
                     </Button>
                   </div>
@@ -467,9 +467,9 @@ export function EBMRetryQueueContent() {
                 <div className="min-w-0"><a className="font-semibold text-blue-700 hover:underline dark:text-blue-300" href={documentLink({ documentType: item.documentType, documentId: item.documentId } as QueueItem)}>{t(item.documentType === "creditNote" ? "salesLegacy.taxReceipts.refund" : "salesLegacy.taxReceipts.sale")} · {item.documentId}</a><p className="text-xs text-slate-500">{t("salesLegacy.taxReceipts.register")}: {item.registerId || "—"} · {t("salesLegacy.taxReceipts.receiptType")}: {item.rcptTyCd} · {formatDate(item.createdAt)}</p><p className="break-words text-xs text-red-600">{item.lastError?.code || ""} {item.lastError?.message || ""}</p></div>
                 <div className="flex flex-wrap items-center gap-2"><Badge className={statusClass(item.ebmStatus)}>{t(`salesLegacy.taxReceipts.status.${item.ebmStatus}`, { defaultValue: item.ebmStatus })}</Badge>{item.fiscalDataSource === "MANAGER_ENTRY" && <Badge className="border-amber-400 bg-amber-50 text-amber-900">{t("salesLegacy.taxReceipts.managerEnteredFlag")}</Badge>}<strong>{formatMoney(item.amount)}</strong>
                   <Button size="sm" variant="outline" onClick={() => void openV2Review(item.id)} disabled={v2Busy}>{t("salesLegacy.taxReceipts.details")}</Button>
-                  {item.ebmStatus === "pending" && item.isRetryable && <Button size="sm" variant="outline" onClick={() => void retryV2(item.id)} disabled={v2Busy}>{t("salesLegacy.taxReceipts.retryNow")}</Button>}
+                  {item.ebmStatus === "pending" && item.isRetryable && <Button size="sm" variant="outline" permission="ebm:update" onClick={() => void retryV2(item.id)} disabled={v2Busy}>{t("salesLegacy.taxReceipts.retryNow")}</Button>}
                   {item.signedAt && <Button size="sm" variant="outline" onClick={async () => { try { const receipt = await ebmApi.getV2Receipt(item.id); setV2Selected(receipt.data); setV2ReviewOpen(true); } catch (error: any) { toast.error(error?.message || t("salesLegacy.taxReceipts.receiptLookupError")); } }}>{t("salesLegacy.taxReceipts.viewReceipt")}</Button>}
-                  {item.documentType === "pos" && item.signedAt && <Button size="sm" variant="outline" onClick={() => void reprintV2(item)} disabled={v2Busy}>{t("salesLegacy.taxReceipts.reprintCopy")}</Button>}
+                  {item.documentType === "pos" && item.signedAt && <Button size="sm" variant="outline" permission="ebm:update" onClick={() => void reprintV2(item)} disabled={v2Busy}>{t("salesLegacy.taxReceipts.reprintCopy")}</Button>}
                   {item.documentType === "pos" && item.signedAt && <a className="inline-flex h-9 items-center rounded-md border px-3 text-sm" href={`/pos/receipt/${encodeURIComponent(item.documentId)}`}>{t("salesLegacy.taxReceipts.openReceipt")}</a>}
                 </div>
               </article>)}
@@ -524,7 +524,7 @@ export function EBMRetryQueueContent() {
                 </div>
                 <p className="mt-2 text-xs text-amber-700 dark:text-amber-300">{t("salesLegacy.taxReceipts.unmappedTenders")}</p>
               </fieldset>
-              {canEditFiscalSettings ? <div className="flex justify-end"><Button onClick={() => void saveFiscalSettings()} disabled={fiscalSettingsSaving || fiscalSettingsLoading}>{t(fiscalSettingsSaving ? "salesLegacy.taxReceipts.settingsSaving" : "salesLegacy.taxReceipts.settingsSave")}</Button></div>
+              {canEditFiscalSettings ? <div className="flex justify-end"><Button onClick={() => void saveFiscalSettings()} permission="ebm:update" disabled={fiscalSettingsSaving || fiscalSettingsLoading}>{t(fiscalSettingsSaving ? "salesLegacy.taxReceipts.settingsSaving" : "salesLegacy.taxReceipts.settingsSave")}</Button></div>
                 : <p className="text-xs text-slate-500">{t("salesLegacy.taxReceipts.settingsReadOnly")}</p>}
             </>}
           </CardContent>
@@ -568,7 +568,7 @@ export function EBMRetryQueueContent() {
         <Card>
           <CardContent className="p-0">
             <div className="space-y-3 p-3 xl:hidden">
-              {items.map((item) => <article key={item._id} className="rounded-xl border border-slate-200 p-3 dark:border-slate-800"><div className="flex items-start gap-3"><Checkbox checked={selectedSet.has(item._id)} disabled={!canRetry(item)} onCheckedChange={(checked) => toggleOne(item._id, checked === true)} aria-label={`Select ${item.documentType} ${item.documentId}`} /><div className="min-w-0 flex-1"><a href={documentLink(item)} className="break-words text-sm font-semibold text-blue-700 hover:underline dark:text-blue-300">{item.documentType}</a><p className="mt-1 break-all font-mono text-xs text-muted-foreground">{item.documentId}</p></div><Badge className={statusClass(item.ebmStatus)}>{item.ebmStatus}</Badge></div><p className="mt-2 break-words text-sm text-muted-foreground">{typeof item.companyId === "object" ? item.companyId.name || item.companyId.code : "-"}</p><div className="mt-3 grid grid-cols-2 gap-3 border-t pt-3 text-xs"><span className="text-muted-foreground">Retries<b className="mt-1 block text-sm text-foreground">{item.retryCount} / {item.maxRetries}</b></span><span className="text-muted-foreground">Next retry<b className="mt-1 block text-sm text-foreground">{formatDate(item.nextRetryAt)}</b></span><span className="text-muted-foreground">Created<b className="mt-1 block text-sm text-foreground">{formatDate(item.createdAt)}</b></span></div>{item.lastError && <p className="mt-3 break-words border-t pt-3 text-xs text-red-600">{formatRraErrorMessage(item.lastError?.code, item.lastError?.message)}</p>}{requiresReconciliation(item) && <p className="mt-2 rounded-md border border-amber-300 bg-amber-50 p-2 text-xs text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200">RRA may have processed this request. Verify with RRA before any retry; do not mark it resolved without reconciliation.</p>}<div className="mt-3 grid grid-cols-2 gap-2 border-t pt-3 sm:grid-cols-4"><Button size="sm" variant="outline" className="min-h-10" onClick={() => openDetail(item._id)} disabled={busyId === item._id}><Eye className="mr-1.5 h-4 w-4"/>Error</Button><Button size="sm" variant="outline" className="min-h-10" onClick={() => copyPayload(item.payload)}><FileJson className="mr-1.5 h-4 w-4"/>Payload</Button><Button size="sm" variant="outline" className="min-h-10" onClick={() => retry(item._id)} disabled={busyId === item._id || !canRetry(item)}><RotateCcw className="mr-1.5 h-4 w-4"/>Retry</Button><Button size="sm" variant="outline" className="min-h-10" onClick={() => resolve(item._id)} disabled={busyId === item._id || requiresReconciliation(item)}><CheckCircle2 className="mr-1.5 h-4 w-4"/>{requiresReconciliation(item) ? "Reconcile first" : "Resolve"}</Button></div></article>)}
+              {items.map((item) => <article key={item._id} className="rounded-xl border border-slate-200 p-3 dark:border-slate-800"><div className="flex items-start gap-3"><Checkbox checked={selectedSet.has(item._id)} disabled={!canRetry(item)} onCheckedChange={(checked) => toggleOne(item._id, checked === true)} aria-label={`Select ${item.documentType} ${item.documentId}`} /><div className="min-w-0 flex-1"><a href={documentLink(item)} className="break-words text-sm font-semibold text-blue-700 hover:underline dark:text-blue-300">{item.documentType}</a><p className="mt-1 break-all font-mono text-xs text-muted-foreground">{item.documentId}</p></div><Badge className={statusClass(item.ebmStatus)}>{item.ebmStatus}</Badge></div><p className="mt-2 break-words text-sm text-muted-foreground">{typeof item.companyId === "object" ? item.companyId.name || item.companyId.code : "-"}</p><div className="mt-3 grid grid-cols-2 gap-3 border-t pt-3 text-xs"><span className="text-muted-foreground">Retries<b className="mt-1 block text-sm text-foreground">{item.retryCount} / {item.maxRetries}</b></span><span className="text-muted-foreground">Next retry<b className="mt-1 block text-sm text-foreground">{formatDate(item.nextRetryAt)}</b></span><span className="text-muted-foreground">Created<b className="mt-1 block text-sm text-foreground">{formatDate(item.createdAt)}</b></span></div>{item.lastError && <p className="mt-3 break-words border-t pt-3 text-xs text-red-600">{formatRraErrorMessage(item.lastError?.code, item.lastError?.message)}</p>}{requiresReconciliation(item) && <p className="mt-2 rounded-md border border-amber-300 bg-amber-50 p-2 text-xs text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200">RRA may have processed this request. Verify with RRA before any retry; do not mark it resolved without reconciliation.</p>}              <div className="mt-3 grid grid-cols-2 gap-2 border-t pt-3 sm:grid-cols-4"><Button size="sm" variant="outline" className="min-h-10" onClick={() => openDetail(item._id)} disabled={busyId === item._id}><Eye className="mr-1.5 h-4 w-4"/>Error</Button><Button size="sm" variant="outline" className="min-h-10" onClick={() => copyPayload(item.payload)}><FileJson className="mr-1.5 h-4 w-4"/>Payload</Button><Button size="sm" variant="outline" permission="ebm:update" className="min-h-10" onClick={() => retry(item._id)} disabled={busyId === item._id || !canRetry(item)}><RotateCcw className="mr-1.5 h-4 w-4"/>Retry</Button><Button size="sm" variant="outline" permission="ebm:update" className="min-h-10" onClick={() => resolve(item._id)} disabled={busyId === item._id || requiresReconciliation(item)}><CheckCircle2 className="mr-1.5 h-4 w-4"/>{requiresReconciliation(item) ? "Reconcile first" : "Resolve"}</Button></div></article>)}
               {!items.length && <p className="py-8 text-center text-sm text-slate-500">{loading ? "Loading EBM queue..." : "No EBM queue records found."}</p>}
             </div>
             <div className="hidden overflow-x-auto xl:block">
@@ -612,10 +612,10 @@ export function EBMRetryQueueContent() {
                           <Button size="sm" variant="outline" onClick={() => copyPayload(item.payload)}>
                             <FileJson className="mr-2 h-4 w-4" />Payload
                           </Button>
-                          <Button size="sm" variant="outline" onClick={() => retry(item._id)} disabled={busyId === item._id || !canRetry(item)}>
+                          <Button size="sm" variant="outline" permission="ebm:update" onClick={() => retry(item._id)} disabled={busyId === item._id || !canRetry(item)}>
                             <RotateCcw className="mr-2 h-4 w-4" />Retry
                           </Button>
-                          <Button size="sm" variant="ghost" onClick={() => resolve(item._id)} disabled={busyId === item._id || requiresReconciliation(item)}>
+                          <Button size="sm" variant="ghost" permission="ebm:update" onClick={() => resolve(item._id)} disabled={busyId === item._id || requiresReconciliation(item)}>
                             <CheckCircle2 className="mr-2 h-4 w-4" />{requiresReconciliation(item) ? "Reconcile first" : "Resolve"}
                           </Button>
                         </div>
@@ -660,7 +660,7 @@ export function EBMRetryQueueContent() {
               <pre className="max-h-80 overflow-auto rounded-md bg-slate-950 p-3 text-xs text-slate-100">{JSON.stringify(v2Selected.receiptData || v2Selected.fiscalResponse || {}, null, 2)}</pre>
             </> : <>
               <label className="grid gap-1">{t("salesLegacy.taxReceipts.resolutionReason")}<Textarea value={resolutionReason} maxLength={1000} onChange={(event) => setResolutionReason(event.target.value)} /></label>
-              <Button variant="outline" disabled={v2Busy || resolutionReason.trim().length < 10} onClick={() => void confirmNotReceived()}>{t("salesLegacy.taxReceipts.confirmNotReceived")}</Button>
+              <Button variant="outline" permission="ebm:update" disabled={v2Busy || resolutionReason.trim().length < 10} onClick={() => void confirmNotReceived()}>{t("salesLegacy.taxReceipts.confirmNotReceived")}</Button>
               <div className="grid gap-3 rounded-lg border p-3 dark:border-slate-700">
                 <p className="font-semibold">{t("salesLegacy.taxReceipts.signedEntryHeading")}</p>
                 <p className="text-slate-500">{t("salesLegacy.taxReceipts.signedEntryHint")}</p>
@@ -669,7 +669,7 @@ export function EBMRetryQueueContent() {
                 <label className="grid gap-1">{t("salesLegacy.taxReceipts.secondApproverEmail")}<Input type="email" autoComplete="off" value={approverEmail} onChange={(event) => setApproverEmail(event.target.value)} /></label>
                 <label className="grid gap-1">{t("salesLegacy.taxReceipts.secondApproverPassword")}<Input type="password" autoComplete="new-password" value={approverPassword} onChange={(event) => setApproverPassword(event.target.value)} /></label>
                 <label className="grid gap-1">{t("salesLegacy.taxReceipts.secondApproverOtp")}<Input inputMode="numeric" autoComplete="one-time-code" value={approverOtp} onChange={(event) => setApproverOtp(event.target.value)} /></label>
-                <Button disabled={v2Busy || resolutionReason.trim().length < 10 || evidenceNote.trim().length < 10 || !approverEmail.trim() || !approverPassword} onClick={() => void confirmSigned()}>{t("salesLegacy.taxReceipts.confirmSigned")}</Button>
+                <Button permission="ebm:update" disabled={v2Busy || resolutionReason.trim().length < 10 || evidenceNote.trim().length < 10 || !approverEmail.trim() || !approverPassword} onClick={() => void confirmSigned()}>{t("salesLegacy.taxReceipts.confirmSigned")}</Button>
               </div>
             </>}
           </div>}
@@ -712,8 +712,8 @@ export function EBMRetryQueueContent() {
               </div>
               <div className="flex justify-end gap-2">
                 {requiresReconciliation(detail) && <p className="mr-auto max-w-xl text-sm text-amber-800 dark:text-amber-200">Unknown outcome: verify this operation with RRA before retrying or resolving. The application cannot confirm the remote state automatically.</p>}
-                <Button variant="outline" onClick={() => retry(detail._id)} disabled={!canRetry(detail)}>Manual Retry</Button>
-                <Button variant="outline" onClick={() => resolve(detail._id)} disabled={requiresReconciliation(detail)}>Mark Resolved</Button>
+                <Button variant="outline" permission="ebm:update" onClick={() => retry(detail._id)} disabled={!canRetry(detail)}>Manual Retry</Button>
+                <Button variant="outline" permission="ebm:update" onClick={() => resolve(detail._id)} disabled={requiresReconciliation(detail)}>Mark Resolved</Button>
               </div>
             </div>
           )}

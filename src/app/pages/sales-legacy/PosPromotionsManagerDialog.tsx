@@ -80,7 +80,7 @@ export default function PosPromotionsManagerDialog({ open, onOpenChange }: { ope
             <div className="space-y-1.5"><Label htmlFor="pos-promo-start">Starts</Label><Input id="pos-promo-start" type="datetime-local" value={startsAt} onChange={(event) => setStartsAt(event.target.value)} required /></div>
             <div className="space-y-1.5"><Label htmlFor="pos-promo-end">Ends</Label><Input id="pos-promo-end" type="datetime-local" value={endsAt} onChange={(event) => setEndsAt(event.target.value)} required /></div>
           </div>
-          <div className="flex justify-end"><Button type="submit" disabled={createMutation.isPending || !name.trim() || !code.trim() || !value}>{createMutation.isPending ? 'Creating…' : 'Create promotion'}</Button></div>
+          <div className="flex justify-end"><Button type="submit" permission="sales_invoices:approve" disabled={createMutation.isPending || !name.trim() || !code.trim() || !value}>{createMutation.isPending ? 'Creating…' : 'Create promotion'}</Button></div>
         </form>
 
         <section className="space-y-2">
@@ -89,7 +89,7 @@ export default function PosPromotionsManagerDialog({ open, onOpenChange }: { ope
             const currentlyValid = promotion.isActive && Date.now() >= new Date(promotion.startsAt).getTime() && Date.now() < new Date(promotion.endsAt).getTime();
             return <div key={promotion._id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 p-3 dark:border-slate-800">
               <div className="min-w-0"><p className="font-medium text-slate-900 dark:text-slate-100">{promotion.name} <span className="ml-1 rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs dark:bg-slate-800">{promotion.code}</span></p><p className="text-xs text-muted-foreground">{promotion.discountType === 'percent' ? `${promotion.value}% off` : `${formatCurrency(promotion.value)} off cart`} · {new Date(promotion.startsAt).toLocaleString()} – {new Date(promotion.endsAt).toLocaleString()}</p></div>
-              <Button type="button" size="sm" variant="outline" disabled={activeMutation.isPending} onClick={() => activeMutation.mutate({ id: promotion._id, isActive: !promotion.isActive })}>{promotion.isActive ? <ToggleRight className="mr-1.5 h-4 w-4 text-emerald-500" /> : <ToggleLeft className="mr-1.5 h-4 w-4" />}{currentlyValid ? 'Active now' : promotion.isActive ? 'Scheduled' : 'Inactive'}</Button>
+              <Button type="button" size="sm" variant="outline" permission="sales_invoices:approve" disabled={activeMutation.isPending} onClick={() => activeMutation.mutate({ id: promotion._id, isActive: !promotion.isActive })}>{promotion.isActive ? <ToggleRight className="mr-1.5 h-4 w-4 text-emerald-500" /> : <ToggleLeft className="mr-1.5 h-4 w-4" />}{currentlyValid ? 'Active now' : promotion.isActive ? 'Scheduled' : 'Inactive'}</Button>
             </div>;
           })}
         </section>

@@ -529,6 +529,7 @@ export default function QuotationFormPage() {
                   </Button>
                   {isViewMode && quotation && (
                     <Button
+                      permission="quotations:create"
                       variant="outline"
                       size="sm"
                       onClick={() => navigate('/quotations/new', { state: { duplicateQuotation: quotation } })}
@@ -541,6 +542,7 @@ export default function QuotationFormPage() {
                   {isViewMode && quotation && (
                     <>
                       <Button
+                        permission="quotations:read"
                         size="sm"
                         variant="outline"
                         className="h-10 gap-2"
@@ -556,12 +558,13 @@ export default function QuotationFormPage() {
                         <FileDown className="h-4 w-4" />
                         {t('quotation.downloadPdf', 'Download PDF')}
                       </Button>
-                      <Button size="sm" variant="outline" className="h-10 gap-2" onClick={() => window.print()}>
+                      <Button permission="quotations:read" size="sm" variant="outline" className="h-10 gap-2" onClick={() => window.print()}>
                         <Printer className="h-4 w-4" />
                         {t('quotation.print', 'Print')}
                       </Button>
                       {quotation.publicAcceptToken && (
                         <Button
+                          permission="quotations:read"
                           size="sm"
                           variant="outline"
                           className="h-10 gap-2"
@@ -577,6 +580,7 @@ export default function QuotationFormPage() {
                       )}
                       {quotation.publicRejectToken && (
                         <Button
+                          permission="quotations:read"
                           size="sm"
                           variant="outline"
                           className="h-10 gap-2"
@@ -593,13 +597,13 @@ export default function QuotationFormPage() {
                     </>
                   )}
                   {isViewMode && quotation?.status === 'rejected' && (
-                    <Button size="sm" onClick={() => navigate(`/quotations/${id}/edit`)} className="h-10 gap-2 bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-600 dark:hover:bg-indigo-500">
+                    <Button permission="quotations:update" size="sm" onClick={() => navigate(`/quotations/${id}/edit`)} className="h-10 gap-2 bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-600 dark:hover:bg-indigo-500">
                       <PenLine className="h-4 w-4" />
                       {t('quotation.editAndResend', 'Edit & Resend')}
                     </Button>
                   )}
                   {isViewMode && quotation?.status === 'accepted' && !quotation?.convertedToInvoice && (
-                    <Button size="sm" onClick={() => handleConvert(id!)} className="h-10 gap-2 bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-500">
+                    <Button permission="quotations:update" size="sm" onClick={() => handleConvert(id!)} className="h-10 gap-2 bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-500">
                       <ArrowRight className="h-4 w-4" />
                       {t('quotation.convertToInvoice', 'Convert to Invoice')}
                     </Button>
@@ -610,11 +614,11 @@ export default function QuotationFormPage() {
                         <input type="checkbox" checked={sendEmail} onChange={(e) => setSendEmail(e.target.checked)} />
                         {t('quotation.sendEmail', 'Email quotation to customer on send')}
                       </label>
-                      <Button onClick={() => handleSave(false)} disabled={saving || !formData.client} className="h-10 gap-2 bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-600 dark:hover:bg-indigo-500">
+                      <Button permission={isEditMode ? "quotations:update" : "quotations:create"} onClick={() => handleSave(false)} disabled={saving || !formData.client} className="h-10 gap-2 bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-600 dark:hover:bg-indigo-500">
                         {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
                         {t('quotation.saveDraft', 'Save Draft')}
                       </Button>
-                      <Button variant="default" onClick={openSendDialog} disabled={saving || !formData.client} className="h-10 gap-2">
+                      <Button permission={isEditMode ? "quotations:update" : "quotations:create"} variant="default" onClick={openSendDialog} disabled={saving || !formData.client} className="h-10 gap-2">
                         {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
                         {t('quotation.sendToClient', 'Save & Send')}
                       </Button>
@@ -833,7 +837,7 @@ export default function QuotationFormPage() {
                 <CardContent className="p-0">
                   <div className="space-y-3 p-3 xl:hidden">
                     {formData.lines.map((line, index) => <article key={index} className="space-y-3 rounded-lg border border-slate-200 p-3 dark:border-slate-700 dark:bg-slate-900">
-                      <div className="flex items-center justify-between gap-2"><h3 className="font-medium text-slate-950 dark:text-white">{line.productName || products.find((p) => p._id === line.product)?.name || t('quotation.selectProduct', 'Select product')}</h3>{!isViewMode && <Button variant="ghost" size="sm" onClick={() => removeLine(index)} disabled={formData.lines.length === 1} className="h-8 w-8 p-0"><Trash2 className="h-4 w-4 text-red-500" /></Button>}</div>
+                      <div className="flex items-center justify-between gap-2"><h3 className="font-medium text-slate-950 dark:text-white">{line.productName || products.find((p) => p._id === line.product)?.name || t('quotation.selectProduct', 'Select product')}</h3>{!isViewMode &&                       <Button permission={isEditMode ? "quotations:update" : "quotations:create"} variant="ghost" size="sm" onClick={() => removeLine(index)} disabled={formData.lines.length === 1} className="h-8 w-8 p-0"><Trash2 className="h-4 w-4 text-red-500" /></Button>}</div>
                       {!isViewMode ? <Select value={line.product || undefined} onValueChange={(value) => handleLineChange(index, 'product', value)}><SelectTrigger className="h-9"><SelectValue placeholder={t('quotation.selectProduct')} /></SelectTrigger><SelectContent>{products.map((product) => <SelectItem key={product._id} value={product._id}>{product.name} ({product.sku})</SelectItem>)}</SelectContent></Select> : <p className="text-xs text-slate-500">{line.productSku || ''}</p>}
                       {!isViewMode ? <Input value={line.description} onChange={(e) => handleLineChange(index, 'description', e.target.value)} placeholder={t('quotation.descriptionOverride', 'Description override')} /> : <p className="text-sm text-slate-600 dark:text-slate-300">{line.description}</p>}
                       <div className="grid grid-cols-2 gap-3 text-xs">{([['qty', t('quotation.qty', 'Qty')], ['unitPrice', t('quotation.unitPrice', 'Unit price')], ['discountPercent', t('quotation.discount', 'Discount %')], ['taxRate', t('quotation.taxRate', 'Tax %')]] as const).map(([field, label]) => <label key={field} className="space-y-1 text-slate-500">{label}{isViewMode ? <p className="text-sm text-slate-800 dark:text-slate-200">{field === 'unitPrice' ? formatCurrency(line[field]) : line[field]}{field === 'discountPercent' || field === 'taxRate' ? '%' : ''}</p> : <Input type="number" min="0" max={field === 'discountPercent' || field === 'taxRate' ? 100 : undefined} step={field === 'qty' ? '1' : '0.01'} value={line[field]} onChange={(e) => handleLineChange(index, field, e.target.value)} />}</label>)}</div>
@@ -969,11 +973,11 @@ export default function QuotationFormPage() {
                   </div>
                   {!isViewMode && (
                     <div className="p-4">
-                      <Button variant="outline" onClick={addLine} className="h-9 gap-2 dark:border-slate-700 dark:text-slate-200">
+                      <Button permission={isEditMode ? "quotations:update" : "quotations:create"} variant="outline" onClick={addLine} className="h-9 gap-2 dark:border-slate-700 dark:text-slate-200">
                         <Plus className="h-4 w-4" />
                         {t('quotation.addLine', 'Add Line')}
                       </Button>
-                      <Button variant="ghost" onClick={addChargeLine} className="h-9 gap-2 text-slate-600 hover:text-indigo-600 dark:text-slate-300">
+                      <Button permission={isEditMode ? "quotations:update" : "quotations:create"} variant="ghost" onClick={addChargeLine} className="h-9 gap-2 text-slate-600 hover:text-indigo-600 dark:text-slate-300">
                         <Plus className="h-4 w-4" />
                         {t('quotation.addCharge', 'Add other charge line')}
                       </Button>
@@ -1064,11 +1068,11 @@ export default function QuotationFormPage() {
 
               {!isViewMode && (
                 <div className="flex flex-col gap-3">
-                  <Button onClick={() => handleSave(false)} disabled={saving || !formData.client} className="h-10 gap-2 bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-600 dark:hover:bg-indigo-500">
+                  <Button permission={isEditMode ? "quotations:update" : "quotations:create"} onClick={() => handleSave(false)} disabled={saving || !formData.client} className="h-10 gap-2 bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-600 dark:hover:bg-indigo-500">
                     {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
                     {t('quotation.saveDraft', 'Save Draft')}
                   </Button>
-                  <Button variant="default" onClick={openSendDialog} disabled={saving || !formData.client} className="h-10 gap-2">
+                  <Button permission={isEditMode ? "quotations:update" : "quotations:create"} variant="default" onClick={openSendDialog} disabled={saving || !formData.client} className="h-10 gap-2">
                     {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
                     {t('quotation.sendToClient', 'Save & Send')}
                   </Button>
@@ -1104,7 +1108,7 @@ export default function QuotationFormPage() {
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => setSendDialogOpen(false)}>{t('common.cancel', 'Cancel')}</Button>
-          <Button onClick={async () => { setSendDialogOpen(false); await handleSave(true); }}>
+          <Button permission={isEditMode ? "quotations:update" : "quotations:create"} onClick={async () => { setSendDialogOpen(false); await handleSave(true); }}>
             {t('quotation.sendNow', 'Send now')}
           </Button>
         </DialogFooter>

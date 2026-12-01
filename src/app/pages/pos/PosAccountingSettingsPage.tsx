@@ -434,7 +434,7 @@ export default function PosAccountingSettingsPage() {
                   Used unless a till type or register has an override. Required account types are checked by the server.
                 </p>
               </div>
-              <Button type="button" variant="outline" onClick={applyRecommendedDefaults} disabled={autoFillDisabled}>
+              <Button type="button" variant="outline" permission="pos.admin:settings" onClick={applyRecommendedDefaults} disabled={autoFillDisabled}>
                 Auto-fill entire page
               </Button>
             </div>
@@ -507,7 +507,7 @@ export default function PosAccountingSettingsPage() {
           </section>
 
           <div className="flex justify-end">
-            <Button type="submit" disabled={savingDisabled}>
+            <Button type="submit" permission="pos.admin:settings" disabled={savingDisabled}>
               {saveProfile.isPending ? "Saving…" : "Save accounting profile"}
             </Button>
           </div>
@@ -706,6 +706,7 @@ export default function PosAccountingSettingsPage() {
                   type="button"
                   disabled={saveBillingSettings.isPending || billingSettingsQuery.isLoading}
                   onClick={() => saveBillingSettings.mutate()}
+                  permission="pos.admin:settings"
                 >
                   {saveBillingSettings.isPending ? "Saving…" : "Save Restaurant billing settings"}
                 </Button>

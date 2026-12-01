@@ -168,7 +168,7 @@ export default function PosDiscountSettingsPage() {
         <section className={sectionClass}>
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div><h2 className="text-lg font-semibold">Role and register-label rules</h2><p className="mt-1 text-sm text-muted-foreground">When multiple rules apply, the strictest cap for each field is used.</p></div>
-            <Button type="button" variant="outline" onClick={() => updateSettings({ rules: [...settings.rules, { roleId: null, registerLabel: null, limits: { ...emptyLimits } }] })}>Add rule</Button>
+            <Button type="button" variant="outline" permission="pos.admin:settings" onClick={() => updateSettings({ rules: [...settings.rules, { roleId: null, registerLabel: null, limits: { ...emptyLimits } }] })}>Add rule</Button>
           </div>
           {!rolesQuery.data && rolesQuery.isError && <p role="alert" className="mt-3 text-sm text-destructive">{rolesQuery.error.message}</p>}
           <div className="mt-4 space-y-4">
@@ -188,7 +188,7 @@ export default function PosDiscountSettingsPage() {
                 </label>
               </div>
               <div className="mt-3"><DiscountLimitFields limits={rule.limits} onChange={(limits) => updateRule(index, { limits })} /></div>
-              <Button className="mt-3" type="button" variant="destructive" onClick={() => updateSettings({ rules: settings.rules.filter((_, ruleIndex) => ruleIndex !== index) })}>Remove rule</Button>
+              <Button className="mt-3" type="button" variant="destructive" permission="pos.admin:settings" onClick={() => updateSettings({ rules: settings.rules.filter((_, ruleIndex) => ruleIndex !== index) })}>Remove rule</Button>
             </div>)}
             {!settings.rules.length && <p className="text-sm text-muted-foreground">No role-specific rules configured.</p>}
           </div>
@@ -256,7 +256,7 @@ export default function PosDiscountSettingsPage() {
             </fieldset>)}
           </div>
         </section>
-        <div className="flex justify-end"><Button type="submit" disabled={saveSettings.isPending || rolesQuery.isLoading}>{saveSettings.isPending ? 'Saving…' : 'Save discount settings'}</Button></div>
+        <div className="flex justify-end"><Button type="submit" permission="pos.admin:settings" disabled={saveSettings.isPending || rolesQuery.isLoading}>{saveSettings.isPending ? 'Saving…' : 'Save discount settings'}</Button></div>
       </form>
 
       <section className={sectionClass}>
@@ -270,7 +270,7 @@ export default function PosDiscountSettingsPage() {
               <div><p className="font-medium">{register.registerName}</p><p className="text-sm text-muted-foreground">{register.registerId}</p></div>
               <label className={fieldLabel}>System till type<select className="mt-1 h-10 w-full rounded-md border border-input bg-background px-3 text-foreground" value={assignment.systemTillType} onChange={(event) => setRegisterAssignments((current) => ({ ...current, [register._id]: { ...assignment, systemTillType: event.target.value } }))}>{[...new Set([...settings.systemTillTypes, 'pharmacy', register.systemTillType || ''])].filter(Boolean).map((type) => <option key={type} value={type}>{type === 'pharmacy' ? 'Pharmacy' : type === 'restaurant' ? 'Restaurant' : type === 'retail' ? 'Retail' : type}</option>)}</select></label>
               <label className={fieldLabel}>Discount label<select className="mt-1 h-10 w-full rounded-md border border-input bg-background px-3 text-foreground" value={assignment.discountLabel} onChange={(event) => setRegisterAssignments((current) => ({ ...current, [register._id]: { ...assignment, discountLabel: event.target.value } }))}><option value="">Company defaults</option>{settings.registerLabels.map((label) => <option key={label} value={label}>{label}</option>)}</select></label>
-              <Button type="button" variant="outline" disabled={saveRegister.isPending} onClick={() => saveRegister.mutate({ id: register._id, data: { ...assignment, discountLabel: assignment.discountLabel || null } })}>Save register</Button>
+              <Button type="button" variant="outline" permission="pos.admin:settings" disabled={saveRegister.isPending} onClick={() => saveRegister.mutate({ id: register._id, data: { ...assignment, discountLabel: assignment.discountLabel || null } })}>Save register</Button>
             </div>;
           })}
           {!registersQuery.isLoading && !registersQuery.isError && !registersQuery.data?.length && <p className="text-sm text-muted-foreground">No active registers.</p>}
@@ -288,7 +288,7 @@ export default function PosDiscountSettingsPage() {
             <PolicyDuration label="Request TTL (seconds)" value={policy.requestTtlSeconds} onChange={(value) => setPolicies((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, requestTtlSeconds: value } : item))} />
             <PolicyDuration label="PIN approval TTL" value={policy.pinApprovalTtlSeconds} onChange={(value) => setPolicies((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, pinApprovalTtlSeconds: value } : item))} />
             <PolicyDuration label="Manager approval TTL" value={policy.managerApprovalTtlSeconds} onChange={(value) => setPolicies((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, managerApprovalTtlSeconds: value } : item))} />
-            <Button type="button" variant="outline" disabled={savePolicy.isPending} onClick={() => savePolicy.mutate(policy)}>Save</Button>
+            <Button type="button" variant="outline" permission="pos.admin:approvals" disabled={savePolicy.isPending} onClick={() => savePolicy.mutate(policy)}>Save</Button>
           </div>)}
           {!policiesQuery.isLoading && !policiesQuery.isError && !policies.length && <p className="text-sm text-muted-foreground">No approval policies are configured.</p>}
         </div>

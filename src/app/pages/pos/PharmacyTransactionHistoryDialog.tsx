@@ -128,6 +128,7 @@ export default function PharmacyTransactionHistoryDialog({
                     type="button"
                     variant="outline"
                     size="sm"
+                    permission="pos.receipt.reprint"
                     onClick={() => {
                       const params = new URLSearchParams({ print: "1", returnTo: location.pathname });
                       openInvoice(`/pos/till/receipt/${encodeURIComponent(invoice._id)}?${params.toString()}`);
@@ -142,6 +143,7 @@ export default function PharmacyTransactionHistoryDialog({
                     type="button"
                     variant="outline"
                     size="sm"
+                    permission="pos.payment.refund"
                     onClick={() => openInvoice(`/credit-notes/new?invoice=${encodeURIComponent(invoice._id)}`)}
                   >
                     <RotateCcw className="mr-1 h-4 w-4" />Refund

@@ -890,7 +890,7 @@ export default function PayrollListPage() {
                   {hasPermission("payroll:create") && <Button
                     onClick={() => navigate("/payroll/generate")}
                     className="h-10 gap-2 bg-blue-600 hover:bg-blue-700"
-                  >
+                   permission="payroll:create">
                     <Users className="h-4 w-4" />
                     Generate Payroll
                   </Button>}
@@ -906,11 +906,11 @@ export default function PayrollListPage() {
                     variant="outline"
                     onClick={() => setShowCreateDialog(true)}
                     className="h-10 gap-2"
-                  >
+                   permission="payroll:create">
                     <Plus className="h-4 w-4" />
                     New Record
                   </Button>}
-                  {hasPermission("payroll:export") && <Button variant="outline" onClick={handleExport} className="h-10 gap-2">
+                  {hasPermission("payroll:export") && <Button variant="outline" onClick={handleExport} className="h-10 gap-2" permission="payroll:export">
                     <Download className="h-4 w-4" />
                     Export
                   </Button>}
@@ -1297,7 +1297,7 @@ export default function PayrollListPage() {
                   onClick={handleFinaliseSelected}
                   disabled={submitting || !hasPermission("payroll:approve") || selectedIncludesPreparer}
                   className="gap-2 sm:ml-auto"
-                >
+                 permission="payroll:approve">
                   {submitting ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
                   ) : (
@@ -1347,11 +1347,11 @@ export default function PayrollListPage() {
                   {hasPermission("payroll:create") && <Button
                     onClick={() => navigate("/payroll/generate")}
                     className="bg-blue-600 hover:bg-blue-700"
-                  >
+                   permission="payroll:create">
                     <Users className="mr-2 h-4 w-4" />
                     Generate Payroll
                   </Button>}
-                  {hasPermission("payroll:create") && <Button variant="outline" onClick={() => setShowCreateDialog(true)}>
+                  {hasPermission("payroll:create") && <Button variant="outline" onClick={() => setShowCreateDialog(true)} permission="payroll:create">
                     <Plus className="mr-2 h-4 w-4" />
                     New Individual Record
                   </Button>}
@@ -1359,7 +1359,7 @@ export default function PayrollListPage() {
               </div>
             ) : (
               <>
-                <div className="space-y-3 p-3 xl:hidden">{records.map((record) => <article key={record._id} className="rounded-xl border border-slate-200 p-3 dark:border-slate-800"><div className="flex items-start gap-3"><div className="min-w-0 flex-1"><div className="flex items-center gap-2">{canFinalise(record) && <input type="checkbox" checked={selectedIds.has(record._id)} onChange={() => toggleSelect(record._id)} aria-label={`Select ${record.employee.firstName} ${record.employee.lastName}`} className="h-4 w-4 rounded border-gray-300 dark:border-slate-500"/>}<div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-sm font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200">{record.employee.firstName?.charAt(0) || ""}{record.employee.lastName?.charAt(0) || ""}</div><div className="min-w-0"><button type="button" className="block max-w-full truncate text-left text-sm font-semibold text-blue-700 dark:text-blue-300" onClick={() => navigate(`/payroll/${record._id}`)}>{record.employee.firstName} {record.employee.lastName}</button><p className="truncate text-xs text-slate-500 dark:text-slate-400">{record.employee.employeeId} · {record.employee.department || record.employee.position || "Payroll employee"}</p></div></div></div>{getStatusBadge(record)}</div><div className="mt-3 grid grid-cols-2 gap-3 border-t pt-3 text-xs dark:border-slate-800"><div className="text-muted-foreground">{t("payroll.listExtras.gross")}<p className="mt-1 text-sm font-medium text-foreground">{formatCurrency(record.salary.grossSalary)}</p></div><div className="text-muted-foreground">{t("payroll.listExtras.paye")}<p className="mt-1 text-sm text-red-600 dark:text-red-400">{formatCurrency(record.deductions.paye)}</p></div><div className="text-muted-foreground">{t("payroll.listExtras.employeeRssb")}<p className="mt-1 text-sm text-orange-600 dark:text-orange-400">{formatCurrency(record.deductions.rssbEmployeePension + record.deductions.rssbEmployeeMaternity)}</p></div><div className="text-muted-foreground">{t("payroll.listExtras.employerRssb")}<p className="mt-1 text-sm text-blue-600 dark:text-blue-400">{formatCurrency((record.contributions?.rssbEmployerPension || 0) + (record.contributions?.rssbEmployerMaternity || 0))}</p></div><div className="col-span-2 text-muted-foreground">{t("payroll.listExtras.netPay")}<p className="mt-1 text-base font-semibold text-green-600 dark:text-green-400">{formatCurrency(record.netPay)}</p></div></div><div className="mt-3 flex flex-wrap gap-2 border-t pt-3 dark:border-slate-800"><Button size="sm" variant="outline" onClick={() => navigate(`/payroll/${record._id}`)}><Eye className="mr-1.5 h-4 w-4"/>{t("payroll.listExtras.view")}</Button>{canEdit(record) && hasPermission("payroll:update") && <Button size="sm" variant="outline" onClick={() => navigate(`/payroll/${record._id}/edit`)}><Edit className="mr-1.5 h-4 w-4"/>{t("payroll.listExtras.edit")}</Button>}{canDelete(record) && hasPermission("payroll:delete") && <Button size="sm" variant="outline" onClick={() => { setSelectedRecord(record); setShowDeleteDialog(true); }}><Trash2 className="mr-1.5 h-4 w-4"/>{t("payroll.listExtras.delete")}</Button>}</div></article>)}</div>
+                <div className="space-y-3 p-3 xl:hidden">{records.map((record) => <article key={record._id} className="rounded-xl border border-slate-200 p-3 dark:border-slate-800"><div className="flex items-start gap-3"><div className="min-w-0 flex-1"><div className="flex items-center gap-2">{canFinalise(record) && <input type="checkbox" checked={selectedIds.has(record._id)} onChange={() => toggleSelect(record._id)} aria-label={`Select ${record.employee.firstName} ${record.employee.lastName}`} className="h-4 w-4 rounded border-gray-300 dark:border-slate-500"/>}<div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-sm font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200">{record.employee.firstName?.charAt(0) || ""}{record.employee.lastName?.charAt(0) || ""}</div><div className="min-w-0"><button type="button" className="block max-w-full truncate text-left text-sm font-semibold text-blue-700 dark:text-blue-300" onClick={() => navigate(`/payroll/${record._id}`)}>{record.employee.firstName} {record.employee.lastName}</button><p className="truncate text-xs text-slate-500 dark:text-slate-400">{record.employee.employeeId} · {record.employee.department || record.employee.position || "Payroll employee"}</p></div></div></div>{getStatusBadge(record)}</div><div className="mt-3 grid grid-cols-2 gap-3 border-t pt-3 text-xs dark:border-slate-800"><div className="text-muted-foreground">{t("payroll.listExtras.gross")}<p className="mt-1 text-sm font-medium text-foreground">{formatCurrency(record.salary.grossSalary)}</p></div><div className="text-muted-foreground">{t("payroll.listExtras.paye")}<p className="mt-1 text-sm text-red-600 dark:text-red-400">{formatCurrency(record.deductions.paye)}</p></div><div className="text-muted-foreground">{t("payroll.listExtras.employeeRssb")}<p className="mt-1 text-sm text-orange-600 dark:text-orange-400">{formatCurrency(record.deductions.rssbEmployeePension + record.deductions.rssbEmployeeMaternity)}</p></div><div className="text-muted-foreground">{t("payroll.listExtras.employerRssb")}<p className="mt-1 text-sm text-blue-600 dark:text-blue-400">{formatCurrency((record.contributions?.rssbEmployerPension || 0) + (record.contributions?.rssbEmployerMaternity || 0))}</p></div><div className="col-span-2 text-muted-foreground">{t("payroll.listExtras.netPay")}<p className="mt-1 text-base font-semibold text-green-600 dark:text-green-400">{formatCurrency(record.netPay)}</p></div></div><div className="mt-3 flex flex-wrap gap-2 border-t pt-3 dark:border-slate-800"><Button size="sm" variant="outline" onClick={() => navigate(`/payroll/${record._id}`)} permission="payroll:create"><Eye className="mr-1.5 h-4 w-4"/>{t("payroll.listExtras.view")}</Button>{canEdit(record) && hasPermission("payroll:update") && <Button size="sm" variant="outline" onClick={() => navigate(`/payroll/${record._id}/edit`)} permission="payroll:update"><Edit className="mr-1.5 h-4 w-4"/>{t("payroll.listExtras.edit")}</Button>}{canDelete(record) && hasPermission("payroll:delete") && <Button size="sm" variant="outline" onClick={() => { setSelectedRecord(record); setShowDeleteDialog(true); }} permission="payroll:delete"><Trash2 className="mr-1.5 h-4 w-4"/>{t("payroll.listExtras.delete")}</Button>}</div></article>)}</div>
                 <div className="hidden overflow-x-auto xl:block"><Table className="min-w-[1180px]">
                   <TableHeader>
                     <TableRow className="bg-slate-50 hover:bg-slate-50 dark:bg-slate-900/70 dark:hover:bg-slate-900/70">
@@ -1460,7 +1460,7 @@ export default function PayrollListPage() {
                               onClick={() => navigate(`/payroll/${record._id}`)}
                               title="View"
                               className="dark:text-slate-300 dark:hover:bg-slate-700"
-                            >
+                             permission="payroll:create">
                               <Eye className="h-4 w-4" />
                             </Button>
                             {canEdit(record) && hasPermission("payroll:update") && (
@@ -1472,7 +1472,7 @@ export default function PayrollListPage() {
                                 }
                                 title="Edit"
                                 className="dark:text-slate-300 dark:hover:bg-slate-700"
-                              >
+                               permission="payroll:update">
                                 <Edit className="h-4 w-4" />
                               </Button>
                             )}
@@ -1486,7 +1486,7 @@ export default function PayrollListPage() {
                                 }}
                                 title="Delete"
                                 className="dark:text-red-400 dark:hover:bg-slate-700"
-                              >
+                               permission="payroll:delete">
                                 <Trash2 className="h-4 w-4 text-red-500 dark:text-red-400" />
                               </Button>
                             )}
@@ -2095,7 +2095,7 @@ export default function PayrollListPage() {
               >
                 {t("common.cancel")}
               </Button>
-              <Button onClick={handleCreate} disabled={submitting} className="dark:bg-primary dark:text-primary-foreground">
+              <Button onClick={handleCreate} disabled={submitting} className="dark:bg-primary dark:text-primary-foreground" permission="payroll:create">
                 {submitting && (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 )}
@@ -2131,7 +2131,7 @@ export default function PayrollListPage() {
                 variant="destructive"
                 onClick={handleDelete}
                 disabled={submitting}
-              >
+               permission="payroll:delete">
                 {submitting && (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 )}
@@ -2350,7 +2350,7 @@ export default function PayrollListPage() {
                           </div>
                         </div>
                       ))}
-                      <Button variant="outline" onClick={tsAddLine} className="dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800">
+                      <Button variant="outline" onClick={tsAddLine} className="dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800" permission="payroll:create">
                         <Plus className="mr-2 h-4 w-4" /> Add Entry
                       </Button>
                     </CardContent>
@@ -2358,7 +2358,7 @@ export default function PayrollListPage() {
 
                   <div className="flex justify-end gap-3">
                     <Button variant="outline" onClick={() => { setTsShowForm(false); setTsEditingId(null); }} className="dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800">{t("payroll.listExtras.cancel")}</Button>
-                    <Button onClick={() => tsSaveMutation.mutate()} disabled={tsSaveMutation.isPending || !tsFormEmployeeId} className="bg-slate-900 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200">
+                    <Button onClick={() => tsSaveMutation.mutate()} disabled={tsSaveMutation.isPending || !tsFormEmployeeId} className="bg-slate-900 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200" permission="payroll:update">
                       {tsSaveMutation.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
                       Save
                     </Button>
@@ -2371,7 +2371,7 @@ export default function PayrollListPage() {
                       <h2 className="text-lg font-semibold text-slate-950 dark:text-white">{t("payroll.listExtras.timesheets")}</h2>
                       <p className="text-sm text-slate-500 dark:text-slate-400">{t("payroll.listExtras.timesheetSubtitle")}</p>
                     </div>
-                    <Button onClick={() => { setTsEditingId(null); setTsShowForm(true); }} className="bg-slate-900 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200">
+                    <Button onClick={() => { setTsEditingId(null); setTsShowForm(true); }} className="bg-slate-900 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200" permission="payroll:create">
                       <Plus className="mr-2 h-4 w-4" /> New Timesheet
                     </Button>
                   </div>
@@ -2419,20 +2419,20 @@ export default function PayrollListPage() {
                                 <Badge className={tsStatusColors[t.status] || "bg-slate-100 dark:bg-slate-800 dark:text-slate-300"}>{t.status}</Badge>
                                 {t.status === "draft" && (
                                   <>
-                                    <Button variant="ghost" size="icon" className="h-7 w-7 dark:text-slate-300" title="Edit" onClick={(e) => { e.stopPropagation(); setTsEditingId(t._id); setTsShowForm(true); }}>
+                                    <Button variant="ghost" size="icon" className="h-7 w-7 dark:text-slate-300" title="Edit" onClick={(e) => { e.stopPropagation(); setTsEditingId(t._id); setTsShowForm(true); }} permission="payroll:update">
                                       <Pencil className="h-3.5 w-3.5" />
                                     </Button>
-                                    <Button variant="ghost" size="icon" className="h-7 w-7 text-blue-600 dark:text-blue-400" title="Submit" onClick={(e) => { e.stopPropagation(); tsSubmit.mutate(t._id); }} disabled={tsSubmit.isPending}>
+                                    <Button variant="ghost" size="icon" className="h-7 w-7 text-blue-600 dark:text-blue-400" title="Submit" onClick={(e) => { e.stopPropagation(); tsSubmit.mutate(t._id); }} disabled={tsSubmit.isPending} permission="payroll:create">
                                       <Send className="h-3.5 w-3.5" />
                                     </Button>
                                   </>
                                 )}
                                 {t.status === "submitted" && (
                                   <>
-                                    <Button variant="ghost" size="icon" className="h-7 w-7 text-red-500 dark:text-red-400" title="Reject" onClick={(e) => { e.stopPropagation(); tsReject.mutate(t._id); }} disabled={tsReject.isPending}>
+                                    <Button variant="ghost" size="icon" className="h-7 w-7 text-red-500 dark:text-red-400" title="Reject" onClick={(e) => { e.stopPropagation(); tsReject.mutate(t._id); }} disabled={tsReject.isPending} permission="payroll:approve">
                                       <XCircle className="h-3.5 w-3.5" />
                                     </Button>
-                                    <Button variant="ghost" size="icon" className="h-7 w-7 text-emerald-600 dark:text-emerald-400" title="Approve" onClick={(e) => { e.stopPropagation(); tsApprove.mutate(t._id); }} disabled={tsApprove.isPending}>
+                                    <Button variant="ghost" size="icon" className="h-7 w-7 text-emerald-600 dark:text-emerald-400" title="Approve" onClick={(e) => { e.stopPropagation(); tsApprove.mutate(t._id); }} disabled={tsApprove.isPending} permission="payroll:approve">
                                       <CheckCircle className="h-3.5 w-3.5" />
                                     </Button>
                                   </>

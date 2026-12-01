@@ -355,7 +355,7 @@ export function BudgetTransferPanel({
       ) : (
         <Card className="overflow-hidden border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
           <CardContent className="p-0">
-            <div className="space-y-3 p-3 xl:hidden">{transfers.map((transfer) => <article key={transfer._id} className="rounded-xl border border-slate-200 p-3 dark:border-slate-800"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="text-sm font-semibold">{transfer.from_account_code} → {transfer.to_account_code}</p><p className="mt-1 text-xs text-muted-foreground">{typeof transfer.requested_by === "object" ? transfer.requested_by.name : "Unknown"} · {formatDate(transfer.transfer_date)}</p></div>{getStatusBadge(transfer.status)}</div><p className="mt-3 text-lg font-semibold">{formatCurrency(transfer.amount)}</p>{transfer.status === "rejected" && transfer.rejection_reason && <p className="mt-2 break-words text-xs text-red-600 dark:text-red-400">{transfer.rejection_reason}</p>}<div className="mt-3 flex flex-wrap gap-2 border-t pt-3 dark:border-slate-800">{transfer.status === "pending" && canApprove && <Button size="sm" variant="outline" onClick={() => handleApprove(transfer)} disabled={submitting}><CheckCircle className="mr-1.5 h-4 w-4"/>{t("budgetUi.approve")}</Button>}{transfer.status === "approved" && canApprove && <Button size="sm" variant="outline" onClick={() => handleExecute(transfer)} disabled={submitting}><Play className="mr-1.5 h-4 w-4"/>{t("budgetUi.execute")}</Button>}{["pending", "approved"].includes(transfer.status) && canApprove && <Button size="sm" variant="outline" onClick={() => { setSelectedTransfer(transfer); setShowRejectDialog(true); }} disabled={submitting}><XCircle className="mr-1.5 h-4 w-4"/>{t("budgetUi.reject")}</Button>}{transfer.status === "pending" && <Button size="sm" variant="ghost" onClick={() => handleCancel(transfer)} disabled={submitting}><Ban className="mr-1.5 h-4 w-4"/>{t("budgetUi.cancel")}</Button>}</div></article>)}</div>
+            <div className="space-y-3 p-3 xl:hidden">{transfers.map((transfer) => <article key={transfer._id} className="rounded-xl border border-slate-200 p-3 dark:border-slate-800"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="text-sm font-semibold">{transfer.from_account_code} → {transfer.to_account_code}</p><p className="mt-1 text-xs text-muted-foreground">{typeof transfer.requested_by === "object" ? transfer.requested_by.name : "Unknown"} · {formatDate(transfer.transfer_date)}</p></div>{getStatusBadge(transfer.status)}</div><p className="mt-3 text-lg font-semibold">{formatCurrency(transfer.amount)}</p>{transfer.status === "rejected" && transfer.rejection_reason && <p className="mt-2 break-words text-xs text-red-600 dark:text-red-400">{transfer.rejection_reason}</p>}<div className="mt-3 flex flex-wrap gap-2 border-t pt-3 dark:border-slate-800">{transfer.status === "pending" && canApprove && <Button size="sm" variant="outline" onClick={() => handleApprove(transfer)} disabled={submitting} permission="budgets:approve"><CheckCircle className="mr-1.5 h-4 w-4"/>{t("budgetUi.approve")}</Button>}{transfer.status === "approved" && canApprove && <Button size="sm" variant="outline" onClick={() => handleExecute(transfer)} disabled={submitting} permission="budgets:update"><Play className="mr-1.5 h-4 w-4"/>{t("budgetUi.execute")}</Button>}{["pending", "approved"].includes(transfer.status) && canApprove && <Button size="sm" variant="outline" onClick={() => { setSelectedTransfer(transfer); setShowRejectDialog(true); }} disabled={submitting} permission="budgets:approve"><XCircle className="mr-1.5 h-4 w-4"/>{t("budgetUi.reject")}</Button>}{transfer.status === "pending" && <Button size="sm" variant="ghost" onClick={() => handleCancel(transfer)} disabled={submitting} permission="budgets:update"><Ban className="mr-1.5 h-4 w-4"/>{t("budgetUi.cancel")}</Button>}</div></article>)}</div>
             <div className="hidden overflow-x-auto xl:block"><Table>
               <TableHeader>
                 <TableRow className="bg-slate-50/70 hover:bg-slate-50/70 dark:bg-slate-900/50 dark:hover:bg-slate-900/50">
@@ -409,7 +409,7 @@ export function BudgetTransferPanel({
                             disabled={submitting}
                             title={t("budgetUi.approve")}
                             className="h-8 w-8 text-emerald-600 hover:bg-emerald-50 hover:text-emerald-700 dark:text-emerald-400 dark:hover:bg-emerald-950/50"
-                          >
+                           permission="budgets:approve">
                             <CheckCircle className="h-4 w-4" />
                           </Button>
                         )}
@@ -423,7 +423,7 @@ export function BudgetTransferPanel({
                             disabled={submitting}
                             title="Execute Transfer"
                             className="h-8 w-8 text-blue-600 hover:bg-blue-50 hover:text-blue-700 dark:text-blue-400 dark:hover:bg-blue-950/50"
-                          >
+                           permission="budgets:update">
                             <Play className="h-4 w-4" />
                           </Button>
                         )}
@@ -441,7 +441,7 @@ export function BudgetTransferPanel({
                               disabled={submitting}
                               title={t("budgetUi.reject")}
                               className="h-8 w-8 text-red-600 hover:bg-red-50 hover:text-red-700 dark:text-red-400 dark:hover:bg-red-950/50"
-                            >
+                             permission="budgets:approve">
                               <XCircle className="h-4 w-4" />
                             </Button>
                           )}
@@ -455,7 +455,7 @@ export function BudgetTransferPanel({
                             disabled={submitting}
                             title={t("budgetUi.cancel")}
                             className="h-8 w-8 text-slate-600 hover:bg-slate-50 hover:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-900/50"
-                          >
+                           permission="budgets:update">
                             <Ban className="h-4 w-4" />
                           </Button>
                         )}
@@ -595,7 +595,7 @@ export function BudgetTransferPanel({
                 !reason ||
                 fromLineId === toLineId
               }
-            >
+             permission="budgets:create">
               {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               {t("budgetUi.request_transfer")}
             </Button>
@@ -630,7 +630,7 @@ export function BudgetTransferPanel({
               variant="destructive"
               onClick={handleReject}
               disabled={submitting || !rejectReason}
-            >
+             permission="budgets:approve">
               {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               {t("budgetUi.reject")}
             </Button>

@@ -1232,7 +1232,7 @@ export default function BankAccountDetailPage() {
                     ? "bg-green-600 hover:bg-green-700 dark:bg-green-700 dark:hover:bg-green-600"
                     : "bg-red-600 hover:bg-red-700 dark:bg-red-700 dark:hover:bg-red-600"
                 }
-              >
+               permission="bank_accounts:create">
                 {txSaving ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -1333,7 +1333,7 @@ export default function BankAccountDetailPage() {
               onClick={handleImport}
               disabled={importSaving || importData.length === 0}
               className="dark:bg-slate-700 dark:text-white dark:hover:bg-slate-600"
-            >
+             permission="bank_accounts:update">
               {importSaving ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />

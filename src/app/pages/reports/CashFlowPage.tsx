@@ -655,7 +655,7 @@ export default function CashFlowPage() {
                     variant="outline"
                     size="sm"
                     className="h-9 gap-1.5 dark:border-slate-700 dark:text-slate-200"
-                  >
+                   permission="reports:read">
                     <Download className="h-4 w-4" />
                     Export
                   </Button>
@@ -712,7 +712,7 @@ export default function CashFlowPage() {
                   onClick={fetchCF}
                   disabled={loading}
                   className="h-9 gap-2 bg-cyan-600 hover:bg-cyan-700"
-                >
+                 permission="reports:read">
                   {loading ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
                   ) : (

@@ -1011,7 +1011,7 @@ export default function PettyCashListPage() {
                 </div>
               </div>
               <div className="flex flex-wrap gap-2">
-                <Button size="sm" onClick={() => setShowCreateDialog(true)} className="h-9 gap-2 bg-indigo-600 hover:bg-indigo-700">
+                <Button size="sm" onClick={() => setShowCreateDialog(true)} className="h-9 gap-2 bg-indigo-600 hover:bg-indigo-700" permission="petty_cash:create">
                   <Plus className="h-4 w-4" />
                   {t("pettyCashPages.createFund", "Create fund")}
                 </Button>
@@ -1096,7 +1096,7 @@ export default function PettyCashListPage() {
               <Wallet className="mb-2 h-8 w-8 text-slate-300 dark:text-slate-600" />
               <p className="text-sm font-medium text-slate-500 dark:text-slate-400">{t("pettyCashPages.noFunds", 'No petty cash funds found')}</p>
               <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">{t("pettyCashPages.firstFund", 'Create your first fund to get started')}</p>
-              <Button onClick={() => setShowCreateDialog(true)} className="mt-4 h-9 gap-2 bg-indigo-600 hover:bg-indigo-700">
+              <Button onClick={() => setShowCreateDialog(true)} className="mt-4 h-9 gap-2 bg-indigo-600 hover:bg-indigo-700" permission="petty_cash:create">
                 <Plus className="h-4 w-4" />
                 {t("pettyCashPages.createFund", "Create Fund")}
               </Button>
@@ -1116,7 +1116,7 @@ export default function PettyCashListPage() {
                         </CardTitle>
                       </div>
                       <div className="flex items-center gap-1 shrink-0">
-                        <Button variant="ghost" size="icon" className="h-7 w-7 dark:text-slate-300 dark:hover:bg-slate-800" title={t("pettyCashPages.editFund", "Edit fund")} onClick={() => openEditDialog(fund)}>
+                        <Button variant="ghost" size="icon" className="h-7 w-7 dark:text-slate-300 dark:hover:bg-slate-800" title={t("pettyCashPages.editFund", "Edit fund")} onClick={() => openEditDialog(fund)} permission="petty_cash:update">
                           <Pencil className="h-3.5 w-3.5" />
                         </Button>
                         <Badge variant="outline" className={`h-5 text-xs ${fund.isActive ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-400' : 'border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-700 dark:bg-slate-950/30 dark:text-slate-400'}`}>
@@ -1168,7 +1168,7 @@ export default function PettyCashListPage() {
 
                     {/* Primary Actions */}
                     <div className="flex gap-2 flex-wrap">
-                      <Button variant="outline" size="sm" className="min-h-11 flex-1 gap-1 min-w-[70px] dark:border-slate-700 dark:text-slate-200" onClick={() => openTopUpDialog(fund)}>
+                      <Button variant="outline" size="sm" className="min-h-11 flex-1 gap-1 min-w-[70px] dark:border-slate-700 dark:text-slate-200" onClick={() => openTopUpDialog(fund)} permission="petty_cash:update">
                         <TrendingUp className="h-3.5 w-3.5 text-emerald-500" />
                         {t("pettyCashPages.topUp", "Top Up")}
                       </Button>
@@ -1176,7 +1176,7 @@ export default function PettyCashListPage() {
                         <TrendingDown className="h-3.5 w-3.5 text-red-500" />
                         Expense
                       </Button>
-                      <Button variant="outline" size="sm" className="min-h-11 flex-1 gap-1 min-w-[80px] dark:border-slate-700 dark:text-slate-200" onClick={() => openReplenishDialog(fund)}>
+                      <Button variant="outline" size="sm" className="min-h-11 flex-1 gap-1 min-w-[80px] dark:border-slate-700 dark:text-slate-200" onClick={() => openReplenishDialog(fund)} permission="petty_cash:update">
                         <RotateCcw className="h-3.5 w-3.5 text-blue-500" />
                         Replenish
                       </Button>
@@ -1313,7 +1313,7 @@ export default function PettyCashListPage() {
               <Button variant="outline" onClick={() => setShowCreateDialog(false)} className="dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
                 {t("pettyCashPages.cancel", "Cancel")}
               </Button>
-              <Button onClick={handleCreateFund} disabled={submitting} className="bg-indigo-600 hover:bg-indigo-700">
+              <Button onClick={handleCreateFund} disabled={submitting} className="bg-indigo-600 hover:bg-indigo-700" permission="petty_cash:create">
                 {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 {t("pettyCashPages.createFund", "Create Fund")}
               </Button>
@@ -1379,7 +1379,7 @@ export default function PettyCashListPage() {
               <Button variant="outline" onClick={() => setShowEditDialog(false)} className="dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
                 {t("pettyCashPages.cancel", "Cancel")}
               </Button>
-              <Button onClick={handleEditFund} disabled={submitting} className="bg-indigo-600 hover:bg-indigo-700">
+              <Button onClick={handleEditFund} disabled={submitting} className="bg-indigo-600 hover:bg-indigo-700" permission="petty_cash:update">
                 {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 {t("pettyCashPages.save", "Save Changes")}
               </Button>
@@ -1480,7 +1480,7 @@ export default function PettyCashListPage() {
               <Button variant="outline" onClick={() => setShowTopUpDialog(false)} className="dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
                 {t("pettyCashPages.cancel", "Cancel")}
               </Button>
-              <Button onClick={handleTopUp} disabled={submitting || loadingBankAccounts || bankAccounts.length === 0} className="bg-emerald-600 hover:bg-emerald-700">
+              <Button onClick={handleTopUp} disabled={submitting || loadingBankAccounts || bankAccounts.length === 0} className="bg-emerald-600 hover:bg-emerald-700" permission="petty_cash:update">
                 {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 {t("pettyCashPages.topUp", "Top Up")}
               </Button>
@@ -1709,7 +1709,7 @@ export default function PettyCashListPage() {
               <Button variant="outline" onClick={() => { setShowExpenseDialog(false); setExpenseWarnings([]); }} className="dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
                 {t("pettyCashPages.cancel", "Cancel")}
               </Button>
-              <Button onClick={handleRecordExpense} disabled={submitting} className="bg-red-600 hover:bg-red-700">
+              <Button onClick={handleRecordExpense} disabled={submitting} className="bg-red-600 hover:bg-red-700" permission="petty_cash:create">
                 {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 {t("pettyCashPages.submitExpense", "Record Expense")}
               </Button>
@@ -1793,7 +1793,7 @@ export default function PettyCashListPage() {
               <Button variant="outline" onClick={() => setShowReplenishDialog(false)} className="dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
                 {t("pettyCashPages.cancel", "Cancel")}
               </Button>
-              <Button onClick={handleReplenishment} disabled={submitting} className="bg-blue-600 hover:bg-blue-700">
+              <Button onClick={handleReplenishment} disabled={submitting} className="bg-blue-600 hover:bg-blue-700" permission="petty_cash:create">
                 {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 {t("pettyCashPages.submitRequest", "Submit request")}
               </Button>
@@ -1909,7 +1909,7 @@ export default function PettyCashListPage() {
               <Button variant="outline" onClick={() => setShowCashCountDialog(false)} className="dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
                 {t("pettyCashPages.cancel", "Cancel")}
               </Button>
-              <Button onClick={handleSubmitCashCount} disabled={submitting || calculatePhysicalTotal() === 0} className="bg-purple-600 hover:bg-purple-700">
+              <Button onClick={handleSubmitCashCount} disabled={submitting || calculatePhysicalTotal() === 0} className="bg-purple-600 hover:bg-purple-700" permission="petty_cash:create">
                 {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 {t("pettyCashPages.saveCount", "Record Count")}
               </Button>
@@ -1992,10 +1992,10 @@ export default function PettyCashListPage() {
                       {/* Action buttons for pending reconciliations with shortage/overage */}
                       {rec.status === "pending" && rec.differenceType !== "balanced" && (
                         <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex gap-2">
-                          <Button size="sm" variant="outline" className="flex-1 dark:border-slate-700 dark:text-green-400 dark:hover:bg-green-950/30" onClick={() => openApproveDialog(rec)}>
+                          <Button size="sm" variant="outline" className="flex-1 dark:border-slate-700 dark:text-green-400 dark:hover:bg-green-950/30" onClick={() => openApproveDialog(rec)} permission="petty_cash:approve">
                             {t("pettyCashPages.approve", "Approve")} {rec.differenceType === "shortage" ? t("pettyCashPages.shortage", "Shortage") : t("pettyCashPages.overage", "Overage")}
                           </Button>
-                          <Button size="sm" variant="outline" className="flex-1 dark:border-slate-700 dark:text-red-400 dark:hover:bg-red-950/30" onClick={() => { setSelectedReconciliation(rec); setApprovalForm({ status: "rejected", discrepancyExplanation: "" }); setShowApproveDialog(true); }}>
+                          <Button size="sm" variant="outline" className="flex-1 dark:border-slate-700 dark:text-red-400 dark:hover:bg-red-950/30" onClick={() => { setSelectedReconciliation(rec); setApprovalForm({ status: "rejected", discrepancyExplanation: "" }); setShowApproveDialog(true); }} permission="petty_cash:approve">
                             {t("pettyCashPages.reject", "Reject")}
                           </Button>
                         </div>
@@ -2016,7 +2016,7 @@ export default function PettyCashListPage() {
             </div>
 
             <DialogFooter>
-              <Button variant="outline" onClick={() => setShowReconciliationsDialog(false)} className="dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
+              <Button variant="outline" onClick={() => setShowReconciliationsDialog(false)} className="dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800" >
                 {t("pettyCashPages.close", "Close")}
               </Button>
             </DialogFooter>
@@ -2082,11 +2082,11 @@ export default function PettyCashListPage() {
             </div>
 
             <DialogFooter>
-              <Button variant="outline" onClick={() => setShowImprestDialog(false)} className="dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
+              <Button variant="outline" onClick={() => setShowImprestDialog(false)} className="dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800" >
                 {t("pettyCashPages.close", "Close")}
               </Button>
               {imprestCalculation?.isImprest && imprestCalculation?.replenishmentAmount > 0 && (
-                <Button onClick={() => { setShowImprestDialog(false); openReplenishDialog(selectedFund); setReplenishForm({ amount: imprestCalculation.replenishmentAmount, reason: "Imprest replenishment", bank_account_id: "" }); }} className="bg-cyan-600 hover:bg-cyan-700">
+                <Button onClick={() => { setShowImprestDialog(false); openReplenishDialog(selectedFund); setReplenishForm({ amount: imprestCalculation.replenishmentAmount, reason: "Imprest replenishment", bank_account_id: "" }); }} className="bg-cyan-600 hover:bg-cyan-700" permission="petty_cash:create">
                   {t("pettyCashPages.createReplenishment", "Create replenishment")}
                 </Button>
               )}
@@ -2135,10 +2135,10 @@ export default function PettyCashListPage() {
               <div className="grid gap-2">
                 <Label className="text-sm dark:text-slate-200">{t("pettyCashPages.decision", 'Decision')}</Label>
                 <div className="flex gap-2">
-                  <Button type="button" variant={approvalForm.status === "approved" ? "default" : "outline"} onClick={() => setApprovalForm({ ...approvalForm, status: "approved" })} className={`flex-1 ${approvalForm.status !== "approved" ? 'dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800' : ''}`}>
+                  <Button type="button" variant={approvalForm.status === "approved" ? "default" : "outline"} onClick={() => setApprovalForm({ ...approvalForm, status: "approved" })} className={`flex-1 ${approvalForm.status !== "approved" ? 'dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800' : ''}`} permission="petty_cash:approve">
                     {t("pettyCashPages.approve", "Approve")}
                   </Button>
-                  <Button type="button" variant={approvalForm.status === "rejected" ? "destructive" : "outline"} onClick={() => setApprovalForm({ ...approvalForm, status: "rejected" })} className={`flex-1 ${approvalForm.status !== "rejected" ? 'dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800' : ''}`}>
+                  <Button type="button" variant={approvalForm.status === "rejected" ? "destructive" : "outline"} onClick={() => setApprovalForm({ ...approvalForm, status: "rejected" })} className={`flex-1 ${approvalForm.status !== "rejected" ? 'dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800' : ''}`} permission="petty_cash:approve">
                     {t("pettyCashPages.reject", "Reject")}
                   </Button>
                 </div>
@@ -2168,7 +2168,7 @@ export default function PettyCashListPage() {
                 disabled={submitting || (approvalForm.status === "approved" && !approvalForm.discrepancyExplanation)}
                 variant={approvalForm.status === "rejected" ? "destructive" : "default"}
                 className={approvalForm.status === "rejected" ? "" : "bg-amber-600 hover:bg-amber-700"}
-              >
+               permission="petty_cash:approve">
                 {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 {approvalForm.status === "approved" ? t("pettyCashPages.approve", "Approve") : t("pettyCashPages.reject", "Reject")}
               </Button>
@@ -2243,14 +2243,14 @@ export default function PettyCashListPage() {
                       {/* Action buttons */}
                       {rep.status === "pending" && (
                         <div className="flex gap-2 mt-3 border-t border-slate-100 dark:border-slate-800 pt-3">
-                          <Button size="sm" variant="outline" className="flex-1 dark:border-slate-700 dark:text-green-400 dark:hover:bg-green-950/30" onClick={() => handleApproveReplenishment(rep, "approved")} disabled={submitting}>{t("pettyCashPages.approve", 'Approve')}</Button>
-                          <Button size="sm" variant="outline" className="flex-1 dark:border-slate-700 dark:text-red-400 dark:hover:bg-red-950/30" onClick={() => handleApproveReplenishment(rep, "rejected")} disabled={submitting}>{t("pettyCashPages.reject", 'Reject')}</Button>
+                          <Button size="sm" variant="outline" className="flex-1 dark:border-slate-700 dark:text-green-400 dark:hover:bg-green-950/30" onClick={() => handleApproveReplenishment(rep, "approved")} disabled={submitting} permission="petty_cash:approve">{t("pettyCashPages.approve", 'Approve')}</Button>
+                          <Button size="sm" variant="outline" className="flex-1 dark:border-slate-700 dark:text-red-400 dark:hover:bg-red-950/30" onClick={() => handleApproveReplenishment(rep, "rejected")} disabled={submitting} permission="petty_cash:approve">{t("pettyCashPages.reject", 'Reject')}</Button>
                         </div>
                       )}
 
                       {rep.status === "approved" && (
                         <div className="flex gap-2 mt-3 border-t border-slate-100 dark:border-slate-800 pt-3">
-                          <Button size="sm" variant="outline" className="flex-1 dark:border-slate-700 dark:text-blue-400 dark:hover:bg-blue-950/30" onClick={() => openCompleteReplenishmentDialog(rep)} disabled={submitting}>{t("pettyCashPages.complete", 'Complete')}</Button>
+                          <Button size="sm" variant="outline" className="flex-1 dark:border-slate-700 dark:text-blue-400 dark:hover:bg-blue-950/30" onClick={() => openCompleteReplenishmentDialog(rep)} disabled={submitting} permission="petty_cash:update">{t("pettyCashPages.complete", 'Complete')}</Button>
                         </div>
                       )}
                     </div>
@@ -2260,7 +2260,7 @@ export default function PettyCashListPage() {
             </div>
 
             <DialogFooter>
-              <Button variant="outline" onClick={() => setShowReplenishmentsDialog(false)} className="dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
+              <Button variant="outline" onClick={() => setShowReplenishmentsDialog(false)} className="dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800" >
                 {t("pettyCashPages.close", "Close")}
               </Button>
             </DialogFooter>
@@ -2317,7 +2317,7 @@ export default function PettyCashListPage() {
               <Button variant="outline" onClick={() => setShowReplenishmentCompleteDialog(false)} className="dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
                 {t("pettyCashPages.cancel", "Cancel")}
               </Button>
-              <Button onClick={handleCompleteReplenishment} disabled={submitting || replenishmentCompleteForm.actualAmount <= 0} className="bg-blue-600 hover:bg-blue-700">
+              <Button onClick={handleCompleteReplenishment} disabled={submitting || replenishmentCompleteForm.actualAmount <= 0} className="bg-blue-600 hover:bg-blue-700" permission="petty_cash:update">
                 {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Complete Replenishment
               </Button>

@@ -397,7 +397,7 @@ export function BudgetRevisionPanel({ budgetId }: BudgetRevisionPanelProps) {
             <Button variant="outline" onClick={() => setShowRollbackDialog(false)}>
               {t("budgetUi.cancel")}
             </Button>
-            <Button variant="destructive" onClick={handleRollback} disabled={submitting || !rollbackReason}>
+            <Button variant="destructive" onClick={handleRollback} disabled={submitting || !rollbackReason} permission="budgets:update">
               {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               <RotateCcw className="mr-2 h-4 w-4" />
               {t("budgetUi.rollback")}

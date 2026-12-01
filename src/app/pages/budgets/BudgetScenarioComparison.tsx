@@ -213,7 +213,7 @@ export function BudgetScenarioComparison({
           </div>
 
           {/* Scenarios Table */}
-          <div className="space-y-3 xl:hidden">{allScenarios.map((scenario) => <article key={scenario.scenario_id} className={`rounded-xl border p-3 ${scenario.is_primary ? "border-primary/40 bg-primary/5" : ""}`}><div className="flex items-start gap-3"><div className="mt-0.5 shrink-0">{getScenarioIcon(scenario.scenario_type, scenario.variance_amount || 0)}</div><div className="min-w-0 flex-1"><p className="break-words text-sm font-semibold">{scenario.scenario_name}</p><p className="mt-1 text-xs text-muted-foreground">{scenario.line_count} {t("budgets.scenarios.lines", "lines")}</p></div>{scenario.is_primary ? <Badge variant="default">{t("budgets.scenarios.primary", "Primary")}</Badge> : <Badge variant="outline">{t("budgets.scenarios.alternate", "Alternate")}</Badge>}</div><div className="mt-3 grid grid-cols-2 gap-3 border-t pt-3 text-xs"><div className="text-muted-foreground">{t("budgetUi.type")}<p className="mt-1 text-sm capitalize text-foreground">{scenario.scenario_type}</p></div><div className="text-muted-foreground">{t("budgetUi.total")}<p className="mt-1 text-sm font-semibold text-foreground">{formatCurrency(scenario.total_budgeted)}</p></div><div className="col-span-2 text-muted-foreground">{t("budgetUi.variance_vs_base")}<p className={`mt-1 text-sm font-medium ${scenario.variance_amount && scenario.variance_amount > 0 ? "text-green-600" : scenario.variance_amount && scenario.variance_amount < 0 ? "text-red-600" : "text-foreground"}`}>{scenario.variance_amount !== undefined && scenario.variance_amount !== 0 ? formatVariance(scenario.variance_amount, scenario.variance_percent) : "—"}</p></div></div>{!scenario.is_primary && <div className="mt-3 flex gap-2 border-t pt-3"><Button size="sm" variant="outline" className="min-h-10 flex-1" onClick={() => handleSetPrimary(scenario.scenario_id)}>{t("budgets.scenarios.setPrimary", "Set Primary")}</Button><Button size="icon" variant="ghost" className="min-h-10 min-w-10 text-destructive" onClick={() => handleDeleteScenario(scenario.scenario_id)} aria-label={`Delete ${scenario.scenario_name}`}><X className="h-4 w-4"/></Button></div>}</article>)}</div>
+          <div className="space-y-3 xl:hidden">{allScenarios.map((scenario) => <article key={scenario.scenario_id} className={`rounded-xl border p-3 ${scenario.is_primary ? "border-primary/40 bg-primary/5" : ""}`}><div className="flex items-start gap-3"><div className="mt-0.5 shrink-0">{getScenarioIcon(scenario.scenario_type, scenario.variance_amount || 0)}</div><div className="min-w-0 flex-1"><p className="break-words text-sm font-semibold">{scenario.scenario_name}</p><p className="mt-1 text-xs text-muted-foreground">{scenario.line_count} {t("budgets.scenarios.lines", "lines")}</p></div>{scenario.is_primary ? <Badge variant="default">{t("budgets.scenarios.primary", "Primary")}</Badge> : <Badge variant="outline">{t("budgets.scenarios.alternate", "Alternate")}</Badge>}</div><div className="mt-3 grid grid-cols-2 gap-3 border-t pt-3 text-xs"><div className="text-muted-foreground">{t("budgetUi.type")}<p className="mt-1 text-sm capitalize text-foreground">{scenario.scenario_type}</p></div><div className="text-muted-foreground">{t("budgetUi.total")}<p className="mt-1 text-sm font-semibold text-foreground">{formatCurrency(scenario.total_budgeted)}</p></div><div className="col-span-2 text-muted-foreground">{t("budgetUi.variance_vs_base")}<p className={`mt-1 text-sm font-medium ${scenario.variance_amount && scenario.variance_amount > 0 ? "text-green-600" : scenario.variance_amount && scenario.variance_amount < 0 ? "text-red-600" : "text-foreground"}`}>{scenario.variance_amount !== undefined && scenario.variance_amount !== 0 ? formatVariance(scenario.variance_amount, scenario.variance_percent) : "—"}</p></div></div>{!scenario.is_primary && <div className="mt-3 flex gap-2 border-t pt-3"><Button size="sm" variant="outline" className="min-h-10 flex-1" onClick={() => handleSetPrimary(scenario.scenario_id)} permission="budgets:update">{t("budgets.scenarios.setPrimary", "Set Primary")}</Button><Button size="icon" variant="ghost" className="min-h-10 min-w-10 text-destructive" onClick={() => handleDeleteScenario(scenario.scenario_id)} aria-label={`Delete ${scenario.scenario_name}`} permission="budgets:delete"><X className="h-4 w-4"/></Button></div>}</article>)}</div>
           <div className="hidden border rounded-lg xl:block">
             <Table>
               <TableHeader>
@@ -277,7 +277,7 @@ export function BudgetScenarioComparison({
                               size="sm"
                               variant="outline"
                               onClick={() => handleSetPrimary(scenario.scenario_id)}
-                            >
+                             permission="budgets:update">
                               {t("budgets.scenarios.setPrimary", "Set Primary")}
                             </Button>
                             <Button
@@ -285,7 +285,7 @@ export function BudgetScenarioComparison({
                               variant="ghost"
                               className="text-destructive hover:text-destructive"
                               onClick={() => handleDeleteScenario(scenario.scenario_id)}
-                            >
+                             permission="budgets:delete">
                               <X className="h-4 w-4" />
                             </Button>
                           </>
@@ -380,7 +380,7 @@ export function BudgetScenarioComparison({
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
+          <Button variant="outline" onClick={() => onOpenChange(false)} >
             {t("common.close", "Close")}
           </Button>
         </DialogFooter>

@@ -548,7 +548,7 @@ export default function ARReceiptCreatePage() {
                           className="w-full gap-1.5 dark:border-slate-700 dark:text-slate-200"
                           onClick={() => handleSave(false)}
                           disabled={saving || !formData.client || !formData.amountReceived}
-                        >
+                          permission={id ? "ar_receipts:update" : "ar_receipts:create"}>
                           <Save className="h-4 w-4" />
                           {t("arReceipt.saveAsDraft", "Save as Draft")}
                         </Button>
@@ -563,7 +563,7 @@ export default function ARReceiptCreatePage() {
                           className="w-full gap-1.5"
                           onClick={() => handleSave(true)}
                           disabled={saving || !formData.client || !formData.amountReceived}
-                        >
+                          permission="ar_receipts:create">
                           <Send className="h-4 w-4" />
                           {t("arReceipt.saveAndPost", "Save & Record")}
                         </Button>

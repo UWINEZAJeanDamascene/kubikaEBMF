@@ -55,7 +55,7 @@ export default function FixedDepositsPage() {
             <h1 className="text-2xl font-bold text-slate-950 dark:text-white">Fixed Deposits</h1>
             <p className="text-sm text-slate-500">Manage term deposits and interest-bearing placements</p>
           </div>
-          <Button onClick={() => navigate("/fixed-deposits/new")}><Plus className="mr-2 h-4 w-4" /> New Fixed Deposit</Button>
+          <Button onClick={() => navigate("/fixed-deposits/new")} permission="bank_accounts:create"><Plus className="mr-2 h-4 w-4" /> New Fixed Deposit</Button>
         </div>
 
         <Input placeholder="Search deposits..." value={search} onChange={(e) => setSearch(e.target.value)} className="max-w-sm" />
@@ -86,10 +86,10 @@ export default function FixedDepositsPage() {
                       <Badge className={statusColors[f.status] || "bg-slate-100"}>{f.status}</Badge>
                       {f.status === "active" && (
                         <>
-                          <Button variant="outline" size="sm" onClick={() => placeMutation.mutate(f._id)} disabled={placeMutation.isPending}>
+                          <Button variant="outline" size="sm" onClick={() => placeMutation.mutate(f._id)} disabled={placeMutation.isPending} permission="bank_accounts:update">
                             <TrendingUp className="mr-1 h-3.5 w-3.5" /> Place
                           </Button>
-                          <Button size="sm" onClick={() => matureMutation.mutate(f._id)} disabled={matureMutation.isPending}>
+                          <Button size="sm" onClick={() => matureMutation.mutate(f._id)} disabled={matureMutation.isPending} permission="bank_accounts:update">
                             <CheckCircle className="mr-1 h-3.5 w-3.5" /> Mature
                           </Button>
                         </>

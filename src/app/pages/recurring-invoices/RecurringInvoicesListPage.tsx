@@ -309,11 +309,11 @@ export default function RecurringInvoicesListPage() {
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <Button variant="outline" onClick={handleExport} className="gap-2 dark:border-slate-700 dark:text-slate-200">
+                  <Button permission="recurring_invoices:export" variant="outline" onClick={handleExport} className="gap-2 dark:border-slate-700 dark:text-slate-200">
                     <Download className="h-4 w-4" />
                     {t('common.export', 'Export')}
                   </Button>
-                  <Button onClick={() => navigate('/recurring-invoices/new')} className="gap-2 bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-600 dark:hover:bg-indigo-500">
+                  <Button permission="recurring_invoices:create" onClick={() => navigate('/recurring-invoices/new')} className="gap-2 bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-600 dark:hover:bg-indigo-500">
                     <Plus className="h-4 w-4" />
                     {t('recurringInvoices.newRecurring', 'New Recurring Invoice')}
                   </Button>
@@ -474,7 +474,7 @@ export default function RecurringInvoicesListPage() {
                   title={t('recurringInvoices.noRecurring', 'No recurring invoices yet')}
                   description={t('recurringInvoices.noRecurringDescription', 'Set up a recurring invoice to automatically bill customers on a regular schedule.')}
                   action={
-                    <Button onClick={() => navigate('/recurring-invoices/new')} className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-white shadow-md shadow-cyan-500/30 hover:brightness-110">
+                    <Button permission="recurring_invoices:create" onClick={() => navigate('/recurring-invoices/new')} className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-white shadow-md shadow-cyan-500/30 hover:brightness-110">
                       <Plus className="h-4 w-4 mr-2" />
                       {t('recurringInvoices.newRecurring', 'New Recurring Invoice')}
                     </Button>
@@ -524,27 +524,27 @@ export default function RecurringInvoicesListPage() {
                                 <Eye className="h-4 w-4" />
                               </Button>
                               {(inv.status === 'active' || inv.status === 'paused') && (
-                                <Button variant="ghost" size="sm" onClick={() => navigate(`/recurring-invoices/${inv._id}/edit`)} title={t('common.edit', 'Edit')} className="h-8 w-8 p-0 dark:text-slate-300 dark:hover:bg-slate-800">
+                                <Button permission="recurring_invoices:update" variant="ghost" size="sm" onClick={() => navigate(`/recurring-invoices/${inv._id}/edit`)} title={t('common.edit', 'Edit')} className="h-8 w-8 p-0 dark:text-slate-300 dark:hover:bg-slate-800">
                                   <Edit className="h-4 w-4" />
                                 </Button>
                               )}
                               {inv.status === 'active' && (
-                                <Button variant="ghost" size="sm" onClick={() => handlePause(inv._id)} disabled={processing === inv._id} title={t('recurringInvoices.pause', 'Pause')} className="h-8 w-8 p-0 dark:text-amber-400 dark:hover:bg-slate-800">
+                                <Button permission="recurring_invoices:update" variant="ghost" size="sm" onClick={() => handlePause(inv._id)} disabled={processing === inv._id} title={t('recurringInvoices.pause', 'Pause')} className="h-8 w-8 p-0 dark:text-amber-400 dark:hover:bg-slate-800">
                                   <Pause className="h-4 w-4 text-amber-600 dark:text-amber-400" />
                                 </Button>
                               )}
                               {inv.status === 'paused' && (
-                                <Button variant="ghost" size="sm" onClick={() => handleResume(inv._id)} disabled={processing === inv._id} title={t('recurringInvoices.resume', 'Resume')} className="h-8 w-8 p-0 dark:text-emerald-400 dark:hover:bg-slate-800">
+                                <Button permission="recurring_invoices:update" variant="ghost" size="sm" onClick={() => handleResume(inv._id)} disabled={processing === inv._id} title={t('recurringInvoices.resume', 'Resume')} className="h-8 w-8 p-0 dark:text-emerald-400 dark:hover:bg-slate-800">
                                   <Play className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                                 </Button>
                               )}
                               {inv.status !== 'cancelled' && inv.status !== 'completed' && (
-                                <Button variant="ghost" size="sm" onClick={() => handleTrigger(inv._id)} disabled={processing === inv._id} title={t('recurringInvoices.trigger', 'Trigger Now')} className="h-8 w-8 p-0 dark:text-blue-400 dark:hover:bg-slate-800">
+                                <Button permission="sales_invoices:create" variant="ghost" size="sm" onClick={() => handleTrigger(inv._id)} disabled={processing === inv._id} title={t('recurringInvoices.trigger', 'Trigger Now')} className="h-8 w-8 p-0 dark:text-blue-400 dark:hover:bg-slate-800">
                                   <Zap className="h-4 w-4 text-blue-600 dark:text-blue-400" />
                                 </Button>
                               )}
                               {(inv.status === 'active' || inv.status === 'paused') && (
-                                <Button variant="ghost" size="sm" onClick={() => handleCancel(inv._id)} disabled={processing === inv._id} title={t('recurringInvoices.cancel', 'Cancel')} className="h-8 w-8 p-0 text-red-600 dark:text-red-400 dark:hover:bg-slate-800">
+                                <Button permission="recurring_invoices:delete" variant="ghost" size="sm" onClick={() => handleCancel(inv._id)} disabled={processing === inv._id} title={t('recurringInvoices.cancel', 'Cancel')} className="h-8 w-8 p-0 text-red-600 dark:text-red-400 dark:hover:bg-slate-800">
                                   <XCircle className="h-4 w-4" />
                                 </Button>
                               )}

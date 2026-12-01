@@ -444,7 +444,7 @@ export default function EBMControlCenter() {
                   <Button asChild size="sm" variant="secondary">
                     <button type="button" onClick={() => setActiveTab("setup")}>1. Device setup</button>
                   </Button>
-                  <Button size="sm" variant="secondary" onClick={handleSyncCodes} disabled={syncingCodes}>
+                  <Button size="sm" variant="secondary" onClick={handleSyncCodes} permission="ebm:update" disabled={syncingCodes}>
                     2. Sync RRA codes for all branches
                   </Button>
                   <Button asChild size="sm" variant="secondary">
@@ -513,7 +513,7 @@ export default function EBMControlCenter() {
                         </Button>
                       )}
                       {!check.ok && check.actionId === "sync_codes" && (
-                        <Button size="sm" variant="link" className="mt-1 h-auto px-0 text-emerald-700 dark:text-emerald-300" onClick={() => handleReadinessAction(check)} disabled={syncingCodes}>
+                        <Button size="sm" variant="link" className="mt-1 h-auto px-0 text-emerald-700 dark:text-emerald-300" onClick={() => handleReadinessAction(check)} permission="ebm:update" disabled={syncingCodes}>
                           {check.actionLabel || "Sync codes now"}
                         </Button>
                       )}
@@ -722,7 +722,7 @@ export default function EBMControlCenter() {
                         <LayoutDashboard className="h-4 w-4" /> Open device setup
                       </Link>
                     </Button>
-                    <Button onClick={handleSyncCodes} disabled={syncingCodes} className="gap-2">
+                    <Button onClick={handleSyncCodes} permission="ebm:update" disabled={syncingCodes} className="gap-2">
                       {syncingCodes ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
                       Sync all branch codes
                     </Button>
@@ -941,7 +941,7 @@ export default function EBMControlCenter() {
                       </Link>
                     </Button>
                     {!sandboxSetupOnly && (
-                      <Button onClick={handleItemSync} disabled={itemSyncLoading} variant="outline" className="gap-2">
+                      <Button onClick={handleItemSync} permission="ebm:update" disabled={itemSyncLoading} variant="outline" className="gap-2">
                         {itemSyncLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
                         Sync RRA items
                       </Button>
@@ -988,7 +988,7 @@ export default function EBMControlCenter() {
                 </div>
                 <div className="flex gap-2">
                   <Button variant="outline" onClick={load} disabled={loading}><RefreshCw className={`mr-2 h-4 w-4 ${loading ? "animate-spin" : ""}`} />Refresh status</Button>
-                  <Button onClick={handleSyncCodes} disabled={syncingCodes || !canSyncPurchases}><RefreshCw className={`mr-2 h-4 w-4 ${syncingCodes ? "animate-spin" : ""}`} />Sync all branch codes</Button>
+                  <Button onClick={handleSyncCodes} permission="ebm:update" disabled={syncingCodes || !canSyncPurchases}><RefreshCw className={`mr-2 h-4 w-4 ${syncingCodes ? "animate-spin" : ""}`} />Sync all branch codes</Button>
                 </div>
               </CardHeader>
               <CardContent className="space-y-4">
@@ -1002,7 +1002,7 @@ export default function EBMControlCenter() {
                   <div key={`${branch.branchId}-${branch.branchRef || branch.branchName}`} className="grid gap-3 rounded-lg border border-slate-200 p-4 dark:border-slate-800 md:grid-cols-[1fr_1fr_auto] md:items-center">
                     <div><p className="font-semibold">{branch.branchName}</p><p className="text-sm text-slate-500">Branch {branch.branchId} · {branch.status.replaceAll("_", " ")}{branch.initializedMode ? ` · ${modeLabel(branch.initializedMode)}` : ""}</p>{branch.sequenceSeedStatus && <p className="mt-1 text-xs text-slate-500">Local fiscal sequences: {branch.sequenceSeedStatus.replaceAll("_", " ")}</p>}{branch.lastErrorMessage && <p className="mt-1 text-xs text-rose-600">{branch.lastErrorMessage}</p>}</div>
                     <Input aria-label={`RRA device serial for ${branch.branchName}`} value={branch.deviceSerialNo || deviceSerials[branch.branchId] || ""} disabled={Boolean(branch.deviceSerialNo) || Boolean(branch.configurationError)} onChange={(event) => setDeviceSerials((current) => ({ ...current, [branch.branchId]: event.target.value }))} placeholder="RRA-assigned device serial" />
-                    <Button onClick={() => handleInitializeDevice(branch)} disabled={!canSyncPurchases || !devices?.tin || initializingBranch === branch.branchId || branch.configurationError || branch.initializationBlocked || ["pending", "failed"].includes(branch.sequenceSeedStatus || "") || !(branch.deviceSerialNo || deviceSerials[branch.branchId]?.trim())}>
+                    <Button onClick={() => handleInitializeDevice(branch)} permission="ebm:update" disabled={!canSyncPurchases || !devices?.tin || initializingBranch === branch.branchId || branch.configurationError || branch.initializationBlocked || ["pending", "failed"].includes(branch.sequenceSeedStatus || "") || !(branch.deviceSerialNo || deviceSerials[branch.branchId]?.trim())}>
                       {initializingBranch === branch.branchId ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ShieldCheck className="mr-2 h-4 w-4" />}{initializingBranch === branch.branchId ? "Initializing" : "Initialize device"}
                     </Button>
                   </div>
@@ -1122,7 +1122,7 @@ function UnmatchedPurchasesTab({
           <p className="text-sm text-slate-500 dark:text-slate-400">Pull purchases from RRA and reconcile unmatched documents.</p>
         </div>
         <div className="flex gap-2">
-          {canSync && <Button onClick={onSync} disabled={!!syncing} className="gap-2">
+          {canSync && <Button onClick={onSync} permission="ebm:update" disabled={!!syncing} className="gap-2">
             {syncing ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
             Pull from RRA
           </Button>}
@@ -1216,7 +1216,7 @@ export function StockMasterTab({ branchId, canSync }: { branchId: string; canSyn
             Retrieve read-only RRA movement history for branch {branchId}. It does not report current residual stock, so it cannot be compared with local on-hand quantities or used to resubmit stock master.
           </p>
         </div>
-        <Button onClick={retrieveHistory} disabled={!canSync || loading} className="shrink-0 gap-2">
+        <Button onClick={retrieveHistory} permission="ebm:update" disabled={!canSync || loading} className="shrink-0 gap-2">
           {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
           Retrieve history
         </Button>
@@ -1287,7 +1287,7 @@ function SalesSyncTab({
             </p>
             <p className="text-xs text-slate-500">Last synced: {formatSyncTimestamp(salesLastSynced)}</p>
           </div>
-          <Button onClick={onSalesSync} disabled={salesLoading} className="gap-2 shrink-0">
+          <Button onClick={onSalesSync} permission="ebm:update" disabled={salesLoading} className="gap-2 shrink-0">
             {salesLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
             Sync sales from RRA
           </Button>
@@ -1364,7 +1364,7 @@ function SalesSyncTab({
             <div className="rounded-lg border border-dashed border-slate-300 p-8 text-center dark:border-slate-700">
               <p className="text-sm font-medium text-slate-900 dark:text-white">No sales sync yet</p>
               <p className="mt-1 text-sm text-slate-500">Pull sales summaries from RRA to compare them with your local invoices.</p>
-              <Button onClick={onSalesSync} disabled={salesLoading} className="mt-4 gap-2">
+              <Button onClick={onSalesSync} permission="ebm:update" disabled={salesLoading} className="mt-4 gap-2">
                 {salesLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
                 Sync sales from RRA
               </Button>

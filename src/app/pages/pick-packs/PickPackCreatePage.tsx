@@ -429,6 +429,7 @@ export default function PickPackCreatePage() {
                   </CardHeader>
                   <CardContent>
                     <Button
+                      permission="pick_packs:create"
                       type="submit"
                       className="w-full bg-blue-600 hover:bg-blue-700"
                       disabled={loading || !formData.salesOrder || !formData.warehouse}

@@ -449,6 +449,7 @@ export default function DeliveryNoteDetailPage() {
                   </Button>
                   {deliveryNote.status === 'draft' && (
                     <Button
+                      permission="delivery_notes:update"
                       size="sm"
                       onClick={() => navigate(`/delivery-notes/${id}/edit`)}
                       className="gap-2 bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-600 dark:hover:bg-indigo-500"
@@ -474,26 +475,26 @@ export default function DeliveryNoteDetailPage() {
                       <Send className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" />
                       <span className="text-sm text-slate-700 dark:text-slate-300">{t('deliveryNote.sendEmail')}</span>
                     </label>
-                    <Button size="sm" onClick={handleConfirm} className="gap-2 bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500">
+                    <Button permission="delivery_notes:update" size="sm" onClick={handleConfirm} className="gap-2 bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500">
                       <CheckCircle className="h-4 w-4" />
                       {t('deliveryNote.actionConfirm')}
                     </Button>
                   </>
                 )}
                 {deliveryNote.status === 'confirmed' && (
-                  <Button size="sm" onClick={handleDispatch} className="gap-2 bg-amber-600 hover:bg-amber-700 dark:bg-amber-600 dark:hover:bg-amber-500">
+                  <Button permission="delivery_notes:update" size="sm" onClick={handleDispatch} className="gap-2 bg-amber-600 hover:bg-amber-700 dark:bg-amber-600 dark:hover:bg-amber-500">
                     <Truck className="h-4 w-4" />
                     {t('deliveryNote.actionDispatch')}
                   </Button>
                 )}
                 {deliveryNote.status === 'dispatched' && (
-                  <Button size="sm" onClick={handleMarkDelivered} className="gap-2 bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-500">
+                  <Button permission="delivery_notes:update" size="sm" onClick={handleMarkDelivered} className="gap-2 bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-500">
                     <CheckCircle className="h-4 w-4" />
                     {t('deliveryNote.markDelivered')}
                   </Button>
                 )}
                 {(deliveryNote.status === 'draft' || deliveryNote.status === 'confirmed') && (
-                  <Button size="sm" variant="destructive" onClick={handleCancel} className="gap-2">
+                  <Button permission="delivery_notes:delete" size="sm" variant="destructive" onClick={handleCancel} className="gap-2">
                     <XCircle className="h-4 w-4" />
                     {t('deliveryNote.actionCancel')}
                   </Button>

@@ -40,6 +40,7 @@ import {
 } from '@/app/components/ui/alert-dialog';
 import { Card, CardContent, CardHeader, CardTitle } from '@/app/components/ui/card';
 import { toast } from 'sonner';
+import { useAuth } from '@/contexts/AuthContext';
 import { categoriesApi } from '@/lib/api';
 
 // Type definitions
@@ -65,6 +66,7 @@ interface CategoryFormData {
 }
 
 export default function CategoriesPage() {
+  const { hasPermission } = useAuth();
   const { t } = useTranslation();
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
@@ -295,6 +297,7 @@ export default function CategoriesPage() {
               size="icon"
               className="h-8 w-8"
               onClick={() => handleAdd(category._id)}
+              permission="categories:create"
               title={t('pages.categories.addSubcategory')}
             >
               <Plus className="h-4 w-4" />
@@ -304,6 +307,7 @@ export default function CategoriesPage() {
               size="icon"
               className="h-8 w-8"
               onClick={() => handleEdit(category)}
+              permission="categories:update"
               title={t('common.edit')}
             >
               <Pencil className="h-4 w-4" />
@@ -313,6 +317,7 @@ export default function CategoriesPage() {
               size="icon"
               className="h-8 w-8 text-destructive hover:text-destructive"
               onClick={() => handleDeleteClick(category)}
+              permission="categories:delete"
               title={t('common.delete')}
             >
               <Trash2 className="h-4 w-4" />
@@ -338,7 +343,7 @@ export default function CategoriesPage() {
           title={t('pages.categories.noCategories', 'No categories yet')}
           description={t('pages.categories.noCategoriesHint', 'Create categories to organize your products into a structured catalog.')}
           action={
-            <Button onClick={() => handleAdd()} className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-white shadow-md shadow-cyan-500/30 hover:brightness-110">
+            <Button onClick={() => handleAdd()} permission="categories:create" className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-white shadow-md shadow-cyan-500/30 hover:brightness-110">
               <Plus className="h-4 w-4 mr-2" />
               {t('pages.categories.addCategory', 'Add category')}
             </Button>
@@ -406,7 +411,7 @@ export default function CategoriesPage() {
           <h1 className="text-3xl font-bold text-slate-900 dark:text-white">{t('pages.categories.title')}</h1>
           <p className="text-slate-500 dark:text-slate-400">{t('pages.categories.subtitle')}</p>
         </div>
-        <Button onClick={() => handleAdd()}>
+        <Button onClick={() => handleAdd()} permission="categories:create">
           <Plus className="h-4 w-4 mr-2" />
           {t('pages.categories.addCategory')}
         </Button>
@@ -539,7 +544,7 @@ export default function CategoriesPage() {
             </div>
             
             <DrawerFooter>
-              <Button type="submit" disabled={submitting} className="bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-slate-200">
+              <Button type="submit" disabled={submitting} permission={editingCategory ? "categories:update" : "categories:create"} className="bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-slate-200">
                 {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 {editingCategory ? t('common.update') : t('common.create')}
               </Button>
@@ -574,7 +579,7 @@ export default function CategoriesPage() {
             <AlertDialogCancel disabled={deleting} className="bg-white dark:bg-slate-800 text-slate-900 dark:text-white border-slate-200 dark:border-slate-600">{t('common.cancel')}</AlertDialogCancel>
             <AlertDialogAction 
               onClick={handleConfirmDelete}
-              disabled={deleting}
+              disabled={deleting || !hasPermission('categories:delete')}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
               {deleting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}

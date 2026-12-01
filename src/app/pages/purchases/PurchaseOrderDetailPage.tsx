@@ -635,6 +635,7 @@ export default function PurchaseOrderDetailPage() {
                   <>
                     {canApprovePurchaseOrder && (
                       <Button
+                        permission="purchase_orders:approve"
                         size="sm"
                         className="bg-slate-900 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200"
                         onClick={handleApprove}
@@ -649,7 +650,7 @@ export default function PurchaseOrderDetailPage() {
                       </Button>
                     )}
                     {canCancelPurchaseOrder && (
-                      <Button size="sm" variant="outline" onClick={handleCancel} disabled={actionLoading} className="border-red-200 text-red-700 hover:bg-red-50 dark:border-red-900 dark:text-red-400 dark:hover:bg-red-950/30">
+                      <Button permission="purchase_orders:delete" size="sm" variant="outline" onClick={handleCancel} disabled={actionLoading} className="border-red-200 text-red-700 hover:bg-red-50 dark:border-red-900 dark:text-red-400 dark:hover:bg-red-950/30">
                         <XCircle className="mr-1 h-4 w-4" />
                         {t('purchase.detail.cancel', 'Cancel')}
                       </Button>
@@ -658,6 +659,7 @@ export default function PurchaseOrderDetailPage() {
                 )}
                 {purchaseOrder.status === 'approved' && canCreateGrn && (
                   <Button
+                    permission="grn:create"
                     size="sm"
                     className="bg-slate-900 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200"
                     onClick={() => navigate('/grn/new', { state: { purchaseOrderId: id } })}
@@ -668,7 +670,7 @@ export default function PurchaseOrderDetailPage() {
                   </Button>
                 )}
                 {(purchaseOrder.status === 'approved' || purchaseOrder.status === 'partially_received' || purchaseOrder.status === 'fully_received') && (purchaseOrder as any).paymentStatus !== 'paid' && canRecordPayment && (
-                  <Button size="sm" variant="outline" onClick={() => setPaymentOpen(true)} className="dark:border-slate-700 dark:text-white">
+                  <Button permission="ap_payments:create" size="sm" variant="outline" onClick={() => setPaymentOpen(true)} className="dark:border-slate-700 dark:text-white">
                     <DollarSign className="mr-1 h-4 w-4" />
                     <span className="hidden sm:inline">{t('purchase.detail.recordPayment', 'Record Payment')}</span>
                     <span className="sm:hidden">{t('purchase.detail.recordPayment', 'Payment')}</span>
@@ -676,6 +678,7 @@ export default function PurchaseOrderDetailPage() {
                 )}
                 {canUpdatePurchaseOrder && (
                   <Button
+                    permission="purchase_orders:update"
                     size="sm"
                     variant="outline"
                     onClick={() => navigate(`/purchase-orders/${id}/edit`)}
@@ -1260,6 +1263,7 @@ export default function PurchaseOrderDetailPage() {
                     {t('common.cancel', 'Cancel')}
                   </Button>
                   <Button
+                    permission="ap_payments:create"
                     onClick={handleRecordPayment}
                     disabled={paymentSaving || !paymentAmount}
                     className="bg-slate-900 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200"

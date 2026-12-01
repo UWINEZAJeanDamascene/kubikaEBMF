@@ -210,7 +210,7 @@ export default function PayrollAdvancesTab() {
           <Button variant="outline" size="sm" onClick={fetchAdvances} disabled={loading}>
             <RefreshCcw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
           </Button>
-          <Button size="sm" onClick={() => navigate('/employee-advances/new')}>
+          <Button size="sm" onClick={() => navigate('/employee-advances/new')} permission="payroll:create">
             <Plus className="h-4 w-4 mr-1" />
             {t("payroll.employeeAdvances.new")}
           </Button>
@@ -423,7 +423,7 @@ export default function PayrollAdvancesTab() {
               <Button type="button" variant="outline" onClick={() => setShowSettleDialog(false)}>
                 {t("payroll.employeeAdvances.cancel")}
               </Button>
-              <Button type="submit" disabled={settleSubmitting}>
+              <Button type="submit" disabled={settleSubmitting} permission="payroll:approve">
                 {settleSubmitting && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
                 {t("payroll.employeeAdvances.confirm")}
               </Button>

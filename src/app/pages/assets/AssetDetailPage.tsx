@@ -428,25 +428,25 @@ export default function AssetDetailPage() {
               </div>
               <div className="flex flex-wrap gap-2">
                 {asset.status === "in_transit" && (
-                  <Button size="sm" onClick={handlePlaceInService} disabled={changingStatus} className="h-9 gap-2 bg-emerald-600 hover:bg-emerald-700">
+                  <Button size="sm" onClick={handlePlaceInService} disabled={changingStatus} className="h-9 gap-2 bg-emerald-600 hover:bg-emerald-700" permission="fixed_assets:update">
                     <Play className="h-4 w-4" />
                     Place In Service
                   </Button>
                 )}
                 {getValidTransitions(asset.status).length > 0 && (
-                  <Button variant="outline" size="sm" onClick={() => setStatusDialogOpen(true)} className="h-9 gap-2 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
+                  <Button variant="outline" size="sm" onClick={() => setStatusDialogOpen(true)} className="h-9 gap-2 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800" permission="fixed_assets:update">
                     <RefreshCw className="h-4 w-4" />
                     Change Status
                   </Button>
                 )}
                 {(asset.status === "in_service" || asset.status === "active") && (
-                  <Button variant="outline" size="sm" onClick={() => setDepreciateDialogOpen(true)} className="h-9 gap-2 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
+                  <Button variant="outline" size="sm" onClick={() => setDepreciateDialogOpen(true)} className="h-9 gap-2 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800" permission="fixed_assets:update">
                     <Calculator className="h-4 w-4" />
                     {t("assets.actions.depreciate")}
                   </Button>
                 )}
                 {asset.status !== "disposed" && (
-                  <Button size="sm" variant="destructive" onClick={() => setDisposeDialogOpen(true)} className="h-9 gap-2">
+                  <Button size="sm" variant="destructive" onClick={() => setDisposeDialogOpen(true)} className="h-9 gap-2" permission="fixed_assets:update">
                     <Trash2 className="h-4 w-4" />
                     {t("assets.actions.dispose")}
                   </Button>
@@ -881,7 +881,7 @@ export default function AssetDetailPage() {
                 <X className="mr-1 h-4 w-4" />
                 {t("common.cancel")}
               </Button>
-              <Button size="sm" onClick={handleDepreciate} disabled={depreciating} className="bg-indigo-600 hover:bg-indigo-700">
+              <Button size="sm" onClick={handleDepreciate} disabled={depreciating} className="bg-indigo-600 hover:bg-indigo-700" permission="fixed_assets:update">
                 {depreciating && <Loader2 className="mr-1 h-4 w-4 animate-spin" />}
                 <Calculator className="mr-1 h-4 w-4" />
                 {t("assets.actions.depreciate")}
@@ -924,7 +924,7 @@ export default function AssetDetailPage() {
                 <X className="mr-1 h-4 w-4" />
                 Cancel
               </Button>
-              <Button size="sm" onClick={handleStatusTransition} disabled={changingStatus || !statusForm.toStatus} className="bg-amber-600 hover:bg-amber-700">
+              <Button size="sm" onClick={handleStatusTransition} disabled={changingStatus || !statusForm.toStatus} className="bg-amber-600 hover:bg-amber-700" permission="fixed_assets:update">
                 {changingStatus && <Loader2 className="mr-1 h-4 w-4 animate-spin" />}
                 <RefreshCw className="mr-1 h-4 w-4" />
                 Change Status
@@ -1035,7 +1035,7 @@ export default function AssetDetailPage() {
                 <X className="mr-1 h-4 w-4" />
                 {t("common.cancel")}
               </Button>
-              <Button size="sm" variant="destructive" onClick={handleDispose} disabled={disposing} className="w-full sm:w-auto">
+              <Button size="sm" variant="destructive" onClick={handleDispose} disabled={disposing} className="w-full sm:w-auto" permission="fixed_assets:update">
                 {disposing && <Loader2 className="mr-1 h-4 w-4 animate-spin" />}
                 <Trash2 className="mr-1 h-4 w-4" />
                 {t("assets.actions.dispose")}

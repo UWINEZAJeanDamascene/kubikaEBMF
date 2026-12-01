@@ -465,7 +465,7 @@ export default function APPaymentsListPage() {
             <p className="text-muted-foreground dark:text-slate-400">{t('apPayment.description', 'Manage supplier payments and reconciliation')}</p>
           </div>
           <div className="flex gap-2">
-            <Button variant="outline" className="dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700">
+            <Button variant="outline" className="dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700" permission="ap_payments:read">
               <Download className="mr-2 h-4 w-4" />
               {t('common.export', 'Export')}
             </Button>
@@ -570,7 +570,7 @@ export default function APPaymentsListPage() {
             </div>
           ) : (
             <>
-            <div className="space-y-3 p-3 xl:hidden">{paymentList.length === 0 ? <div className="py-6"><EmptyState compact icon={Wallet} title={t('apPayment.noPayments', 'No payments yet')} description={t('apPayment.noPaymentsHint', 'Supplier payment records will appear here once payments are made against purchase orders.')}/></div> : paymentList.map((payment) => <article key={payment._id} className="rounded-xl border border-slate-200 p-3 dark:border-slate-700"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="break-all font-mono text-sm font-semibold">{payment.referenceNo || 'N/A'}</p><p className="mt-1 break-words text-sm">{payment.supplier?.name || '-'}</p></div>{getStatusBadge(payment.status)}</div><div className="mt-3 grid grid-cols-2 gap-3 border-t pt-3 text-xs dark:border-slate-700"><div className="text-muted-foreground">Date<p className="mt-1 text-sm text-foreground">{formatDate(payment.paymentDate)}</p></div><div className="text-muted-foreground">Method<p className="mt-1 text-sm text-foreground">{getPaymentMethodLabel(payment.paymentMethod)}</p></div><div className="col-span-2 text-muted-foreground">Amount<p className="mt-1 text-base font-semibold text-foreground">{formatCurrency(payment.amountPaid, payment.currencyCode)}</p></div></div><div className="mt-3 flex flex-wrap gap-2 border-t pt-3 dark:border-slate-700"><Button size="sm" variant="outline" onClick={() => navigate(`/ap-payments/${payment._id}`)}><Eye className="mr-1.5 h-4 w-4"/>View</Button>{payment.status === 'draft' && <><Button size="sm" variant="outline" onClick={() => navigate(`/ap-payments/${payment._id}/edit`)}><Send className="mr-1.5 h-4 w-4"/>Edit</Button><Button size="sm" onClick={() => handlePost(payment._id)}><Send className="mr-1.5 h-4 w-4"/>Post</Button></>}{payment.status === 'posted' && <Button size="sm" variant="outline" onClick={() => handleReverse(payment._id)}><Undo2 className="mr-1.5 h-4 w-4"/>Reverse</Button>}</div></article>)}</div>
+            <div className="space-y-3 p-3 xl:hidden">{paymentList.length === 0 ? <div className="py-6"><EmptyState compact icon={Wallet} title={t('apPayment.noPayments', 'No payments yet')} description={t('apPayment.noPaymentsHint', 'Supplier payment records will appear here once payments are made against purchase orders.')}/></div> : paymentList.map((payment) => <article key={payment._id} className="rounded-xl border border-slate-200 p-3 dark:border-slate-700"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="break-all font-mono text-sm font-semibold">{payment.referenceNo || 'N/A'}</p><p className="mt-1 break-words text-sm">{payment.supplier?.name || '-'}</p></div>{getStatusBadge(payment.status)}</div><div className="mt-3 grid grid-cols-2 gap-3 border-t pt-3 text-xs dark:border-slate-700"><div className="text-muted-foreground">Date<p className="mt-1 text-sm text-foreground">{formatDate(payment.paymentDate)}</p></div><div className="text-muted-foreground">Method<p className="mt-1 text-sm text-foreground">{getPaymentMethodLabel(payment.paymentMethod)}</p></div><div className="col-span-2 text-muted-foreground">Amount<p className="mt-1 text-base font-semibold text-foreground">{formatCurrency(payment.amountPaid, payment.currencyCode)}</p></div></div><div className="mt-3 flex flex-wrap gap-2 border-t pt-3 dark:border-slate-700"><Button size="sm" variant="outline" onClick={() => navigate(`/ap-payments/${payment._id}`)}><Eye className="mr-1.5 h-4 w-4"/>View</Button>{payment.status === 'draft' && <><Button size="sm" variant="outline" onClick={() => navigate(`/ap-payments/${payment._id}/edit`)} permission="ap_payments:update"><Send className="mr-1.5 h-4 w-4"/>Edit</Button><Button size="sm" onClick={() => handlePost(payment._id)} permission="ap_payments:create"><Send className="mr-1.5 h-4 w-4"/>Post</Button></>}{payment.status === 'posted' && <Button size="sm" variant="outline" onClick={() => handleReverse(payment._id)} permission="ap_payments:update"><Undo2 className="mr-1.5 h-4 w-4"/>Reverse</Button>}</div></article>)}</div>
             <div className="hidden overflow-x-auto xl:block"><Table>
               <TableHeader>
                 <TableRow className="dark:bg-slate-700/50">
@@ -626,7 +626,7 @@ export default function APPaymentsListPage() {
                                 size="sm"
                                 onClick={() => navigate(`/ap-payments/${payment._id}/edit`)}
                                 className="dark:text-slate-300 dark:hover:bg-slate-700"
-                              >
+                               permission="ap_payments:update">
                                 <Send className="h-4 w-4 text-green-500" />
                               </Button>
                               <Button
@@ -634,7 +634,7 @@ export default function APPaymentsListPage() {
                                 size="sm"
                                 onClick={() => handlePost(payment._id)}
                                 className="dark:text-slate-300 dark:hover:bg-slate-700"
-                              >
+                               permission="ap_payments:create">
                                 <Send className="h-4 w-4" />
                               </Button>
                             </>
@@ -645,6 +645,7 @@ export default function APPaymentsListPage() {
                               size="sm"
                               onClick={() => handleReverse(payment._id)}
                               className="dark:hover:bg-slate-700"
+                              permission="ap_payments:update"
                             >
                               <Undo2 className="h-4 w-4 text-red-500" />
                             </Button>
@@ -700,11 +701,11 @@ export default function APPaymentsListPage() {
             {loadingRec.verify ? <RefreshCw className="mr-2 h-4 w-4 animate-spin" /> : <CheckCircle className="mr-2 h-4 w-4" />}
             {t('apReconciliation.verifyIntegrity', 'Verify Integrity')}
           </Button>
-          <Button onClick={handleReconcile} disabled={loadingRec.reconcile}>
+          <Button onClick={handleReconcile} disabled={loadingRec.reconcile} permission="ap_payments:update">
             {loadingRec.reconcile ? <RefreshCw className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}
             {t('apReconciliation.reconcile', 'Reconcile & Correct')}
           </Button>
-          <Button onClick={handleVerifyAll} disabled={loadingRec.reconcile} variant="outline" className="dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700">
+          <Button onClick={handleVerifyAll} disabled={loadingRec.reconcile} variant="outline" className="dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700" permission="ap_payments:update">
             <CheckCircle className="mr-2 h-4 w-4" />
             {t('apReconciliation.verifyAll', 'Verify All Pending')}
           </Button>
@@ -860,7 +861,7 @@ export default function APPaymentsListPage() {
                 </p>
               </div>
               {!agingVerification.verified && (
-                <Button variant="outline" className="ml-auto dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700" onClick={handleReconcile}>
+                <Button variant="outline" className="ml-auto dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700" onClick={handleReconcile} permission="ap_payments:update">
                   {t('apAging.reconcileNow', 'Reconcile Now')}
                 </Button>
               )}
@@ -891,7 +892,7 @@ export default function APPaymentsListPage() {
                 </div>
               </div>
               <div className="flex items-end">
-                <Button onClick={fetchAgingReport} disabled={loadingRec.aging} className="w-full">
+                <Button onClick={fetchAgingReport} disabled={loadingRec.aging} className="w-full" permission="ap_payments:create">
                   {loadingRec.aging ? <RefreshCw className="mr-2 h-4 w-4 animate-spin" /> : <FileText className="mr-2 h-4 w-4" />}
                   {t('apAging.generateReport', 'Generate Report')}
                 </Button>
@@ -1090,8 +1091,8 @@ export default function APPaymentsListPage() {
               </Alert>
             )}
             <div className="flex justify-end gap-2">
-              {!verificationResult.verified && <Button onClick={() => { setIsVerifyDialogOpen(false); handleReconcile(); }}>{t('apReconciliation.reconcileNow', 'Reconcile Now')}</Button>}
-              <Button variant="outline" onClick={() => setIsVerifyDialogOpen(false)}>{t('common.close', 'Close')}</Button>
+              {!verificationResult.verified && <Button onClick={() => { setIsVerifyDialogOpen(false); handleReconcile(); }} permission="ap_payments:update">{t('apReconciliation.reconcileNow', 'Reconcile Now')}</Button>}
+              <Button variant="outline" onClick={() => setIsVerifyDialogOpen(false)} >{t('common.close', 'Close')}</Button>
             </div>
           </div>
         )}

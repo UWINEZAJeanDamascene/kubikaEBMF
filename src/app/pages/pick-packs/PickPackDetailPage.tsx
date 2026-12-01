@@ -282,25 +282,25 @@ export default function PickPackDetailPage() {
                     <span className="hidden sm:inline">{t('pickPack.refresh')}</span>
                   </Button>
                   {pickPack.status === 'draft' && (
-                    <Button size="sm" onClick={handleStartPicking} className="h-9 gap-1 bg-blue-600 hover:bg-blue-700">
+                    <Button permission="pick_packs:update" size="sm" onClick={handleStartPicking} className="h-9 gap-1 bg-blue-600 hover:bg-blue-700">
                       <Play className="h-4 w-4" />
                       <span className="hidden sm:inline">{t('pickPack.startPicking')}</span>
                     </Button>
                   )}
                   {pickPack.status === 'picking' && (
-                    <Button size="sm" onClick={() => navigate(`/pick-packs/${id}/pick`)} className="h-9 gap-1 bg-blue-600 hover:bg-blue-700">
+                    <Button permission="pick_packs:update" size="sm" onClick={() => navigate(`/pick-packs/${id}/pick`)} className="h-9 gap-1 bg-blue-600 hover:bg-blue-700">
                       <CheckCircle className="h-4 w-4" />
                       <span className="hidden sm:inline">{t('pickPack.continuePicking')}</span>
                     </Button>
                   )}
                   {pickPack.status === 'picked' && (
-                    <Button size="sm" onClick={() => navigate(`/pick-packs/${id}/pack`)} className="h-9 gap-1 bg-violet-600 hover:bg-violet-700">
+                    <Button permission="pick_packs:update" size="sm" onClick={() => navigate(`/pick-packs/${id}/pack`)} className="h-9 gap-1 bg-violet-600 hover:bg-violet-700">
                       <Play className="h-4 w-4" />
                       <span className="hidden sm:inline">{t('pickPack.startPacking')}</span>
                     </Button>
                   )}
                   {pickPack.status === 'packed' && (
-                    <Button size="sm" onClick={() => navigate(`/pick-packs/${id}/pack`)} className="h-9 gap-1 bg-emerald-600 hover:bg-emerald-700">
+                    <Button permission="pick_packs:update" size="sm" onClick={() => navigate(`/pick-packs/${id}/pack`)} className="h-9 gap-1 bg-emerald-600 hover:bg-emerald-700">
                       <Truck className="h-4 w-4" />
                       <span className="hidden sm:inline">{t('pickPack.continuePacking')}</span>
                     </Button>

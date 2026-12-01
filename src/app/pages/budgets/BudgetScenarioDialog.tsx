@@ -280,7 +280,7 @@ export function BudgetScenarioDialog({
           <Button
             onClick={handleCreate}
             disabled={!selectedPreset || !scenarioName || loading}
-          >
+           permission="budgets:create">
             {loading ? (
               <Loader2 className="h-4 w-4 mr-2 animate-spin" />
             ) : (

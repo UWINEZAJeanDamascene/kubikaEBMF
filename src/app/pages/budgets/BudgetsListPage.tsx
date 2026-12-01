@@ -502,15 +502,15 @@ export default function BudgetsListPage() {
                 </div>
               </div>
               <div className="mobile-action-row grid grid-cols-1 gap-2 sm:flex sm:flex-wrap">
-                <Button variant="outline" onClick={() => setShowImportDialog(true)}>
+                <Button variant="outline" onClick={() => setShowImportDialog(true)} permission="budgets:create">
                   <Upload className="mr-2 h-4 w-4" />
                   {t("common.import", "Import")}
                 </Button>
-                <Button variant="outline" onClick={handleExport}>
+                <Button variant="outline" onClick={handleExport} permission="budgets:read">
                   <Download className="mr-2 h-4 w-4" />
                   {t("common.export", "Export")}
                 </Button>
-                <Button onClick={() => navigate("/budgets/new")}>
+                <Button onClick={() => navigate("/budgets/new")} permission="budgets:create">
                   <Plus className="mr-2 h-4 w-4" />
                   {t("budgets.addBudget", "Add Budget")}
                 </Button>
@@ -741,7 +741,7 @@ export default function BudgetsListPage() {
                   <Button
                     className="mt-4 bg-indigo-600 text-white hover:bg-indigo-700 dark:bg-indigo-600 dark:hover:bg-indigo-700"
                     onClick={() => navigate("/budgets/new")}
-                  >
+                   permission="budgets:create">
                     <Plus className="mr-2 h-4 w-4" />
                     {t("budgets.createFirst", "Create First Budget")}
                   </Button>
@@ -756,14 +756,14 @@ export default function BudgetsListPage() {
                         <div className="mt-3 grid grid-cols-2 gap-3 border-t border-slate-100 pt-3 dark:border-slate-800"><div><p className="text-xs text-slate-500">{t("budgetUi.period")}</p><p className="mt-1 text-xs dark:text-slate-300">{budget.periodStart || budget.periodEnd ? `${formatDate(budget.periodStart)} – ${formatDate(budget.periodEnd)}` : "—"}</p></div><div><p className="text-xs text-slate-500">{t("budgetUi.budget_amount")}</p><p className="mt-1 text-sm font-semibold dark:text-white">{formatCurrency((budget as any).totalBudgeted ?? budget.amount)}</p></div></div>
                         <div className="mt-3 flex flex-wrap gap-1 border-t border-slate-100 pt-2 dark:border-slate-800">
                           <Button variant="ghost" size="icon" className="h-10 w-10" onClick={() => navigate(`/budgets/${budget._id}`)} title={t("common.view", "View")}><Eye className="h-4 w-4"/></Button>
-                          {canEdit(budget) && <Button variant="ghost" size="icon" className="h-10 w-10" onClick={() => navigate(`/budgets/${budget._id}/edit`)} title={t("common.edit", "Edit")}><Pencil className="h-4 w-4"/></Button>}
-                          {canApprove(budget) && <Button variant="ghost" size="icon" className="h-10 w-10 text-emerald-600" onClick={() => {setSelectedBudget(budget);setShowApproveDialog(true);}} title={t("budgets.approve", "Approve")}><CheckCircle className="h-4 w-4"/></Button>}
-                          {canReject(budget) && <Button variant="ghost" size="icon" className="h-10 w-10 text-red-600" onClick={() => {setSelectedBudget(budget);setShowRejectDialog(true);}} title={t("budgets.reject", "Reject")}><XCircle className="h-4 w-4"/></Button>}
-                          {canLock(budget) && <Button variant="ghost" size="icon" className="h-10 w-10 text-amber-600" onClick={() => {setSelectedBudget(budget);setShowLockDialog(true);}} title={t("budgets.lock", "Lock")}><Lock className="h-4 w-4"/></Button>}
-                          {canUnlock(budget) && <Button variant="ghost" size="icon" className="h-10 w-10 text-emerald-600" onClick={() => {setSelectedBudget(budget);setShowUnlockDialog(true);}} title={t("budgets.unlock", "Unlock")}><Unlock className="h-4 w-4"/></Button>}
-                          {canClose(budget) && <Button variant="ghost" size="icon" className="h-10 w-10" onClick={() => {setSelectedBudget(budget);setShowCloseDialog(true);}} title={t("budgets.close", "Close")}><Power className="h-4 w-4"/></Button>}
+                          {canEdit(budget) && <Button variant="ghost" size="icon" className="h-10 w-10" onClick={() => navigate(`/budgets/${budget._id}/edit`)} title={t("common.edit", "Edit")} permission="budgets:update"><Pencil className="h-4 w-4"/></Button>}
+                          {canApprove(budget) && <Button variant="ghost" size="icon" className="h-10 w-10 text-emerald-600" onClick={() => {setSelectedBudget(budget);setShowApproveDialog(true);}} title={t("budgets.approve", "Approve")} permission="budgets:approve"><CheckCircle className="h-4 w-4"/></Button>}
+                          {canReject(budget) && <Button variant="ghost" size="icon" className="h-10 w-10 text-red-600" onClick={() => {setSelectedBudget(budget);setShowRejectDialog(true);}} title={t("budgets.reject", "Reject")} permission="budgets:approve"><XCircle className="h-4 w-4"/></Button>}
+                          {canLock(budget) && <Button variant="ghost" size="icon" className="h-10 w-10 text-amber-600" onClick={() => {setSelectedBudget(budget);setShowLockDialog(true);}} title={t("budgets.lock", "Lock")} permission="budgets:approve"><Lock className="h-4 w-4"/></Button>}
+                          {canUnlock(budget) && <Button variant="ghost" size="icon" className="h-10 w-10 text-emerald-600" onClick={() => {setSelectedBudget(budget);setShowUnlockDialog(true);}} title={t("budgets.unlock", "Unlock")} permission="budgets:approve"><Unlock className="h-4 w-4"/></Button>}
+                          {canClose(budget) && <Button variant="ghost" size="icon" className="h-10 w-10" onClick={() => {setSelectedBudget(budget);setShowCloseDialog(true);}} title={t("budgets.close", "Close")} permission="budgets:approve"><Power className="h-4 w-4"/></Button>}
                           {canClone() && <Button variant="ghost" size="icon" className="h-10 w-10" onClick={() => {setSelectedBudget(budget);setCloneForm({newName: `${budget.name} (Copy)`,newPeriodStart: "",newPeriodEnd: ""});setShowCloneDialog(true);}} title={t("budgets.clone", "Clone")}><Copy className="h-4 w-4"/></Button>}
-                          {canDelete(budget) && <Button variant="ghost" size="icon" className="h-10 w-10 text-red-600" onClick={() => {setSelectedBudget(budget);setShowDeleteDialog(true);}} title={t("common.delete", "Delete")}><Trash2 className="h-4 w-4"/></Button>}
+                          {canDelete(budget) && <Button variant="ghost" size="icon" className="h-10 w-10 text-red-600" onClick={() => {setSelectedBudget(budget);setShowDeleteDialog(true);}} title={t("common.delete", "Delete")} permission="budgets:delete"><Trash2 className="h-4 w-4"/></Button>}
                         </div>
                       </div>
                     ))}
@@ -849,7 +849,7 @@ export default function BudgetsListPage() {
                                   }
                                   title={t("common.edit", "Edit")}
                                   className="text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 dark:text-slate-400 dark:hover:bg-indigo-950/30 dark:hover:text-indigo-400"
-                                >
+                                 permission="budgets:update">
                                   <Pencil className="h-4 w-4" />
                                 </Button>
                               )}
@@ -863,7 +863,7 @@ export default function BudgetsListPage() {
                                   }}
                                   title={t("budgets.submitForApproval", "Submit for approval")}
                                   className="text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 dark:text-slate-400 dark:hover:bg-emerald-950/30 dark:hover:text-emerald-400"
-                                >
+                                 permission="budgets:approve">
                                   <CheckCircle className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                                 </Button>
                               )}
@@ -877,7 +877,7 @@ export default function BudgetsListPage() {
                                   }}
                                   title={t("budgets.reject", "Reject")}
                                   className="text-slate-500 hover:text-red-600 hover:bg-red-50 dark:text-slate-400 dark:hover:bg-red-950/30 dark:hover:text-red-400"
-                                >
+                                 permission="budgets:approve">
                                   <XCircle className="h-4 w-4 text-red-600 dark:text-red-400" />
                                 </Button>
                               )}
@@ -891,7 +891,7 @@ export default function BudgetsListPage() {
                                   }}
                                   title={t("budgets.lock", "Lock")}
                                   className="text-slate-500 hover:text-amber-600 hover:bg-amber-50 dark:text-slate-400 dark:hover:bg-amber-950/30 dark:hover:text-amber-400"
-                                >
+                                 permission="budgets:approve">
                                   <Lock className="h-4 w-4 text-amber-600 dark:text-amber-400" />
                                 </Button>
                               )}
@@ -905,7 +905,7 @@ export default function BudgetsListPage() {
                                   }}
                                   title={t("budgets.unlock", "Unlock")}
                                   className="text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 dark:text-slate-400 dark:hover:bg-emerald-950/30 dark:hover:text-emerald-400"
-                                >
+                                 permission="budgets:approve">
                                   <Unlock className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                                 </Button>
                               )}
@@ -919,7 +919,7 @@ export default function BudgetsListPage() {
                                   }}
                                   title={t("budgets.close", "Close")}
                                   className="text-slate-500 hover:text-slate-700 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-300"
-                                >
+                                 permission="budgets:approve">
                                   <Power className="h-4 w-4 text-slate-600 dark:text-slate-400" />
                                 </Button>
                               )}
@@ -952,7 +952,7 @@ export default function BudgetsListPage() {
                                   }}
                                   title={t("common.delete", "Delete")}
                                   className="text-slate-500 hover:text-red-600 hover:bg-red-50 dark:text-slate-400 dark:hover:bg-red-950/30 dark:hover:text-red-400"
-                                >
+                                 permission="budgets:delete">
                                   <Trash2 className="h-4 w-4 text-red-600 dark:text-red-400" />
                                 </Button>
                               )}
@@ -1041,7 +1041,7 @@ export default function BudgetsListPage() {
               <Button variant="outline" onClick={() => setShowApproveDialog(false)} className="border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
                 {t("common.cancel", "Cancel")}
               </Button>
-              <Button onClick={handleApprove} disabled={submitting} className="bg-emerald-600 text-white hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-700">
+              <Button onClick={handleApprove} disabled={submitting} className="bg-emerald-600 text-white hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-700" permission="budgets:approve">
                 {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 {t("budgets.submitForApproval", "Submit for approval")}
               </Button>
@@ -1067,7 +1067,7 @@ export default function BudgetsListPage() {
               <Button variant="outline" onClick={() => setShowDeleteDialog(false)} className="border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
                 {t("common.cancel", "Cancel")}
               </Button>
-              <Button variant="destructive" onClick={handleDeleteBudget} disabled={submitting}>
+              <Button variant="destructive" onClick={handleDeleteBudget} disabled={submitting} permission="budgets:delete">
                 {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 {t("common.delete", "Delete")}
               </Button>
@@ -1102,7 +1102,7 @@ export default function BudgetsListPage() {
               <Button variant="outline" onClick={() => setShowRejectDialog(false)} className="border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
                 {t("common.cancel", "Cancel")}
               </Button>
-              <Button variant="destructive" onClick={handleReject} disabled={submitting}>
+              <Button variant="destructive" onClick={handleReject} disabled={submitting} permission="budgets:approve">
                 {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 {t("budgets.reject", "Reject")}
               </Button>
@@ -1125,10 +1125,10 @@ export default function BudgetsListPage() {
               </DialogDescription>
             </DialogHeader>
             <DialogFooter className="gap-2">
-              <Button variant="outline" onClick={() => setShowLockDialog(false)} className="border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
+              <Button variant="outline" onClick={() => setShowLockDialog(false)} className="border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800" >
                 {t("common.cancel", "Cancel")}
               </Button>
-              <Button onClick={handleLock} disabled={submitting} className="bg-amber-500 text-white hover:bg-amber-600 dark:bg-amber-600 dark:hover:bg-amber-500">
+              <Button onClick={handleLock} disabled={submitting} className="bg-amber-500 text-white hover:bg-amber-600 dark:bg-amber-600 dark:hover:bg-amber-500" permission="budgets:approve">
                 {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 {t("budgets.lock", "Lock")}
               </Button>
@@ -1151,10 +1151,10 @@ export default function BudgetsListPage() {
               </DialogDescription>
             </DialogHeader>
             <DialogFooter className="gap-2">
-              <Button variant="outline" onClick={() => setShowUnlockDialog(false)} className="border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
+              <Button variant="outline" onClick={() => setShowUnlockDialog(false)} className="border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800" >
                 {t("common.cancel", "Cancel")}
               </Button>
-              <Button onClick={handleUnlock} disabled={submitting} className="bg-emerald-600 text-white hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-700">
+              <Button onClick={handleUnlock} disabled={submitting} className="bg-emerald-600 text-white hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-700" permission="budgets:approve">
                 {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 {t("budgets.unlock", "Unlock")}
               </Button>
@@ -1186,10 +1186,10 @@ export default function BudgetsListPage() {
               />
             </div>
             <DialogFooter className="gap-2">
-              <Button variant="outline" onClick={() => setShowCloseDialog(false)} className="border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
+              <Button variant="outline" onClick={() => setShowCloseDialog(false)} className="border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800" >
                 {t("common.cancel", "Cancel")}
               </Button>
-              <Button onClick={handleClose} disabled={submitting} className="bg-slate-800 text-white hover:bg-slate-900 dark:bg-slate-700 dark:text-white dark:hover:bg-slate-600">
+              <Button onClick={handleClose} disabled={submitting} className="bg-slate-800 text-white hover:bg-slate-900 dark:bg-slate-700 dark:text-white dark:hover:bg-slate-600" permission="budgets:approve">
                 {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 {t("budgets.close", "Close")}
               </Button>
@@ -1246,7 +1246,7 @@ export default function BudgetsListPage() {
               <Button variant="outline" onClick={() => setShowCloneDialog(false)} className="border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
                 {t("common.cancel", "Cancel")}
               </Button>
-              <Button onClick={handleClone} disabled={submitting} className="bg-indigo-600 text-white hover:bg-indigo-700 dark:bg-indigo-600 dark:hover:bg-indigo-700">
+              <Button onClick={handleClone} disabled={submitting} className="bg-indigo-600 text-white hover:bg-indigo-700 dark:bg-indigo-600 dark:hover:bg-indigo-700" permission="budgets:create">
                 {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 {t("budgets.clone", "Clone")}
               </Button>

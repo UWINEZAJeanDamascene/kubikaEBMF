@@ -706,12 +706,12 @@ export default function CreditNoteCreatePage() {
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Button variant="outline" size="sm" onClick={handleSave} disabled={saving || !selectedInvoice} className="gap-1.5 dark:border-slate-700 dark:text-slate-200">
+                  <Button permission={isEdit ? "credit_notes:update" : "credit_notes:create"} variant="outline" size="sm" onClick={handleSave} disabled={saving || !selectedInvoice} className="gap-1.5 dark:border-slate-700 dark:text-slate-200">
                     <Save className="h-4 w-4" />
                     {saving ? t('creditNotes.saving') : t('creditNotes.saveDraft')}
                   </Button>
                   {isEdit && creditNote?.status === 'draft' && (
-                    <Button size="sm" onClick={handleConfirm} disabled={confirming || !reason || lines.every(l => l.quantity === 0)} className="gap-1.5 bg-emerald-600 hover:bg-emerald-700">
+                    <Button permission="credit_notes:approve" size="sm" onClick={handleConfirm} disabled={confirming || !reason || lines.every(l => l.quantity === 0)} className="gap-1.5 bg-emerald-600 hover:bg-emerald-700">
                       <CheckCircle className="h-4 w-4" />
                       {confirming ? t('creditNotes.confirming') : t('creditNotes.confirm')}
                     </Button>
@@ -989,12 +989,12 @@ export default function CreditNoteCreatePage() {
               {/* Actions */}
               <Card className="overflow-hidden border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
                 <CardContent className="space-y-3 p-4">
-                  <Button onClick={handleSave} disabled={saving || !selectedInvoice} variant="outline" className="w-full gap-1.5 dark:border-slate-700 dark:text-slate-200">
+                  <Button permission={isEdit ? "credit_notes:update" : "credit_notes:create"} onClick={handleSave} disabled={saving || !selectedInvoice} variant="outline" className="w-full gap-1.5 dark:border-slate-700 dark:text-slate-200">
                     <Save className="h-4 w-4" />
                     {saving ? t('creditNotes.saving') : t('creditNotes.saveAsDraft')}
                   </Button>
                   {isEdit && creditNote?.status === 'draft' && (
-                    <Button onClick={handleConfirm} disabled={confirming || !reason || lines.every(l => l.quantity === 0)} className="w-full gap-1.5 bg-emerald-600 hover:bg-emerald-700">
+                    <Button permission="credit_notes:approve" onClick={handleConfirm} disabled={confirming || !reason || lines.every(l => l.quantity === 0)} className="w-full gap-1.5 bg-emerald-600 hover:bg-emerald-700">
                       <CheckCircle className="h-4 w-4" />
                       {confirming ? 'Confirming...' : 'Confirm & Post'}
                     </Button>

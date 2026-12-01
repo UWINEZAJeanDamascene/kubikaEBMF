@@ -512,7 +512,7 @@ export default function InvoiceFormPage() {
                             ))}
                           </SelectContent>
                         </Select>
-                        {ebmEnabled && <Button type="button" variant="outline" onClick={handleVerifyCustomerTin} disabled={verifyingTin || !/^\d{9}$/.test(selectedClient?.taxId || '')} className="shrink-0 gap-1.5 dark:border-slate-700 dark:text-slate-200">
+                        {ebmEnabled && <Button permission="sales_invoices:update" type="button" variant="outline" onClick={handleVerifyCustomerTin} disabled={verifyingTin || !/^\d{9}$/.test(selectedClient?.taxId || '')} className="shrink-0 gap-1.5 dark:border-slate-700 dark:text-slate-200">
                           <ShieldCheck className="h-4 w-4" />
                           {verifyingTin ? t('invoice.verifying') : t('invoice.verify')}
                         </Button>}
@@ -571,7 +571,7 @@ export default function InvoiceFormPage() {
                 <CardContent className="p-0">
                   <div className="space-y-3 p-3 xl:hidden">
                     {formData.lines.map((line, index) => <article key={index} className="space-y-3 rounded-lg border border-slate-200 p-3 dark:border-slate-700 dark:bg-slate-900">
-                      <div className="flex items-center justify-between gap-2"><p className="font-medium text-slate-900 dark:text-white">{line.description || 'Invoice line'}</p><Button variant="ghost" size="sm" onClick={() => removeLine(index)} disabled={formData.lines.length === 1} className="h-8 w-8 p-0"><Trash2 className="h-4 w-4 text-rose-600" /></Button></div>
+                      <div className="flex items-center justify-between gap-2"><p className="font-medium text-slate-900 dark:text-white">{line.description || 'Invoice line'}</p><Button permission={isEditMode ? "sales_invoices:update" : "sales_invoices:create"} variant="ghost" size="sm" onClick={() => removeLine(index)} disabled={formData.lines.length === 1} className="h-8 w-8 p-0"><Trash2 className="h-4 w-4 text-rose-600" /></Button></div>
                       <div className="grid gap-2"><Select value={line.product} onValueChange={(value) => handleLineChange(index, 'product', value)}><SelectTrigger><SelectValue placeholder={t('invoice.selectProduct')} /></SelectTrigger><SelectContent>{productOptions}</SelectContent></Select><Input value={line.description} onChange={(e) => handleLineChange(index, 'description', e.target.value)} placeholder={t('invoice.description')} /><Select value={line.warehouse || ''} onValueChange={(value) => handleLineChange(index, 'warehouse', value)}><SelectTrigger><SelectValue placeholder={t('invoice.warehouse')} /></SelectTrigger><SelectContent>{warehouses.map((warehouse) => <SelectItem key={warehouse._id} value={warehouse._id}>{warehouse.name}</SelectItem>)}</SelectContent></Select><Select value={line.projectId || 'none'} onValueChange={(value) => handleLineChange(index, 'projectId', value === 'none' ? '' : value)}><SelectTrigger><SelectValue placeholder={t('invoice.noProject')} /></SelectTrigger><SelectContent><SelectItem value="none">{t('invoice.noProject')}</SelectItem>{projects.filter((project) => !project.client_id || String(typeof project.client_id === 'object' ? project.client_id._id : project.client_id) === formData.client).map((project) => <SelectItem key={project._id} value={project._id}>{project.project_code} · {project.name}</SelectItem>)}</SelectContent></Select></div>
                       <div className="grid grid-cols-2 gap-3">{([['qty', 'Qty'], ['unitPrice', 'Price'], ['discountPct', 'Discount %'], ['taxRate', 'Tax %']] as const).map(([field, label]) => <label key={field} className="space-y-1 text-xs text-slate-500">{label}<Input type="number" min="0" value={line[field] ?? ''} onChange={(e) => handleLineChange(index, field, e.target.value)} /></label>)}</div>
                       <div className="border-t border-slate-200 pt-2 text-right text-sm font-semibold dark:border-slate-700">{formatCurrency(line.lineTotal)}</div>
@@ -650,7 +650,7 @@ export default function InvoiceFormPage() {
                               {formatCurrency(line.lineTotal)}
                             </TableCell>
                             <TableCell>
-                              <Button variant="ghost" size="sm" onClick={() => removeLine(index)} disabled={formData.lines.length === 1} className="h-8 w-8 p-0 hover:bg-rose-50 dark:hover:bg-rose-950/30">
+                              <Button permission={isEditMode ? "sales_invoices:update" : "sales_invoices:create"} variant="ghost" size="sm" onClick={() => removeLine(index)} disabled={formData.lines.length === 1} className="h-8 w-8 p-0 hover:bg-rose-50 dark:hover:bg-rose-950/30">
                                 <Trash2 className="h-4 w-4 text-rose-600 dark:text-rose-400" />
                               </Button>
                             </TableCell>
@@ -660,7 +660,7 @@ export default function InvoiceFormPage() {
                     </Table>
                   </div>
                   <div className="p-4">
-                    <Button variant="outline" size="sm" onClick={addLine} className="gap-1.5 dark:border-slate-700 dark:text-slate-200">
+                    <Button permission={isEditMode ? "sales_invoices:update" : "sales_invoices:create"} variant="outline" size="sm" onClick={addLine} className="gap-1.5 dark:border-slate-700 dark:text-slate-200">
                       <Plus className="h-4 w-4" />
                       {t('invoice.addLine')}
                     </Button>
@@ -725,11 +725,11 @@ export default function InvoiceFormPage() {
               {/* Actions */}
               <Card className="overflow-hidden border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
                 <CardContent className="space-y-3 p-4">
-                  <Button onClick={() => handleSave(false)} disabled={saving || !formData.client} variant="outline" className="w-full gap-1.5 dark:border-slate-700 dark:text-slate-200">
+                  <Button permission={isEditMode ? "sales_invoices:update" : "sales_invoices:create"} onClick={() => handleSave(false)} disabled={saving || !formData.client} variant="outline" className="w-full gap-1.5 dark:border-slate-700 dark:text-slate-200">
                     <Save className="h-4 w-4" />
                     {saving ? t('invoice.saving') : t('invoice.saveDraft')}
                   </Button>
-                  <Button onClick={() => handleSave(true)} disabled={saving || !formData.client} className="w-full gap-1.5 bg-blue-600 hover:bg-blue-700">
+                  <Button permission="sales_invoices:approve" onClick={() => handleSave(true)} disabled={saving || !formData.client} className="w-full gap-1.5 bg-blue-600 hover:bg-blue-700">
                     <CheckCircle className="h-4 w-4" />
                     {saving ? t('invoice.processing') : t('invoice.confirmAndPost')}
                   </Button>

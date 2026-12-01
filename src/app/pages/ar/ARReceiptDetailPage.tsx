@@ -296,11 +296,11 @@ export default function ARReceiptDetailPage() {
                 <Button
                   variant="outline"
                   onClick={() => navigate(`/ar-receipts/${receipt._id}/edit`)}
-                >
+                  permission="ar_receipts:update">
                   <Edit className="mr-2 h-4 w-4" />
                   {t("common.edit", "Edit")}
                 </Button>
-                <Button onClick={handlePost} disabled={posting}>
+                <Button onClick={handlePost} disabled={posting} permission="ar_receipts:create">
                   {posting ? (
                     <RefreshCw className="mr-2 h-4 w-4 animate-spin" />
                   ) : (
@@ -317,7 +317,7 @@ export default function ARReceiptDetailPage() {
                 variant="destructive"
                 onClick={handleReverse}
                 disabled={reversing}
-              >
+               permission="ar_receipts:reverse">
                 {reversing ? (
                   <RefreshCw className="mr-2 h-4 w-4 animate-spin" />
                 ) : (

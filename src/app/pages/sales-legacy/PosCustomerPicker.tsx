@@ -182,7 +182,7 @@ export function PosCustomerPicker({
             className="h-10 border-input bg-background pl-9 text-foreground placeholder:text-muted-foreground"
           />
         </div>
-        <Button type="button" variant="outline" size="icon" aria-label={t('salesLegacy.quickAddCustomer')} onClick={() => { setQuickAddError(''); setQuickAddOpen(true); }}>
+        <Button type="button" variant="outline" size="icon" permission="clients:create" aria-label={t('salesLegacy.quickAddCustomer')} onClick={() => { setQuickAddError(''); setQuickAddOpen(true); }}>
           <UserRoundPlus className="h-4 w-4" />
         </Button>
       </div>
@@ -218,7 +218,7 @@ export function PosCustomerPicker({
           )) : (
             <div className="flex items-center justify-between gap-3 p-3 text-xs text-muted-foreground">
               <span>{t('salesLegacy.noCustomerMatches')}</span>
-              <Button type="button" size="sm" variant="outline" onClick={() => { setQuickName(searchText.trim()); setQuickAddOpen(true); }}>
+              <Button type="button" size="sm" variant="outline" permission="clients:create" onClick={() => { setQuickName(searchText.trim()); setQuickAddOpen(true); }}>
                 {t('salesLegacy.quickAddCustomer')}
               </Button>
             </div>
@@ -264,7 +264,7 @@ export function PosCustomerPicker({
           <Button type="button" size="sm" variant="outline" onClick={() => setStatementOpen(true)}>
             <FileText className="mr-2 h-4 w-4" />{t('salesLegacy.customerStatement', 'Customer statement')}
           </Button>
-          {outstanding > 0 && <Button type="button" size="sm" variant="outline" onClick={() => { paymentKey.current = ''; setPaymentAmount(''); setPaymentNote(''); setPaymentAllocations({}); accountPaymentMutation.reset(); setPaymentOpen(true); }}>
+          {outstanding > 0 && <Button type="button" size="sm" variant="outline" permission="pos.till:receive_account_payment" onClick={() => { paymentKey.current = ''; setPaymentAmount(''); setPaymentNote(''); setPaymentAllocations({}); accountPaymentMutation.reset(); setPaymentOpen(true); }}>
             <Banknote className="mr-2 h-4 w-4" />{t('salesLegacy.collectAccountPayment')}
           </Button>}
         </div>}
@@ -299,7 +299,7 @@ export function PosCustomerPicker({
             {quickAddError && <p role="alert" className="text-sm text-destructive">{quickAddError}</p>}
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setQuickAddOpen(false)}>{t('common.cancel', 'Cancel')}</Button>
-              <Button type="submit" disabled={!quickName.trim() || Boolean(quickTin && quickTin.length !== 9) || quickAddMutation.isPending}>
+              <Button type="submit" permission="clients:create" disabled={!quickName.trim() || Boolean(quickTin && quickTin.length !== 9) || quickAddMutation.isPending}>
                 {quickAddMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 {t('salesLegacy.saveCustomer')}
               </Button>
@@ -342,7 +342,7 @@ export function PosCustomerPicker({
               {completedAccountPayment && (
                 <div role="status" className="rounded-lg border border-emerald-300 bg-emerald-50 p-3 text-sm dark:border-emerald-700 dark:bg-emerald-950/40">
                   <p className="font-semibold text-emerald-800 dark:text-emerald-200">{t('salesLegacy.accountPaymentSaved', { reference: completedAccountPayment.receipt.referenceNo })}</p>
-                  <Button type="button" size="sm" variant="outline" className="mt-2" disabled={!registerId} onClick={() => void posReceiptPrinter.print({ receiptDocument: completedAccountPayment.receiptDocument }, { companyId, registerId, documentId: completedAccountPayment.receipt.id, paperWidth, target: 'browser' })}>
+                  <Button type="button" size="sm" variant="outline" permission="pos.till:reprint" className="mt-2" disabled={!registerId} onClick={() => void posReceiptPrinter.print({ receiptDocument: completedAccountPayment.receiptDocument }, { companyId, registerId, documentId: completedAccountPayment.receipt.id, paperWidth, target: 'browser' })}>
                     <Printer className="mr-2 h-4 w-4" />{t('salesLegacy.printAccountPaymentReceipt')}
                   </Button>
                 </div>
@@ -351,7 +351,7 @@ export function PosCustomerPicker({
           )}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setPaymentOpen(false)}>{t('common.close', 'Close')}</Button>
-            {!completedAccountPayment && <Button type="button" disabled={accountQuery.isPending || accountQuery.isError || accountPaymentMutation.isPending || !Number.isSafeInteger(paymentAmountNumber) || paymentAmountNumber <= 0 || invalidAllocations} onClick={() => accountPaymentMutation.mutate()}>
+            {!completedAccountPayment && <Button type="button" permission="pos.till:receive_account_payment" disabled={accountQuery.isPending || accountQuery.isError || accountPaymentMutation.isPending || !Number.isSafeInteger(paymentAmountNumber) || paymentAmountNumber <= 0 || invalidAllocations} onClick={() => accountPaymentMutation.mutate()}>
               {accountPaymentMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}{t('salesLegacy.recordAccountPayment')}
             </Button>}
           </DialogFooter>

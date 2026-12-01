@@ -268,6 +268,7 @@ export default function SmartImportPage() {
       aria-label={`Delete failed import ${item.fileName}`}
       title="Delete failed import history"
       onClick={() => setDeleteCandidate(item)}
+      permission="imports:delete"
     >
       <Trash2 className="h-4 w-4" />
       <span className={compact ? "ml-2" : "sr-only"}>Delete</span>
@@ -300,7 +301,7 @@ export default function SmartImportPage() {
                 <SelectTrigger className="w-[220px]"><SelectValue /></SelectTrigger>
                 <SelectContent>{entities.map((entity) => <SelectItem key={entity.key} value={entity.key}>{entity.label}</SelectItem>)}</SelectContent>
               </Select>
-              <Button variant="outline" onClick={downloadTemplate}><Download className="mr-2 h-4 w-4" />Template</Button>
+              <Button variant="outline" onClick={downloadTemplate} permission="imports:read"><Download className="mr-2 h-4 w-4" />Template</Button>
             </div>
           </div>
 
@@ -375,7 +376,7 @@ export default function SmartImportPage() {
                   {loading ? <Loader2 className="mb-3 h-9 w-9 animate-spin text-cyan-600" /> : <Upload className="mb-3 h-9 w-9 text-cyan-600" />}
                   <div className="font-medium">Drop a CSV, XLSX, or XLS file here</div>
                   <div className="mt-1 text-sm text-slate-500">Maximum 10MB and 10,000 rows.</div>
-                  <Button className="mt-4" type="button">Browse File</Button>
+                  <Button className="mt-4" type="button" permission="imports:create">Browse File</Button>
                   <input
                     ref={fileInputRef}
                     hidden
@@ -435,8 +436,8 @@ export default function SmartImportPage() {
 
               <Card><CardContent className="flex flex-col gap-3 p-4 md:flex-row md:items-center">
                 <Input placeholder="Save mapping as..." value={templateName} onChange={(event) => setTemplateName(event.target.value)} />
-                <Button variant="outline" onClick={saveTemplate}><Save className="mr-2 h-4 w-4" />Save Template</Button>
-                <Button onClick={validateRows} disabled={loading}>{loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Continue</Button>
+                <Button variant="outline" onClick={saveTemplate} permission="imports:create"><Save className="mr-2 h-4 w-4" />Save Template</Button>
+                <Button onClick={validateRows} permission="imports:create" disabled={loading}>{loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Continue</Button>
               </CardContent></Card>
             </div>
           )}
@@ -458,7 +459,7 @@ export default function SmartImportPage() {
                     </SelectContent>
                   </Select>
                   <Button variant="outline" onClick={() => setShowErrorsOnly((value) => !value)}>{showErrorsOnly ? "Show all" : "Errors only"}</Button>
-                  <Button onClick={() => void processRows(true)} disabled={loading}>
+                  <Button onClick={() => void processRows(true)} permission="imports:create" disabled={loading}>
                     {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                     {loading ? "Starting import..." : "Import valid rows only"}
                   </Button>
@@ -561,8 +562,8 @@ export default function SmartImportPage() {
                 {["totalRows", "successRows", "errorRows", "skippedRows"].map((key) => <div key={key} className="rounded-md border p-3"><div className="text-xs uppercase text-slate-500">{key}</div><div className="text-2xl font-semibold">{progress?.result?.[key] ?? 0}</div></div>)}
               </div>
               <div className="flex flex-wrap gap-2">
-                {progress?.result?._id && <Button variant="outline" onClick={() => void downloadAuthenticated(smartImportsApi.downloadResultsReportUrl(progress.result._id), "import-results.csv")}><Download className="mr-2 h-4 w-4" />Results report</Button>}
-                {progress?.result?._id && progress?.result?.errorReportUrl && <Button variant="outline" onClick={() => void downloadAuthenticated(smartImportsApi.downloadErrorReportUrl(progress.result._id), "import-errors.csv")}><Download className="mr-2 h-4 w-4" />Error rows</Button>}
+                {progress?.result?._id && <Button variant="outline" permission="imports:read" onClick={() => void downloadAuthenticated(smartImportsApi.downloadResultsReportUrl(progress.result._id), "import-results.csv")}><Download className="mr-2 h-4 w-4" />Results report</Button>}
+                {progress?.result?._id && progress?.result?.errorReportUrl && <Button variant="outline" permission="imports:read" onClick={() => void downloadAuthenticated(smartImportsApi.downloadErrorReportUrl(progress.result._id), "import-errors.csv")}><Download className="mr-2 h-4 w-4" />Error rows</Button>}
                 <Button variant="outline" onClick={() => { setStep("upload"); setValidation(null); setProgress(null); setJobId(null); }}><Trash2 className="mr-2 h-4 w-4" />Start another import</Button>
               </div>
             </CardContent></Card>
@@ -572,7 +573,7 @@ export default function SmartImportPage() {
             <CardContent className="p-0">
               <div className="border-b px-4 py-3 font-medium">Import History</div>
               <div className="space-y-3 p-3 xl:hidden">
-                {history.slice(0, 8).map((item) => <article key={item._id} className="rounded-xl border p-3"><div className="flex items-start justify-between gap-3"><p className="min-w-0 break-words font-medium">{item.fileName}</p><Badge variant={item.status === "failed" ? "destructive" : "secondary"}>{item.status}</Badge></div><div className="mt-3 grid grid-cols-2 gap-3 border-t pt-3 text-xs"><span className="text-slate-500">Started<b className="mt-1 block text-sm text-foreground">{item.startedAt ? new Date(item.startedAt).toLocaleString() : ""}</b></span><span className="text-slate-500">Rows<b className="mt-1 block text-sm text-foreground">{item.successRows}/{item.totalRows}</b></span></div><div className="mt-3 flex flex-wrap gap-2">{item.resultsReportUrl && <Button size="sm" variant="outline" className="min-h-10" onClick={() => void downloadAuthenticated(smartImportsApi.downloadResultsReportUrl(item._id), "import-results.csv")}>Results</Button>}{item.errorReportUrl && <Button size="sm" variant="outline" className="min-h-10" onClick={() => void downloadAuthenticated(smartImportsApi.downloadErrorReportUrl(item._id), "import-errors.csv")}>Errors</Button>}{renderHistoryDeleteButton(item, true)}</div></article>)}
+                {history.slice(0, 8).map((item) => <article key={item._id} className="rounded-xl border p-3"><div className="flex items-start justify-between gap-3"><p className="min-w-0 break-words font-medium">{item.fileName}</p><Badge variant={item.status === "failed" ? "destructive" : "secondary"}>{item.status}</Badge></div><div className="mt-3 grid grid-cols-2 gap-3 border-t pt-3 text-xs"><span className="text-slate-500">Started<b className="mt-1 block text-sm text-foreground">{item.startedAt ? new Date(item.startedAt).toLocaleString() : ""}</b></span><span className="text-slate-500">Rows<b className="mt-1 block text-sm text-foreground">{item.successRows}/{item.totalRows}</b></span></div><div className="mt-3 flex flex-wrap gap-2">{item.resultsReportUrl && <Button size="sm" variant="outline" permission="imports:read" className="min-h-10" onClick={() => void downloadAuthenticated(smartImportsApi.downloadResultsReportUrl(item._id), "import-results.csv")}>Results</Button>}{item.errorReportUrl && <Button size="sm" variant="outline" permission="imports:read" className="min-h-10" onClick={() => void downloadAuthenticated(smartImportsApi.downloadErrorReportUrl(item._id), "import-errors.csv")}>Errors</Button>}{renderHistoryDeleteButton(item, true)}</div></article>)}
                 {!history.length && <p className="py-6 text-center text-sm text-slate-500">No imports yet for this entity.</p>}
               </div>
               <div className="hidden overflow-x-auto xl:block"><Table>
@@ -585,8 +586,8 @@ export default function SmartImportPage() {
                       <TableCell>{item.startedAt ? new Date(item.startedAt).toLocaleString() : ""}</TableCell>
                       <TableCell>{item.successRows}/{item.totalRows}</TableCell>
                       <TableCell className="space-x-2">
-                        {item.resultsReportUrl && <Button size="sm" variant="outline" onClick={() => void downloadAuthenticated(smartImportsApi.downloadResultsReportUrl(item._id), "import-results.csv")}>Results</Button>}
-                        {item.errorReportUrl && <Button size="sm" variant="outline" onClick={() => void downloadAuthenticated(smartImportsApi.downloadErrorReportUrl(item._id), "import-errors.csv")}>Errors</Button>}
+                        {item.resultsReportUrl && <Button size="sm" variant="outline" permission="imports:read" onClick={() => void downloadAuthenticated(smartImportsApi.downloadResultsReportUrl(item._id), "import-results.csv")}>Results</Button>}
+                        {item.errorReportUrl && <Button size="sm" variant="outline" permission="imports:read" onClick={() => void downloadAuthenticated(smartImportsApi.downloadErrorReportUrl(item._id), "import-errors.csv")}>Errors</Button>}
                       </TableCell>
                       <TableCell className="text-right">{renderHistoryDeleteButton(item)}</TableCell>
                     </TableRow>
@@ -617,4 +618,3 @@ export default function SmartImportPage() {
     </Layout>
   );
 }
-

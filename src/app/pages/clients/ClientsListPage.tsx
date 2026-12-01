@@ -39,6 +39,7 @@ import { Card, CardContent } from '@/app/components/ui/card';
 import { EmptyState } from '@/app/components/EmptyState';
 import { useTranslation } from 'react-i18next';
 import { useFormatCurrency } from '@/lib/currencyUtils';
+import { useAuth } from '@/contexts/AuthContext';
 
 interface Client {
   _id: string;
@@ -64,6 +65,11 @@ export default function ClientsListPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const { hasPermission } = useAuth();
+  const canCreateClient = hasPermission('clients:create');
+  const canUpdateClient = hasPermission('clients:update');
+  const canDeleteClient = hasPermission('clients:delete');
+  const canImportClients = hasPermission('imports:read');
   
   // Filters
   const [page, setPage] = useState(1);
@@ -212,6 +218,8 @@ export default function ClientsListPage() {
                     variant="outline"
                     size="sm"
                     onClick={() => navigate('/imports/customers')}
+                    permission="imports:read"
+                    disabled={!canImportClients}
                     className="h-9 gap-1.5 dark:border-slate-700 dark:text-slate-200"
                   >
                     <FileText className="h-4 w-4" />
@@ -221,6 +229,8 @@ export default function ClientsListPage() {
                   <Button
                     size="sm"
                     onClick={() => navigate('/clients/new')}
+                    permission="clients:create"
+                    disabled={!canCreateClient}
                     className="h-9 gap-1.5 bg-blue-600 hover:bg-blue-700"
                   >
                     <Plus className="h-4 w-4" />
@@ -371,7 +381,7 @@ export default function ClientsListPage() {
                               title={t('clients.noClients', 'No clients yet')}
                               description={t('clients.noClientsHint', 'Add your first client to start issuing invoices and tracking receivables.')}
                               action={
-                                <Button onClick={() => navigate('/clients/new')} className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-white shadow-md shadow-cyan-500/30 hover:brightness-110">
+                                <Button onClick={() => navigate('/clients/new')} permission="clients:create" disabled={!canCreateClient} className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-white shadow-md shadow-cyan-500/30 hover:brightness-110">
                                   <Plus className="h-4 w-4 mr-2" />
                                   {t('clients.addFirst', 'Add your first client')}
                                 </Button>
@@ -428,16 +438,16 @@ export default function ClientsListPage() {
                                 <Button variant="ghost" size="sm" onClick={() => navigate(`/clients/${client._id}`)} className="h-8 w-8 p-0 dark:text-slate-300 dark:hover:bg-slate-800">
                                   <Eye className="h-4 w-4" />
                                 </Button>
-                                <Button variant="ghost" size="sm" onClick={() => navigate(`/clients/${client._id}/edit`)} className="h-8 w-8 p-0 dark:text-slate-300 dark:hover:bg-slate-800">
+                                <Button variant="ghost" size="sm" onClick={() => navigate(`/clients/${client._id}/edit`)} permission="clients:update" disabled={!canUpdateClient} className="h-8 w-8 p-0 dark:text-slate-300 dark:hover:bg-slate-800">
                                   <Pencil className="h-4 w-4" />
                                 </Button>
                                 <Button variant="ghost" size="sm" onClick={() => handleStatement(client._id)} className="h-8 w-8 p-0 dark:text-slate-300 dark:hover:bg-slate-800">
                                   <FileText className="h-4 w-4" />
                                 </Button>
-                                <Button variant="ghost" size="sm" onClick={() => handleToggleStatus(client._id)} className="h-8 w-8 p-0 dark:text-slate-300 dark:hover:bg-slate-800">
+                                <Button variant="ghost" size="sm" onClick={() => handleToggleStatus(client._id)} permission="clients:update" disabled={!canUpdateClient} className="h-8 w-8 p-0 dark:text-slate-300 dark:hover:bg-slate-800">
                                   {client.isActive ? <UserX className="h-4 w-4 text-rose-500" /> : <UserCheck className="h-4 w-4 text-emerald-500" />}
                                 </Button>
-                                <Button variant="ghost" size="sm" onClick={() => setDeleteTarget({ id: client._id, name: client.name })} className="h-8 w-8 p-0 dark:text-slate-300 dark:hover:bg-slate-800">
+                                <Button variant="ghost" size="sm" onClick={() => setDeleteTarget({ id: client._id, name: client.name })} permission="clients:delete" disabled={!canDeleteClient} className="h-8 w-8 p-0 dark:text-slate-300 dark:hover:bg-slate-800">
                                   <Trash2 className="h-4 w-4 text-rose-500" />
                                 </Button>
                               </div>
@@ -477,7 +487,7 @@ export default function ClientsListPage() {
                 title={t('clients.noClients', 'No clients yet')}
                 description={t('clients.noClientsHint', 'Add your first client to start issuing invoices and tracking receivables.')}
                 action={
-                  <Button onClick={() => navigate('/clients/new')} className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-white shadow-md shadow-cyan-500/30 hover:brightness-110">
+                  <Button onClick={() => navigate('/clients/new')} permission="clients:create" disabled={!canCreateClient} className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-white shadow-md shadow-cyan-500/30 hover:brightness-110">
                     <Plus className="h-4 w-4 mr-2" />
                     {t('clients.addFirst', 'Add your first client')}
                   </Button>
@@ -539,13 +549,13 @@ export default function ClientsListPage() {
                       <Button variant="outline" size="sm" onClick={() => navigate(`/clients/${client._id}`)} className="flex-1 gap-1 text-xs dark:border-slate-700">
                         <Eye className="h-3.5 w-3.5" /> {t('common.view', 'View')}
                       </Button>
-                      <Button variant="outline" size="sm" onClick={() => navigate(`/clients/${client._id}/edit`)} className="flex-1 gap-1 text-xs dark:border-slate-700">
+                      <Button variant="outline" size="sm" onClick={() => navigate(`/clients/${client._id}/edit`)} permission="clients:update" disabled={!canUpdateClient} className="flex-1 gap-1 text-xs dark:border-slate-700">
                         <Pencil className="h-3.5 w-3.5" /> {t('common.edit', 'Edit')}
                       </Button>
-                      <Button variant="outline" size="sm" onClick={() => handleToggleStatus(client._id)} className="h-8 w-8 p-0 dark:border-slate-700">
+                      <Button variant="outline" size="sm" onClick={() => handleToggleStatus(client._id)} permission="clients:update" disabled={!canUpdateClient} className="h-8 w-8 p-0 dark:border-slate-700">
                         {client.isActive ? <UserX className="h-3.5 w-3.5 text-rose-500" /> : <UserCheck className="h-3.5 w-3.5 text-emerald-500" />}
                       </Button>
-                      <Button variant="outline" size="sm" onClick={() => setDeleteTarget({ id: client._id, name: client.name })} className="h-8 w-8 p-0 dark:border-slate-700">
+                      <Button variant="outline" size="sm" onClick={() => setDeleteTarget({ id: client._id, name: client.name })} permission="clients:delete" disabled={!canDeleteClient} className="h-8 w-8 p-0 dark:border-slate-700">
                         <Trash2 className="h-3.5 w-3.5 text-rose-500" />
                       </Button>
                     </div>
@@ -611,7 +621,7 @@ export default function ClientsListPage() {
                       <Button variant="outline" className="flex-1 dark:border-slate-700" onClick={() => setDeleteTarget(null)} disabled={deleting}>
                         {t('common.cancel', 'Cancel')}
                       </Button>
-                      <Button variant="destructive" className="flex-1" onClick={handleDelete} disabled={deleting}>
+                      <Button variant="destructive" className="flex-1" onClick={handleDelete} permission="clients:delete" disabled={deleting || !canDeleteClient}>
                         {deleting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Trash2 className="mr-2 h-4 w-4" />}
                         {t('common.delete', 'Delete')}
                       </Button>

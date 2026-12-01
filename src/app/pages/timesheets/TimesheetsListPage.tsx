@@ -75,7 +75,7 @@ export default function TimesheetsListPage() {
             <h1 className="text-2xl font-bold text-slate-950 dark:text-white">{t("timesheets.title")}</h1>
             <p className="text-sm text-slate-500">{t("timesheets.subtitle")}</p>
           </div>
-          <Button onClick={() => navigate("/timesheets/new")}>
+          <Button onClick={() => navigate("/timesheets/new")} permission="timesheets:correct">
             <Plus className="mr-2 h-4 w-4" /> {t("timesheets.new_timesheet")}
           </Button>
         </div>
@@ -126,20 +126,20 @@ export default function TimesheetsListPage() {
                         <Badge className={statusColors[sheet.status] || "bg-slate-100"}>{t(`timesheets.status_${sheet.status}`, sheet.status)}</Badge>
                         {sheet.status === "draft" && (
                           <>
-                            <Button variant="ghost" size="icon" className="h-7 w-7" title={t("timesheets.edit")} onClick={(e) => { e.stopPropagation(); navigate(`/timesheets/${sheet._id}/edit`); }}>
+                            <Button variant="ghost" size="icon" className="h-7 w-7" title={t("timesheets.edit")} onClick={(e) => { e.stopPropagation(); navigate(`/timesheets/${sheet._id}/edit`); }} permission="timesheets:correct">
                               <Pencil className="h-3.5 w-3.5" />
                             </Button>
-                            <Button variant="ghost" size="icon" className="h-7 w-7 text-blue-600" title={t("timesheets.submit")} onClick={(e) => { e.stopPropagation(); submitMutation.mutate(sheet._id); }} disabled={submitMutation.isPending || unallocatedCount > 0}>
+                            <Button variant="ghost" size="icon" className="h-7 w-7 text-blue-600" title={t("timesheets.submit")} onClick={(e) => { e.stopPropagation(); submitMutation.mutate(sheet._id); }} disabled={submitMutation.isPending || unallocatedCount > 0} permission="timesheets:correct">
                               <Send className="h-3.5 w-3.5" />
                             </Button>
                           </>
                         )}
                         {sheet.status === "submitted" && (
                           <>
-                            <Button variant="ghost" size="icon" className="h-7 w-7 text-red-500" title={t("timesheets.reject")} onClick={(e) => { e.stopPropagation(); rejectMutation.mutate(sheet._id); }} disabled={rejectMutation.isPending}>
+                            <Button variant="ghost" size="icon" className="h-7 w-7 text-red-500" title={t("timesheets.reject")} onClick={(e) => { e.stopPropagation(); rejectMutation.mutate(sheet._id); }} disabled={rejectMutation.isPending} permission="timesheets:correct">
                               <XCircle className="h-3.5 w-3.5" />
                             </Button>
-                            <Button variant="ghost" size="icon" className="h-7 w-7 text-emerald-600" title={t("timesheets.approve")} onClick={(e) => { e.stopPropagation(); approveMutation.mutate(sheet._id); }} disabled={approveMutation.isPending || unallocatedCount > 0}>
+                            <Button variant="ghost" size="icon" className="h-7 w-7 text-emerald-600" title={t("timesheets.approve")} onClick={(e) => { e.stopPropagation(); approveMutation.mutate(sheet._id); }} disabled={approveMutation.isPending || unallocatedCount > 0} permission="timesheets:correct">
                               <CheckCircle className="h-3.5 w-3.5" />
                             </Button>
                           </>

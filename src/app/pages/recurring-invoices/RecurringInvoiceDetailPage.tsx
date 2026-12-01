@@ -362,6 +362,7 @@ export default function RecurringInvoiceDetailPage() {
                 <div className="flex flex-wrap gap-2">
                   {(recurringInvoice.status === 'active' || recurringInvoice.status === 'paused') && (
                     <Button
+                      permission="recurring_invoices:update"
                       variant="outline"
                       onClick={() => navigate(`/recurring-invoices/${id}/edit`)}
                       disabled={processing}
@@ -373,6 +374,7 @@ export default function RecurringInvoiceDetailPage() {
                   )}
                   {recurringInvoice.status === 'active' && (
                     <Button
+                      permission="recurring_invoices:update"
                       variant="outline"
                       onClick={handlePause}
                       disabled={processing}
@@ -384,6 +386,7 @@ export default function RecurringInvoiceDetailPage() {
                   )}
                   {recurringInvoice.status === 'paused' && (
                     <Button
+                      permission="recurring_invoices:update"
                       variant="outline"
                       onClick={handleResume}
                       disabled={processing}
@@ -396,6 +399,7 @@ export default function RecurringInvoiceDetailPage() {
                   {(recurringInvoice.status === 'active' || recurringInvoice.status === 'paused') && (
                     <>
                       <Button
+                        permission="sales_invoices:create"
                         variant="outline"
                         onClick={() => setShowTriggerDialog(true)}
                         disabled={processing}
@@ -405,6 +409,7 @@ export default function RecurringInvoiceDetailPage() {
                         <span className="hidden sm:inline">{t('recurringInvoices.trigger', 'Trigger')}</span>
                       </Button>
                       <Button
+                        permission="recurring_invoices:delete"
                         variant="destructive"
                         onClick={handleCancel}
                         disabled={processing}
@@ -713,7 +718,7 @@ export default function RecurringInvoiceDetailPage() {
                   <X className="mr-2 h-4 w-4" />
                   {t('common.cancel', 'Cancel')}
                 </Button>
-                <Button onClick={handleTrigger} disabled={processing} className="bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-600 dark:hover:bg-indigo-500">
+                <Button permission="sales_invoices:create" onClick={handleTrigger} disabled={processing} className="bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-600 dark:hover:bg-indigo-500">
                   <Zap className="mr-2 h-4 w-4" />
                   {t('recurringInvoices.triggerNow', 'Trigger Now')}
                 </Button>

@@ -227,7 +227,7 @@ export default function ARAgingPage() {
             <h1 className="text-2xl font-bold">{t('arAging.title', 'AR Aging Report')}</h1>
             <p className="text-muted-foreground">{t('arAging.description', 'Accounts receivable aging by client')}</p>
           </div>
-          <Button variant="outline" onClick={exportToCSV}>
+          <Button variant="outline" onClick={exportToCSV} permission="ar_receipts:export">
             <Download className="mr-2 h-4 w-4" />
             {t('common.export', 'Export CSV')}
           </Button>

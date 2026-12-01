@@ -297,6 +297,7 @@ export default function ClientFormPage() {
                 </div>
                 {isEditMode && (
                   <Button
+                    permission="clients:update"
                     type="button"
                     variant="outline"
                     size="sm"
@@ -382,7 +383,7 @@ export default function ClientFormPage() {
                             className="h-10 bg-white dark:border-slate-800 dark:bg-slate-900 dark:text-white"
                             placeholder={ebmEnabled ? t('clients.taxIdPlaceholder') : t('clients.optionalTaxIdPlaceholder')}
                           />
-                          {canSubmitEbm && <Button type="button" variant="outline" onClick={handleVerifyTin} disabled={verifyingTin || (formData.taxId || '').length !== 9} className="h-10 shrink-0 gap-1.5 dark:border-slate-700 dark:text-slate-200">
+                          {canSubmitEbm && <Button permission="ebm:update" type="button" variant="outline" onClick={handleVerifyTin} disabled={verifyingTin || (formData.taxId || '').length !== 9} className="h-10 shrink-0 gap-1.5 dark:border-slate-700 dark:text-slate-200">
                             <ShieldCheck className="h-4 w-4" />
                             {verifyingTin ? 'Verifying' : 'Verify'}
                           </Button>}
@@ -492,7 +493,7 @@ export default function ClientFormPage() {
                 {/* Actions */}
                 <Card className="border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
                   <CardContent className="space-y-3 p-4">
-                    <Button type="submit" disabled={saving || !formData.name.trim()} className="w-full gap-1.5 bg-blue-600 hover:bg-blue-700">
+                    <Button permission={isEditMode ? "clients:update" : "clients:create"} type="submit" disabled={saving || !formData.name.trim()} className="w-full gap-1.5 bg-blue-600 hover:bg-blue-700">
                       {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
                       {isEditMode ? t('clients.updateClient') : t('clients.createClient')}
                     </Button>

@@ -223,7 +223,7 @@ export function BudgetImportDialog({ open, onOpenChange, onSuccess }: BudgetImpo
             <p className="text-sm text-muted-foreground mt-1">
               {t("budgets.import.excelDesc", "Download Excel template with instructions")}
             </p>
-            <Button variant="outline" size="sm" className="mt-3">
+            <Button variant="outline" size="sm" className="mt-3" permission="budgets:read">
               <Download className="h-4 w-4 mr-2" />
               {t("common.download", "Download")}
             </Button>
@@ -236,7 +236,7 @@ export function BudgetImportDialog({ open, onOpenChange, onSuccess }: BudgetImpo
             <p className="text-sm text-muted-foreground mt-1">
               {t("budgets.import.csvDesc", "Download simple CSV template")}
             </p>
-            <Button variant="outline" size="sm" className="mt-3">
+            <Button variant="outline" size="sm" className="mt-3" permission="budgets:read">
               <Download className="h-4 w-4 mr-2" />
               {t("common.download", "Download")}
             </Button>
@@ -282,7 +282,7 @@ export function BudgetImportDialog({ open, onOpenChange, onSuccess }: BudgetImpo
         <Button variant="outline" onClick={handleClose}>
           {t("common.cancel", "Cancel")}
         </Button>
-        <Button onClick={handleParse} disabled={!file || loading}>
+        <Button onClick={handleParse} disabled={!file || loading} permission="budgets:create">
           {loading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <ChevronRight className="h-4 w-4 mr-2" />}
           {t("budgets.import.parseFile", "Parse File")}
         </Button>
@@ -361,10 +361,10 @@ export function BudgetImportDialog({ open, onOpenChange, onSuccess }: BudgetImpo
       )}
 
       <DialogFooter>
-        <Button variant="outline" onClick={() => setStep("upload")}>
+        <Button variant="outline" onClick={() => setStep("upload")} permission="budgets:create">
           {t("common.back", "Back")}
         </Button>
-        <Button onClick={handleValidate} disabled={loading}>
+        <Button onClick={handleValidate} disabled={loading} permission="budgets:create">
           {loading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <CheckCircle className="h-4 w-4 mr-2" />}
           {t("budgets.import.validate", "Validate")}
         </Button>
@@ -472,7 +472,7 @@ export function BudgetImportDialog({ open, onOpenChange, onSuccess }: BudgetImpo
         <Button
           onClick={handleImport}
           disabled={loading || (!validationData?.isValid && !options.skipErrors)}
-        >
+         permission="budgets:create">
           {loading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Upload className="h-4 w-4 mr-2" />}
           {t("budgets.import.import", "Import")}
         </Button>
@@ -535,7 +535,7 @@ export function BudgetImportDialog({ open, onOpenChange, onSuccess }: BudgetImpo
       )}
 
       <DialogFooter>
-        <Button variant="outline" onClick={() => { resetState(); setStep("upload"); }}>
+        <Button variant="outline" onClick={() => { resetState(); setStep("upload"); }} permission="budgets:create">
           {t("budgets.import.importMore", "Import More")}
         </Button>
         <Button onClick={handleClose}>

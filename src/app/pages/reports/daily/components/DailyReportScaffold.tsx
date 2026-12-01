@@ -122,11 +122,11 @@ export function DailyReportScaffold({
                   </div>
 
                   <div className="grid grid-cols-2 gap-2">
-                    <Button variant="outline" size="sm" onClick={onDownloadPDF} disabled={downloading === "pdf"} className="border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950">
+                    <Button variant="outline" size="sm" onClick={onDownloadPDF} disabled={downloading === "pdf"} className="border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950" permission="reports:read">
                       {downloading === "pdf" ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Download className="mr-1.5 h-4 w-4" />}
                       PDF
                     </Button>
-                    <Button variant="outline" size="sm" onClick={onDownloadExcel} disabled={downloading === "excel"} className="border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950">
+                    <Button variant="outline" size="sm" onClick={onDownloadExcel} disabled={downloading === "excel"} className="border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950" permission="reports:read">
                       {downloading === "excel" ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Download className="mr-1.5 h-4 w-4" />}
                       Excel
                     </Button>

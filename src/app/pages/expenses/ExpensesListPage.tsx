@@ -483,11 +483,11 @@ export default function ExpensesListPage() {
                 </div>
               </div>
               <div className="mobile-action-row grid w-full grid-cols-1 gap-3 sm:flex sm:w-auto">
-                <Button variant="outline" onClick={handleExport}>
+                <Button variant="outline" onClick={handleExport} permission="expenses:read">
                   <Download className="mr-2 h-4 w-4" />
                   {t("expenses.page.export", "Export")}
                 </Button>
-                <Button onClick={() => setShowCreateDialog(true)}>
+                <Button onClick={() => setShowCreateDialog(true)} permission="expenses:create">
                   <Plus className="mr-2 h-4 w-4" />
                   {t("expenses.page.newExpense", "New Expense")}
                 </Button>
@@ -667,7 +667,7 @@ export default function ExpensesListPage() {
                   </div>
                   <h3 className="mt-4 text-lg font-semibold text-slate-900 dark:text-white">{t("expenses.page.emptyExpenses", "No expenses found")}</h3>
                   <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{t("expenses.page.firstExpenseHint", "Get started by creating your first expense.")}</p>
-                  <Button className="mt-5 bg-indigo-600 text-white hover:bg-indigo-700 dark:bg-indigo-600 dark:hover:bg-indigo-700" onClick={() => setShowCreateDialog(true)}>
+                  <Button className="mt-5 bg-indigo-600 text-white hover:bg-indigo-700 dark:bg-indigo-600 dark:hover:bg-indigo-700" onClick={() => setShowCreateDialog(true)} permission="expenses:create">
                     <Plus className="mr-2 h-4 w-4" />
                     {t("expenses.page.createFirstExpense", "Create First Expense")}
                   </Button>
@@ -680,7 +680,7 @@ export default function ExpensesListPage() {
                         <div className="flex items-start justify-between gap-3"><div className="min-w-0"><div className="flex items-center gap-2"><p className="truncate font-mono text-xs font-semibold text-indigo-600 dark:text-indigo-300">{expense.reference}</p>{expense.isRecurring && <Repeat className="h-3.5 w-3.5 shrink-0 text-purple-500"/>}</div><p className="mt-1 text-xs text-slate-500">{formatDate(expense.date)}</p></div>{getStatusBadge(expense.status)}</div>
                         <p className="mt-2 text-sm font-medium text-slate-900 dark:text-white">{expense.description}</p>
                         <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400"><span>{expense.account ? `${expense.account.code} · ${expense.account.name}` : 'No account'}</span>{expense.department && <Badge variant="outline">{expense.department.code}</Badge>}</div>
-                        <div className="mt-3 flex items-end justify-between gap-3 border-t border-slate-100 pt-3 dark:border-slate-800"><div><p className="text-xs text-slate-500">Total ({displayCurrency})</p><p className="text-base font-semibold dark:text-white">{formatDisplayCurrency(expense.totalAmountInRWF ?? expense.totalAmount * (expense.exchangeRate || 1))}</p><p className="mt-1 text-xs text-slate-500">{expense.currencyCode || 'RWF'}{expense.rraTaxCategory ? ` · ${t(`expenses.page.taxCategory.${expense.rraTaxCategory}`, expense.rraTaxCategory.replace(/_/g, ' ').toUpperCase())}` : ''}</p></div><div className="flex gap-2"><Button variant="outline" size="icon" className="h-10 w-10" onClick={() => navigate(`/expenses/${expense._id}`)} title={t("expenses.page.view", "View")}><Eye className="h-4 w-4"/></Button>{expense.status === 'pending' && <><Button variant="outline" size="icon" className="h-10 w-10" onClick={() => navigate(`/expenses/${expense._id}/edit`)} title={t("expenses.page.edit", "Edit")}><Edit className="h-4 w-4"/></Button><Button variant="outline" size="icon" className="h-10 w-10 text-red-600" onClick={() => {setSelectedExpense(expense);setShowDeleteDialog(true);}} title={t("expenses.page.delete", "Delete")}><Trash2 className="h-4 w-4"/></Button></>}</div></div>
+                        <div className="mt-3 flex items-end justify-between gap-3 border-t border-slate-100 pt-3 dark:border-slate-800"><div><p className="text-xs text-slate-500">Total ({displayCurrency})</p><p className="text-base font-semibold dark:text-white">{formatDisplayCurrency(expense.totalAmountInRWF ?? expense.totalAmount * (expense.exchangeRate || 1))}</p><p className="mt-1 text-xs text-slate-500">{expense.currencyCode || 'RWF'}{expense.rraTaxCategory ? ` · ${t(`expenses.page.taxCategory.${expense.rraTaxCategory}`, expense.rraTaxCategory.replace(/_/g, ' ').toUpperCase())}` : ''}</p></div><div className="flex gap-2"><Button variant="outline" size="icon" className="h-10 w-10" onClick={() => navigate(`/expenses/${expense._id}`)} title={t("expenses.page.view", "View")}><Eye className="h-4 w-4"/></Button>{expense.status === 'pending' && <><Button variant="outline" size="icon" className="h-10 w-10" onClick={() => navigate(`/expenses/${expense._id}/edit`)} title={t("expenses.page.edit", "Edit")} permission="expenses:update"><Edit className="h-4 w-4"/></Button><Button variant="outline" size="icon" className="h-10 w-10 text-red-600" onClick={() => {setSelectedExpense(expense);setShowDeleteDialog(true);}} title={t("expenses.page.delete", "Delete")} permission="expenses:delete"><Trash2 className="h-4 w-4"/></Button></>}</div></div>
                       </div>
                     ))}
                   </div>
@@ -780,7 +780,7 @@ export default function ExpensesListPage() {
                                       size="icon"
                                       onClick={() => navigate(`/expenses/${expense._id}/edit`)}
                                       className="h-8 w-8 text-slate-400 hover:text-indigo-600 dark:text-slate-500 dark:hover:text-indigo-400"
-                                    >
+                                     permission="expenses:update">
                                       <Edit className="h-4 w-4" />
                                     </Button>
                                     <Button
@@ -1174,7 +1174,7 @@ export default function ExpensesListPage() {
             <Button variant="outline" onClick={() => setShowCreateDialog(false)} className="border-slate-200 text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
               {t("expenses.page.cancel", "Cancel")}
             </Button>
-            <Button onClick={handleCreateExpense} disabled={submitting} className="bg-indigo-600 text-white hover:bg-indigo-700 dark:bg-indigo-600 dark:hover:bg-indigo-700">
+            <Button onClick={handleCreateExpense} disabled={submitting} className="bg-indigo-600 text-white hover:bg-indigo-700 dark:bg-indigo-600 dark:hover:bg-indigo-700" permission="expenses:create">
               {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Create Expense
             </Button>
@@ -1198,7 +1198,7 @@ export default function ExpensesListPage() {
             <Button variant="outline" onClick={() => setShowDeleteDialog(false)} className="border-slate-200 text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
               {t("expenses.page.keepExpense", "No, Keep It")}
             </Button>
-            <Button variant="destructive" onClick={handleDeleteExpense} disabled={submitting}>
+            <Button variant="destructive" onClick={handleDeleteExpense} disabled={submitting} permission="expenses:delete">
               {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Yes, Cancel Expense
             </Button>

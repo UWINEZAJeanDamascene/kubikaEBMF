@@ -120,7 +120,7 @@ export default function FreightAnalysisPage() {
                     <Input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="h-9 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white" />
                   </div>
                 </div>
-                <Button onClick={fetchAnalysis} className="h-9 gap-1.5 bg-slate-900 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100">
+                <Button onClick={fetchAnalysis} className="h-9 gap-1.5 bg-slate-900 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100" permission="reports:read">
                   <BarChart3 className="h-4 w-4" />
                   {t("common.runReport", "Run Report")}
                 </Button>

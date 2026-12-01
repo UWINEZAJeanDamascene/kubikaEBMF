@@ -524,19 +524,19 @@ export default function CreditNoteDetailPage() {
                   </Button>
                   {creditNote.status === 'draft' && (
                     <>
-                      <Button variant="outline" size="sm" onClick={() => navigate(`/credit-notes/${id}/edit`)} className="gap-1.5 dark:border-slate-700 dark:text-slate-200">
+                      <Button permission="credit_notes:update" variant="outline" size="sm" onClick={() => navigate(`/credit-notes/${id}/edit`)} className="gap-1.5 dark:border-slate-700 dark:text-slate-200">
                         <Edit className="h-4 w-4" /> Edit
                       </Button>
-                      <Button variant="destructive" size="sm" onClick={() => setCancelDialogOpen(true)} className="gap-1.5">
+                      <Button permission="credit_notes:delete" variant="destructive" size="sm" onClick={() => setCancelDialogOpen(true)} className="gap-1.5">
                         <Ban className="h-4 w-4" /> Delete
                       </Button>
-                      <Button size="sm" onClick={openConfirmDialog} disabled={capabilitiesLoading} className="gap-1.5 bg-emerald-600 hover:bg-emerald-700">
+                      <Button permission="credit_notes:approve" size="sm" onClick={openConfirmDialog} disabled={capabilitiesLoading} className="gap-1.5 bg-emerald-600 hover:bg-emerald-700">
                         <CheckCircle className="h-4 w-4" /> Confirm
                       </Button>
                     </>
                   )}
                   {!creditNote.posOrigin && ['confirmed', 'issued', 'applied', 'partially_refunded'].includes(creditNote.status) && toNumber(creditNote.totalAmount || creditNote.grandTotal) > toNumber(creditNote.amountRefunded) && (
-                    <Button size="sm" onClick={() => setRefundDialogOpen(true)} className="gap-1.5 bg-emerald-600 hover:bg-emerald-700">
+                    <Button permission="credit_notes:approve" size="sm" onClick={() => setRefundDialogOpen(true)} className="gap-1.5 bg-emerald-600 hover:bg-emerald-700">
                       <Wallet className="h-4 w-4" /> Record Refund
                     </Button>
                   )}
@@ -812,7 +812,7 @@ export default function CreditNoteDetailPage() {
                     <div className="flex items-center justify-between"><span className="text-slate-500">{t('creditNotes.status')}</span><EBMStatusBadge status={ebmStatus} /></div>
                     <EBMFiscalReceiptBlock receipt={creditNote.ebm || { ebmStatus: 'not_submitted' }} documentLabel={t('creditNotes.title')} title={t('creditNotes.rraReceiptTitle')} compact />
                     {canSubmitEbm && (
-                      <Button size="sm" onClick={openEbmSubmitDialog} disabled={processing || capabilitiesLoading} className="gap-1.5 bg-emerald-600 hover:bg-emerald-700">
+                      <Button permission="credit_notes:approve" size="sm" onClick={openEbmSubmitDialog} disabled={processing || capabilitiesLoading} className="gap-1.5 bg-emerald-600 hover:bg-emerald-700">
                         {ebmStatus === 'failed' ? <RotateCcw className="h-4 w-4" /> : <ReceiptText className="h-4 w-4" />}
                         {ebmStatus === 'failed' ? t('creditNotes.retryRra') : t('creditNotes.submitRra')}
                       </Button>
@@ -926,7 +926,7 @@ export default function CreditNoteDetailPage() {
             </div>
             <DialogFooter>
               <Button variant="outline" onClick={() => setRefundDialogOpen(false)} disabled={processing}>{t('creditNotes.cancel')}</Button>
-              <Button onClick={handleRefund} disabled={processing} className="bg-emerald-600 hover:bg-emerald-700">{processing ? 'Posting…' : 'Post refund'}</Button>
+              <Button permission="credit_notes:approve" onClick={handleRefund} disabled={processing} className="bg-emerald-600 hover:bg-emerald-700">{processing ? 'Posting…' : 'Post refund'}</Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
@@ -985,7 +985,7 @@ export default function CreditNoteDetailPage() {
                   <Button variant="outline" size="sm" onClick={() => setConfirmDialogOpen(false)} disabled={processing} className="dark:border-slate-700 dark:text-slate-200">
                     <X className="mr-1.5 h-4 w-4" /> Cancel
                   </Button>
-                  <Button size="sm" onClick={handleConfirm} disabled={processing || capabilitiesLoading || (ebmEnabledForDocument && !selectedRefundReason)} className="bg-emerald-600 hover:bg-emerald-700">
+                  <Button permission="credit_notes:approve" size="sm" onClick={handleConfirm} disabled={processing || capabilitiesLoading || (ebmEnabledForDocument && !selectedRefundReason)} className="bg-emerald-600 hover:bg-emerald-700">
                     {processing ? t('creditNotes.processing') : t('creditNotes.confirm')}
                   </Button>
                 </div>
@@ -1022,7 +1022,7 @@ export default function CreditNoteDetailPage() {
             </div>
             <DialogFooter>
               <Button variant="outline" onClick={() => setSubmitEbmDialogOpen(false)} disabled={processing}>{t('creditNotes.cancel')}</Button>
-              <Button onClick={handleSubmitEbm} disabled={processing || capabilitiesLoading || !selectedRefundReason} className="gap-1.5 bg-emerald-600 hover:bg-emerald-700">
+              <Button permission="credit_notes:approve" onClick={handleSubmitEbm} disabled={processing || capabilitiesLoading || !selectedRefundReason} className="gap-1.5 bg-emerald-600 hover:bg-emerald-700">
                 {processing ? <Loader2 className="h-4 w-4 animate-spin" /> : <ReceiptText className="h-4 w-4" />}
                 {processing ? 'Submitting…' : ebmStatus === 'failed' ? 'Retry submission' : 'Submit'}
               </Button>
@@ -1050,7 +1050,7 @@ export default function CreditNoteDetailPage() {
               <Button variant="outline" size="sm" onClick={() => setCancelDialogOpen(false)} disabled={processing} className="dark:border-slate-700 dark:text-slate-200">
                 <X className="mr-1.5 h-4 w-4" /> Cancel
               </Button>
-              <Button variant="destructive" size="sm" onClick={handleCancel} disabled={processing}>
+              <Button permission="credit_notes:delete" variant="destructive" size="sm" onClick={handleCancel} disabled={processing}>
                 {processing ? t('creditNotes.processing') : creditNote.status === 'draft' ? t('creditNotes.delete') : t('creditNotes.cancel')}
               </Button>
             </DialogFooter>

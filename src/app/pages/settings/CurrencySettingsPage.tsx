@@ -251,11 +251,11 @@ export default function CurrencySettingsPage() {
               </p>
             </div>
             <div className="flex gap-2">
-              <Button variant="outline" onClick={() => openOverride()} className="gap-1.5">
+              <Button variant="outline" onClick={() => openOverride()} permission="currencies:update" className="gap-1.5">
                 <Pencil className="h-4 w-4" />
                 Manual Override
               </Button>
-              <Button onClick={handleSyncNow} disabled={syncing} className="gap-1.5">
+              <Button onClick={handleSyncNow} permission="currencies:update" disabled={syncing} className="gap-1.5">
                 {syncing ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
                 Refresh Now
               </Button>
@@ -293,7 +293,7 @@ export default function CurrencySettingsPage() {
                 ) : (
                   <>
                   <div className="space-y-3 xl:hidden">
-                    {latest.map((r) => <article key={r.currency} className="rounded-xl border border-slate-200 p-3 dark:border-slate-800"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="font-semibold">{r.currency}<span className="ml-2 break-words text-sm font-normal text-muted-foreground">{r.name}</span></p><p className="mt-1 font-mono text-base">{r.rate != null ? r.rate.toLocaleString(undefined, { maximumFractionDigits: 6 }) : "-"}</p></div>{!r.has_rate ? <Badge variant="outline" className="border-0 bg-red-50 text-xs text-red-700 dark:bg-red-950/40 dark:text-red-300">No rate</Badge> : r.stale ? <Badge variant="outline" className="border-0 bg-amber-50 text-xs text-amber-700 dark:bg-amber-950/40 dark:text-amber-300">Stale</Badge> : <Badge variant="outline" className="border-0 bg-emerald-50 text-xs text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">Current</Badge>}</div><div className="mt-3 flex items-center justify-between gap-2 border-t pt-3 text-xs"><span className="text-muted-foreground">Effective {fmtDate(r.effective_date)} · <SourceBadge source={r.source} /></span><Button variant="outline" size="sm" className="min-h-10" onClick={() => openOverride(r.currency)}>Set rate</Button></div></article>)}
+                    {latest.map((r) => <article key={r.currency} className="rounded-xl border border-slate-200 p-3 dark:border-slate-800"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="font-semibold">{r.currency}<span className="ml-2 break-words text-sm font-normal text-muted-foreground">{r.name}</span></p><p className="mt-1 font-mono text-base">{r.rate != null ? r.rate.toLocaleString(undefined, { maximumFractionDigits: 6 }) : "-"}</p></div>{!r.has_rate ? <Badge variant="outline" className="border-0 bg-red-50 text-xs text-red-700 dark:bg-red-950/40 dark:text-red-300">No rate</Badge> : r.stale ? <Badge variant="outline" className="border-0 bg-amber-50 text-xs text-amber-700 dark:bg-amber-950/40 dark:text-amber-300">Stale</Badge> : <Badge variant="outline" className="border-0 bg-emerald-50 text-xs text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">Current</Badge>}</div><div className="mt-3 flex items-center justify-between gap-2 border-t pt-3 text-xs"><span className="text-muted-foreground">Effective {fmtDate(r.effective_date)} · <SourceBadge source={r.source} /></span><Button variant="outline" size="sm" permission="currencies:update" className="min-h-10" onClick={() => openOverride(r.currency)}>Set rate</Button></div></article>)}
                     {!latest.length && <p className="py-6 text-center text-sm text-muted-foreground">No active foreign currencies. Activate currencies below.</p>}
                   </div>
                   <div className="hidden overflow-x-auto xl:block"><Table>
@@ -342,7 +342,7 @@ export default function CurrencySettingsPage() {
                             )}
                           </TableCell>
                           <TableCell className="text-right">
-                            <Button variant="ghost" size="sm" onClick={() => openOverride(r.currency)}>
+                            <Button variant="ghost" size="sm" permission="currencies:update" onClick={() => openOverride(r.currency)}>
                               Set rate
                             </Button>
                           </TableCell>
@@ -367,7 +367,7 @@ export default function CurrencySettingsPage() {
                     Active currencies appear in document currency selectors.
                   </p>
                 </div>
-                <Button size="sm" variant="outline" onClick={() => setAddCurrencyOpen(true)} className="gap-1">
+                <Button size="sm" variant="outline" permission="currencies:create" onClick={() => setAddCurrencyOpen(true)} className="gap-1">
                   <Plus className="h-3.5 w-3.5" />
                   Add
                 </Button>
@@ -519,7 +519,7 @@ export default function CurrencySettingsPage() {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setAddCurrencyOpen(false)}>Cancel</Button>
-            <Button onClick={handleAddCurrency} disabled={savingCurrency}>
+            <Button onClick={handleAddCurrency} permission="currencies:create" disabled={savingCurrency}>
               {savingCurrency && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}
               Add Currency
             </Button>
@@ -578,7 +578,7 @@ export default function CurrencySettingsPage() {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setOverrideOpen(false)}>Cancel</Button>
-            <Button onClick={handleSaveOverride} disabled={savingRate}>
+            <Button onClick={handleSaveOverride} permission="currencies:update" disabled={savingRate}>
               {savingRate && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}
               Save Rate
             </Button>

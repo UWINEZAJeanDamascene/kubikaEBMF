@@ -405,13 +405,14 @@ export default function BackupPage() {
                     size="sm"
                     className="border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 hover:text-slate-950 dark:border-white/15 dark:bg-white/5 dark:text-white dark:hover:bg-white/10 dark:hover:text-white"
                     onClick={() => setShowSettings(true)}
+                    permission="settings:update"
                   >
                     <Shield className="h-4 w-4" />
                     <span className="ml-1.5 hidden sm:inline">Settings</span>
                   </Button>
                   <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
                     <DialogTrigger asChild>
-                      <Button size="sm" className="bg-violet-600 text-white hover:bg-violet-700">
+                      <Button size="sm" permission="settings:update" className="bg-violet-600 text-white hover:bg-violet-700">
                         <Database className="h-4 w-4" />
                         <span className="ml-1.5 hidden sm:inline">Create Backup</span>
                       </Button>
@@ -466,7 +467,7 @@ export default function BackupPage() {
                         <Button variant="outline" onClick={() => setShowCreateDialog(false)} className="border-slate-200 text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800">
                           Cancel
                         </Button>
-                        <Button onClick={handleCreateBackup} disabled={creating} className="bg-violet-600 text-white hover:bg-violet-700">
+                        <Button onClick={handleCreateBackup} permission="settings:update" disabled={creating} className="bg-violet-600 text-white hover:bg-violet-700">
                           {creating ? (
                             <>
                               <RefreshCw className="mr-2 h-4 w-4 animate-spin" /> Creating...
@@ -716,6 +717,7 @@ export default function BackupPage() {
                     setNewBackupName(`Backup_${new Date().toISOString().replace(/[:.]/g, '-')}`);
                     setShowCreateDialog(true);
                   }}
+                  permission="settings:update"
                   className="w-full"
                 >
                   <Database className="h-4 w-4 mr-2" />
@@ -761,6 +763,7 @@ export default function BackupPage() {
                           <Button
                             variant="outline"
                             size="sm"
+                            permission="settings:update"
                             onClick={() => {
                               setSelectedBackup(backups.find(b => b._id === point.id) || null);
                               setShowRestoreDialog(true);
@@ -873,6 +876,7 @@ export default function BackupPage() {
                                     size="icon"
                                     title="Verify"
                                     onClick={() => handleVerify(backup._id)}
+                                    permission="settings:update"
                                     className="h-8 w-8 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-900/20"
                                   >
                                     <Shield className="h-4 w-4" />
@@ -885,6 +889,7 @@ export default function BackupPage() {
                                       setSelectedBackup(backup);
                                       setShowRestoreDialog(true);
                                     }}
+                                    permission="settings:update"
                                     className="h-8 w-8 text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20"
                                   >
                                     <RefreshCw className="h-4 w-4" />
@@ -894,6 +899,7 @@ export default function BackupPage() {
                                     size="icon"
                                     title="Download"
                                     onClick={() => handleDownload(backup._id)}
+                                    permission="settings:read"
                                     className="h-8 w-8 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-900/20"
                                   >
                                     <Download className="h-4 w-4" />
@@ -905,6 +911,7 @@ export default function BackupPage() {
                                 size="icon"
                                 title="Delete"
                                 onClick={() => setBackupToDelete(backup)}
+                                permission="settings:update"
                                 className="h-8 w-8 text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20"
                               >
                                 <Trash2 className="h-4 w-4" />
@@ -952,6 +959,7 @@ export default function BackupPage() {
               variant="destructive"
               disabled={deletingBackup}
               onClick={handleDelete}
+              permission="settings:update"
               className="bg-red-600 text-white hover:bg-red-700"
             >
               {deletingBackup ? <RefreshCw className="mr-2 h-4 w-4 animate-spin" /> : <Trash2 className="mr-2 h-4 w-4" />}
@@ -1132,7 +1140,7 @@ export default function BackupPage() {
             <Button variant="outline" onClick={() => setShowSettings(false)} className="border-slate-200 text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800">
               Cancel
             </Button>
-            <Button onClick={handleSaveSettings} disabled={savingSettings} className="bg-indigo-600 text-white hover:bg-indigo-700">
+            <Button onClick={handleSaveSettings} permission="settings:update" disabled={savingSettings} className="bg-indigo-600 text-white hover:bg-indigo-700">
               {savingSettings ? (
                 <>
                   <RefreshCw className="mr-2 h-4 w-4 animate-spin" /> Saving...
@@ -1179,6 +1187,7 @@ export default function BackupPage() {
             <Button
               variant="destructive"
               onClick={() => selectedBackup && handleRestore(selectedBackup._id)}
+              permission="settings:update"
               className="w-full sm:w-auto"
             >
               Restore Data

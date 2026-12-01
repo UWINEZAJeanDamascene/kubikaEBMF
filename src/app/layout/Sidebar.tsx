@@ -125,7 +125,6 @@ export interface NavItem {
   featureKey?: string; // maps to backend FEATURE_KEYS for plan-based visibility
   moduleNames?: string[]; // maps to subscription plan display modules for item-level visibility
   moduleCode?: string;
-  legacyRoles?: string[]; // built-in role access retained while older role grants are migrated
   disabled?: boolean;
 }
 
@@ -339,7 +338,6 @@ const inventoryNav: NavSection = {
       href: "/price-lists",
       icon: Tags,
       permission: "warehouses:update",
-      legacyRoles: ["admin", "manager", "warehouse_manager"],
       featureKey: "inventory",
       moduleNames: ["Warehouses"],
     },
@@ -548,8 +546,6 @@ const salesNav: NavSection = {
   ],
 };
 
-const POS_TILL_LEGACY_ROLES = ["admin", "manager", "sales", "cashier", "supervisor", "store_manager", "owner"];
-
 const posTillNav: NavSection = {
   id: "pos-till",
   overviewPath: "/pos/till",
@@ -565,7 +561,6 @@ const posTillNav: NavSection = {
       href: "/pos/till",
       icon: Receipt,
       permission: "pos.till:sell",
-      legacyRoles: POS_TILL_LEGACY_ROLES,
       featureKey: "sales",
       moduleNames: ["POS", "Invoices"],
     },
@@ -574,7 +569,6 @@ const posTillNav: NavSection = {
       href: "/pos/auth",
       icon: Users,
       permission: "pos.till:sell",
-      legacyRoles: POS_TILL_LEGACY_ROLES,
       featureKey: "sales",
       moduleNames: ["POS", "Invoices"],
     },
@@ -596,7 +590,6 @@ const restaurantTillNav: NavSection = {
       href: "/pos/restaurant/orders",
       icon: Utensils,
       permission: "pos.till:sell",
-      legacyRoles: POS_TILL_LEGACY_ROLES,
       featureKey: "sales",
       moduleNames: ["POS", "Invoices"],
     },
@@ -605,7 +598,6 @@ const restaurantTillNav: NavSection = {
       href: "/pos/restaurant/reports",
       icon: ClipboardList,
       permission: "pos.report.x",
-      legacyRoles: POS_TILL_LEGACY_ROLES,
       featureKey: "sales",
       moduleNames: ["POS", "Invoices"],
     },
@@ -614,7 +606,6 @@ const restaurantTillNav: NavSection = {
       href: "/pos/restaurant/display/kitchen",
       icon: ChefHat,
       permission: "pos.till:sell",
-      legacyRoles: POS_TILL_LEGACY_ROLES,
       featureKey: "sales",
       moduleNames: ["POS", "Invoices"],
     },
@@ -623,7 +614,6 @@ const restaurantTillNav: NavSection = {
       href: "/pos/restaurant/display/bar",
       icon: Wine,
       permission: "pos.till:sell",
-      legacyRoles: POS_TILL_LEGACY_ROLES,
       featureKey: "sales",
       moduleNames: ["POS", "Invoices"],
     },
@@ -632,7 +622,6 @@ const restaurantTillNav: NavSection = {
       href: "/pos/restaurant/display/grill",
       icon: ChefHat,
       permission: "pos.till:sell",
-      legacyRoles: POS_TILL_LEGACY_ROLES,
       featureKey: "sales",
       moduleNames: ["POS", "Invoices"],
     },
@@ -662,7 +651,6 @@ const pharmacyTillNav: NavSection = {
       href: "/pos/pharmacy/till",
       icon: Pill,
       permission: "pos.till:sell",
-      legacyRoles: POS_TILL_LEGACY_ROLES,
       featureKey: "sales",
       moduleNames: ["POS", "Invoices"],
     },
@@ -671,7 +659,6 @@ const pharmacyTillNav: NavSection = {
       href: "/pos/pharmacy/reports",
       icon: BarChart3,
       permission: "pos.till:sell",
-      legacyRoles: POS_TILL_LEGACY_ROLES,
       featureKey: "sales",
       moduleNames: ["POS", "Invoices"],
     },
@@ -912,8 +899,8 @@ const payrollNav: NavSection = {
   glow: "bg-cyan-400/12",
   icon: DollarSign,
   items: [
-    { nameKey: "nav.myPayroll", href: "/my-payroll", icon: FileText, permission: "payroll:self", featureKey: "payroll", moduleNames: ["Payroll runs"] },
-    { nameKey: "nav.employees", href: "/employees", icon: Users, permission: "employees:read", legacyRoles: ["admin", "manager"], featureKey: "payroll", moduleNames: ["Employees"] },
+    { nameKey: "nav.myPayroll", href: "/my-payroll", icon: FileText, permission: "payroll:read", featureKey: "payroll", moduleNames: ["Payroll runs"] },
+    { nameKey: "nav.employees", href: "/employees", icon: Users, permission: "employees:read", featureKey: "payroll", moduleNames: ["Employees"] },
     { nameKey: "nav.payroll", href: "/payroll", icon: DollarSign, permission: "payroll:read", featureKey: "payroll", moduleNames: ["Payroll runs"] },
     { nameKey: "payroll.payrollRuns", href: "/payroll-runs", icon: Play, permission: "payroll:read", featureKey: "payroll", moduleNames: ["Payroll runs"] },
     { nameKey: "Payroll exceptions", href: "/payroll-exceptions", icon: AlertTriangle, permission: "payroll:read", featureKey: "payroll", moduleNames: ["Payroll runs"] },
@@ -1141,7 +1128,7 @@ export function getSectionEntryPath(section: NavSection, allowedItems: NavItem[]
 }
 
 export function useVisibleAppSections(): VisibleAppSection[] {
-  const { user, hasPermission: checkPermission } = useAuth();
+  const { hasPermission: checkPermission } = useAuth();
   const company = useCompanyStore((state) => state.company);
   const { data: capabilities } = useEffectiveCapabilities();
   const restaurantConfigured = useRestaurantConfiguration().data === true;
@@ -1170,14 +1157,8 @@ export function useVisibleAppSections(): VisibleAppSection[] {
       !item.moduleCode
       || isModuleEnabled(capabilities, item.moduleCode);
     const canAccessNavItem = (item: NavItem) =>
-      item.href === "/my-payroll" ||
       checkPermission(item.permission) ||
-      Boolean(item.permissions?.some(checkPermission)) ||
-      Boolean(item.legacyRoles?.some((role) =>
-        String(user?.role || "").toLowerCase() === role.toLowerCase() || user?.roles?.some((assigned) =>
-          String(typeof assigned === "string" ? assigned : assigned?.name || "").toLowerCase() === role.toLowerCase(),
-        ),
-      ));
+      Boolean(item.permissions?.some(checkPermission));
 
     return APP_SECTIONS.map((section) => {
       const featureVisibleItems = section.items.filter(
@@ -1189,23 +1170,19 @@ export function useVisibleAppSections(): VisibleAppSection[] {
       // not make the POS Back Office app appear to a till-only cashier.
       const hasPosBackOfficeAccess = hasPosBackOfficePermission(checkPermission);
       const posBackOfficeVisible = section.id !== "pos-back-office" || hasPosBackOfficeAccess;
-      const items = !posBackOfficeVisible
-        ? []
-        : section.id === "pos-back-office"
+      const items = posBackOfficeVisible
         ? featureVisibleItems.filter(canAccessNavItem)
-        : section.id === "system"
-        ? featureVisibleItems.filter(canAccessNavItem)
-        : featureVisibleItems;
+        : [];
       return {
         section,
         items,
-        allowedItems: items.filter(canAccessNavItem),
+        allowedItems: items,
       };
     }).filter(({ section, items }) => (
       items.length > 0
       && isPosSectionConfigured(section.id, { restaurantConfigured, pharmacyConfigured })
     ));
-  }, [capabilities, company, checkPermission, pharmacyConfigured, restaurantConfigured, user]);
+  }, [capabilities, company, checkPermission, pharmacyConfigured, restaurantConfigured]);
 }
 
 // ── Props ─────────────────────────────────────────────────────────────────────

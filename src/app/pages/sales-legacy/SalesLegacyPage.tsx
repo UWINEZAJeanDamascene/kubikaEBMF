@@ -5399,7 +5399,7 @@ export default function SalesLegacyPage() {
         </div>}
         {refundApprovalRecovery && <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-700 bg-amber-950/40 px-4 py-3 text-sm text-amber-100">
           <div className="min-w-0"><span className="font-semibold">Manager approved; refund not posted yet.</span> {refundApprovalRecovery.message}</div>
-          <Button type="button" size="sm" onClick={() => void retryApprovedRefund()} disabled={refundFlowBusy || !posApiAuth}>
+          <Button type="button" size="sm" permission="pos.till:refund" onClick={() => void retryApprovedRefund()} disabled={refundFlowBusy || !posApiAuth}>
             {refundFlowBusy ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Posting…</> : 'Retry posting'}
           </Button>
         </div>}
@@ -5489,6 +5489,7 @@ export default function SalesLegacyPage() {
                       type="button"
                       size="sm"
                       variant="outline"
+                      permission="pos.till:sell"
                       disabled={!isOnline || offlineSyncing || tillLockStatus !== 'held'
                         || !currentRegisterOfflineOperations.some((sale) => sale.status === 'queued')}
                       onClick={async () => {
@@ -5520,6 +5521,7 @@ export default function SalesLegacyPage() {
                       type="button"
                       size="sm"
                       variant="outline"
+                      permission="pos.till:sell"
                       disabled={offlineQueueLoadFailed}
                       onClick={async () => {
                         try {
@@ -5534,7 +5536,7 @@ export default function SalesLegacyPage() {
                     >
                       Export queue
                     </Button>
-                    <Button type="button" size="sm" variant="outline" onClick={() => void printOfflineXReport()}>
+                    <Button type="button" size="sm" variant="outline" permission="pos.report.x" onClick={() => void printOfflineXReport()}>
                       Print local X report
                     </Button>
                   </div>
@@ -5583,6 +5585,7 @@ export default function SalesLegacyPage() {
                           type="button"
                           size="sm"
                           variant="outline"
+                          permission="pos.till:sell"
                           disabled={offlineSyncing}
                           onClick={() => {
                             const queued = { ...sale, status: 'queued' as const, nextRetryAt: undefined, lastError: undefined };
@@ -5647,6 +5650,7 @@ export default function SalesLegacyPage() {
                         <Button
                           size="sm"
                           variant="outline"
+                          permission="pos.admin:offline"
                           onClick={() => {
                             setSelectedOfflineConflict(conflict);
                             setOfflineConflictResolution('');
@@ -5917,6 +5921,7 @@ export default function SalesLegacyPage() {
                             <Button
                               variant="ghost"
                               size="sm"
+                              permission="pos.till:sell"
                               className="h-7 w-7 shrink-0 p-0 text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300"
                               onClick={() => removeFromCart(item._id)}
                             >
@@ -5928,6 +5933,7 @@ export default function SalesLegacyPage() {
                             <Button
                               variant="outline"
                               size="sm"
+                              permission="pos.till:sell"
                               className="h-7 w-7 p-0"
                               onClick={() => updateQuantity(item._id, -1)}
                             >
@@ -5937,6 +5943,7 @@ export default function SalesLegacyPage() {
                             <Button
                               variant="outline"
                               size="sm"
+                              permission="pos.till:sell"
                               className="h-7 w-7 p-0"
                               onClick={() => updateQuantity(item._id, 1)}
                               disabled={Boolean(pendingSaleAttempt) || (!isOnline && (
@@ -6053,6 +6060,7 @@ export default function SalesLegacyPage() {
                   {cart.length > 0 && (
                     <Button
                       variant="ghost"
+                      permission="pos.till:sell"
                       className="mt-4 w-full text-red-600 hover:bg-red-50 hover:text-red-700 dark:text-red-400 dark:hover:bg-red-950/30"
                       onClick={() => clearCart()}
                     >
@@ -7142,18 +7150,18 @@ export default function SalesLegacyPage() {
                     <Button type="button" variant="outline" className={compactMoreTileClass} onClick={() => setQrDialogOpen(true)}>
                       <Barcode className="h-5 w-5" /><span>Scan barcode</span>
                     </Button>
-                    <Button type="button" variant="outline" className={compactMoreTileClass} onClick={handleRecallSaleAction} disabled={heldSalesQuery.isLoading || (!heldSales.length && !heldSalesQuery.isError) || Boolean(pendingSaleAttempt) || Boolean(recallingHeldSaleId)}>
+                    <Button type="button" variant="outline" className={compactMoreTileClass} permission="pos.till:sell" onClick={handleRecallSaleAction} disabled={heldSalesQuery.isLoading || (!heldSales.length && !heldSalesQuery.isError) || Boolean(pendingSaleAttempt) || Boolean(recallingHeldSaleId)}>
                       {heldSalesQuery.isFetching ? <Loader2 className="h-5 w-5 animate-spin" /> : <RotateCcw className="h-5 w-5" />}
                       <span>Saved baskets{heldSales.length > 0 ? ` (${heldSales.length})` : ''}</span>
                     </Button>
-                    <Button type="button" variant="outline" className={compactMoreTileClass} onClick={() => void holdSale()} disabled={cart.length === 0}>
+                    <Button type="button" variant="outline" className={compactMoreTileClass} permission="pos.till:sell" onClick={() => void holdSale()} disabled={cart.length === 0}>
                       <PauseCircle className="h-5 w-5" /><span>Save basket</span>
                     </Button>
                     <Button type="button" variant="outline" className={compactMoreTileClass} onClick={() => setZReportData(openTillReportQuery.data)} disabled={!openTillReportQuery.data || !tillOwnedByCurrentCashier}>
                       {openTillReportQuery.isFetching ? <Loader2 className="h-5 w-5 animate-spin" /> : <FileText className="h-5 w-5" />}
                       <span>X-report</span>
                     </Button>
-                    <Button type="button" variant="outline" className={`${compactMoreTileClass} text-destructive`} onClick={() => clearCart()} disabled={cart.length === 0}>
+                    <Button type="button" variant="outline" className={`${compactMoreTileClass} text-destructive`} permission="pos.till:sell" onClick={() => clearCart()} disabled={cart.length === 0}>
                       <Trash2 className="h-5 w-5" /><span>Clear cart</span>
                     </Button>
                     <Button type="button" variant="outline" className={compactMoreTileClass} onClick={() => { setTillAppTab('cart'); setCartPanelTab('customer'); }}>
@@ -7167,13 +7175,13 @@ export default function SalesLegacyPage() {
                     <Button type="button" variant="outline" className={compactMoreTileClass} onClick={() => setReturnedItemsOpen(true)}>
                       <Package className="h-5 w-5" /><span>Returned items</span>
                     </Button>
-                    <Button type="button" variant="outline" className={compactMoreTileClass} onClick={() => void createNonPostingDocument('PROFORMA')} disabled={cart.length === 0 || nonPostingDocumentBusy}>
+                    <Button type="button" variant="outline" className={compactMoreTileClass} permission="sales_invoices:create" onClick={() => void createNonPostingDocument('PROFORMA')} disabled={cart.length === 0 || nonPostingDocumentBusy}>
                       <Receipt className="h-5 w-5" /><span>{t('salesLegacy.saveProforma')}</span>
                     </Button>
-                    <Button type="button" variant="outline" className={compactMoreTileClass} onClick={() => void createNonPostingDocument('QUOTE')} disabled={cart.length === 0 || nonPostingDocumentBusy}>
+                    <Button type="button" variant="outline" className={compactMoreTileClass} permission="quotations:create" onClick={() => void createNonPostingDocument('QUOTE')} disabled={cart.length === 0 || nonPostingDocumentBusy}>
                       <FileText className="h-5 w-5" /><span>Quote</span>
                     </Button>
-                    <Button type="button" variant="outline" className={compactMoreTileClass} onClick={() => void recordNoSale()} disabled={tillLoading || !tillSession || !tillOwnedByCurrentCashier}>
+                    <Button type="button" variant="outline" className={compactMoreTileClass} permission="pos.till:sell" onClick={() => void recordNoSale()} disabled={tillLoading || !tillSession || !tillOwnedByCurrentCashier}>
                       <DoorOpen className="h-5 w-5" /><span>No Sale / Drawer</span>
                     </Button>
                     <Button type="button" variant="outline" className={compactMoreTileClass} onClick={() => setMoreMenuOpen(true)}>
@@ -7808,6 +7816,7 @@ export default function SalesLegacyPage() {
             <Button type="button" variant="outline" disabled={resolveOfflineConflictMutation.isPending} onClick={() => setSelectedOfflineConflict(null)}>Cancel</Button>
             <Button
               type="button"
+              permission="pos.admin:offline"
               disabled={resolveOfflineConflictMutation.isPending || !offlineConflictResolution || offlineConflictReason.trim().length < 10}
               onClick={() => resolveOfflineConflictMutation.mutate()}
             >

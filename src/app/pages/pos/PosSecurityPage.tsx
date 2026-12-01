@@ -170,14 +170,14 @@ export default function PosSecurityPage() {
           <label className="mt-4 flex items-start gap-3 rounded-lg border border-border p-3 text-sm"><input type="checkbox" checked={settings.singleRegisterSession} disabled={!canUpdateSecurity} onChange={(event) => setSettings((current) => ({ ...current, singleRegisterSession: event.target.checked }))} /><span><strong>One active register per cashier</strong><span className="mt-1 block text-xs font-normal text-muted-foreground">Signing in elsewhere ends that cashier's other active register sessions.</span></span></label>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-muted/50 p-3 text-sm text-muted-foreground">
             <span>{t('posSecurity.lockoutPolicy')}</span>
-            {canUpdateSecurity && <Button disabled={save.isPending || settingsQuery.isLoading} onClick={() => save.mutate()}><Save className="h-4 w-4" />{save.isPending ? t('posSecurity.saving') : t('posSecurity.save')}</Button>}
+            {canUpdateSecurity && <Button permission="pos.admin.security:update" disabled={save.isPending || settingsQuery.isLoading} onClick={() => save.mutate()}><Save className="h-4 w-4" />{save.isPending ? t('posSecurity.saving') : t('posSecurity.save')}</Button>}
           </div>
         </>}
       </Panel>}
 
       <Panel title="Active POS sessions" description="Review logged-in cashiers and end a session immediately. Device revocation is available in POS Devices.">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><span className="text-sm text-muted-foreground">{sessions.data?.length ?? 0} active or locked sessions</span><Link className="text-sm text-primary underline" to="/pos/admin/devices">Manage POS devices</Link></div>
-        {sessions.isError ? <p role="alert" className="text-sm text-destructive">{sessions.error.message}</p> : sessions.isLoading ? <p className="text-sm text-muted-foreground">Loading active sessions…</p> : !sessions.data?.length ? <p className="rounded-lg border border-dashed border-border p-5 text-center text-sm text-muted-foreground">No cashier sessions are active.</p> : <div className="overflow-x-auto rounded-lg border border-border"><table className="w-full min-w-[760px] text-left text-sm"><thead className="bg-muted text-muted-foreground"><tr><th className="p-3">Cashier</th><th className="p-3">Register</th><th className="p-3">Device</th><th className="p-3">State</th><th className="p-3">Last activity</th><th className="p-3">Action</th></tr></thead><tbody>{sessions.data.map((session) => <tr key={session.id} className="border-t border-border"><td className="p-3 font-medium">{session.cashier}</td><td className="p-3">{session.register}</td><td className="p-3">{session.device}</td><td className="p-3 capitalize">{session.status}</td><td className="p-3">{dateTime(session.lastActivityAt)}</td><td className="p-3">{canRevokeSessions && <Button size="sm" variant="destructive" disabled={revokeSession.isPending} onClick={() => { if (window.confirm(`End ${session.cashier}'s session on ${session.register}?`)) revokeSession.mutate(session.id); }}><UserX className="mr-1 h-4 w-4" />End session</Button>}</td></tr>)}</tbody></table></div>}
+        {sessions.isError ? <p role="alert" className="text-sm text-destructive">{sessions.error.message}</p> : sessions.isLoading ? <p className="text-sm text-muted-foreground">Loading active sessions…</p> : !sessions.data?.length ? <p className="rounded-lg border border-dashed border-border p-5 text-center text-sm text-muted-foreground">No cashier sessions are active.</p> : <div className="overflow-x-auto rounded-lg border border-border"><table className="w-full min-w-[760px] text-left text-sm"><thead className="bg-muted text-muted-foreground"><tr><th className="p-3">Cashier</th><th className="p-3">Register</th><th className="p-3">Device</th><th className="p-3">State</th><th className="p-3">Last activity</th><th className="p-3">Action</th></tr></thead><tbody>{sessions.data.map((session) => <tr key={session.id} className="border-t border-border"><td className="p-3 font-medium">{session.cashier}</td><td className="p-3">{session.register}</td><td className="p-3">{session.device}</td><td className="p-3 capitalize">{session.status}</td><td className="p-3">{dateTime(session.lastActivityAt)}</td><td className="p-3">{canRevokeSessions && <Button size="sm" variant="destructive" permission="pos.admin.security.sessions:revoke" disabled={revokeSession.isPending} onClick={() => { if (window.confirm(`End ${session.cashier}'s session on ${session.register}?`)) revokeSession.mutate(session.id); }}><UserX className="mr-1 h-4 w-4" />End session</Button>}</td></tr>)}</tbody></table></div>}
       </Panel>
 
       {canReadSecurity && <Panel title={t('posSecurity.riskTitle')} description={t('posSecurity.riskHelp')}>
@@ -262,7 +262,7 @@ export default function PosSecurityPage() {
               {integrity.error && <p role="alert" className="mt-1 text-sm text-destructive">{integrity.error.message}</p>}
             </div>
           </div>
-          {canVerifyAudit && <Button variant="outline" disabled={integrity.isPending} onClick={() => integrity.mutate()}>
+          {canVerifyAudit && <Button variant="outline" permission="pos.admin.audit:verify" disabled={integrity.isPending} onClick={() => integrity.mutate()}>
             <ShieldCheck className="h-4 w-4" />{integrity.isPending ? t('posSecurity.verifying') : t('posSecurity.verify')}
           </Button>}
         </div>
@@ -270,4 +270,3 @@ export default function PosSecurityPage() {
     </main>
   </Layout>;
 }
-

@@ -275,6 +275,7 @@ export default function SalesOrdersListPage() {
                 </div>
                 <div className="mt-5 flex flex-wrap gap-2">
                   <Button
+                    permission="sales_orders:create"
                     onClick={() => navigate('/sales-orders/create')}
                     className="h-10 gap-2 bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-600 dark:hover:bg-indigo-500"
                   >
@@ -503,7 +504,7 @@ export default function SalesOrdersListPage() {
           <Card className="overflow-hidden border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
             <CardContent className="p-0">
               <div className="space-y-3 p-3 xl:hidden">
-                {loading ? [...Array(4)].map((_, i) => <Skeleton key={i} className="h-28 w-full rounded-xl" />) : salesOrders.map((order) => <article key={order._id} className="rounded-xl border border-slate-200 p-3 dark:border-slate-700 dark:bg-slate-900"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><h2 className="truncate font-semibold text-slate-950 dark:text-white">{order.referenceNo}</h2><p className="mt-0.5 truncate text-sm text-slate-500">{order.client?.name || '-'}</p></div><Badge variant="outline" className={`${STATUS_COLORS[order.status]} capitalize text-xs`}>{t(`salesOrders.status_options.${order.status}`, order.status)}</Badge></div><div className="mt-3 grid grid-cols-2 gap-2 border-t border-slate-200 pt-3 text-xs dark:border-slate-700"><div><span className="text-slate-500">{t('salesOrders.orderDate', 'Order Date')}</span><p className="mt-0.5 text-slate-700 dark:text-slate-300">{formatDate(order.orderDate)}</p></div><div><span className="text-slate-500">{t('salesOrders.expected', 'Expected')}</span><p className="mt-0.5 text-slate-700 dark:text-slate-300">{formatDate(order.expectedDate || '')}</p></div></div><div className="mt-3 flex items-center justify-between gap-2"><span className="text-sm font-semibold">{formatCurrency(order.grandTotal ?? (order as any).totalAmount, order.currencyCode)}</span><div className="flex items-center gap-1"><Button variant="outline" size="sm" onClick={() => navigate(`/sales-orders/${order._id}`)}><Eye className="mr-1 h-4 w-4" />{t('common.view', 'View')}</Button>{order.status === 'draft' && <><Button variant="outline" size="sm" onClick={() => navigate(`/sales-orders/${order._id}/edit`)}><FileText className="mr-1 h-4 w-4" />{t('salesOrders.edit', 'Edit')}</Button><Button variant="outline" size="sm" className="text-emerald-600" onClick={() => { setPendingOrderId(order._id); setConfirmDialogOpen(true); }}><CheckCircle className="h-4 w-4" /></Button></>}{order.status === 'confirmed' && <Button variant="outline" size="sm" onClick={() => navigate(`/pick-packs/create?salesOrderId=${order._id}`)}><Package className="mr-1 h-4 w-4" />{t('salesOrders.pick', 'Pick')}</Button>}</div></div></article>)}
+                {loading ? [...Array(4)].map((_, i) => <Skeleton key={i} className="h-28 w-full rounded-xl" />) : salesOrders.map((order) => <article key={order._id} className="rounded-xl border border-slate-200 p-3 dark:border-slate-700 dark:bg-slate-900"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><h2 className="truncate font-semibold text-slate-950 dark:text-white">{order.referenceNo}</h2><p className="mt-0.5 truncate text-sm text-slate-500">{order.client?.name || '-'}</p></div><Badge variant="outline" className={`${STATUS_COLORS[order.status]} capitalize text-xs`}>{t(`salesOrders.status_options.${order.status}`, order.status)}</Badge></div><div className="mt-3 grid grid-cols-2 gap-2 border-t border-slate-200 pt-3 text-xs dark:border-slate-700"><div><span className="text-slate-500">{t('salesOrders.orderDate', 'Order Date')}</span><p className="mt-0.5 text-slate-700 dark:text-slate-300">{formatDate(order.orderDate)}</p></div><div><span className="text-slate-500">{t('salesOrders.expected', 'Expected')}</span><p className="mt-0.5 text-slate-700 dark:text-slate-300">{formatDate(order.expectedDate || '')}</p></div></div><div className="mt-3 flex items-center justify-between gap-2"><span className="text-sm font-semibold">{formatCurrency(order.grandTotal ?? (order as any).totalAmount, order.currencyCode)}</span><div className="flex items-center gap-1"><Button variant="outline" size="sm" onClick={() => navigate(`/sales-orders/${order._id}`)}><Eye className="mr-1 h-4 w-4" />{t('common.view', 'View')}</Button>{order.status === 'draft' && <><Button permission="sales_orders:update" variant="outline" size="sm" onClick={() => navigate(`/sales-orders/${order._id}/edit`)}><FileText className="mr-1 h-4 w-4" />{t('salesOrders.edit', 'Edit')}</Button><Button permission="sales_orders:approve" variant="outline" size="sm" className="text-emerald-600" onClick={() => { setPendingOrderId(order._id); setConfirmDialogOpen(true); }}><CheckCircle className="h-4 w-4" /></Button></>}{order.status === 'confirmed' && <Button permission="pick_packs:create" variant="outline" size="sm" onClick={() => navigate(`/pick-packs/create?salesOrderId=${order._id}`)}><Package className="mr-1 h-4 w-4" />{t('salesOrders.pick', 'Pick')}</Button>}</div></div></article>)}
                 {!loading && salesOrders.length === 0 && <EmptyState compact icon={Layers} title={t('salesOrders.noOrders', 'No sales orders yet')} description={t('salesOrders.noOrdersDescription', 'Create a sales order to start managing customer orders and fulfilment.')} />}
               </div>
               <div className="hidden overflow-x-auto xl:block">
@@ -603,6 +604,7 @@ export default function SalesOrdersListPage() {
                               {order.status === 'draft' && (
                                 <>
                                   <Button
+                                    permission="sales_orders:update"
                                     variant="ghost"
                                     size="sm"
                                     onClick={() => navigate(`/sales-orders/${order._id}/edit`)}
@@ -612,6 +614,7 @@ export default function SalesOrdersListPage() {
                                     <FileText className="h-4 w-4" />
                                   </Button>
                                   <Button
+                                    permission="sales_orders:approve"
                                     variant="ghost"
                                     size="sm"
                                     onClick={() => { setPendingOrderId(order._id); setConfirmDialogOpen(true); }}
@@ -621,6 +624,7 @@ export default function SalesOrdersListPage() {
                                     <CheckCircle className="h-4 w-4" />
                                   </Button>
                                   <Button
+                                    permission="sales_orders:delete"
                                     variant="ghost"
                                     size="sm"
                                     onClick={() => { setPendingOrderId(order._id); setCancelDialogOpen(true); }}
@@ -634,6 +638,7 @@ export default function SalesOrdersListPage() {
 
                               {order.status === 'confirmed' && (
                                 <Button
+                                  permission="pick_packs:create"
                                   variant="ghost"
                                   size="sm"
                                   onClick={() => navigate(`/pick-packs/create?salesOrderId=${order._id}`)}

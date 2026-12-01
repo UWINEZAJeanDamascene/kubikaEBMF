@@ -696,32 +696,32 @@ export default function BudgetDetailPage() {
                 />
                 {budget.status === "draft" && (
                   <>
-                    <Button variant="outline" onClick={() => navigate(`/budgets/${id}/edit`)} className="gap-2">
+                    <Button variant="outline" onClick={() => navigate(`/budgets/${id}/edit`)} className="gap-2" permission="budgets:update">
                       <Pencil className="h-4 w-4" />
                       {t("common.edit", "Edit")}
                     </Button>
                   </>
                 )}
                 {(budget.status === "draft" || budget.status === "approved") && (
-                  <Button variant="outline" onClick={() => setRejectOpen(true)} className="gap-2">
+                  <Button variant="outline" onClick={() => setRejectOpen(true)} className="gap-2" permission="budgets:approve">
                     <XCircle className="h-4 w-4" />
                     {t("budgets.reject", "Reject")}
                   </Button>
                 )}
                 {budget.status === "approved" && (
-                  <Button variant="outline" onClick={() => setLockOpen(true)} className="gap-2">
+                  <Button variant="outline" onClick={() => setLockOpen(true)} className="gap-2" permission="budgets:approve">
                     <Lock className="h-4 w-4" />
                     {t("budgets.lock", "Lock")}
                   </Button>
                 )}
                 {budget.status === "locked" && (
-                  <Button variant="outline" onClick={() => setUnlockOpen(true)} className="gap-2">
+                  <Button variant="outline" onClick={() => setUnlockOpen(true)} className="gap-2" permission="budgets:approve">
                     <Unlock className="h-4 w-4" />
                     {t("budgets.unlock", "Unlock")}
                   </Button>
                 )}
                 {(budget.status === "approved" || budget.status === "locked") && (
-                  <Button variant="outline" onClick={() => setCloseOpen(true)} className="gap-2">
+                  <Button variant="outline" onClick={() => setCloseOpen(true)} className="gap-2" permission="budgets:approve">
                     <Power className="h-4 w-4" />
                     {t("budgets.close", "Close")}
                   </Button>
@@ -893,7 +893,7 @@ export default function BudgetDetailPage() {
                     </CardDescription>
                   </div>
                   {budget.status === "draft" && (
-                    <Button variant="outline" size="sm" onClick={() => setShowAddLine(!showAddLine)} className="shrink-0 gap-2 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
+                    <Button variant="outline" size="sm" onClick={() => setShowAddLine(!showAddLine)} className="shrink-0 gap-2 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800" permission="budgets:create">
                       <Plus className="h-4 w-4" />
                       {showAddLine ? "Hide entry panel" : "Add budget line"}
                     </Button>
@@ -1176,7 +1176,7 @@ export default function BudgetDetailPage() {
                           onClick={handleAddLine}
                           disabled={submitting}
                           className="sm:min-w-32"
-                        >
+                         permission="budgets:update">
                           {submitting ? (
                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                           ) : (
@@ -1194,7 +1194,7 @@ export default function BudgetDetailPage() {
                     <AlertCircle className="mx-auto mb-3 h-10 w-10 text-slate-300 dark:text-slate-600" />
                     <p className="text-sm text-slate-500 dark:text-slate-400">{t("budgets.noLines", "No line items yet")}</p>
                     {budget.status === "draft" && (
-                      <Button variant="outline" size="sm" className="mt-3 gap-2 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800" onClick={() => setShowAddLine(true)}>
+                      <Button variant="outline" size="sm" className="mt-3 gap-2 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800" onClick={() => setShowAddLine(true)} permission="budgets:create">
                         <Plus className="h-4 w-4" />
                         {t("budgets.addFirstLine", "Add First Line")}
                       </Button>
@@ -1687,7 +1687,7 @@ export default function BudgetDetailPage() {
                 variant="destructive"
                 onClick={handleReject}
                 disabled={submitting}
-              >
+               permission="budgets:approve">
                 {submitting && (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 )}
@@ -1719,7 +1719,7 @@ export default function BudgetDetailPage() {
                 onClick={handleLock}
                 disabled={submitting}
                 className="bg-amber-500 hover:bg-amber-600"
-              >
+               permission="budgets:approve">
                 {submitting && (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 )}
@@ -1751,7 +1751,7 @@ export default function BudgetDetailPage() {
                 onClick={handleUnlock}
                 disabled={submitting}
                 className="bg-green-600 hover:bg-green-700"
-              >
+               permission="budgets:approve">
                 {submitting && (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 )}
@@ -1791,7 +1791,7 @@ export default function BudgetDetailPage() {
               <Button variant="outline" onClick={() => setCloseOpen(false)}>
                 {t("common.cancel", "Cancel")}
               </Button>
-              <Button onClick={handleClose} disabled={submitting}>
+              <Button onClick={handleClose} disabled={submitting} permission="budgets:approve">
                 {submitting && (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 )}
@@ -1962,7 +1962,7 @@ export default function BudgetDetailPage() {
           )}
 
           <DialogFooter>
-            <Button variant="outline" onClick={() => setLineConsumptionOpen(false)}>
+            <Button variant="outline" onClick={() => setLineConsumptionOpen(false)} >
               {t("budgetUi.close")}
             </Button>
           </DialogFooter>

@@ -99,7 +99,7 @@ export default function SemiAnnualPayrollHRCostPage() {
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <Button variant="outline" size="sm" onClick={downloadPDF} disabled={downloading === "pdf"}>
+            <Button variant="outline" size="sm" onClick={downloadPDF} disabled={downloading === "pdf"} permission="reports:read">
               {downloading === "pdf" ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Download className="w-4 h-4 mr-2" />}
               <span className="hidden sm:inline">PDF</span>
             </Button>

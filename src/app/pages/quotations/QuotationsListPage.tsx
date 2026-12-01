@@ -288,6 +288,7 @@ export default function QuotationsListPage() {
                 </div>
                 <div className="mt-5 flex flex-wrap gap-2">
                   <Button
+                    permission="quotations:create"
                     onClick={() => navigate('/quotations/new')}
                     className="h-10 gap-2 bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-600 dark:hover:bg-indigo-500"
                   >
@@ -519,7 +520,7 @@ export default function QuotationsListPage() {
           <Card className="overflow-hidden border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
             <CardContent className="p-0">
               <div className="space-y-3 p-3 xl:hidden">
-                {loading ? [...Array(4)].map((_, i) => <Skeleton key={i} className="h-28 rounded-xl" />) : quotations.map((quotation) => <article key={quotation._id} className="rounded-xl border border-slate-200 p-3 dark:border-slate-700 dark:bg-slate-900"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><h2 className="truncate font-semibold text-slate-950 dark:text-white">{quotation.referenceNo || t('common.notAvailable', 'N/A')}</h2><p className="mt-0.5 truncate text-sm text-slate-500">{quotation.client?.name || '-'}</p></div><Badge variant="outline" className={`${STATUS_COLORS[quotation.status]} capitalize text-xs`}>{t(`quotation.status.${quotation.status}`)}</Badge></div><div className="mt-3 grid grid-cols-2 gap-2 border-t border-slate-200 pt-3 text-xs dark:border-slate-700"><div><span className="text-slate-500">{t('quotation.date', 'Date')}</span><p>{formatDate(quotation.quotationDate)}</p></div><div><span className="text-slate-500">{t('quotation.expiryDate', 'Expiry')}</span><p>{formatDate(quotation.expiryDate)}</p></div></div><p className="mt-2 text-right font-semibold">{formatCurrency(quotation.totalAmount, quotation.currency)}</p><div className="mt-3 flex flex-wrap gap-2"><Button variant="outline" size="sm" onClick={() => navigate(`/quotations/${quotation._id}?view=true`)}><Eye className="mr-1 h-4 w-4" />{t('common.view', 'View')}</Button>{quotation.status === 'draft' && <><Button variant="outline" size="sm" onClick={() => navigate(`/quotations/${quotation._id}/edit`)}><Pencil className="mr-1 h-4 w-4" />{t('common.edit', 'Edit')}</Button><Button variant="outline" size="sm" onClick={() => handleActionWithEmail('send', quotation._id)}><Send className="mr-1 h-4 w-4" />{t('quotation.send', 'Send')}</Button></>}{quotation.status === 'sent' && <><Button variant="outline" size="sm" onClick={() => handleActionWithEmail('accept', quotation._id)}><CheckCircle className="mr-1 h-4 w-4" />{t('quotation.accept', 'Accept')}</Button><Button variant="outline" size="sm" onClick={() => handleActionWithEmail('reject', quotation._id)}><XCircle className="mr-1 h-4 w-4" />{t('quotation.reject', 'Reject')}</Button></>}{quotation.status === 'accepted' && !quotation.convertedToInvoice && !quotation.convertedToSalesOrder && <Button variant="outline" size="sm" onClick={() => handleConvert(quotation._id)}><ArrowRight className="mr-1 h-4 w-4" />{t('quotation.convertToInvoice', 'Convert')}</Button>}{quotation.convertedToInvoice && <Button variant="link" size="sm" onClick={() => navigate(`/invoices/${quotation.convertedToInvoice}`)}>{t('quotation.viewInvoice', 'View Invoice')}</Button>}</div></article>)}
+                {loading ? [...Array(4)].map((_, i) => <Skeleton key={i} className="h-28 rounded-xl" />) : quotations.map((quotation) => <article key={quotation._id} className="rounded-xl border border-slate-200 p-3 dark:border-slate-700 dark:bg-slate-900"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><h2 className="truncate font-semibold text-slate-950 dark:text-white">{quotation.referenceNo || t('common.notAvailable', 'N/A')}</h2><p className="mt-0.5 truncate text-sm text-slate-500">{quotation.client?.name || '-'}</p></div><Badge variant="outline" className={`${STATUS_COLORS[quotation.status]} capitalize text-xs`}>{t(`quotation.status.${quotation.status}`)}</Badge></div><div className="mt-3 grid grid-cols-2 gap-2 border-t border-slate-200 pt-3 text-xs dark:border-slate-700"><div><span className="text-slate-500">{t('quotation.date', 'Date')}</span><p>{formatDate(quotation.quotationDate)}</p></div><div><span className="text-slate-500">{t('quotation.expiryDate', 'Expiry')}</span><p>{formatDate(quotation.expiryDate)}</p></div></div><p className="mt-2 text-right font-semibold">{formatCurrency(quotation.totalAmount, quotation.currency)}</p><div className="mt-3 flex flex-wrap gap-2"><Button variant="outline" size="sm" onClick={() => navigate(`/quotations/${quotation._id}?view=true`)}><Eye className="mr-1 h-4 w-4" />{t('common.view', 'View')}</Button>{quotation.status === 'draft' && <><Button permission="quotations:update" variant="outline" size="sm" onClick={() => navigate(`/quotations/${quotation._id}/edit`)}><Pencil className="mr-1 h-4 w-4" />{t('common.edit', 'Edit')}</Button><Button permission="quotations:update" variant="outline" size="sm" onClick={() => handleActionWithEmail('send', quotation._id)}><Send className="mr-1 h-4 w-4" />{t('quotation.send', 'Send')}</Button></>}{quotation.status === 'sent' && <><Button permission="quotations:approve" variant="outline" size="sm" onClick={() => handleActionWithEmail('accept', quotation._id)}><CheckCircle className="mr-1 h-4 w-4" />{t('quotation.accept', 'Accept')}</Button><Button permission="quotations:approve" variant="outline" size="sm" onClick={() => handleActionWithEmail('reject', quotation._id)}><XCircle className="mr-1 h-4 w-4" />{t('quotation.reject', 'Reject')}</Button></>}{quotation.status === 'accepted' && !quotation.convertedToInvoice && !quotation.convertedToSalesOrder && <Button permission="quotations:update" variant="outline" size="sm" onClick={() => handleConvert(quotation._id)}><ArrowRight className="mr-1 h-4 w-4" />{t('quotation.convertToInvoice', 'Convert')}</Button>}{quotation.convertedToInvoice && <Button variant="link" size="sm" onClick={() => navigate(`/invoices/${quotation.convertedToInvoice}`)}>{t('quotation.viewInvoice', 'View Invoice')}</Button>}</div></article>)}
                 {!loading && quotations.length === 0 && <EmptyState compact icon={Receipt} title={t('quotation.noQuotations', 'No quotations yet')} description={t('quotation.noQuotationsHint', 'Create your first quotation to send to a client and convert it into an invoice when accepted.')} />}
               </div>
               <div className="hidden overflow-x-auto xl:block">
@@ -562,7 +563,7 @@ export default function QuotationsListPage() {
                             title={t('quotation.noQuotations', 'No quotations yet')}
                             description={t('quotation.noQuotationsHint', 'Create your first quotation to send to a client and convert it into an invoice when accepted.')}
                             action={
-                              <Button onClick={() => navigate('/quotations/new')} className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-white shadow-md shadow-cyan-500/30 hover:brightness-110">
+                              <Button permission="quotations:create" onClick={() => navigate('/quotations/new')} className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-white shadow-md shadow-cyan-500/30 hover:brightness-110">
                                 <Plus className="h-4 w-4 mr-2" />
                                 {t('quotation.newQuotation', 'New quotation')}
                               </Button>
@@ -621,6 +622,7 @@ export default function QuotationsListPage() {
                               {quotation.status === 'draft' && (
                                 <>
                                   <Button
+                                    permission="quotations:update"
                                     variant="ghost"
                                     size="sm"
                                     onClick={() => navigate(`/quotations/${quotation._id}/edit`)}
@@ -630,6 +632,7 @@ export default function QuotationsListPage() {
                                     <Pencil className="h-4 w-4" />
                                   </Button>
                                   <Button
+                                    permission="quotations:update"
                                     variant="ghost"
                                     size="sm"
                                     onClick={() => handleActionWithEmail('send', quotation._id)}
@@ -643,6 +646,7 @@ export default function QuotationsListPage() {
                               {quotation.status === 'sent' && (
                                 <>
                                   <Button
+                                    permission="quotations:approve"
                                     variant="ghost"
                                     size="sm"
                                     onClick={() => handleActionWithEmail('accept', quotation._id)}
@@ -652,6 +656,7 @@ export default function QuotationsListPage() {
                                     <CheckCircle className="h-4 w-4" />
                                   </Button>
                                   <Button
+                                    permission="quotations:approve"
                                     variant="ghost"
                                     size="sm"
                                     onClick={() => handleActionWithEmail('reject', quotation._id)}
@@ -664,6 +669,7 @@ export default function QuotationsListPage() {
                               )}
                               {quotation.status === 'accepted' && !quotation.convertedToInvoice && !quotation.convertedToSalesOrder && (
                                 <Button
+                                  permission="quotations:update"
                                   variant="ghost"
                                   size="sm"
                                   onClick={() => handleConvert(quotation._id)}
@@ -758,7 +764,7 @@ export default function QuotationsListPage() {
             <Button variant="outline" onClick={() => setEmailDialogOpen(false)} className="dark:border-slate-700 dark:text-slate-200">
               {t('common.cancel', 'Cancel')}
             </Button>
-            <Button onClick={executePendingAction} className="bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-600 dark:hover:bg-indigo-500">
+            <Button permission={pendingAction?.type === 'send' ? "quotations:update" : "quotations:approve"} onClick={executePendingAction} className="bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-600 dark:hover:bg-indigo-500">
               {t('common.confirm', 'Confirm')}
             </Button>
           </DialogFooter>

@@ -927,6 +927,7 @@ export default function CompanyProfilePage() {
 
             <Button
               onClick={handleSaveProfile}
+              permission="settings:update"
               disabled={saving}
               className="w-full gap-2 bg-slate-950 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-cyan-100"
             >
@@ -1257,7 +1258,7 @@ export default function CompanyProfilePage() {
                       <div key={role} className="flex items-center justify-between gap-3 rounded border px-3 py-2 text-sm">
                         <span className="capitalize">{role}</span>
                         <span>RWF {Number(rate).toLocaleString()} / hour</span>
-                        <Button type="button" size="sm" variant="outline" onClick={() => {
+                        <Button type="button" size="sm" variant="outline" permission="settings:update" onClick={() => {
                           const roleRates = { ...laborCosting.roleRates };
                           delete roleRates[role];
                           setLaborCosting({ ...laborCosting, roleRates });
@@ -1267,11 +1268,11 @@ export default function CompanyProfilePage() {
                     <div className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
                       <Input value={newRoleName} onChange={(event) => setNewRoleName(event.target.value)} placeholder="Role / position" />
                       <Input type="number" min={0.0001} step="0.0001" value={newRoleRate} onChange={(event) => setNewRoleRate(event.target.value)} placeholder="Hourly rate (RWF)" />
-                      <Button type="button" variant="outline" onClick={addRoleRate}>Add rate</Button>
+                      <Button type="button" variant="outline" permission="settings:update" onClick={addRoleRate}>Add rate</Button>
                     </div>
                   </div>
                 )}
-                <Button onClick={handleSaveLaborCosting} disabled={saving} className="mt-5 gap-2">
+                <Button onClick={handleSaveLaborCosting} permission="settings:update" disabled={saving} className="mt-5 gap-2">
                   {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
                   Save Project Labor Costing
                 </Button>
@@ -1295,6 +1296,7 @@ export default function CompanyProfilePage() {
 
             <Button
               onClick={handleSaveSettings}
+              permission="settings:update"
               disabled={saving}
               className="w-full gap-2 bg-slate-950 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-cyan-100"
             >
@@ -1354,7 +1356,7 @@ export default function CompanyProfilePage() {
                 ) : (
                   <>
                   <div className="space-y-3 xl:hidden">
-                    {ebmBranches.map((branch) => <article key={`${branch.branchId}-${branch.branchRef || branch.branchName}`} className="rounded-xl border border-slate-200 p-3 dark:border-white/10"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><h4 className="break-words font-semibold text-slate-900 dark:text-white">{branch.branchName}</h4><p className="mt-1 text-xs text-muted-foreground">Branch ID: {branch.branchId}</p></div>{renderEbmStatus(branch)}</div><dl className="mt-3 grid grid-cols-2 gap-3 border-t pt-3 text-xs"><div className="col-span-2"><Label htmlFor={`ebm-device-serial-${branch.branchRef || branch.branchId}`}>Device serial (assigned by RRA)</Label><Input id={`ebm-device-serial-${branch.branchRef || branch.branchId}`} className="mt-1 font-mono" maxLength={100} value={branch.deviceSerialNo || ebmDeviceSerials[branch.branchId] || ''} disabled={Boolean(branch.deviceSerialNo) || Boolean(branch.configurationError)} onChange={(event) => setEbmDeviceSerials((current) => ({ ...current, [branch.branchId]: event.target.value }))} placeholder="Enter registered device serial" /></div><div><dt className="text-muted-foreground">Mode</dt><dd className="mt-1 text-sm">{branch.initializedMode || '-'}</dd></div><div><dt className="text-muted-foreground">Initialized</dt><dd className="mt-1 text-sm">{formatDateTime(branch.initializedAt)}</dd></div>{branch.sequenceSeedStatus && <div className="col-span-2"><dt className="text-muted-foreground">Local fiscal sequences</dt><dd className={`mt-1 text-sm ${branch.sequenceSeedStatus === 'complete' ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-300'}`}>{branch.sequenceSeedStatus === 'complete' ? 'Ready' : branch.sequenceSeedStatus === 'pending' ? 'Setup pending' : 'Setup needs reconciliation'}</dd></div>}</dl>{branch.lastErrorMessage && <p className="mt-3 break-words rounded-md bg-red-50 p-2 text-xs text-red-700 dark:bg-red-950/30 dark:text-red-300">{branch.lastErrorMessage}</p>}<Button className="mt-3 min-h-11 w-full gap-2" onClick={() => handleInitializeEbm(branch)} disabled={!ebmTin || initializingBranch === branch.branchId || Boolean(branch.configurationError) || Boolean(branch.initializationBlocked) || ['pending', 'failed'].includes(branch.sequenceSeedStatus || '') || !(branch.deviceSerialNo || ebmDeviceSerials[branch.branchId]?.trim())}>{initializingBranch === branch.branchId ? <Loader2 className="h-4 w-4 animate-spin" /> : <ReceiptText className="h-4 w-4" />}Initialize</Button></article>)}
+                    {ebmBranches.map((branch) => <article key={`${branch.branchId}-${branch.branchRef || branch.branchName}`} className="rounded-xl border border-slate-200 p-3 dark:border-white/10"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><h4 className="break-words font-semibold text-slate-900 dark:text-white">{branch.branchName}</h4><p className="mt-1 text-xs text-muted-foreground">Branch ID: {branch.branchId}</p></div>{renderEbmStatus(branch)}</div><dl className="mt-3 grid grid-cols-2 gap-3 border-t pt-3 text-xs"><div className="col-span-2"><Label htmlFor={`ebm-device-serial-${branch.branchRef || branch.branchId}`}>Device serial (assigned by RRA)</Label><Input id={`ebm-device-serial-${branch.branchRef || branch.branchId}`} className="mt-1 font-mono" maxLength={100} value={branch.deviceSerialNo || ebmDeviceSerials[branch.branchId] || ''} disabled={Boolean(branch.deviceSerialNo) || Boolean(branch.configurationError)} onChange={(event) => setEbmDeviceSerials((current) => ({ ...current, [branch.branchId]: event.target.value }))} placeholder="Enter registered device serial" /></div><div><dt className="text-muted-foreground">Mode</dt><dd className="mt-1 text-sm">{branch.initializedMode || '-'}</dd></div><div><dt className="text-muted-foreground">Initialized</dt><dd className="mt-1 text-sm">{formatDateTime(branch.initializedAt)}</dd></div>{branch.sequenceSeedStatus && <div className="col-span-2"><dt className="text-muted-foreground">Local fiscal sequences</dt><dd className={`mt-1 text-sm ${branch.sequenceSeedStatus === 'complete' ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-300'}`}>{branch.sequenceSeedStatus === 'complete' ? 'Ready' : branch.sequenceSeedStatus === 'pending' ? 'Setup pending' : 'Setup needs reconciliation'}</dd></div>}</dl>{branch.lastErrorMessage && <p className="mt-3 break-words rounded-md bg-red-50 p-2 text-xs text-red-700 dark:bg-red-950/30 dark:text-red-300">{branch.lastErrorMessage}</p>}<Button className="mt-3 min-h-11 w-full gap-2" permission="ebm:update" onClick={() => handleInitializeEbm(branch)} disabled={!ebmTin || initializingBranch === branch.branchId || Boolean(branch.configurationError) || Boolean(branch.initializationBlocked) || ['pending', 'failed'].includes(branch.sequenceSeedStatus || '') || !(branch.deviceSerialNo || ebmDeviceSerials[branch.branchId]?.trim())}>{initializingBranch === branch.branchId ? <Loader2 className="h-4 w-4 animate-spin" /> : <ReceiptText className="h-4 w-4" />}Initialize</Button></article>)}
                     {!ebmBranches.length && <p className="py-6 text-center text-sm text-slate-500">No active warehouse has an RRA Branch ID. Configure the branch ID on a warehouse before initializing a device.</p>}
                   </div>
                   <div className="hidden overflow-x-auto xl:block">
@@ -1397,6 +1399,7 @@ export default function CompanyProfilePage() {
                               <Button
                                 size="sm"
                                 onClick={() => handleInitializeEbm(branch)}
+                                permission="ebm:update"
                                 disabled={!ebmTin || initializingBranch === branch.branchId || Boolean(branch.configurationError) || Boolean(branch.initializationBlocked) || ['pending', 'failed'].includes(branch.sequenceSeedStatus || '') || !(branch.deviceSerialNo || ebmDeviceSerials[branch.branchId]?.trim())}
                                 className="gap-2 bg-slate-950 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-cyan-100"
                               >
@@ -1429,6 +1432,7 @@ export default function CompanyProfilePage() {
                   </div>
                   <Button
                     onClick={handleSyncCodes}
+                    permission="ebm:update"
                     disabled={syncingCodes || !ebmBranches.some((branch) => branch.modeMatches)}
                     className="gap-2 bg-slate-950 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-cyan-100"
                   >

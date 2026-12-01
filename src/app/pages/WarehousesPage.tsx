@@ -707,7 +707,7 @@ export default function WarehousesPage() {
               <option value="true">{t('common.active')}</option>
               <option value="false">{t('common.inactive')}</option>
             </select>
-            <Button onClick={() => handleOpenDialog()}>
+            <Button onClick={() => handleOpenDialog()} permission="warehouses:create">
               <Plus className="h-4 w-4 mr-2" />
               {t('pages.warehouses.addWarehouse')}
             </Button>
@@ -771,7 +771,7 @@ export default function WarehousesPage() {
                 title={t('pages.warehouses.noWarehouses', 'No warehouses yet')}
                 description={t('pages.warehouses.noWarehousesHint', 'Add warehouses to track stock across multiple locations and manage transfers.')}
                 action={
-                  <Button onClick={() => handleOpenDialog()} className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-white shadow-md shadow-cyan-500/30 hover:brightness-110">
+                  <Button onClick={() => handleOpenDialog()} permission="warehouses:create" className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-white shadow-md shadow-cyan-500/30 hover:brightness-110">
                     <Plus className="h-4 w-4 mr-2" />
                     {t('pages.warehouses.addWarehouse', 'Add warehouse')}
                   </Button>
@@ -798,11 +798,11 @@ export default function WarehousesPage() {
                       {ebmEnabled && <div className="min-w-0"><dt className="text-slate-500 dark:text-slate-400">{t('pages.warehouses.insurance.label')}</dt><dd className="mt-0.5 text-slate-900 dark:text-white" title={getInsuranceStatusError(warehouse)}>{getInsuranceStatus(warehouse)}</dd></div>}
                     </dl>
                     <div className="mt-3 flex flex-wrap justify-end gap-1 border-t border-slate-200 pt-2 dark:border-slate-700">
-                      <Button variant="ghost" size="icon" onClick={() => handleOpenDialog(warehouse)} title={t('common.edit')} aria-label={`${t('common.edit')} ${warehouse.name}`}><Pencil className="h-4 w-4" /></Button>
-                      {canManageEbm && <Button variant="ghost" size="icon" onClick={() => handleOpenInsuranceDialog(warehouse)} title={t('pages.warehouses.insurance.label')} aria-label={`${t('pages.warehouses.insurance.label')} ${warehouse.name}`}><ShieldCheck className="h-4 w-4" /></Button>}
+                      <Button variant="ghost" size="icon" onClick={() => handleOpenDialog(warehouse)} permission="warehouses:update" title={t('common.edit')} aria-label={`${t('common.edit')} ${warehouse.name}`}><Pencil className="h-4 w-4" /></Button>
+                      {canManageEbm && <Button variant="ghost" size="icon" onClick={() => handleOpenInsuranceDialog(warehouse)} permission="ebm:update" title={t('pages.warehouses.insurance.label')} aria-label={`${t('pages.warehouses.insurance.label')} ${warehouse.name}`}><ShieldCheck className="h-4 w-4" /></Button>}
                       {canManageEbm && renderBranchVerificationButton(warehouse)}
-                      {warehouse.isActive && warehouse.isDefault !== true && <Button variant="ghost" size="icon" onClick={() => handleDeactivate(warehouse)} title={t('common.deactivate')} aria-label={`${t('common.deactivate')} ${warehouse.name}`}><XCircle className="h-4 w-4" /></Button>}
-                      {warehouse.isDefault !== true && <Button variant="ghost" size="icon" onClick={() => handleDeleteClick(warehouse)} title={t('common.delete')} aria-label={`${t('common.delete')} ${warehouse.name}`} className="text-destructive"><Trash2 className="h-4 w-4" /></Button>}
+                      {warehouse.isActive && warehouse.isDefault !== true && <Button variant="ghost" size="icon" onClick={() => handleDeactivate(warehouse)} permission="warehouses:update" title={t('common.deactivate')} aria-label={`${t('common.deactivate')} ${warehouse.name}`}><XCircle className="h-4 w-4" /></Button>}
+                      {warehouse.isDefault !== true && <Button variant="ghost" size="icon" onClick={() => handleDeleteClick(warehouse)} permission="warehouses:delete" title={t('common.delete')} aria-label={`${t('common.delete')} ${warehouse.name}`} className="text-destructive"><Trash2 className="h-4 w-4" /></Button>}
                     </div>
                   </article>
                 ))}
@@ -910,6 +910,7 @@ export default function WarehousesPage() {
                               variant="ghost"
                               size="icon"
                               onClick={() => handleOpenDialog(warehouse)}
+                              permission="warehouses:update"
                               title={t('common.edit')}
                             >
                               <Pencil className="h-4 w-4" />
@@ -928,6 +929,7 @@ export default function WarehousesPage() {
                                 variant="ghost"
                                 size="icon"
                                 onClick={() => handleDeactivate(warehouse)}
+                                permission="warehouses:update"
                                 title={t('common.deactivate')}
                               >
                                 <XCircle className="h-4 w-4" />
@@ -938,6 +940,7 @@ export default function WarehousesPage() {
                                 variant="ghost"
                                 size="icon"
                                 onClick={() => handleDeleteClick(warehouse)}
+                                permission="warehouses:delete"
                                 title={t('common.delete')}
                                 className="text-destructive"
                               >
@@ -1158,7 +1161,7 @@ export default function WarehousesPage() {
               <Button variant="outline" onClick={() => setDialogOpen(false)} className="min-h-11 w-full border-slate-200 text-slate-900 dark:border-slate-600 dark:text-white sm:w-auto">
                 {t('common.cancel')}
               </Button>
-              <Button onClick={handleSave} disabled={saving} className="min-h-11 w-full bg-slate-900 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200 sm:w-auto">
+              <Button onClick={handleSave} disabled={saving} permission={editingWarehouse ? "warehouses:update" : "warehouses:create"} className="min-h-11 w-full bg-slate-900 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200 sm:w-auto">
                 {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 {editingWarehouse ? t('common.save') : t('common.create')}
               </Button>
@@ -1292,7 +1295,7 @@ export default function WarehousesPage() {
                 })}
               </div>
               <div>
-                <Button type="button" variant="outline" onClick={handleAddInsuranceRow} className="w-full justify-center border-dashed border-slate-300 text-slate-900 dark:border-slate-600 dark:text-white sm:w-auto">
+                <Button type="button" variant="outline" onClick={handleAddInsuranceRow} permission="ebm:update" className="w-full justify-center border-dashed border-slate-300 text-slate-900 dark:border-slate-600 dark:text-white sm:w-auto">
                   <Plus className="mr-2 h-4 w-4" /> {t('pages.warehouses.insurance.addProvider')}
                 </Button>
               </div>
@@ -1301,11 +1304,11 @@ export default function WarehousesPage() {
               <Button type="button" variant="outline" onClick={() => setInsuranceDialogOpen(false)} className="min-h-11 w-full border-slate-200 text-slate-900 dark:border-slate-600 dark:text-white sm:w-auto">
                 {t('common.cancel')}
               </Button>
-              <Button type="button" variant="outline" onClick={handleSubmitInsurance} disabled={savingInsurance || !insuranceWarehouse?.rraBranchId} className="min-h-11 w-full sm:w-auto">
+              <Button type="button" variant="outline" onClick={handleSubmitInsurance} permission="ebm:update" disabled={savingInsurance || !insuranceWarehouse?.rraBranchId} className="min-h-11 w-full sm:w-auto">
                 {savingInsurance && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 {t('pages.warehouses.insurance.checkReadiness')}
               </Button>
-              <Button type="button" onClick={handleSaveInsurance} disabled={savingInsurance} className="min-h-11 w-full bg-slate-900 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200 sm:w-auto">
+              <Button type="button" onClick={handleSaveInsurance} permission="ebm:update" disabled={savingInsurance} className="min-h-11 w-full bg-slate-900 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200 sm:w-auto">
                 {savingInsurance && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 {t('pages.warehouses.insurance.saveDetails')}
               </Button>

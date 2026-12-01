@@ -338,6 +338,7 @@ export default function SalesOrderDetailPage() {
                   {order.status === 'draft' && (
                     <>
                       <Button
+                        permission="sales_orders:update"
                         variant="outline"
                         onClick={() => navigate(`/sales-orders/${id}/edit`)}
                         className="h-10 gap-2 dark:border-slate-700 dark:text-slate-200"
@@ -357,18 +358,18 @@ export default function SalesOrderDetailPage() {
                           {t('salesOrders.email')}
                         </Label>
                       </div>
-                      <Button onClick={() => setConfirmDialogOpen(true)} className="h-10 gap-2 bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-500">
+                      <Button permission="sales_orders:approve" onClick={() => setConfirmDialogOpen(true)} className="h-10 gap-2 bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-500">
                         <CheckCircle className="h-4 w-4" />
                         {order.isBackorder ? t('salesOrders.reserveBackorder') : t('salesOrders.confirm')}
                       </Button>
-                      <Button variant="outline" onClick={() => setCancelDialogOpen(true)} className="h-10 gap-2 border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-950/30">
+                      <Button permission="sales_orders:delete" variant="outline" onClick={() => setCancelDialogOpen(true)} className="h-10 gap-2 border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-950/30">
                         <XCircle className="h-4 w-4" />
                         {t('salesOrders.cancel')}
                       </Button>
                     </>
                   )}
                   {order.status === 'confirmed' && (
-                    <Button onClick={handleCreatePickPack} disabled={!order.lines.some((line) => toNumber(line.qtyReserved) > 0)} className="h-10 gap-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 dark:bg-indigo-600 dark:hover:bg-indigo-500">
+                    <Button permission="pick_packs:create" onClick={handleCreatePickPack} disabled={!order.lines.some((line) => toNumber(line.qtyReserved) > 0)} className="h-10 gap-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 dark:bg-indigo-600 dark:hover:bg-indigo-500">
                       <Package className="h-4 w-4" />
                       {t('salesOrders.createPickPack')}
                     </Button>

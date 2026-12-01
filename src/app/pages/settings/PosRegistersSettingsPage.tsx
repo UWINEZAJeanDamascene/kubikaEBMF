@@ -1057,7 +1057,7 @@ export default function PosRegistersSettingsPage() {
                             </fieldset>
                           )}
                           {hasOverride && (
-                            <Button type="button" variant="outline" className="sm:col-span-2 lg:col-span-3" disabled={savePaymentSettings.isPending} onClick={() => clearPaymentMethodOverride(method.id)}>
+                            <Button type="button" variant="outline" permission="pos.payment:settings" className="sm:col-span-2 lg:col-span-3" disabled={savePaymentSettings.isPending} onClick={() => clearPaymentMethodOverride(method.id)}>
                               {t("posRegisterSetup.settings.clearMethodOverride")}
                             </Button>
                           )}
@@ -1165,6 +1165,7 @@ export default function PosRegistersSettingsPage() {
                   type="button"
                   disabled={!selectedRegisterId || savePaymentSettings.isPending || paymentSettingsQuery.isLoading}
                   onClick={() => savePaymentSettings.mutate()}
+                  permission="pos.payment:settings"
                 >
                   {savePaymentSettings.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                   {t("posRegisterSetup.settings.savePaymentSettings")}
@@ -1180,7 +1181,7 @@ export default function PosRegistersSettingsPage() {
             <div className="grid gap-1.5 text-sm"><Label htmlFor="pos-register-name">{t("posRegisterSetup.settings.nameLabel")}</Label><Input id="pos-register-name" value={name} maxLength={120} onChange={(event) => setName(event.target.value)} required minLength={2} /></div>
             <div className="grid gap-1.5 text-sm"><Label htmlFor="pos-register-location">{t("posRegisterSetup.settings.locationLabel")}</Label><Input id="pos-register-location" value={location} maxLength={160} onChange={(event) => setLocation(event.target.value)} /></div>
             <div className="grid gap-1.5 text-sm"><Label htmlFor="pos-register-branch">{t("posRegisterSetup.settings.branchLabel")}</Label><select id="pos-register-branch" className="h-10 rounded-md border border-slate-700 bg-slate-950 px-3 text-slate-100" value={branchId} onChange={(event) => setBranchId(event.target.value)} disabled={branchesQuery.isLoading || branchesQuery.isError}><option value="">{t("posRegisterSetup.settings.noBranch")}</option>{branchesQuery.data?.map((branch) => <option key={branch._id} value={branch._id}>{branch.name}{branch.rraBranchId ? ` (RRA ${branch.rraBranchId})` : ""}</option>)}</select></div>
-            <Button type="submit" disabled={createRegister.isPending || name.trim().length < 2}>
+            <Button type="submit" permission="pos.admin:registers" disabled={createRegister.isPending || name.trim().length < 2}>
               {createRegister.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}{t("posRegisterSetup.settings.createButton")}
             </Button>
           </form>
@@ -1408,6 +1409,7 @@ export default function PosRegistersSettingsPage() {
                               size="sm"
                               disabled={!hasOverride || saveTillSettings.isPending}
                               onClick={() => clearOfflineCapOverride(key)}
+                              permission="pos.admin:settings"
                             >
                               {t("posRegisterSetup.settings.inheritOfflineCaps", { defaultValue: "Use inherited caps" })}
                             </Button>
@@ -1450,7 +1452,8 @@ export default function PosRegistersSettingsPage() {
                     {offlineCapScope !== "company" && (
                       <Button type="button" variant="outline" size="sm" className="mt-3"
                         disabled={saveTillSettings.isPending || (offlineCapScope === "register" && !selectedRegisterId)}
-                        onClick={clearOfflinePolicyOverride}>
+                        onClick={clearOfflinePolicyOverride}
+                        permission="pos.admin:settings">
                         Use inherited offline policy
                       </Button>
                     )}
@@ -1564,7 +1567,7 @@ export default function PosRegistersSettingsPage() {
                     </label>
                     <div className="flex min-h-11 items-center justify-between gap-3 rounded-lg border border-slate-700/70 bg-slate-950/50 px-3 py-2">
                       <p className="text-xs leading-5 text-slate-300">{selectedReceiptBranchId ? (settings.hasReceiptOverride ? t("posRegisterSetup.settings.branchReceiptOverride") : t("posRegisterSetup.settings.branchReceiptInherited")) : t("posRegisterSetup.settings.companyReceiptScopeHint")}</p>
-                      {selectedReceiptBranchId && settings.hasReceiptOverride && <Button type="button" size="sm" variant="outline" className="shrink-0" onClick={() => resetBranchReceiptSettings.mutate()} disabled={resetBranchReceiptSettings.isPending}>{t("posRegisterSetup.settings.branchReceiptReset")}</Button>}
+                      {selectedReceiptBranchId && settings.hasReceiptOverride && <Button type="button" size="sm" variant="outline" permission="pos.admin:settings" className="shrink-0" onClick={() => resetBranchReceiptSettings.mutate()} disabled={resetBranchReceiptSettings.isPending}>{t("posRegisterSetup.settings.branchReceiptReset")}</Button>}
                     </div>
                   </div>
                 </div>
@@ -1640,7 +1643,7 @@ export default function PosRegistersSettingsPage() {
 
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-700 pt-5">
                 <p className="text-sm text-slate-400">{t("posRegisterSetup.settings.tillSettingsDescription")}</p>
-                <Button type="submit" className="min-w-44 shadow-lg shadow-cyan-950/20" disabled={saveTillSettings.isPending || tillSettingsQuery.isLoading}>
+                <Button type="submit" permission="pos.admin:settings" className="min-w-44 shadow-lg shadow-cyan-950/20" disabled={saveTillSettings.isPending || tillSettingsQuery.isLoading}>
                   {saveTillSettings.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}{t("posRegisterSetup.settings.saveTillSettings")}
                 </Button>
               </div>
@@ -1728,6 +1731,7 @@ export default function PosRegistersSettingsPage() {
                     type="button"
                     disabled={!selectedPharmacyRole || savePharmacyRoleSettings.isPending || pharmacyRoleSettingsQuery.isLoading}
                     onClick={() => savePharmacyRoleSettings.mutate()}
+                    permission="pos.admin:settings"
                   >
                     {savePharmacyRoleSettings.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                     {t("posRegisterSetup.settings.savePharmacyRolePermissions", { defaultValue: "Save Pharmacy permissions" })}
@@ -1753,7 +1757,7 @@ export default function PosRegistersSettingsPage() {
                     <p className="mt-1 text-xs text-slate-300">{t("posRegisterSetup.settings.pairedDevices", { count: register.pairedDeviceCount ?? (register.claimed ? 1 : 0) })}</p>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    <Button type="button" variant={register.trainingMode ? "default" : "outline"} disabled={!register.isActive || saveTrainingMode.isPending} onClick={() => saveTrainingMode.mutate({ registerId: register._id, enabled: !register.trainingMode })}>
+                    <Button type="button" variant={register.trainingMode ? "default" : "outline"} permission="pos.admin:registers" disabled={!register.isActive || saveTrainingMode.isPending} onClick={() => saveTrainingMode.mutate({ registerId: register._id, enabled: !register.trainingMode })}>
                       {register.trainingMode ? t("posRegisterSetup.settings.disableTrainingMode") : t("posRegisterSetup.settings.enableTrainingMode")}
                     </Button>
                     <div className="flex items-center gap-2">
@@ -1761,11 +1765,12 @@ export default function PosRegistersSettingsPage() {
                       <select id={`register-branch-${register._id}`} className="h-9 max-w-56 rounded-md border border-slate-700 bg-slate-950 px-2 text-sm text-slate-100" value={branchDrafts[register._id] ?? register.branchId ?? ""} onChange={(event) => setBranchDrafts((current) => ({ ...current, [register._id]: event.target.value }))} disabled={branchesQuery.isLoading || branchesQuery.isError || !register.isActive}>
                         <option value="">{t("posRegisterSetup.settings.noBranch")}</option>{branchesQuery.data?.map((branch) => <option key={branch._id} value={branch._id}>{branch.name}{branch.rraBranchId ? ` (RRA ${branch.rraBranchId})` : ""}</option>)}
                       </select>
-                      <Button type="button" size="sm" variant="outline" disabled={saveRegisterBranch.isPending || !register.isActive || (branchDrafts[register._id] ?? register.branchId ?? "") === (register.branchId || "")} onClick={() => saveRegisterBranch.mutate({ registerId: register._id, branchId: branchDrafts[register._id] || null })}>{t("posRegisterSetup.settings.saveBranch")}</Button>
+                      <Button type="button" size="sm" variant="outline" permission="pos.admin:registers" disabled={saveRegisterBranch.isPending || !register.isActive || (branchDrafts[register._id] ?? register.branchId ?? "") === (register.branchId || "")} onClick={() => saveRegisterBranch.mutate({ registerId: register._id, branchId: branchDrafts[register._id] || null })}>{t("posRegisterSetup.settings.saveBranch")}</Button>
                     </div>
                     <Button
                       type="button"
                       variant={cashierPanelOpen && selectedRegisterId === register._id ? "default" : "outline"}
+                      permission="pos.admin:registers"
                       disabled={!register.isActive}
                       onClick={() => {
                         setSelectedRegisterId(register._id);
@@ -1787,13 +1792,13 @@ export default function PosRegistersSettingsPage() {
                     >
                       <Users className="mr-2 h-4 w-4" />{t("posRegisterSetup.settings.assignCashiers")}
                     </Button>
-                    <Button type="button" variant="outline" disabled={issueCode.isPending || !register.isActive} onClick={() => handleIssueCode(register)}>
+                    <Button type="button" variant="outline" permission="pos.admin:registers" disabled={issueCode.isPending || !register.isActive} onClick={() => handleIssueCode(register)}>
                       {t(register.claimed ? "posRegisterSetup.settings.repair" : "posRegisterSetup.settings.newCode")}
                     </Button>
-                    <Button type="button" variant="destructive" disabled={revokeDevice.isPending || !register.isActive} onClick={() => handleRevoke(register)}>
+                    <Button type="button" variant="destructive" permission="pos.admin:registers" disabled={revokeDevice.isPending || !register.isActive} onClick={() => handleRevoke(register)}>
                       <ShieldOff className="mr-2 h-4 w-4" />{t("posRegisterSetup.settings.revoke")}
                     </Button>
-                    <Button type="button" variant="destructive" disabled={deleteRegister.isPending || !register.isActive} onClick={() => handleDelete(register)}>
+                    <Button type="button" variant="destructive" permission="pos.admin:registers" disabled={deleteRegister.isPending || !register.isActive} onClick={() => handleDelete(register)}>
                       <Trash2 className="mr-2 h-4 w-4" />{t("posRegisterSetup.settings.delete")}
                     </Button>
                   </div>
@@ -1829,7 +1834,7 @@ export default function PosRegistersSettingsPage() {
                             <div className="sm:col-span-3"><p className="text-sm font-medium">{user.name}</p><p className="text-xs text-slate-400">{t("posRegisterSetup.settings.pinHelper")}</p></div>
                             <Input aria-label={t("posRegisterSetup.settings.newPin", { name: user.name })} type="password" inputMode="numeric" autoComplete="new-password" maxLength={6} value={pinDrafts[user.id] || ""} onChange={(event) => setPinDrafts((current) => ({ ...current, [user.id]: event.target.value.replace(/\D/g, "").slice(0, 6) }))} placeholder={t("posRegisterSetup.settings.newPinPlaceholder")} />
                             <Input aria-label={t("posRegisterSetup.settings.confirmPin", { name: user.name })} type="password" inputMode="numeric" autoComplete="new-password" maxLength={6} value={pinConfirmDrafts[user.id] || ""} onChange={(event) => setPinConfirmDrafts((current) => ({ ...current, [user.id]: event.target.value.replace(/\D/g, "").slice(0, 6) }))} placeholder={t("posRegisterSetup.settings.confirmPinPlaceholder")} />
-                            <Button type="button" variant="outline" disabled={!pinDrafts[user.id] || !pinConfirmDrafts[user.id]} onClick={() => void savePin(user.id)}>{t("posRegisterSetup.settings.setPin")}</Button>
+                            <Button type="button" variant="outline" permission="pos.admin:cashiers" disabled={!pinDrafts[user.id] || !pinConfirmDrafts[user.id]} onClick={() => void savePin(user.id)}>{t("posRegisterSetup.settings.setPin")}</Button>
                           </div>
                         ))}
                       </div>
@@ -1914,7 +1919,7 @@ export default function PosRegistersSettingsPage() {
                     })}
                   </div>
                 )}
-                <Button type="button" className="mt-4" disabled={saveCashiers.isPending || accessQuery.isLoading} onClick={() => saveCashiers.mutate()}>
+                <Button type="button" className="mt-4" permission="pos.admin:registers" disabled={saveCashiers.isPending || accessQuery.isLoading} onClick={() => saveCashiers.mutate()}>
                   {saveCashiers.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}{t("posRegisterSetup.settings.saveCashiers")}
                 </Button>
               </>

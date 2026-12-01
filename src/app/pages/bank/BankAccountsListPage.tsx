@@ -800,7 +800,7 @@ export default function BankAccountsListPage() {
                           type="submit"
                           disabled={saving}
                           className="h-10 gap-2 bg-blue-600 hover:bg-blue-700"
-                        >
+                         permission="bank_accounts:update">
                           {saving ? (
                             <>
                               <Loader2 className="h-4 w-4 animate-spin" />
@@ -914,7 +914,7 @@ export default function BankAccountsListPage() {
                     <Button
                       onClick={() => navigate("/bank-accounts/new")}
                       className="h-10 gap-2 bg-blue-600 hover:bg-blue-700"
-                    >
+                     permission="bank_accounts:create">
                       <Plus className="h-4 w-4" />
                       {t("bankAccounts.actions.addAccount", "Create Bank Account")}
                     </Button>
@@ -922,7 +922,7 @@ export default function BankAccountsListPage() {
                       variant="outline"
                       onClick={() => setShowTransferDialog(true)}
                       className="h-10 gap-2 dark:border-slate-700 dark:text-slate-200"
-                    >
+                     permission="bank_accounts:update">
                       <ArrowRightLeft className="h-4 w-4" />
                       {t("bankAccounts.actions.transfer", "Transfer")}
                     </Button>
@@ -1206,7 +1206,7 @@ export default function BankAccountsListPage() {
                     size="sm"
                     onClick={() => navigate("/bank-accounts/new")}
                     className="mt-4 gap-2"
-                  >
+                   permission="bank_accounts:create">
                     <Plus className="h-4 w-4" />
                     Create Account
                   </Button>
@@ -1300,7 +1300,7 @@ export default function BankAccountsListPage() {
                                 size="icon"
                                 onClick={() => navigate(`/bank-accounts/${account._id}/reconcile`)}
                                 className="h-11 w-11 dark:text-slate-300 dark:hover:bg-slate-800"
-                              >
+                               permission="bank_accounts:update">
                                 <RefreshCw className="h-3.5 w-3.5" />
                               </Button>
                             </TooltipTrigger>
@@ -1315,7 +1315,7 @@ export default function BankAccountsListPage() {
                                 size="icon"
                                 onClick={() => navigate(`/bank-accounts/${account._id}/edit`)}
                                 className="h-11 w-11 dark:text-slate-300 dark:hover:bg-slate-800"
-                              >
+                               permission="bank_accounts:update">
                                 <Edit className="h-3.5 w-3.5" />
                               </Button>
                             </TooltipTrigger>
@@ -1341,7 +1341,7 @@ export default function BankAccountsListPage() {
                                   }
                                 }}
                                 className="h-11 w-11 text-red-500 hover:text-red-600 dark:text-red-400 dark:hover:bg-red-950/30"
-                              >
+                               permission="bank_accounts:delete">
                                 <Trash2 className="h-3.5 w-3.5" />
                               </Button>
                             </TooltipTrigger>
@@ -1429,7 +1429,7 @@ export default function BankAccountsListPage() {
                                   navigate(`/bank-accounts/${account._id}/edit`);
                                 }}
                                 className="h-8 w-8 dark:text-slate-300 dark:hover:bg-slate-800"
-                              >
+                               permission="bank_accounts:update">
                                 <Edit className="h-3.5 w-3.5" />
                               </Button>
                               <Button
@@ -1449,7 +1449,7 @@ export default function BankAccountsListPage() {
                                   }
                                 }}
                                 className="h-8 w-8 text-red-500 hover:text-red-600 dark:text-red-400 dark:hover:bg-red-950/30"
-                              >
+                               permission="bank_accounts:delete">
                                 <Trash2 className="h-3.5 w-3.5" />
                               </Button>
                             </div>
@@ -1469,7 +1469,7 @@ export default function BankAccountsListPage() {
                 <CardHeader className="pb-2">
                   <div className="flex items-center justify-between">
                     <CardTitle className="text-base">Fixed Deposits</CardTitle>
-                    <Button size="sm" onClick={() => setShowFdDialog(true)}>
+                    <Button size="sm" onClick={() => setShowFdDialog(true)} permission="bank_accounts:create">
                       <Plus className="mr-2 h-4 w-4" /> New Fixed Deposit
                     </Button>
                   </div>
@@ -1515,10 +1515,10 @@ export default function BankAccountsListPage() {
                             }>{f.status}</Badge>
                             {f.status === "active" && (
                               <>
-                                <Button variant="outline" size="sm" onClick={() => placeMutation.mutate(f._id)} disabled={placeMutation.isPending}>
+                                <Button variant="outline" size="sm" onClick={() => placeMutation.mutate(f._id)} disabled={placeMutation.isPending} permission="bank_accounts:update">
                                   <TrendingUp className="mr-1 h-3.5 w-3.5" /> Place
                                 </Button>
-                                <Button size="sm" onClick={() => matureMutation.mutate(f._id)} disabled={matureMutation.isPending}>
+                                <Button size="sm" onClick={() => matureMutation.mutate(f._id)} disabled={matureMutation.isPending} permission="bank_accounts:update">
                                   <CheckCircle className="mr-1 h-3.5 w-3.5" /> Mature
                                 </Button>
                               </>
@@ -1573,7 +1573,7 @@ export default function BankAccountsListPage() {
                               <Button variant="outline" size="sm" onClick={() => previewMutation.mutate({ id: acc._id, y: iiYear, m: iiMonth })} disabled={previewMutation.isPending} className="dark:border-slate-700 dark:text-slate-200">
                                 <Calculator className="mr-1.5 h-3.5 w-3.5" /> Preview
                               </Button>
-                              <Button size="sm" onClick={() => postMutation.mutate({ id: acc._id, y: iiYear, m: iiMonth })} disabled={postMutation.isPending}>
+                              <Button size="sm" onClick={() => postMutation.mutate({ id: acc._id, y: iiYear, m: iiMonth })} disabled={postMutation.isPending} permission="bank_accounts:create">
                                 <Send className="mr-1.5 h-3.5 w-3.5" /> Post
                               </Button>
                             </div>
@@ -1614,12 +1614,12 @@ export default function BankAccountsListPage() {
                                 "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400"
                               }>{a.status}</Badge>
                               {a.status === "pending" && (
-                                <Button variant="outline" size="sm" onClick={() => confirmMutation.mutate(a._id)} disabled={confirmMutation.isPending} className="dark:border-slate-700 dark:text-slate-200">
+                                <Button variant="outline" size="sm" onClick={() => confirmMutation.mutate(a._id)} disabled={confirmMutation.isPending} className="dark:border-slate-700 dark:text-slate-200" permission="bank_accounts:update">
                                   <CheckCircle className="mr-1.5 h-3.5 w-3.5" /> Confirm
                                 </Button>
                               )}
                               {a.status !== "reversed" && (
-                                <Button variant="ghost" size="icon" className="h-8 w-8 text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30" onClick={() => reverseMutation.mutate(a._id)} disabled={reverseMutation.isPending}>
+                                <Button variant="ghost" size="icon" className="h-8 w-8 text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30" onClick={() => reverseMutation.mutate(a._id)} disabled={reverseMutation.isPending} permission="bank_accounts:update">
                                   <RotateCcw className="h-3.5 w-3.5" />
                                 </Button>
                               )}
@@ -1734,7 +1734,7 @@ export default function BankAccountsListPage() {
                   bankAccountId: fdForm.bankAccountId,
                 })}
                 disabled={!fdForm.depositReference || !fdForm.bankName || !fdForm.principalAmount || !fdForm.interestRate || !fdForm.startDate || !fdForm.maturityDate || !fdForm.bankAccountId || createFdMutation.isPending}
-              >
+               permission="bank_accounts:create">
                 {createFdMutation.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
                 Create
               </Button>

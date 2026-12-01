@@ -274,7 +274,7 @@ export default function PosAccountingReportsPage() {
 
       <nav aria-label="POS accounting reports" className="flex flex-wrap gap-2">
         {reports.map((item) => <Button key={item.id} type="button" variant={report === item.id ? 'default' : 'outline'} onClick={() => setReport(item.id)}>{item.label}</Button>)}
-        <Button type="button" variant="outline" onClick={() => { void reportQuery.refetch(); void postings.refetch(); }}><RefreshCw className="mr-2 h-4 w-4" />Refresh</Button>
+        <Button type="button" variant="outline" onClick={() => { void reportQuery.refetch(); void postings.refetch(); }} permission="reports:read"><RefreshCw className="mr-2 h-4 w-4" />Refresh</Button>
       </nav>
 
       <section className="space-y-4">
@@ -338,7 +338,7 @@ export default function PosAccountingReportsPage() {
               {journalId && <Link className="mt-2 inline-block text-sm text-primary underline-offset-4 hover:underline" to={`/journal/${encodeURIComponent(journalId)}`}>Open journal entry</Link>}
             </div>
             <div className="flex items-center gap-2">
-              {canRetry && <Button type="button" variant="outline" disabled={!canRetry} onClick={() => retry.mutate(posting.id)}><RotateCcw className="mr-2 h-4 w-4" />Retry failed posting</Button>}
+              {canRetry && <Button type="button" variant="outline" disabled={!canRetry} onClick={() => retry.mutate(posting.id)} permission="journal_entries:create"><RotateCcw className="mr-2 h-4 w-4" />Retry failed posting</Button>}
               {!canRetry && posting.status === 'failed' && <span className="text-xs text-muted-foreground">Retry unavailable: a journal is linked or retry is in progress.</span>}
             </div>
           </article>;

@@ -535,7 +535,7 @@ export default function AssetCreatePage() {
                   <X className="h-4 w-4" />
                   {t("common.cancel")}
                 </Button>
-                <Button size="sm" onClick={handleSubmit} disabled={submitting} className="h-9 gap-2 bg-indigo-600 hover:bg-indigo-700">
+                <Button size="sm" onClick={handleSubmit} disabled={submitting} className="h-9 gap-2 bg-indigo-600 hover:bg-indigo-700" permission={id ? "fixed_assets:update" : "fixed_assets:create"}>
                   {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
                   <Save className="h-4 w-4" />
                   {t("common.save")}

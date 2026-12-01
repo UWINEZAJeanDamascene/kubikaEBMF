@@ -175,7 +175,7 @@ function HeroHeader({ report }: { report: DebtMaturityReport }) {
               variant="outline"
               size="sm"
               className="h-9 gap-1.5 dark:border-slate-700 dark:text-slate-200"
-            >
+             permission="reports:read">
               <Download className="h-4 w-4" />
               Export
             </Button>
@@ -842,7 +842,7 @@ export default function DebtMaturityPage() {
                   onClick={fetchReport}
                   disabled={loading}
                   className="h-9 gap-2 bg-indigo-600 hover:bg-indigo-700"
-                >
+                 permission="reports:read">
                   {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <CalendarDays className="h-4 w-4" />}
                   {loading ? "Generating…" : "Generate Schedule"}
                 </Button>

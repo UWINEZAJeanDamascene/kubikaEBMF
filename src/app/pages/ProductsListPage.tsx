@@ -62,6 +62,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { ProductImage } from '@/app/components/ProductImage';
 import { isModuleEnabled, useEffectiveCapabilities } from '@/contexts/CapabilityContext';
+import { useAuth } from '@/contexts/AuthContext';
 
 interface Product {
   _id: string;
@@ -140,6 +141,10 @@ interface PaginationInfo {
 export default function ProductsListPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { hasPermission } = useAuth();
+  const canCreateProduct = hasPermission('products:create');
+  const canUpdateProduct = hasPermission('products:update');
+  const canDeleteProduct = hasPermission('products:delete');
   const { data: capabilities } = useEffectiveCapabilities();
   const ebmEnabled = isModuleEnabled(capabilities, 'fiscal.ebm');
   const ebmSetupAvailable = ebmEnabled || capabilities?.sandboxSetupAllowed === true;
@@ -498,21 +503,21 @@ export default function ProductsListPage() {
           icon={Package}
           actions={
             <>
-              <Button onClick={handleCheckLowStock} variant="outline" size="sm" disabled={actionLoading}>
+              <Button onClick={handleCheckLowStock} permission="stock:read" variant="outline" size="sm" disabled={actionLoading}>
                 {actionLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Bell className="h-4 w-4" />}
                 <span className="hidden sm:inline">{t('products.checkLowStock') || 'Check Low Stock'}</span>
               </Button>
               {ebmSetupAvailable && (
-                <Button onClick={handleRegisterAllEbm} variant="outline" size="sm" disabled={actionLoading}>
+                <Button onClick={handleRegisterAllEbm} permission="ebm:update" variant="outline" size="sm" disabled={actionLoading}>
                   {actionLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}
                 <span className="hidden sm:inline">{t('products.formHelp.registerAllEbm')}</span>
                 </Button>
               )}
-              <Button onClick={handleExport} variant="outline" size="sm">
+              <Button onClick={handleExport} permission="products:export" variant="outline" size="sm">
                 <Download className="h-4 w-4" />
                 <span className="hidden sm:inline">{t('common.export') || 'Export'}</span>
               </Button>
-              <Button onClick={() => navigate('/products/new')} size="sm">
+              <Button onClick={() => navigate('/products/new')} permission="products:create" size="sm" disabled={!canCreateProduct}>
                 <Plus className="h-4 w-4" />
                 <span>{t('products.addProduct') || 'New Product'}</span>
               </Button>
@@ -683,7 +688,7 @@ export default function ProductsListPage() {
                 ? t('products.noProductsHint') || 'Add your first product to start tracking stock, pricing, and EBM registration.'
                 : t('products.noProductsHint')}
               action={
-                <Button onClick={() => navigate('/products/new')}>
+                <Button onClick={() => navigate('/products/new')} permission="products:create" disabled={!canCreateProduct}>
                   <Plus className="h-4 w-4 mr-2" />
                   {t('products.addFirstProduct') || 'Add your first product'}
                 </Button>
@@ -733,13 +738,13 @@ export default function ProductsListPage() {
                     ]}
                     actions={
                       <>
-                        <Button variant="ghost" size="sm" onClick={() => handleEdit(product)} title={t('common.edit') || 'Edit'}>
+                        <Button variant="ghost" size="sm" onClick={() => handleEdit(product)} permission="products:update" title={t('common.edit') || 'Edit'} disabled={!canUpdateProduct}>
                           <Edit className="h-4 w-4" />
                         </Button>
                         <Button variant="ghost" size="sm" onClick={() => handleViewStock(product)} title={t('products.viewStock') || 'View'}>
                           <Eye className="h-4 w-4" />
                         </Button>
-                        <Button variant="ghost" size="sm" onClick={() => handleDeleteClick(product)} disabled={actionLoading} title={t('common.delete') || 'Delete'}>
+                        <Button variant="ghost" size="sm" onClick={() => handleDeleteClick(product)} permission="products:delete" disabled={actionLoading || !canDeleteProduct} title={t('common.delete') || 'Delete'}>
                           <Trash2 className="h-4 w-4 text-red-500" />
                         </Button>
                       </>
@@ -857,6 +862,8 @@ export default function ProductsListPage() {
                               variant="ghost"
                               size="sm"
                               onClick={() => handleEdit(product)}
+                              permission="products:update"
+                              disabled={!canUpdateProduct}
                               title={t('common.edit') || 'Edit'}
                             >
                               <Edit className="h-4 w-4" />
@@ -865,6 +872,7 @@ export default function ProductsListPage() {
                               variant="ghost"
                               size="sm"
                               onClick={() => handleRegisterEbm(product)}
+                              permission="ebm:update"
                               title={t('products.registerWithEbm')}
                               disabled={actionLoading}
                             >
@@ -882,7 +890,8 @@ export default function ProductsListPage() {
                               variant="ghost"
                               size="sm"
                               onClick={() => handleToggleActive(product)}
-                              disabled={actionLoading}
+                              permission="products:update"
+                              disabled={actionLoading || !canUpdateProduct}
                               title={product.isArchived ? t('products.restore') : product.isActive ? t('products.deactivate') : t('products.activate')}
                             >
                               {product.isArchived || !product.isActive ? (
@@ -895,7 +904,8 @@ export default function ProductsListPage() {
                               variant="ghost"
                               size="sm"
                               onClick={() => handleDeleteClick(product)}
-                              disabled={actionLoading}
+                              permission="products:delete"
+                              disabled={actionLoading || !canDeleteProduct}
                               title={t('common.delete') || 'Delete'}
                             >
                               <Trash2 className="h-4 w-4 text-red-500" />
@@ -975,7 +985,8 @@ export default function ProductsListPage() {
               <Button
                 variant="destructive"
                 onClick={handleDeleteConfirm}
-                disabled={actionLoading}
+                permission="products:delete"
+                disabled={actionLoading || !canDeleteProduct}
               >
                 {actionLoading ? (
                   <>

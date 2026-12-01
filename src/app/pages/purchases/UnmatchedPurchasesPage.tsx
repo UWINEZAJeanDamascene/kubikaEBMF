@@ -91,7 +91,7 @@ export function UnmatchedPurchasesContent() {
             <Button variant="outline" onClick={() => void load()} disabled={loading} className="gap-2">
               <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} /> Refresh
             </Button>
-            {canSyncPurchases && <Button onClick={sync} disabled={loading} className="gap-2">
+            {canSyncPurchases && <Button permission="ebm:update" onClick={sync} disabled={loading} className="gap-2">
               <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} /> Pull from RRA
             </Button>}
           </div>
@@ -116,7 +116,7 @@ export function UnmatchedPurchasesContent() {
           {loading && !items.length ? (
             <div className="flex flex-col items-center justify-center gap-3 px-6 py-16 text-center"><RefreshCw className="h-6 w-6 animate-spin text-teal-600" /><p className="text-sm text-slate-500 dark:text-slate-400">Loading unmatched purchase records…</p></div>
           ) : !items.length ? (
-            <div className="flex flex-col items-center justify-center px-6 py-16 text-center"><span className="rounded-2xl bg-slate-100 p-4 text-slate-500 dark:bg-slate-800 dark:text-slate-300"><PackageSearch className="h-7 w-7" /></span><h3 className="mt-4 font-semibold text-slate-950 dark:text-white">No unmatched purchases</h3><p className="mt-1 max-w-md text-sm text-slate-500 dark:text-slate-400">Pull purchase records from RRA to check for invoices that need local review.</p>{canSyncPurchases && <Button className="mt-4 gap-2" onClick={sync} disabled={loading}><RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />Pull from RRA</Button>}</div>
+            <div className="flex flex-col items-center justify-center px-6 py-16 text-center"><span className="rounded-2xl bg-slate-100 p-4 text-slate-500 dark:bg-slate-800 dark:text-slate-300"><PackageSearch className="h-7 w-7" /></span><h3 className="mt-4 font-semibold text-slate-950 dark:text-white">No unmatched purchases</h3><p className="mt-1 max-w-md text-sm text-slate-500 dark:text-slate-400">Pull purchase records from RRA to check for invoices that need local review.</p>{canSyncPurchases && <Button permission="ebm:update" className="mt-4 gap-2" onClick={sync} disabled={loading}><RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />Pull from RRA</Button>}</div>
           ) : (
             <>
               <div className="space-y-3 p-3 xl:hidden">

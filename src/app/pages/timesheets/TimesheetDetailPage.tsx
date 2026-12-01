@@ -156,14 +156,14 @@ export default function TimesheetDetailPage() {
               <Badge className={statusColors[data.status] || "bg-slate-100"}>{t(`timesheets.status_${data.status}`, data.status)}</Badge>
             {data.status === "submitted" && (
               <>
-                <Button size="sm" variant="outline" onClick={() => rejectMutation.mutate()} disabled={rejectMutation.isPending}><XCircle className="mr-1 h-4 w-4" /> {t("timesheets.reject")}</Button>
-                <Button size="sm" onClick={() => approveMutation.mutate()} disabled={approveMutation.isPending || unallocatedCount > 0}><CheckCircle className="mr-1 h-4 w-4" /> {t("timesheets.approve")}</Button>
+                <Button size="sm" variant="outline" onClick={() => rejectMutation.mutate()} disabled={rejectMutation.isPending} permission="timesheets:correct"><XCircle className="mr-1 h-4 w-4" /> {t("timesheets.reject")}</Button>
+                <Button size="sm" onClick={() => approveMutation.mutate()} disabled={approveMutation.isPending || unallocatedCount > 0} permission="timesheets:correct"><CheckCircle className="mr-1 h-4 w-4" /> {t("timesheets.approve")}</Button>
               </>
             )}
             {data.status === "draft" && (
               <>
-                <Button size="sm" variant="outline" onClick={() => navigate(`/timesheets/${id}/edit`)}><Pencil className="mr-1 h-4 w-4" /> {t("timesheets.edit")}</Button>
-                <Button size="sm" onClick={() => submitMutation.mutate()} disabled={submitMutation.isPending || unallocatedCount > 0}><Send className="mr-1 h-4 w-4" /> {t("timesheets.submit")}</Button>
+                <Button size="sm" variant="outline" onClick={() => navigate(`/timesheets/${id}/edit`)} permission="timesheets:correct"><Pencil className="mr-1 h-4 w-4" /> {t("timesheets.edit")}</Button>
+                <Button size="sm" onClick={() => submitMutation.mutate()} disabled={submitMutation.isPending || unallocatedCount > 0} permission="timesheets:correct"><Send className="mr-1 h-4 w-4" /> {t("timesheets.submit")}</Button>
               </>
             )}
           </div>
@@ -239,7 +239,7 @@ export default function TimesheetDetailPage() {
                             size="sm"
                             onClick={() => correctMutation.mutate()}
                             disabled={correctMutation.isPending || !correction.reason.trim() || (!correction.projectTaskId && !correction.internalCode)}
-                          >
+                           permission="timesheets:correct">
                             {correctMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} {t("timesheets.save_correction")}
                           </Button>
                           <Button size="sm" variant="outline" onClick={() => setCorrection(null)}>{t("timesheets.cancel")}</Button>

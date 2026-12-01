@@ -704,7 +704,7 @@ export default function LiabilityDetailPage() {
                   size="sm"
                   onClick={() => navigate(`/liabilities/${id}/edit`)}
                   className="dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
-                >
+                 permission="loans:update">
                   <Pencil className="mr-1.5 h-4 w-4" />
                   Edit
                 </Button>
@@ -723,7 +723,7 @@ export default function LiabilityDetailPage() {
                   variant="destructive"
                   size="sm"
                   onClick={() => setDeleteDialogOpen(true)}
-                >
+                 permission="loans:delete">
                   <Trash2 className="mr-1.5 h-4 w-4" />
                   Delete
                 </Button>
@@ -1281,7 +1281,7 @@ export default function LiabilityDetailPage() {
             </div>
             <DialogFooter className="shrink-0">
               <Button variant="outline" onClick={() => setRepaymentOpen(false)} className="dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700">{t('common.cancel')}</Button>
-              <Button onClick={handleRepayment} disabled={submitting} className="dark:bg-primary dark:text-primary-foreground">
+              <Button onClick={handleRepayment} disabled={submitting} className="dark:bg-primary dark:text-primary-foreground" permission="loans:update">
                 {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 {t('liabilities.actions.recordRepayment')}
               </Button>
@@ -1340,7 +1340,7 @@ export default function LiabilityDetailPage() {
             </div>
             <DialogFooter className="shrink-0">
               <Button variant="outline" onClick={() => setInterestOpen(false)} className="dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700">{t('common.cancel')}</Button>
-              <Button onClick={handleInterest} disabled={submitting} className="dark:bg-primary dark:text-primary-foreground">
+              <Button onClick={handleInterest} disabled={submitting} className="dark:bg-primary dark:text-primary-foreground" permission="loans:update">
                 {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 {t('liabilities.actions.recordInterest')}
               </Button>
@@ -1356,7 +1356,7 @@ export default function LiabilityDetailPage() {
             </DialogHeader>
             <DialogFooter>
               <Button variant="outline" onClick={() => setCancelDialogOpen(false)} className="dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700">{t('common.cancel')}</Button>
-              <Button variant="destructive" onClick={handleCancel} disabled={submitting}>
+              <Button variant="destructive" onClick={handleCancel} disabled={submitting} permission="loans:update">
                 {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 {t('liabilities.actions.cancel')}
               </Button>

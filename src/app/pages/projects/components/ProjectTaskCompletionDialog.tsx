@@ -72,7 +72,7 @@ export function ProjectTaskCompletionDialog({ task, saving, mode = "complete", o
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onCancel} disabled={saving}>{t("projectUi.cancel")}</Button>
-            <Button type="submit" disabled={saving}>
+            <Button type="submit" disabled={saving} permission="projects:update">
               {saving ? (mode === "record" ? "Saving…" : "Completing…") : (mode === "record" ? "Save hours to date" : "Complete task")}
             </Button>
           </DialogFooter>

@@ -418,6 +418,7 @@ export default function ChartOfAccountsPage() {
             variant="ghost"
             size="icon"
             onClick={() => openEditDialog(account)}
+            permission="chart_of_accounts:update"
             title={t("chartAccountsPage.edit", "Edit")}
             className="h-8 w-8 dark:text-slate-300 dark:hover:bg-slate-800"
           >
@@ -428,6 +429,7 @@ export default function ChartOfAccountsPage() {
               variant="ghost"
               size="icon"
               onClick={() => openDeleteDialog(account)}
+              permission="chart_of_accounts:delete"
               title={t("chartAccountsPage.deactivate", "Deactivate")}
               className="h-8 w-8 text-red-500 hover:text-red-600 dark:text-red-400 dark:hover:bg-slate-800"
             >
@@ -438,6 +440,7 @@ export default function ChartOfAccountsPage() {
               variant="ghost"
               size="icon"
               onClick={() => handleReactivate(account)}
+              permission="chart_of_accounts:update"
               title={t("chartAccountsPage.reactivate", "Reactivate")}
               className="h-8 w-8 text-emerald-500 hover:text-emerald-600 dark:text-emerald-400 dark:hover:bg-slate-800"
             >
@@ -501,7 +504,7 @@ export default function ChartOfAccountsPage() {
 <Badge variant="outline" className={account.isActive ? "shrink-0 border-emerald-200 text-emerald-700 dark:border-emerald-900 dark:text-emerald-400" : "shrink-0 text-slate-500"}>{account.isActive ? t("chartAccountsPage.active", "Active") : t("chartAccountsPage.inactive", "Inactive")}</Badge>
                   </div>
 <div className="mt-3 flex flex-wrap items-center gap-2 text-xs"><Badge variant="outline" className={account.normal_balance === "debit" ? "border-blue-200 text-blue-700 dark:border-blue-900 dark:text-blue-400" : "border-emerald-200 text-emerald-700 dark:border-emerald-900 dark:text-emerald-400"}>{t(`chartAccountsPage.normalBalance.${account.normal_balance}`, account.normal_balance)} {t("chartAccountsPage.balance", "balance")}</Badge><Badge variant="outline">{account.allow_direct_posting ? t("chartAccountsPage.directPosting", "Direct posting") : t("chartAccountsPage.parentAccount", "Parent account")}</Badge></div>
-<div className="mt-3 flex gap-2 border-t border-slate-100 pt-2 dark:border-slate-800"><Button variant="outline" size="sm" onClick={() => openEditDialog(account)} className="min-h-10 flex-1"><Edit className="mr-2 h-4 w-4"/>{t("chartAccountsPage.edit", "Edit")}</Button>{account.isActive ? <Button variant="outline" size="sm" onClick={() => openDeleteDialog(account)} className="min-h-10 flex-1 text-red-600"><Trash2 className="mr-2 h-4 w-4"/>{t("chartAccountsPage.deactivate", "Deactivate")}</Button> : <Button variant="outline" size="sm" onClick={() => handleReactivate(account)} className="min-h-10 flex-1 text-emerald-600"><RefreshCw className="mr-2 h-4 w-4"/>{t("chartAccountsPage.reactivate", "Reactivate")}</Button>}</div>
+<div className="mt-3 flex gap-2 border-t border-slate-100 pt-2 dark:border-slate-800"><Button variant="outline" size="sm" permission="chart_of_accounts:update" onClick={() => openEditDialog(account)} className="min-h-10 flex-1"><Edit className="mr-2 h-4 w-4"/>{t("chartAccountsPage.edit", "Edit")}</Button>{account.isActive ? <Button variant="outline" size="sm" permission="chart_of_accounts:delete" onClick={() => openDeleteDialog(account)} className="min-h-10 flex-1 text-red-600"><Trash2 className="mr-2 h-4 w-4"/>{t("chartAccountsPage.deactivate", "Deactivate")}</Button> : <Button variant="outline" size="sm" permission="chart_of_accounts:update" onClick={() => handleReactivate(account)} className="min-h-10 flex-1 text-emerald-600"><RefreshCw className="mr-2 h-4 w-4"/>{t("chartAccountsPage.reactivate", "Reactivate")}</Button>}</div>
                 </div>
               ))}
             </div>
@@ -572,7 +575,7 @@ export default function ChartOfAccountsPage() {
                   )}
                   {t("chartAccountsPage.syncAccounts", "Sync accounts")}
                 </Button>
-                <Button size="sm" onClick={() => setShowCreateDialog(true)} className="h-9 gap-2 bg-indigo-600 hover:bg-indigo-700">
+                <Button size="sm" onClick={() => setShowCreateDialog(true)} permission="chart_of_accounts:create" className="h-9 gap-2 bg-indigo-600 hover:bg-indigo-700">
                   <Plus className="h-4 w-4" />
                   {t("chartAccountsPage.addAccount", "Add account")}
                 </Button>
@@ -761,7 +764,7 @@ export default function ChartOfAccountsPage() {
               <Button variant="outline" onClick={() => setShowCreateDialog(false)} className="dark:border-slate-700 dark:text-slate-200">
                 {t("chartAccountsPage.cancel", "Cancel")}
               </Button>
-              <Button onClick={handleCreate} disabled={submitting} className="bg-indigo-600 hover:bg-indigo-700">
+              <Button onClick={handleCreate} permission="chart_of_accounts:create" disabled={submitting} className="bg-indigo-600 hover:bg-indigo-700">
                 {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 {t("chartAccountsPage.create", "Create account")}
               </Button>
@@ -831,7 +834,7 @@ export default function ChartOfAccountsPage() {
               <Button variant="outline" onClick={() => setShowEditDialog(false)} className="dark:border-slate-700 dark:text-slate-200">
                 {t("chartAccountsPage.cancel", "Cancel")}
               </Button>
-              <Button onClick={handleEdit} disabled={submitting} className="bg-blue-600 hover:bg-blue-700">
+              <Button onClick={handleEdit} permission="chart_of_accounts:update" disabled={submitting} className="bg-blue-600 hover:bg-blue-700">
                 {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 {t("chartAccountsPage.update", "Update account")}
               </Button>
@@ -861,7 +864,7 @@ export default function ChartOfAccountsPage() {
               <Button variant="outline" onClick={() => setShowDeleteDialog(false)} className="dark:border-slate-700 dark:text-slate-200">
                 {t("chartAccountsPage.cancel", "Cancel")}
               </Button>
-              <Button variant="destructive" onClick={handleDelete} disabled={submitting}>
+              <Button variant="destructive" permission="chart_of_accounts:delete" onClick={handleDelete} disabled={submitting}>
                 {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 {t("chartAccountsPage.deactivateAction", "Deactivate")}
               </Button>
@@ -967,7 +970,7 @@ export default function ChartOfAccountsPage() {
                 Cancel
               </Button>
               {syncPreview && (syncPreview.inserted?.length > 0 || syncPreview.updated?.length > 0) && (
-                <Button onClick={handleSyncApply} disabled={syncing} className="bg-indigo-600 hover:bg-indigo-700">
+                <Button onClick={handleSyncApply} permission="chart_of_accounts:update" disabled={syncing} className="bg-indigo-600 hover:bg-indigo-700">
                   {syncing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ArrowDownUp className="mr-2 h-4 w-4" />}
                   {t("chartAccountsPage.applyChanges", "Apply {{count}} changes", { count: (syncPreview.inserted?.length ?? 0) + (syncPreview.updated?.length ?? 0) })}
                 </Button>

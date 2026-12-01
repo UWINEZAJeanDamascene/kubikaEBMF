@@ -378,7 +378,7 @@ export default function ProjectFormPage() {
             <Button variant="outline" className="rounded-lg" onClick={() => navigate("/projects")} type="button">
               {t("common.cancel", "Cancel")}
             </Button>
-            <Button className="rounded-lg bg-slate-950 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-200" form="project-form" type="submit" disabled={saving}>
+            <Button className="rounded-lg bg-slate-950 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-200" form="project-form" type="submit" disabled={saving} permission={id ? "projects:update" : "projects:create"}>
               {saving ? (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               ) : (
@@ -829,7 +829,7 @@ export default function ProjectFormPage() {
                     {formatCurrency(projectedMargin)}
                   </div>
                 </div>
-                <Button className="h-11 w-full rounded-lg bg-slate-950 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-200" type="submit" disabled={saving}>
+                <Button className="h-11 w-full rounded-lg bg-slate-950 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-200" type="submit" disabled={saving} permission={id ? "projects:update" : "projects:create"}>
                   {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
                   {isEditing ? "Save project" : "Create project"}
                 </Button>
@@ -857,7 +857,7 @@ export default function ProjectFormPage() {
                 return <label key={field} className="flex items-center gap-2 rounded-md border p-3 text-sm dark:border-slate-800"><input type="checkbox" checked={selected} onChange={() => toggleRequiredField(field)} />{label}</label>;
               })}
             </div>
-            <Button type="button" variant="outline" onClick={saveRequiredFields} disabled={savingTypeSettings}>
+            <Button type="button" variant="outline" onClick={saveRequiredFields} disabled={savingTypeSettings} permission="projects:update">
               {savingTypeSettings ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
               {t("projectUi.save_category_requirements")}
             </Button>

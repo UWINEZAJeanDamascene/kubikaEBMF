@@ -421,11 +421,11 @@ export default function CreditNotesListPage() {
                     <Package className="h-4 w-4" />
                     <span>{t('creditNotes.returnedItems')}</span>
                   </Button>
-                  <Button variant="outline" size="sm" onClick={handleExport} className="gap-1.5 dark:border-slate-700 dark:text-slate-200">
+                  <Button permission="credit_notes:export" variant="outline" size="sm" onClick={handleExport} className="gap-1.5 dark:border-slate-700 dark:text-slate-200">
                     <Download className="h-4 w-4" />
                     <span className="hidden sm:inline">{t('common.export', 'Export')}</span>
                   </Button>
-                  <Button size="sm" onClick={() => setShowCreateModal(true)} className="gap-1.5 bg-violet-600 hover:bg-violet-700">
+                  <Button permission="credit_notes:create" size="sm" onClick={() => setShowCreateModal(true)} className="gap-1.5 bg-violet-600 hover:bg-violet-700">
                     <Plus className="h-4 w-4" />
                     <span className="hidden sm:inline">{t('creditNotes.newCreditNote', 'New Credit Note')}</span>
                     <span className="sm:hidden">{t('creditNotes.new', 'New')}</span>
@@ -657,16 +657,16 @@ export default function CreditNotesListPage() {
                                 <Eye className="h-4 w-4" />
                               </Button>
                               {(cn.status === 'draft' || cn.status === 'issued') && (
-                                <Button variant="ghost" size="sm" onClick={() => navigate(`/credit-notes/${cn._id}/edit`)} className="h-8 w-8 p-0 dark:text-slate-300">
+                                <Button permission="credit_notes:update" variant="ghost" size="sm" onClick={() => navigate(`/credit-notes/${cn._id}/edit`)} className="h-8 w-8 p-0 dark:text-slate-300">
                                   <Edit className="h-4 w-4" />
                                 </Button>
                               )}
                               {cn.status === 'draft' && (
                                 <>
-                                  <Button variant="ghost" size="sm" onClick={() => openConfirmDialog(cn)} className="h-8 w-8 p-0">
+                                  <Button permission="credit_notes:approve" variant="ghost" size="sm" onClick={() => openConfirmDialog(cn)} className="h-8 w-8 p-0">
                                     <CheckCircle className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                                   </Button>
-                                  <Button variant="ghost" size="sm" onClick={() => openDeleteDialog(cn)} className="h-8 w-8 p-0">
+                                  <Button permission="credit_notes:delete" variant="ghost" size="sm" onClick={() => openDeleteDialog(cn)} className="h-8 w-8 p-0">
                                     <Trash2 className="h-4 w-4 text-rose-600 dark:text-rose-400" />
                                   </Button>
                                 </>
@@ -722,16 +722,16 @@ export default function CreditNotesListPage() {
                           <Eye className="h-4 w-4" />
                         </Button>
                         {(cn.status === 'draft' || cn.status === 'issued') && (
-                          <Button variant="ghost" size="sm" onClick={() => navigate(`/credit-notes/${cn._id}/edit`)} className="h-8 w-8 p-0 dark:text-slate-300">
+                          <Button permission="credit_notes:update" variant="ghost" size="sm" onClick={() => navigate(`/credit-notes/${cn._id}/edit`)} className="h-8 w-8 p-0 dark:text-slate-300">
                             <Edit className="h-4 w-4" />
                           </Button>
                         )}
                         {cn.status === 'draft' && (
                           <>
-                            <Button variant="ghost" size="sm" onClick={() => openConfirmDialog(cn)} className="h-8 w-8 p-0">
+                            <Button permission="credit_notes:approve" variant="ghost" size="sm" onClick={() => openConfirmDialog(cn)} className="h-8 w-8 p-0">
                               <CheckCircle className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                             </Button>
-                            <Button variant="ghost" size="sm" onClick={() => openDeleteDialog(cn)} className="h-8 w-8 p-0">
+                            <Button permission="credit_notes:delete" variant="ghost" size="sm" onClick={() => openDeleteDialog(cn)} className="h-8 w-8 p-0">
                               <Trash2 className="h-4 w-4 text-rose-600 dark:text-rose-400" />
                             </Button>
                           </>
@@ -796,7 +796,7 @@ export default function CreditNotesListPage() {
             <Button variant="outline" size="sm" onClick={() => { setShowCreateModal(false); setCreateReason(''); setSelectedInvoice(''); }} className="dark:border-slate-700 dark:text-slate-200">
               <X className="mr-1.5 h-4 w-4" /> Cancel
             </Button>
-            <Button size="sm" onClick={handleCreateCreditNote} disabled={!selectedInvoice || !createReason.trim()} className="bg-violet-600 hover:bg-violet-700">
+            <Button permission="credit_notes:create" size="sm" onClick={handleCreateCreditNote} disabled={!selectedInvoice || !createReason.trim()} className="bg-violet-600 hover:bg-violet-700">
               Create
             </Button>
           </DialogFooter>
@@ -854,7 +854,7 @@ export default function CreditNotesListPage() {
             <Button variant="outline" size="sm" onClick={() => setShowConfirmDialog(false)} disabled={!!confirmingId} className="dark:border-slate-700 dark:text-slate-200">
               <X className="mr-1.5 h-4 w-4" /> Cancel
             </Button>
-            <Button size="sm" onClick={handleConfirm} disabled={!!confirmingId || (ebmEnabled && !selectedRefundReason)} className="bg-emerald-600 hover:bg-emerald-700">
+            <Button permission="credit_notes:approve" size="sm" onClick={handleConfirm} disabled={!!confirmingId || (ebmEnabled && !selectedRefundReason)} className="bg-emerald-600 hover:bg-emerald-700">
               <CheckCircle className="mr-1.5 h-4 w-4" /> Confirm
             </Button>
           </DialogFooter>
@@ -887,7 +887,7 @@ export default function CreditNotesListPage() {
             <Button variant="outline" size="sm" onClick={() => setShowDeleteDialog(false)} disabled={!!deletingId} className="dark:border-slate-700 dark:text-slate-200">
               <X className="mr-1.5 h-4 w-4" /> Cancel
             </Button>
-            <Button variant="destructive" size="sm" onClick={handleDelete} disabled={!!deletingId}>
+            <Button permission="credit_notes:delete" variant="destructive" size="sm" onClick={handleDelete} disabled={!!deletingId}>
               <Trash2 className="mr-1.5 h-4 w-4" /> Delete
             </Button>
           </DialogFooter>

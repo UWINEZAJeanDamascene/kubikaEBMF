@@ -514,7 +514,7 @@ export default function SalesOrderCreatePage() {
                       <Layers className="h-5 w-5 text-slate-500 dark:text-slate-400" />
                       {t('salesOrders.lineItems')}
                     </CardTitle>
-                    <Button type="button" onClick={addLine} variant="outline" size="sm" className="h-9 gap-2 dark:border-slate-700 dark:text-slate-200">
+                    <Button permission="sales_orders:create" type="button" onClick={addLine} variant="outline" size="sm" className="h-9 gap-2 dark:border-slate-700 dark:text-slate-200">
                       <Plus className="h-4 w-4" />
                       {t('salesOrders.addLine')}
                     </Button>
@@ -596,6 +596,7 @@ export default function SalesOrderCreatePage() {
 
                             <div className="flex items-end justify-end sm:col-span-1">
                               <Button
+                                permission="sales_orders:create"
                                 type="button"
                                 variant="ghost"
                                 size="sm"
@@ -664,6 +665,7 @@ export default function SalesOrderCreatePage() {
                     </div>
 
                     <Button
+                      permission="sales_orders:create"
                       type="submit"
                       className="mt-3 h-11 w-full bg-indigo-600 text-base font-semibold hover:bg-indigo-700 dark:bg-indigo-600 dark:hover:bg-indigo-500"
                       disabled={loading}

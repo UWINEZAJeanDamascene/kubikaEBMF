@@ -476,7 +476,7 @@ export default function ProfitLossPage() {
                     variant="outline"
                     size="sm"
                     className="h-9 gap-1.5 dark:border-slate-700 dark:text-slate-200"
-                  >
+                   permission="reports:read">
                     <Download className="h-4 w-4" />
                     Export
                   </Button>
@@ -527,7 +527,7 @@ export default function ProfitLossPage() {
                   onClick={fetchPL}
                   disabled={loading}
                   className="h-9 gap-2 bg-blue-600 hover:bg-blue-700"
-                >
+                 permission="reports:read">
                   {loading ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
                   ) : (

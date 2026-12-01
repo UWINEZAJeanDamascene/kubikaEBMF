@@ -221,13 +221,13 @@ export default function ProjectDetailPage() {
                   </span>
                 </div>
                 <div className="mt-5 flex flex-wrap gap-2">
-                  {!project.is_template && ["project", "job"].includes(project.type) && <Button variant="outline" onClick={() => navigate(`/projects/new?parent_id=${project._id}&type=phase`)} className="h-10 gap-2 dark:border-slate-700 dark:text-slate-200">{t("projectUi.add_phase")}</Button>}
-                  {!project.is_template && ["project", "job", "phase"].includes(project.type) && <Button variant="outline" onClick={() => navigate(`/projects/new?parent_id=${project._id}&type=work_package`)} className="h-10 gap-2 dark:border-slate-700 dark:text-slate-200">{t("projectUi.add_work_package")}</Button>}
+                  {!project.is_template && ["project", "job"].includes(project.type) && <Button variant="outline" onClick={() => navigate(`/projects/new?parent_id=${project._id}&type=phase`)} className="h-10 gap-2 dark:border-slate-700 dark:text-slate-200" permission="projects:create">{t("projectUi.add_phase")}</Button>}
+                  {!project.is_template && ["project", "job", "phase"].includes(project.type) && <Button variant="outline" onClick={() => navigate(`/projects/new?parent_id=${project._id}&type=work_package`)} className="h-10 gap-2 dark:border-slate-700 dark:text-slate-200" permission="projects:create">{t("projectUi.add_work_package")}</Button>}
                   <Button
                     variant="outline"
                     onClick={() => navigate(`/projects/${project._id}/edit`)}
                     className="h-10 gap-2 dark:border-slate-700 dark:text-slate-200"
-                  >
+                   permission="projects:update">
                     <Edit className="h-4 w-4" />
                     {t("projects.edit", "Edit")}
                   </Button>
@@ -574,7 +574,7 @@ export default function ProjectDetailPage() {
                 <CardHeader>
                   <CardTitle className="text-lg text-slate-950 dark:text-white">{t("projects.budgetLines", "Budget Lines")}</CardTitle>
                   <CardDescription>{t("projectUi.all_budget_lines_linked_to_this_project_and_its_wbs_children_are_listed_below_project_totals_include_only_approved_locked_or_closed_budgets")}</CardDescription>
-                  <div className="flex flex-wrap gap-2"><Button variant="default" size="sm" onClick={() => navigate(`/budgets/new?type=project&project_id=${project._id}`)}>{t("projectUi.create_project_budget")}</Button><Button variant="outline" size="sm" onClick={() => navigate("/budgets")}>{t("projectUi.open_budgets")}</Button><Button variant="outline" size="sm" onClick={() => navigate("/budgets/settings")}>{t("projectUi.budget_settings")}</Button></div>
+                  <div className="flex flex-wrap gap-2"><Button variant="default" size="sm" onClick={() => navigate(`/budgets/new?type=project&project_id=${project._id}`)} permission="projects:create">{t("projectUi.create_project_budget")}</Button><Button variant="outline" size="sm" onClick={() => navigate("/budgets")}>{t("projectUi.open_budgets")}</Button><Button variant="outline" size="sm" onClick={() => navigate("/budgets/settings")}>{t("projectUi.budget_settings")}</Button></div>
                 </CardHeader>
                 <CardContent>
                   {budgetSummary && budgetSummary.budget_lines.length > 0 ? (

@@ -458,12 +458,12 @@ export default function ClientDetailPage() {
                   </div>
                 </div>
                 <div className="flex items-center gap-2 sm:mt-2">
-                  {ebmEnabled && <Button variant="outline" size="sm" onClick={handleVerifyTin} disabled={verifyingTin || !/^\d{9}$/.test(client.taxId || '')} className="gap-1.5 dark:border-slate-700 dark:text-slate-200">
+                  {ebmEnabled && <Button permission="ebm:update" variant="outline" size="sm" onClick={handleVerifyTin} disabled={verifyingTin || !/^\d{9}$/.test(client.taxId || '')} className="gap-1.5 dark:border-slate-700 dark:text-slate-200">
                     {verifyingTin ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}
                     <span className="hidden sm:inline">{t('clients.verifyTin')}</span>
                   </Button>}
                   {canManageEbm && (
-                    <Button variant="outline" size="sm" onClick={handleSaveEbmBranchCustomer} disabled={savingEbmCustomer || branchCustomerStatus?.status === 'pending' || branchCustomerStatus?.status === 'outcome_unknown' || branchCustomerStatus?.status === 'registered' || branchCustomerStatus?.status === 'accepted'} className="gap-1.5 dark:border-slate-700 dark:text-slate-200">
+                    <Button permission="ebm:update" variant="outline" size="sm" onClick={handleSaveEbmBranchCustomer} disabled={savingEbmCustomer || branchCustomerStatus?.status === 'pending' || branchCustomerStatus?.status === 'outcome_unknown' || branchCustomerStatus?.status === 'registered' || branchCustomerStatus?.status === 'accepted'} className="gap-1.5 dark:border-slate-700 dark:text-slate-200">
                       {savingEbmCustomer ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}
                       <span className="hidden sm:inline">{t('clients.rraCustomer')}</span>
                     </Button>
@@ -472,7 +472,7 @@ export default function ClientDetailPage() {
                     <FileText className="h-4 w-4" />
                     <span className="hidden sm:inline">{t('clients.statement')}</span>
                   </Button>
-                  <Button size="sm" onClick={() => navigate(`/clients/${id}/edit`)} className="gap-1.5 bg-blue-600 hover:bg-blue-700">
+                  <Button permission="clients:update" size="sm" onClick={() => navigate(`/clients/${id}/edit`)} className="gap-1.5 bg-blue-600 hover:bg-blue-700">
                     <Pencil className="h-4 w-4" /> {t('clients.edit')}
                   </Button>
                 </div>

@@ -1205,7 +1205,7 @@ export default function PosPrinterSetupPage() {
                   <SelectContent><SelectItem value="58">{tr('paper58')}</SelectItem><SelectItem value="80">{tr('paper80')}</SelectItem></SelectContent>
                 </Select>
               </div>
-              <Button onClick={() => window.print()} className="h-10 rounded-lg bg-cyan-500 text-slate-950 hover:bg-cyan-400">
+              <Button onClick={() => window.print()} permission="pos.admin:printers" className="h-10 rounded-lg bg-cyan-500 text-slate-950 hover:bg-cyan-400">
                 <Printer className="mr-2 h-4 w-4" /> {tr('printTest')}
               </Button>
             </div>
@@ -1302,7 +1302,7 @@ export default function PosPrinterSetupPage() {
               {agentRelease?.sha256 && <p className="mt-1 break-all font-mono text-[10px] text-slate-500 dark:text-slate-400">SHA-256: {agentRelease.sha256}</p>}
             </div>
             <div className="flex flex-wrap gap-2 lg:max-w-[480px] lg:justify-end">
-              <Button variant="outline" size="sm" className="border-slate-200 bg-white dark:border-white/10 dark:bg-white/5 dark:text-slate-100 dark:hover:bg-white/10" onClick={() => void downloadPrintAgent()} disabled={agentBusy}>
+              <Button variant="outline" size="sm" permission="pos.admin:printers" className="border-slate-200 bg-white dark:border-white/10 dark:bg-white/5 dark:text-slate-100 dark:hover:bg-white/10" onClick={() => void downloadPrintAgent()} disabled={agentBusy}>
                 <Download className="mr-2 h-4 w-4" />
                 {tr('download', { version: agentRelease?.version || '0.1.5' })}
               </Button>
@@ -1310,10 +1310,10 @@ export default function PosPrinterSetupPage() {
                 <RefreshCw className={`mr-2 h-4 w-4 ${refreshBusy ? 'animate-spin' : ''}`} />
                 {refreshBusy ? tr('refreshing') : tr('refresh')}
               </Button>
-              <Button variant="outline" size="sm" className="border-slate-200 bg-white dark:border-white/10 dark:bg-white/5 dark:text-slate-100 dark:hover:bg-white/10" onClick={() => void downloadAgentDiagnostics()} disabled={!agentLocalStatus?.paired || agentBusy}>
+              <Button variant="outline" size="sm" permission="pos.admin:printers" className="border-slate-200 bg-white dark:border-white/10 dark:bg-white/5 dark:text-slate-100 dark:hover:bg-white/10" onClick={() => void downloadAgentDiagnostics()} disabled={!agentLocalStatus?.paired || agentBusy}>
                 <Download className="mr-2 h-4 w-4" />{tr('downloadDiagnostics')}
               </Button>
-              <Button variant="outline" size="sm" className="border-slate-200 bg-white dark:border-white/10 dark:bg-white/5 dark:text-slate-100 dark:hover:bg-white/10" onClick={() => void reconnectPrintAgent()} disabled={!registerId || agentBusy || refreshBusy}>
+              <Button variant="outline" size="sm" permission="pos.admin:printers" className="border-slate-200 bg-white dark:border-white/10 dark:bg-white/5 dark:text-slate-100 dark:hover:bg-white/10" onClick={() => void reconnectPrintAgent()} disabled={!registerId || agentBusy || refreshBusy}>
                 <RefreshCw className={`mr-2 h-4 w-4 ${agentBusy ? 'animate-spin' : ''}`} />
                 {agentBusy ? tr('reconnecting') : tr('reconnect')}
               </Button>
@@ -1322,11 +1322,12 @@ export default function PosPrinterSetupPage() {
                 size="sm"
                 className="border-red-200 text-red-700 hover:bg-red-50 dark:border-red-900 dark:text-red-400"
                 onClick={() => void disconnectPrintAgent()}
+                permission="pos.admin:printers"
                 disabled={agentBusy || refreshBusy || (!agentLocalStatus?.paired && agents.length === 0)}
               >
                 {tr('disconnectAgent')}
               </Button>
-              <Button size="sm" className="bg-cyan-600 text-white hover:bg-cyan-500" onClick={() => void pairPrintAgent()} disabled={!registerId || agentBusy}>
+              <Button size="sm" permission="pos.admin:printers" className="bg-cyan-600 text-white hover:bg-cyan-500" onClick={() => void pairPrintAgent()} disabled={!registerId || agentBusy}>
                 {agentBusy ? tr('pairing') : agentLocalStatus?.paired ? tr('pairDifferent') : tr('installPair')}
               </Button>
             </div>
@@ -1471,6 +1472,7 @@ export default function PosPrinterSetupPage() {
                     <p className="text-xs text-slate-500 dark:text-slate-400">{tr('printerDiscoveryHint')}</p>
                     <Button
                       onClick={() => void selectDiscoveredPrinter()}
+                      permission="pos.admin:printers"
                       disabled={agentBusy || refreshBusy || printerScanBusy || !selectedPrinterName || !canManageReceiptSettings}
                       className="bg-cyan-600 text-white hover:bg-cyan-500"
                     >
@@ -1509,7 +1511,7 @@ export default function PosPrinterSetupPage() {
                   placeholder="127.0.0.1:9100"
                 />
               </div>
-              <Button size="sm" variant="outline" onClick={() => void configureTcpPrinter()} disabled={agentBusy || refreshBusy || !tcpPrinterAddress.trim()}>
+              <Button size="sm" variant="outline" permission="pos.admin:printers" onClick={() => void configureTcpPrinter()} disabled={agentBusy || refreshBusy || !tcpPrinterAddress.trim()}>
                 <Network className="mr-2 h-4 w-4" />
                 {tr('configureTcp')}
               </Button>
@@ -1566,6 +1568,7 @@ export default function PosPrinterSetupPage() {
                 variant="outline"
                 size="sm"
                 onClick={() => void sendLocalPilotJob('test-print')}
+                permission="pos.admin:printers"
                 disabled={!registerId || agentBusy}
               >
                 <Printer className="mr-2 h-4 w-4" /> {tr('pilotSlip')}
@@ -1574,6 +1577,7 @@ export default function PosPrinterSetupPage() {
                 variant="outline"
                 size="sm"
                 onClick={() => void sendLocalPilotJob('drawer-open')}
+                permission="pos.admin:printers"
                 disabled={!registerId || agentBusy}
               >
                 {tr('openDrawer')}
@@ -1622,9 +1626,9 @@ export default function PosPrinterSetupPage() {
                   </SelectContent>
                 </Select>
                 {serialPort ? (
-                  <Button variant="outline" onClick={() => void disconnectSerialPrinter()} disabled={deviceBusy}>{tr('disconnect')}</Button>
+                  <Button variant="outline" permission="pos.admin:printers" onClick={() => void disconnectSerialPrinter()} disabled={deviceBusy}>{tr('disconnect')}</Button>
                 ) : (
-                  <Button onClick={() => void connectSerialPrinter()} disabled={deviceBusy || !registerId}>{deviceBusy ? tr('connecting') : tr('connectSerial')}</Button>
+                  <Button permission="pos.admin:printers" onClick={() => void connectSerialPrinter()} disabled={deviceBusy || !registerId}>{deviceBusy ? tr('connecting') : tr('connectSerial')}</Button>
                 )}
               </div>
             )}
@@ -1658,8 +1662,8 @@ export default function PosPrinterSetupPage() {
                   </label>
                 )}
                   <div className="flex flex-wrap gap-2">
-                    <Button size="sm" variant="outline" onClick={() => void printSerialTest()} disabled={!serialPort || deviceBusy}><Printer className="mr-2 h-4 w-4" />{tr('sendTest')}</Button>
-                    <Button size="sm" variant="outline" onClick={() => void kickCashDrawer()} disabled={!serialPort || deviceBusy}>{tr('drawer')}</Button>
+                    <Button size="sm" variant="outline" permission="pos.admin:printers" onClick={() => void printSerialTest()} disabled={!serialPort || deviceBusy}><Printer className="mr-2 h-4 w-4" />{tr('sendTest')}</Button>
+                    <Button size="sm" variant="outline" permission="pos.admin:printers" onClick={() => void kickCashDrawer()} disabled={!serialPort || deviceBusy}>{tr('drawer')}</Button>
                   </div>
                 </div>
                 {deviceMessage && <p role="status" className="mt-3 text-xs leading-5 text-slate-600 dark:text-slate-300">{deviceMessage}</p>}
@@ -1813,6 +1817,7 @@ export default function PosPrinterSetupPage() {
                   <div className="mt-5 flex flex-wrap items-center gap-3">
                     <Button
                       onClick={() => void saveHardwareSettings()}
+                      permission="pos.admin:printers"
                       disabled={hardwareSettingsSaving || hardwareSettingsQuery.isFetching || !hardwareTargetRegisterId || (hardwareScope !== 'company' && !hardwareScopeKey)}
                     >
                       {hardwareSettingsSaving ? tr('hardwareSettingsSaving') : tr('saveHardwareSettings')}
@@ -1863,6 +1868,7 @@ export default function PosPrinterSetupPage() {
                     <Button
                       variant="outline"
                       onClick={() => void saveOpenPriceProduct()}
+                      permission="pos.till:open_price"
                       disabled={openPriceProductSaving || scannerSettingsQuery.isFetching}
                     >
                       {openPriceProductSaving ? 'Saving…' : 'Save Open Price product'}
@@ -1948,13 +1954,13 @@ export default function PosPrinterSetupPage() {
                   </div>
                 </fieldset>
                 <div className="mt-5 flex flex-wrap items-center gap-3">
-                  <Button onClick={() => void saveScannerSettings()} disabled={scannerSettingsSaving || scannerSettingsQuery.isFetching}>
+                  <Button onClick={() => void saveScannerSettings()} permission="pos.admin:printers" disabled={scannerSettingsSaving || scannerSettingsQuery.isFetching}>
                     {scannerSettingsSaving ? 'Saving…' : 'Save scanner settings'}
                   </Button>
-                  <Button variant="outline" onClick={() => void pairSerialScanner()} disabled={!registerId}>
+                  <Button variant="outline" permission="pos.admin:printers" onClick={() => void pairSerialScanner()} disabled={!registerId}>
                     Pair Web Serial scanner
                   </Button>
-                  <Button variant="outline" onClick={() => void unpairSerialScanner()} disabled={!registerId}>
+                  <Button variant="outline" permission="pos.admin:printers" onClick={() => void unpairSerialScanner()} disabled={!registerId}>
                     Remove serial pairing
                   </Button>
                   {scannerSettingsMessage && <p role="status" className="text-sm text-slate-600 dark:text-slate-300">{scannerSettingsMessage}</p>}

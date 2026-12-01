@@ -712,7 +712,7 @@ export default function PayrollRunDetailPage() {
                       <Button
                         onClick={() => navigate("/payroll")}
                         className="gap-2 bg-amber-600 hover:bg-amber-700 text-white"
-                      >
+                       permission="payroll:create">
                         <Plus className="h-4 w-4" />
                         Go to Payroll Page — Create Records
                       </Button>
@@ -836,7 +836,7 @@ export default function PayrollRunDetailPage() {
                             setSelectedPayrollIds(new Set(periodPayrollRecords.map((record) => record._id)))
                           }
                           disabled={loadingPeriodRecords || periodPayrollRecords.length === 0}
-                        >
+                         permission="payroll:create">
                           All
                         </Button>
                         <Button
@@ -845,7 +845,7 @@ export default function PayrollRunDetailPage() {
                           size="sm"
                           onClick={() => setSelectedPayrollIds(new Set())}
                           disabled={loadingPeriodRecords || periodPayrollRecords.length === 0}
-                        >
+                         permission="payroll:create">
                           None
                         </Button>
                       </div>
@@ -1099,7 +1099,7 @@ export default function PayrollRunDetailPage() {
                         !createForm.payment_date
                       }
                       className="gap-2 bg-indigo-600 hover:bg-indigo-700"
-                    >
+                     permission="payroll:create">
                       {submitting ? (
                         <Loader2 className="h-4 w-4 animate-spin" />
                       ) : (
@@ -1192,7 +1192,7 @@ export default function PayrollRunDetailPage() {
                         onClick={handlePreview}
                         disabled={previewLoading}
                         className="h-10 gap-2"
-                      >
+                       permission="payroll:create">
                         {previewLoading ? (
                           <Loader2 className="h-4 w-4 animate-spin" />
                         ) : (
@@ -1205,7 +1205,7 @@ export default function PayrollRunDetailPage() {
                         disabled={isRunPreparer}
                         title={isRunPreparer ? "A different user must post this payroll run" : undefined}
                         className="h-10 gap-2 bg-green-600 hover:bg-green-700"
-                      >
+                       permission="payroll:post">
                         <CheckCircle className="h-4 w-4" />
                         {t("payroll.run.postRun")}
                       </Button>}
@@ -1219,7 +1219,7 @@ export default function PayrollRunDetailPage() {
                           onClick={handleBankTransfer}
                           disabled={submitting}
                           className="h-10 gap-2"
-                        >
+                         permission="payroll:export">
                           <Download className="h-4 w-4" />
                           Export Bank Transfer
                         </Button>
@@ -1228,7 +1228,7 @@ export default function PayrollRunDetailPage() {
                         variant="outline"
                         onClick={() => setShowReverseDialog(true)}
                         className="h-10 gap-2 border-red-200 text-red-600 hover:bg-red-50 dark:border-red-900 dark:text-red-400 dark:hover:bg-red-950/30"
-                      >
+                       permission="payroll:create">
                         <RotateCcw className="h-4 w-4" />
                         {t("payroll.run.reverseRun")}
                       </Button>}
@@ -1582,7 +1582,7 @@ export default function PayrollRunDetailPage() {
                       {filing?.evidence_reference && <p className="text-sm text-slate-500">Evidence: {filing.evidence_reference}{filing.evidence_url && <> · <a className="underline" href={filing.evidence_url} target="_blank" rel="noreferrer">{t("payroll.runDetail.viewDocument")}</a></>}</p>}
                       <p className="text-sm text-slate-500">Payment: {deadline?.payment_status || (run.remittance?.[type]?.remitted ? "complete" : "pending")} {deadline?.payment_reference ? `· Ref ${deadline.payment_reference}` : ""}</p>
                       <div className="mt-2 flex flex-wrap gap-2">
-                        {hasPermission("payroll:export") && <Button size="sm" variant="outline" onClick={() => handleFilingExport(type)}>Export {label} CSV</Button>}
+                        {hasPermission("payroll:export") && <Button size="sm" variant="outline" onClick={() => handleFilingExport(type)} permission="payroll:export">Export {label} CSV</Button>}
                         {filing?.status !== "submitted" && hasPermission("payroll:file") && <Button size="sm" variant="outline" onClick={() => { setFilingForm({ declaration_reference: "", evidence_reference: "", evidence_url: "", submitted_at: localDateInputValue() }); setFilingType(type); }}>{t("payroll.runDetail.recordFiling")}</Button>}
                       </div>
                     </div>;
@@ -1640,7 +1640,7 @@ export default function PayrollRunDetailPage() {
                         className="w-full mt-3 gap-2"
                         onClick={() => setShowRemitPayeDialog(true)}
                         disabled={(run.total_tax || 0) > 0 && run.compliance?.filings?.paye?.status !== "submitted"}
-                      >
+                       permission="payroll:create">
                         <CheckCircle className="h-4 w-4" />
                         {run.compliance?.filings?.paye?.status === "submitted" || (run.total_tax || 0) === 0 ? "Record PAYE payment" : "File PAYE before payment"}
                       </Button>
@@ -1701,7 +1701,7 @@ export default function PayrollRunDetailPage() {
                         className="w-full mt-3 gap-2"
                         onClick={() => setShowRemitRssbDialog(true)}
                         disabled={run.compliance?.filings?.rssb?.status !== "submitted"}
-                      >
+                       permission="payroll:create">
                         <CheckCircle className="h-4 w-4" />
                         {run.compliance?.filings?.rssb?.status === "submitted" ? "Record RSSB payment" : "File RSSB before payment"}
                       </Button>
@@ -1958,7 +1958,7 @@ export default function PayrollRunDetailPage() {
             </div>
           )}
           <DialogFooter>
-            <Button variant="outline" onClick={() => setShowPreview(false)} className="dark:border-slate-700 dark:text-slate-200">
+            <Button variant="outline" onClick={() => setShowPreview(false)} className="dark:border-slate-700 dark:text-slate-200" >
               {t("common.close")}
             </Button>
             {run.status === "draft" && (
@@ -1968,7 +1968,7 @@ export default function PayrollRunDetailPage() {
                   setShowPostDialog(true);
                 }}
                 className="gap-2 bg-green-600 hover:bg-green-700"
-              >
+               permission="payroll:create">
                 <CheckCircle className="h-4 w-4" />
                 {t("payroll.run.postRun")}
               </Button>
@@ -1994,7 +1994,7 @@ export default function PayrollRunDetailPage() {
             >
               {t("common.cancel")}
             </Button>
-            <Button onClick={handlePost} disabled={submitting} className="bg-green-600 hover:bg-green-700">
+            <Button onClick={handlePost} disabled={submitting} className="bg-green-600 hover:bg-green-700" permission="payroll:post">
               {submitting && (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               )}
@@ -2036,7 +2036,7 @@ export default function PayrollRunDetailPage() {
               variant="destructive"
               onClick={handleReverse}
               disabled={submitting}
-            >
+             permission="payroll:create">
               {submitting && (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               )}
@@ -2092,7 +2092,7 @@ export default function PayrollRunDetailPage() {
             <Button variant="outline" onClick={() => setShowRemitPayeDialog(false)} className="dark:border-slate-700 dark:text-slate-200">
               {t("common.cancel")}
             </Button>
-            <Button onClick={handleRemitPaye} disabled={submitting} className="bg-green-600 hover:bg-green-700">
+            <Button onClick={handleRemitPaye} disabled={submitting} className="bg-green-600 hover:bg-green-700" permission="payroll:approve">
               {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Confirm Remittance
             </Button>
@@ -2149,7 +2149,7 @@ export default function PayrollRunDetailPage() {
             <Button variant="outline" onClick={() => setShowRemitRssbDialog(false)} className="dark:border-slate-700 dark:text-slate-200">
               {t("common.cancel")}
             </Button>
-            <Button onClick={handleRemitRssb} disabled={submitting} className="bg-green-600 hover:bg-green-700">
+            <Button onClick={handleRemitRssb} disabled={submitting} className="bg-green-600 hover:bg-green-700" permission="payroll:approve">
               {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Confirm Remittance
             </Button>
@@ -2166,7 +2166,7 @@ export default function PayrollRunDetailPage() {
             <div><Label>Evidence reference</Label><Input value={bankConfirmForm.evidence_reference} onChange={(e) => setBankConfirmForm({ ...bankConfirmForm, evidence_reference: e.target.value })} /></div>
             <div><Label>{t("payroll.runDetail.evidenceUrl")}</Label><Input type="url" value={bankConfirmForm.evidence_url} onChange={(e) => setBankConfirmForm({ ...bankConfirmForm, evidence_url: e.target.value })} placeholder="https://..." /></div>
           </div>
-          <DialogFooter><Button variant="outline" onClick={() => setShowBankConfirmDialog(false)}>{t("payroll.runDetail.cancel")}</Button><Button onClick={handleConfirmBankPayment} disabled={submitting || !bankConfirmForm.transfer_reference || !bankConfirmForm.evidence_reference}>{submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Confirm payment</Button></DialogFooter>
+          <DialogFooter><Button variant="outline" onClick={() => setShowBankConfirmDialog(false)}>{t("payroll.runDetail.cancel")}</Button><Button onClick={handleConfirmBankPayment} disabled={submitting || !bankConfirmForm.transfer_reference || !bankConfirmForm.evidence_reference} permission="payroll:approve">{submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Confirm payment</Button></DialogFooter>
         </DialogContent>
       </Dialog>
       <Dialog open={filingType !== null} onOpenChange={(open) => !open && setFilingType(null)}>
@@ -2178,7 +2178,7 @@ export default function PayrollRunDetailPage() {
             <div><Label>Evidence reference</Label><Input value={filingForm.evidence_reference} onChange={(e) => setFilingForm({ ...filingForm, evidence_reference: e.target.value })} /></div>
             <div><Label>{t("payroll.runDetail.evidenceUrl")}</Label><Input type="url" value={filingForm.evidence_url} onChange={(e) => setFilingForm({ ...filingForm, evidence_url: e.target.value })} placeholder="https://..." /></div>
           </div>
-          <DialogFooter><Button variant="outline" onClick={() => setFilingType(null)}>{t("payroll.runDetail.cancel")}</Button><Button onClick={handleSubmitFiling} disabled={submitting || !filingForm.declaration_reference || !filingForm.evidence_reference}>{submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Record filing</Button></DialogFooter>
+          <DialogFooter><Button variant="outline" onClick={() => setFilingType(null)}>{t("payroll.runDetail.cancel")}</Button><Button onClick={handleSubmitFiling} disabled={submitting || !filingForm.declaration_reference || !filingForm.evidence_reference} permission="payroll:create">{submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Record filing</Button></DialogFooter>
         </DialogContent>
       </Dialog>
       <PayrollAuditHistoryDialog open={showAudit} onOpenChange={setShowAudit} entityType="payroll_run" entityId={run._id} title="Payroll run audit history" />

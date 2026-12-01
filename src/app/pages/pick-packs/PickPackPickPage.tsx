@@ -276,6 +276,7 @@ export default function PickPackPickPage() {
             <div className="p-5">
               <div className="flex flex-wrap items-center gap-3">
                 <Button
+                  permission="pick_packs:update"
                   variant="outline"
                   size="sm"
                   onClick={() => navigate(`/pick-packs/${id}`)}
@@ -354,6 +355,7 @@ export default function PickPackPickPage() {
 
                           <div className="flex items-center gap-1.5">
                             <Button
+                              permission="pick_packs:update"
                               variant="outline"
                               size="sm"
                               onClick={() => handleQtyChange(line._id, -1)}
@@ -454,6 +456,7 @@ export default function PickPackPickPage() {
                   </div>
 
                   <Button
+                    permission="pick_packs:update"
                     className="w-full bg-emerald-600 hover:bg-emerald-700"
                     onClick={handleCompletePicking}
                     disabled={submitting || !hasPicked}

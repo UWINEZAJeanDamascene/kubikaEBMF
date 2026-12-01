@@ -56,6 +56,7 @@ export function RegisteredItemsPanel({
           onClick={onSync}
           disabled={loading}
           variant="outline"
+          permission="ebm:update"
           className="gap-2 shrink-0"
           aria-busy={loading}
         >

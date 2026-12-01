@@ -178,7 +178,7 @@ export default function TimesheetFormPage() {
 
         <div className="flex justify-end gap-3">
           <Button variant="outline" onClick={() => navigate("/timesheets")}>{t("timesheets.cancel")}</Button>
-          <Button onClick={() => saveMutation.mutate()} disabled={saveMutation.isPending || !employeeId}>
+          <Button onClick={() => saveMutation.mutate()} disabled={saveMutation.isPending || !employeeId} permission="timesheets:correct">
             {saveMutation.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
             {t("timesheets.save")}
           </Button>

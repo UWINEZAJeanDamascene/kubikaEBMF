@@ -376,6 +376,7 @@ export default function AccountingPeriodsPage() {
                 <div className="mt-5 flex flex-wrap gap-2">
                   <Button
                     onClick={handleGenerate}
+                    permission="periods:update"
                     disabled={actionLoading === "generate"}
                     className="h-10 gap-2 bg-blue-600 hover:bg-blue-700"
                   >
@@ -442,6 +443,7 @@ export default function AccountingPeriodsPage() {
                   variant="destructive"
                   size="sm"
                   onClick={handleYearEndClose}
+                  permission="periods:close"
                   disabled={actionLoading === "year-end"}
                   className="gap-2"
                 >
@@ -645,6 +647,7 @@ export default function AccountingPeriodsPage() {
                                   variant="outline"
                                   size="sm"
                                   onClick={() => handleClose(period._id, period.name)}
+                                  permission="periods:close"
                                   disabled={actionLoading === period._id}
                                   className="h-8 gap-1.5 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                                 >
@@ -659,6 +662,7 @@ export default function AccountingPeriodsPage() {
                                   variant="outline"
                                   size="sm"
                                   onClick={() => handleLock(period._id, period.name)}
+                                  permission="periods:update"
                                   disabled={actionLoading === period._id}
                                   className="h-8 gap-1.5 border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700 dark:border-red-900/50 dark:text-red-400 dark:hover:bg-red-950/30"
                                 >
@@ -675,6 +679,7 @@ export default function AccountingPeriodsPage() {
                                   onClick={() =>
                                     handleReopen(period._id, period.name)
                                   }
+                                  permission="periods:update"
                                   disabled={actionLoading === period._id}
                                   className="h-8 gap-1.5 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                                 >
@@ -689,6 +694,7 @@ export default function AccountingPeriodsPage() {
                                   variant="outline"
                                   size="sm"
                                   onClick={() => handleLock(period._id, period.name)}
+                                  permission="periods:update"
                                   disabled={actionLoading === period._id}
                                   className="h-8 gap-1.5 border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700 dark:border-red-900/50 dark:text-red-400 dark:hover:bg-red-950/30"
                                 >
@@ -790,6 +796,7 @@ export default function AccountingPeriodsPage() {
                   </div>
                   <Button
                     onClick={handleGenerate}
+                    permission="periods:update"
                     disabled={actionLoading === "generate"}
                     className="h-9 gap-2 bg-blue-600 hover:bg-blue-700"
                   >
@@ -852,6 +859,7 @@ export default function AccountingPeriodsPage() {
               <Button
                 size="sm"
                 onClick={handleGenerate}
+                permission="periods:update"
                 disabled={actionLoading === "generate"}
                 className="h-9 gap-1.5 bg-blue-600 hover:bg-blue-700"
               >

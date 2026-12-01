@@ -458,6 +458,7 @@ export default function UsersPage() {
                 <div className="mt-5 flex flex-wrap gap-2">
                   <Button
                     onClick={() => setDrawerMode('invite')}
+                    permission="users:create"
                     variant="outline"
                     className="h-10 gap-2 dark:border-slate-700 dark:text-slate-200"
                   >
@@ -690,6 +691,7 @@ export default function UsersPage() {
                                 className="h-8 w-8 text-slate-500 hover:text-teal-700 dark:text-slate-400 dark:hover:text-teal-300"
                                 title={t("users.resendSetup")}
                                 onClick={() => handleResendInvitation(user)}
+                                permission="users:update"
                                 disabled={actionLoading === `invite-${user._id}`}
                               >
                                 {actionLoading === `invite-${user._id}` ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />}
@@ -701,6 +703,7 @@ export default function UsersPage() {
                               className="h-8 w-8 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
                                 title={t("users.changeRoleDepartment")}
                               onClick={() => openChangeRole(user)}
+                              permission="users:update"
                             >
                               <Shield className="h-4 w-4" />
                             </Button>
@@ -710,6 +713,7 @@ export default function UsersPage() {
                               className="h-8 w-8 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
                               title={t("users.resetPassword")}
                               onClick={() => handleResetPassword(user)}
+                              permission="users:update"
                               disabled={actionLoading === 'reset'}
                             >
                               {actionLoading === 'reset' && selectedUser?._id === user._id ? (
@@ -728,6 +732,7 @@ export default function UsersPage() {
                               }`}
                               title={user.isActive ? t("users.deactivate") : t("users.activate")}
                               onClick={() => handleDeactivate(user)}
+                              permission="users:update"
                             >
                               <UserX className="h-4 w-4" />
                             </Button>
@@ -846,6 +851,7 @@ export default function UsersPage() {
                     <div className="pt-4">
                       <Button
                         type="submit"
+                        permission="users:create"
                         className="w-full gap-2 bg-blue-600 hover:bg-blue-700"
                         disabled={actionLoading === 'invite'}
                       >
@@ -949,6 +955,7 @@ export default function UsersPage() {
                       <div className="pt-4">
                         <Button
                           type="submit"
+                          permission="users:create"
                           className="w-full gap-2 bg-blue-600 hover:bg-blue-700"
                           disabled={actionLoading === 'create'}
                         >
@@ -1068,6 +1075,7 @@ export default function UsersPage() {
                     </div>
                     <Button
                       onClick={handleChangeRole}
+                      permission="users:update"
                       className="w-full bg-blue-600 hover:bg-blue-700"
                       disabled={actionLoading === 'role' || (newRole === selectedUser.role && newDepartmentId === (selectedUser.department || '') && newBranchId === (selectedUser.branch || ''))}
                     >

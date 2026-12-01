@@ -38,6 +38,7 @@ describe('POS navigation split', () => {
       '/pos/restaurant/reports',
       '/pos/restaurant/display/kitchen',
       '/pos/restaurant/display/bar',
+      '/pos/restaurant/display/grill',
       '/pos/admin/restaurant-setup',
     ]);
     expect(getSectionEntryPath(restaurant!, [restaurant!.items[4]])).toBe('/pos/restaurant/orders');

@@ -762,7 +762,7 @@ export default function BudgetFormPage() {
                   )}
                 </CardTitle>
               </div>
-              <Button variant="outline" size="sm" onClick={addLine} className="border-slate-200 text-xs text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
+              <Button variant="outline" size="sm" onClick={addLine} className="border-slate-200 text-xs text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800" permission={id ? "budgets:update" : "budgets:create"}>
                 <Plus className="mr-1.5 h-3.5 w-3.5" />
                 {t("budgets.addLine", "Add Line")}
               </Button>
@@ -775,7 +775,7 @@ export default function BudgetFormPage() {
                   </div>
                   <p className="text-sm font-medium text-slate-700 dark:text-slate-200">{t("budgets.noLines", "No line items yet")}</p>
                   <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{t("budgets.addLinesHint", "Add line items to allocate budget to specific accounts")}</p>
-                  <Button variant="outline" className="mt-4 border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800" size="sm" onClick={addLine}>
+                  <Button variant="outline" className="mt-4 border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800" size="sm" onClick={addLine} permission={id ? "budgets:update" : "budgets:create"}>
                     <Plus className="mr-1.5 h-3.5 w-3.5" />
                     {t("budgets.addFirstLine", "Add First Line")}
                   </Button>
@@ -785,7 +785,7 @@ export default function BudgetFormPage() {
                   <div className="space-y-3 xl:hidden">
                     {lines.map((line, index) => (
                       <div key={index} className="space-y-3 rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900">
-                        <div className="flex items-center justify-between"><p className="text-sm font-semibold dark:text-white">{t("budgetUi.budget_line")} {index + 1}</p><Button type="button" variant="ghost" size="icon" className="h-10 w-10 text-red-600" onClick={() => removeLine(index)} aria-label={`Remove budget line ${index + 1}`}><Trash2 className="h-4 w-4"/></Button></div>
+                        <div className="flex items-center justify-between"><p className="text-sm font-semibold dark:text-white">{t("budgetUi.budget_line")} {index + 1}</p><Button type="button" variant="ghost" size="icon" className="h-10 w-10 text-red-600" onClick={() => removeLine(index)} aria-label={`Remove budget line ${index + 1}`} permission={id ? "budgets:update" : "budgets:create"}><Trash2 className="h-4 w-4"/></Button></div>
                         <div><Label className="text-xs text-slate-500">{t("budgetUi.account")}</Label><Select value={line.account_id} onValueChange={(value) => updateLine(index, "account_id", value)}><SelectTrigger className="mt-1 min-h-11 dark:border-slate-700 dark:bg-slate-900 dark:text-white"><SelectValue placeholder={t("budgets.selectAccount", "Select account")}/></SelectTrigger><SelectContent>{filteredAccounts.map((acc) => <SelectItem key={acc._id} value={acc._id}>{acc.code} - {acc.name}</SelectItem>)}</SelectContent></Select></div>
                         <div><Label className="text-xs text-slate-500">{t("budgetUi.project_wbs")}</Label><Select value={line.project_id || "__none__"} onValueChange={(value) => updateLine(index, "project_id", value === "__none__" ? "" : value)}><SelectTrigger className="mt-1 min-h-11 dark:border-slate-700 dark:bg-slate-900 dark:text-white"><SelectValue placeholder={t("budgetUi.no_project")}/></SelectTrigger><SelectContent><SelectItem value="__none__">{t("budgetUi.no_project")}</SelectItem>{projects.map((project) => <SelectItem key={project._id} value={project._id}>{project.wbs_code} · {project.name}</SelectItem>)}</SelectContent></Select></div>
                         <div className="grid grid-cols-2 gap-3"><div><Label className="text-xs text-slate-500">{t("budgetUi.month")}</Label><Select value={line.period_month.toString()} onValueChange={(value) => updateLine(index, "period_month", parseInt(value))}><SelectTrigger className="mt-1 min-h-11 dark:border-slate-700 dark:bg-slate-900 dark:text-white"><SelectValue/></SelectTrigger><SelectContent>{MONTHS.map((month) => <SelectItem key={month.value} value={month.value.toString()}>{month.label}</SelectItem>)}</SelectContent></Select></div><div><Label className="text-xs text-slate-500">{t("budgetUi.year")}</Label><Input type="number" inputMode="numeric" className="mt-1 min-h-11 dark:border-slate-700 dark:bg-slate-900 dark:text-white" value={line.period_year} onChange={(e) => updateLine(index, "period_year", parseInt(e.target.value) || currentYear)}/></div></div>
@@ -944,7 +944,7 @@ export default function BudgetFormPage() {
             <Button variant="outline" onClick={() => navigate("/budgets")} className="border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
               {t("common.cancel", "Cancel")}
             </Button>
-            <Button onClick={handleSubmit} disabled={submitting} className="bg-indigo-600 text-white shadow-sm hover:bg-indigo-700 dark:bg-indigo-600 dark:hover:bg-indigo-700">
+            <Button onClick={handleSubmit} disabled={submitting} className="bg-indigo-600 text-white shadow-sm hover:bg-indigo-700 dark:bg-indigo-600 dark:hover:bg-indigo-700" permission={id ? "budgets:update" : "budgets:create"}>
               {submitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
               {isEdit ? t("common.update", "Update Budget") : t("budgets.createBudget", "Create Budget")}
             </Button>

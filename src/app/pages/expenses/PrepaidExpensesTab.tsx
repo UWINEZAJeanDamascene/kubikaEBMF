@@ -239,7 +239,7 @@ export default function PrepaidExpensesTab() {
           <Button variant="outline" size="sm" onClick={fetchPrepaids} disabled={loading}>
             <RefreshCcw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
           </Button>
-          <Button size="sm" onClick={() => setShowCreateDialog(true)}>
+          <Button size="sm" onClick={() => setShowCreateDialog(true)} permission="expenses:create">
             <Plus className="h-4 w-4 mr-1" />
             {t("expenses.page.recordPrepayment", "Record Prepayment")}
           </Button>
@@ -264,10 +264,10 @@ export default function PrepaidExpensesTab() {
             <div className="space-y-3 p-3 xl:hidden">
               {prepaids.map((prepaid) => (
                 <div key={prepaid._id} className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900">
-                  <div className="flex items-start justify-between gap-3"><button type="button" className="min-w-0 flex-1 text-left" onClick={() => setExpandedId(expandedId === prepaid._id ? null : prepaid._id)}><p className="font-mono text-xs font-semibold text-indigo-600 dark:text-indigo-300">{prepaid.referenceNo}</p><p className="mt-1 text-sm font-semibold dark:text-white">{prepaid.vendor || '-'}</p><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{prepaid.description}</p></button><div className="flex shrink-0 items-center gap-2">{getStatusBadge(prepaid.status)}{prepaid.status === 'active' && <Button type="button" variant="outline" size="icon" className="h-10 w-10 text-red-600" onClick={() => handleDelete(prepaid._id)} aria-label={t("expenses.page.deletePrepaid", "Delete prepaid expense")}><Trash2 className="h-4 w-4"/></Button>}</div></div>
+                  <div className="flex items-start justify-between gap-3"><button type="button" className="min-w-0 flex-1 text-left" onClick={() => setExpandedId(expandedId === prepaid._id ? null : prepaid._id)}><p className="font-mono text-xs font-semibold text-indigo-600 dark:text-indigo-300">{prepaid.referenceNo}</p><p className="mt-1 text-sm font-semibold dark:text-white">{prepaid.vendor || '-'}</p><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{prepaid.description}</p></button><div className="flex shrink-0 items-center gap-2">{getStatusBadge(prepaid.status)}{prepaid.status === 'active' && <Button type="button" variant="outline" size="icon" className="h-10 w-10 text-red-600" onClick={() => handleDelete(prepaid._id)} aria-label={t("expenses.page.deletePrepaid", "Delete prepaid expense")} permission="expenses:delete"><Trash2 className="h-4 w-4"/></Button>}</div></div>
                   <div className="mt-3 grid grid-cols-2 gap-3 border-t border-slate-100 pt-3 dark:border-slate-800"><div><p className="text-xs text-slate-500">{t("expenses.page.prepaidAmount", "Prepaid amount")}</p><p className="mt-1 text-sm font-semibold dark:text-white">{formatRWF(prepaid.totalAmount)}</p></div><div><p className="text-xs text-slate-500">{t("expenses.page.remaining", "Remaining")}</p><p className="mt-1 text-sm font-semibold text-amber-600">{formatRWF(prepaid.remainingBalance)}</p></div><div className="col-span-2"><p className="text-xs text-slate-500">{t("expenses.page.period", "Period")}</p><p className="mt-1 text-xs dark:text-slate-300">{new Date(prepaid.startDate).toLocaleDateString()} – {new Date(prepaid.endDate).toLocaleDateString()}</p></div></div>
                   <Button type="button" variant="ghost" size="sm" className="mt-2 min-h-10 w-full" onClick={() => setExpandedId(expandedId === prepaid._id ? null : prepaid._id)}><Calendar className="mr-2 h-4 w-4"/>{expandedId === prepaid._id ? t('expenses.page.hideSchedule', 'Hide amortization schedule') : t('expenses.page.viewSchedule', { frequency: t(`expenses.page.frequencyValue.${prepaid.frequency}`, prepaid.frequency) })}</Button>
-                  {expandedId === prepaid._id && <div className="mt-2 space-y-2 border-t border-slate-100 pt-3 dark:border-slate-800"><p className="text-xs text-slate-500">{t('expenses.page.expenseAccountPrefix', 'Expense account:')} {t(`expenses.page.accountTypes.${prepaid.expenseAccountCode}`, EXPENSE_ACCOUNTS.find(a => a.code === prepaid.expenseAccountCode)?.name || prepaid.expenseAccountCode)}</p>{prepaid.amortizations.map((amort: AmortizationEntry, idx: number) => {const isDue = new Date(amort.date).getTime() <= Date.now();return <div key={amort._id} className="rounded-lg border border-slate-200 p-3 dark:border-slate-700"><div className="flex items-start justify-between gap-2"><div><p className="text-xs text-slate-500">{t('expenses.page.installment', { number: idx + 1, date: new Date(amort.date).toLocaleDateString() })}</p><p className="mt-1 text-sm font-medium dark:text-white">{amort.description}</p></div><p className="shrink-0 text-sm font-semibold dark:text-white">{formatRWF(amort.amount)}</p></div><div className="mt-2 flex items-center justify-between gap-2">{amort.status === 'posted' ? <Badge variant="outline" className="border-0 bg-emerald-100 text-emerald-700"><CheckCircle2 className="mr-1 h-3 w-3"/>{t("expenses.page.posted", "Posted")}</Badge> : isDue ? <Badge variant="outline" className="border-0 bg-amber-100 text-amber-700"><Clock className="mr-1 h-3 w-3"/>{t("expenses.page.due", "Due")}</Badge> : <Badge variant="outline" className="border-0 bg-slate-100 text-slate-600"><Clock className="mr-1 h-3 w-3"/>{t("expenses.page.scheduled", "Scheduled")}</Badge>}{amort.status === 'pending' && prepaid.status === 'active' && isDue && <Button type="button" size="sm" variant="outline" className="min-h-10" onClick={() => handlePostAmortization(prepaid._id, amort._id)}><FileCheck className="mr-2 h-4 w-4"/>{t("expenses.page.post", "Post")}</Button>}</div></div>})}</div>}
+                  {expandedId === prepaid._id && <div className="mt-2 space-y-2 border-t border-slate-100 pt-3 dark:border-slate-800"><p className="text-xs text-slate-500">{t('expenses.page.expenseAccountPrefix', 'Expense account:')} {t(`expenses.page.accountTypes.${prepaid.expenseAccountCode}`, EXPENSE_ACCOUNTS.find(a => a.code === prepaid.expenseAccountCode)?.name || prepaid.expenseAccountCode)}</p>{prepaid.amortizations.map((amort: AmortizationEntry, idx: number) => {const isDue = new Date(amort.date).getTime() <= Date.now();return <div key={amort._id} className="rounded-lg border border-slate-200 p-3 dark:border-slate-700"><div className="flex items-start justify-between gap-2"><div><p className="text-xs text-slate-500">{t('expenses.page.installment', { number: idx + 1, date: new Date(amort.date).toLocaleDateString() })}</p><p className="mt-1 text-sm font-medium dark:text-white">{amort.description}</p></div><p className="shrink-0 text-sm font-semibold dark:text-white">{formatRWF(amort.amount)}</p></div><div className="mt-2 flex items-center justify-between gap-2">{amort.status === 'posted' ? <Badge variant="outline" className="border-0 bg-emerald-100 text-emerald-700"><CheckCircle2 className="mr-1 h-3 w-3"/>{t("expenses.page.posted", "Posted")}</Badge> : isDue ? <Badge variant="outline" className="border-0 bg-amber-100 text-amber-700"><Clock className="mr-1 h-3 w-3"/>{t("expenses.page.due", "Due")}</Badge> : <Badge variant="outline" className="border-0 bg-slate-100 text-slate-600"><Clock className="mr-1 h-3 w-3"/>{t("expenses.page.scheduled", "Scheduled")}</Badge>}{amort.status === 'pending' && prepaid.status === 'active' && isDue && <Button type="button" size="sm" variant="outline" className="min-h-10" onClick={() => handlePostAmortization(prepaid._id, amort._id)} permission="expenses:post"><FileCheck className="mr-2 h-4 w-4"/>{t("expenses.page.post", "Post")}</Button>}</div></div>})}</div>}
                 </div>
               ))}
             </div>
@@ -321,7 +321,7 @@ export default function PrepaidExpensesTab() {
                                   e.stopPropagation();
                                   handleDelete(prepaid._id);
                                 }}
-                              >
+                               permission="expenses:delete">
                                 <Trash2 className="h-4 w-4" />
                               </Button>
                             )}
@@ -383,7 +383,7 @@ export default function PrepaidExpensesTab() {
                                               size="sm"
                                               variant="outline"
                                               onClick={() => handlePostAmortization(prepaid._id, amort._id)}
-                                            >
+                                             permission="expenses:post">
                                               <FileCheck className="h-3 w-3 mr-1" />
                                               {t("expenses.page.post", "Post")}
                                             </Button>
@@ -535,7 +535,7 @@ export default function PrepaidExpensesTab() {
               <Button type="button" variant="outline" onClick={() => setShowCreateDialog(false)}>
                 {t("expenses.page.cancel", "Cancel")}
               </Button>
-              <Button type="submit" disabled={submitting}>
+              <Button type="submit" disabled={submitting} permission="expenses:create">
                 {submitting && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
                 Record Prepayment
               </Button>

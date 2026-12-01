@@ -212,7 +212,7 @@ export default function ProjectsListPage() {
                   <Button
                     onClick={() => navigate("/projects/new")}
                     className="h-10 gap-2 bg-blue-600 hover:bg-blue-700"
-                  >
+                   permission="projects:create">
                     <Plus className="h-4 w-4" />
                     {t("projects.add", "Add Project")}
                   </Button>

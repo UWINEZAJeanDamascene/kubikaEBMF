@@ -28,7 +28,6 @@ import {
   CardDescription,
 } from '@/app/components/ui/card';
 import {
-  Table,
   TableBody,
   TableCell,
   TableHead,
@@ -123,17 +122,19 @@ const RESOURCE_GROUPS: Record<string, string> = {
   suppliers: 'Supply Chain', purchase_orders: 'Supply Chain', purchase_returns: 'Supply Chain', grn: 'Supply Chain',
   ebm: 'Supply Chain', ap_payments: 'Supply Chain', ap_reconciliation: 'Supply Chain',
   clients: 'Sales & Revenue', quotations: 'Sales & Revenue', sales_orders: 'Sales & Revenue', sales_invoices: 'Sales & Revenue', point_of_sale: 'Sales & Revenue',
-  tills: 'Sales & Revenue', pick_packs: 'Sales & Revenue', delivery_notes: 'Sales & Revenue', credit_notes: 'Sales & Revenue', recurring_invoices: 'Sales & Revenue',
+  tills: 'POS Back Office', pick_packs: 'Sales & Revenue', delivery_notes: 'Sales & Revenue', credit_notes: 'Sales & Revenue', recurring_invoices: 'Sales & Revenue',
   ar_receipts: 'Sales & Revenue', ar_reconciliation: 'Sales & Revenue',
+  pos: 'Wholesaler/Retail Till', 'pos.till': 'Wholesaler/Retail Till',
+  'pos.admin': 'POS Back Office', 'pos.admin.audit': 'POS Back Office', 'pos.admin.security': 'POS Back Office',
   accounting: 'Finance Control', account_mappings: 'Finance Control', chart_of_accounts: 'Finance Control', journal_entries: 'Finance Control',
   bank_accounts: 'Finance Control', bank_reconciliation: 'Finance Control', petty_cash: 'Finance Control', expenses: 'Finance Control',
   fixed_assets: 'Finance Control', asset_categories: 'Finance Control', loans: 'Finance Control', exchange_rates: 'Finance Control', taxes: 'Finance Control', tax: 'Finance Control',
   deferred_revenue: 'Finance Control', prepaid_expenses: 'Finance Control', interest: 'Finance Control',
-  budgets: 'Project & Budget Management', projects: 'Project & Budget Management',
+  budgets: 'Projects & Budgets', projects: 'Projects & Budgets',
   periods: 'Reports & Insights', reports: 'Reports & Insights', gl_financials: 'Reports & Insights',
   payroll: 'Payroll Management', payroll_runs: 'Payroll Management', employees: 'Payroll Management',
   employee_advances: 'Payroll Management', timesheets: 'Payroll Management',
-  ai_reports: 'AI Intelligence', ai_forecasts: 'AI Intelligence', ai_observability: 'AI Intelligence',
+  ai_reports: 'Reports & Insights', ai_forecasts: 'Reports & Insights', ai_observability: 'System Control',
   users: 'System Control', roles: 'System Control', departments: 'System Control',
   settings: 'System Control', currencies: 'System Control', notifications: 'System Control', audit_trail: 'System Control',
   audit_logs: 'System Control', imports: 'System Control', exports: 'System Control',
@@ -147,9 +148,33 @@ const RESOURCE_SCOPE_DESCRIPTIONS: Record<string, string> = {
 };
 
 const RESOURCE_GROUP_ORDER = [
-  'Inventory Core', 'Sales & Revenue', 'Supply Chain', 'Finance Control', 'Project & Budget Management',
-  'Payroll Management', 'Reports & Insights', 'AI Intelligence', 'System Control', 'Other Modules',
+  'Inventory Core', 'Sales & Revenue', 'Wholesaler/Retail Till',
+  'Pharmacy Till', 'POS Back Office', 'Supply Chain', 'Finance Control',
+  'Projects & Budgets', 'Payroll Management', 'Reports & Insights',
+  'System Control', 'Other Modules',
 ];
+
+const SECTION_MODULE_COUNTS: Record<string, number> = {
+  'Inventory Core': 8,
+  'Sales & Revenue': 10,
+  'Wholesaler/Retail Till': 2,
+  'Pharmacy Till': 3,
+  'POS Back Office': 14,
+  'Supply Chain': 6,
+  'Finance Control': 7,
+  'Projects & Budgets': 4,
+  'Payroll Management': 5,
+  'Reports & Insights': 8,
+  'System Control': 11,
+};
+
+const SHARED_PERMISSION_GROUPS: Record<string, string[]> = {
+  point_of_sale: ['Wholesaler/Retail Till', 'Pharmacy Till'],
+  'pos.admin': ['Wholesaler/Retail Till', 'Pharmacy Till', 'POS Back Office'],
+  'pos.admin.audit': ['POS Back Office'],
+  'pos.admin.security': ['POS Back Office'],
+  'pos.report': ['Wholesaler/Retail Till'],
+};
 
 const RESOURCE_ALIASES: Record<string, string> = {
   payroll_runs: 'payroll',
@@ -161,7 +186,11 @@ const resourceLabel = (resource: string) => resource === '*'
   ? 'All Resources'
   : RESOURCE_LABELS[resource] || resource.replace(/_/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
 
-const resourceGroup = (resource: string) => RESOURCE_GROUPS[resource] || 'Other Modules';
+const resourceGroups = (resource: string) => {
+  if (SHARED_PERMISSION_GROUPS[resource]) return SHARED_PERMISSION_GROUPS[resource];
+  if (resource.startsWith('pos.admin.')) return ['POS Back Office'];
+  return [RESOURCE_GROUPS[resource] || 'Other Modules'];
+};
 
 const actionLabel = (a: string) => a.charAt(0).toUpperCase() + a.slice(1);
 
@@ -234,6 +263,7 @@ export default function RolesSettingsPage() {
   const [permissionCatalog, setPermissionCatalog] = useState<PermissionResource[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
+  const [permissionSearch, setPermissionSearch] = useState('');
   const [drawerMode, setDrawerMode] = useState<'create' | 'edit' | 'view' | 'customize' | null>(null);
   const [selectedRole, setSelectedRole] = useState<Role | null>(null);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
@@ -274,7 +304,8 @@ export default function RolesSettingsPage() {
         });
       }
     }
-    const groupIndex = (resource: string) => RESOURCE_GROUP_ORDER.indexOf(resourceGroup(resource));
+    const groupIndex = (resource: string) =>
+      Math.min(...resourceGroups(resource).map((group) => RESOURCE_GROUP_ORDER.indexOf(group)));
     return Array.from(byResource.values()).sort((a, b) =>
       groupIndex(a.resource) - groupIndex(b.resource) || a.label.localeCompare(b.label),
     );
@@ -284,9 +315,26 @@ export default function RolesSettingsPage() {
     ? mergePermissionCatalog(permissionCatalog, [selectedRole])
     : permissionCatalog;
   const allActions = Array.from(new Set(editorCatalog.flatMap((item) => item.actions))).sort();
+  const normalizedPermissionSearch = permissionSearch.trim().toLowerCase();
+  const filteredEditorCatalog = normalizedPermissionSearch
+    ? editorCatalog.filter(({ resource, label, actions }) =>
+        [resource, label, ...resourceGroups(resource), ...actions]
+          .some((value) => value.toLowerCase().includes(normalizedPermissionSearch)),
+      )
+    : editorCatalog;
   const groupedPermissionCatalog = RESOURCE_GROUP_ORDER
-    .map((group) => ({ group, resources: editorCatalog.filter((item) => resourceGroup(item.resource) === group) }))
-    .filter(({ resources }) => resources.length > 0);
+    .map((group) => ({
+      group,
+      moduleCount: SECTION_MODULE_COUNTS[group],
+      resources: filteredEditorCatalog.filter((item) => resourceGroups(item.resource).includes(group)),
+    }))
+    .filter(({ resources, moduleCount }) =>
+      resources.length > 0 || (!normalizedPermissionSearch && moduleCount !== undefined),
+    );
+  const selectedPermissionCount = formPermissions.reduce(
+    (count, permission) => count + permission.actions.length,
+    0,
+  );
 
   const fetchRoles = async () => {
     setLoading(true);
@@ -321,12 +369,14 @@ export default function RolesSettingsPage() {
     setFormName('');
     setFormDescription('');
     setFormPermissions([]);
+    setPermissionSearch('');
   };
 
   const openCreate = () => {
     setFormName('');
     setFormDescription('');
     setFormPermissions([]);
+    setPermissionSearch('');
     setDrawerMode('create');
   };
 
@@ -334,6 +384,7 @@ export default function RolesSettingsPage() {
     setSelectedRole(role);
     setFormName(role.name);
     setFormDescription(role.description || '');
+    setPermissionSearch('');
     const normalized = new Map<string, Set<string>>();
     for (const permission of role.permissions || []) {
       if (!permission.resource || permission.resource === '*') continue;
@@ -350,6 +401,7 @@ export default function RolesSettingsPage() {
     setSelectedRole(role);
     setFormName(role.name);
     setFormDescription(role.description || '');
+    setPermissionSearch('');
     const expanded = new Map<string, Set<string>>();
     for (const permission of role.permissions) {
       const resources = permission.resource === '*'
@@ -382,6 +434,16 @@ export default function RolesSettingsPage() {
       else actions.add(action);
       const next = prev.filter((permission) => permission.resource !== resource);
       if (actions.size) next.push({ resource, actions: Array.from(actions) });
+      return next;
+    });
+  };
+
+  const toggleResourcePermissions = (resource: string, actions: string[]) => {
+    setFormPermissions((previous) => {
+      const current = previous.find((permission) => permission.resource === resource)?.actions || [];
+      const selectAll = !actions.every((action) => current.includes(action));
+      const next = previous.filter((permission) => permission.resource !== resource);
+      if (selectAll && actions.length) next.push({ resource, actions });
       return next;
     });
   };
@@ -751,7 +813,7 @@ export default function RolesSettingsPage() {
         {drawerMode && (
           <>
             <div className="fixed inset-0 bg-black/50 z-40" onClick={closeDrawer} />
-            <div className="fixed right-0 top-0 bottom-0 w-full max-w-2xl bg-white dark:bg-slate-950 border-l border-slate-200 dark:border-slate-800 z-50 shadow-xl flex flex-col">
+            <div className="fixed right-0 top-0 bottom-0 w-[96vw] max-w-[1440px] bg-white dark:bg-slate-950 border-l border-slate-200 dark:border-slate-800 z-50 shadow-xl flex flex-col">
               {/* View Permissions */}
               {drawerMode === 'view' && selectedRole && (
                 <>
@@ -886,22 +948,75 @@ export default function RolesSettingsPage() {
                       <p className="mb-3 text-xs text-slate-500 dark:text-slate-400">
                         Grouped to match the sidebar. Related pages can share one backend permission, so those links are shown together.
                       </p>
+                      <div className="mb-3 flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-900/50 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="relative min-w-0 flex-1">
+                          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                          <Input
+                            value={permissionSearch}
+                            onChange={(event) => setPermissionSearch(event.target.value)}
+                            placeholder="Search modules, areas, or actions"
+                            aria-label="Search permissions"
+                            className="h-10 border-slate-200 bg-white pl-9 dark:border-slate-700 dark:bg-slate-950"
+                          />
+                        </div>
+                        <div className="flex items-center justify-between gap-3 text-xs text-slate-600 dark:text-slate-300 sm:justify-end">
+                          <span>
+                            {selectedPermissionCount} grants across {formPermissions.filter((permission) => permission.actions.length > 0).length} modules
+                          </span>
+                          {selectedPermissionCount > 0 && (
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => setFormPermissions([])}
+                              className="h-8 shrink-0 text-slate-600 dark:text-slate-300"
+                            >
+                              Clear all
+                            </Button>
+                          )}
+                        </div>
+                      </div>
                       <Card className="border-slate-200 dark:border-slate-800 overflow-hidden">
                         {!editorCatalog.length ? (
                           <div className="p-5 text-sm text-amber-700 dark:text-amber-300">
                             Permission resources could not be loaded. Refresh the page before creating or editing a role.
                           </div>
+                        ) : !filteredEditorCatalog.length ? (
+                          <div className="p-8 text-center text-sm text-slate-500 dark:text-slate-400">
+                            No permission modules match “{permissionSearch}”.
+                          </div>
                         ) : (
                           <>
                             <div className="space-y-3 p-3 xl:hidden">
-                              {groupedPermissionCatalog.map(({ group, resources }) => (
+                              {groupedPermissionCatalog.map(({ group, moduleCount, resources }) => (
                                 <section key={group} className="space-y-2">
-                                  <h3 className="px-1 text-xs font-semibold uppercase tracking-wide text-cyan-700 dark:text-cyan-300">{group}</h3>
+                                  <div className="flex items-center justify-between gap-3 px-1">
+                                    <h3 className="text-xs font-semibold uppercase tracking-wide text-cyan-700 dark:text-cyan-300">{group}</h3>
+                                    <Badge variant="secondary" className="shrink-0 text-[10px]">
+                                      {moduleCount ?? resources.length} modules
+                                    </Badge>
+                                  </div>
+                                  {!resources.length && (
+                                    <p className="rounded-lg border border-dashed border-slate-200 px-3 py-2 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
+                                      No permissions are registered for these sidebar modules yet.
+                                    </p>
+                                  )}
                                   {resources.map(({ resource, actions }) => {
                                     const perm = formPermissions.find((p) => p.resource === resource);
+                                    const allSelected = actions.every((action) => perm?.actions.includes(action));
                                     return (
                                       <article key={resource} className="rounded-xl border border-slate-200 p-3 dark:border-slate-800">
-                                        <h4 className="font-medium text-slate-900 dark:text-white">{resourceLabel(resource)}</h4>
+                                        <div className="flex items-start justify-between gap-3">
+                                          <h4 className="font-medium text-slate-900 dark:text-white">{resourceLabel(resource)}</h4>
+                                          <label className="flex shrink-0 items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+                                            <Checkbox
+                                              checked={allSelected}
+                                              onCheckedChange={() => toggleResourcePermissions(resource, actions)}
+                                              aria-label={`Select all ${resourceLabel(resource)} permissions`}
+                                            />
+                                            All
+                                          </label>
+                                        </div>
                                         {RESOURCE_SCOPE_DESCRIPTIONS[resource] && (
                                           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                                             {RESOURCE_SCOPE_DESCRIPTIONS[resource]}
@@ -921,52 +1036,77 @@ export default function RolesSettingsPage() {
                                 </section>
                               ))}
                             </div>
-                            <div className="hidden overflow-x-auto xl:block">
-                              <Table>
+                            <div className="hidden max-h-[60vh] overflow-auto rounded-lg border border-border xl:block">
+                              <table className="w-full caption-bottom text-sm">
                                 <TableHeader>
                                   <TableRow className="hover:bg-transparent dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50">
-                                    <TableHead className="text-slate-500 dark:text-slate-400 min-w-[220px]">Sidebar module / permission area</TableHead>
+                                    <TableHead className="sticky top-0 z-20 min-w-[220px] bg-slate-50 text-slate-500 dark:bg-slate-900 dark:text-slate-400">Sidebar module / permission area</TableHead>
                                     {allActions.map((action) => (
-                                      <TableHead key={action} className="text-center text-slate-500 dark:text-slate-400 w-16 text-xs">
+                                      <TableHead key={action} className="sticky top-0 z-20 w-14 bg-slate-50 text-center text-xs text-slate-500 dark:bg-slate-900 dark:text-slate-400">
                                         {actionLabel(action)}
                                       </TableHead>
                                     ))}
                                   </TableRow>
                                 </TableHeader>
                                 <TableBody>
-                                  {editorCatalog.map(({ resource, actions }, index) => {
-                                    const perm = formPermissions.find((p) => p.resource === resource);
-                                    const group = resourceGroup(resource);
-                                    const previousGroup = index > 0 ? resourceGroup(editorCatalog[index - 1].resource) : null;
-                                    return (
-                                      <Fragment key={resource}>
-                                      {group !== previousGroup && <TableRow className="bg-slate-50/70 hover:bg-slate-50/70 dark:border-slate-800 dark:bg-slate-900/70 dark:hover:bg-slate-900/70"><TableCell colSpan={allActions.length + 1} className="py-2 text-xs font-semibold uppercase tracking-wide text-cyan-700 dark:text-cyan-300">{group}</TableCell></TableRow>}
-                                      <TableRow key={resource} className="dark:border-slate-800">
-                                        <TableCell className="text-sm font-medium text-slate-900 dark:text-slate-200">
-                                          <div>{resourceLabel(resource)}</div>
-                                          {RESOURCE_SCOPE_DESCRIPTIONS[resource] && (
-                                            <div className="mt-1 text-xs font-normal text-slate-500 dark:text-slate-400">
-                                              {RESOURCE_SCOPE_DESCRIPTIONS[resource]}
-                                            </div>
-                                          )}
+                                  {groupedPermissionCatalog.map(({ group, moduleCount, resources }) => (
+                                    <Fragment key={group}>
+                                      <TableRow className="bg-slate-50/70 hover:bg-slate-50/70 dark:border-slate-800 dark:bg-slate-900/70 dark:hover:bg-slate-900/70">
+                                        <TableCell colSpan={allActions.length + 1} className="py-2 text-xs font-semibold uppercase tracking-wide text-cyan-700 dark:text-cyan-300">
+                                          <div className="flex items-center justify-between gap-3">
+                                            <span>{group}</span>
+                                            <span className="font-normal normal-case text-slate-500 dark:text-slate-400">{moduleCount ?? resources.length} modules</span>
+                                          </div>
                                         </TableCell>
-                                        {allActions.map((action) => (
-                                          <TableCell key={action} className="text-center">
-                                            {actions.includes(action) ? (
-                                              <Checkbox
-                                                checked={perm?.actions.includes(action) || false}
-                                                onCheckedChange={() => togglePermission(resource, action)}
-                                                className="h-4 w-4"
-                                              />
-                                            ) : <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">—</span>}
-                                          </TableCell>
-                                        ))}
                                       </TableRow>
-                                      </Fragment>
-                                    );
-                                  })}
+                                      {!resources.length && (
+                                        <TableRow className="dark:border-slate-800">
+                                          <TableCell colSpan={allActions.length + 1} className="text-xs text-slate-500 dark:text-slate-400">
+                                            No permissions are registered for these sidebar modules yet.
+                                          </TableCell>
+                                        </TableRow>
+                                      )}
+                                      {resources.map(({ resource, actions }) => {
+                                        const perm = formPermissions.find((p) => p.resource === resource);
+                                        const allSelected = actions.every((action) => perm?.actions.includes(action));
+                                        return (
+                                          <TableRow key={resource} className="dark:border-slate-800">
+                                            <TableCell className="text-sm font-medium text-slate-900 dark:text-slate-200">
+                                              <div className="flex items-center justify-between gap-3">
+                                                <span>{resourceLabel(resource)}</span>
+                                                <label className="flex shrink-0 items-center gap-2 text-xs font-normal text-slate-600 dark:text-slate-300">
+                                                  <Checkbox
+                                                    checked={allSelected}
+                                                    onCheckedChange={() => toggleResourcePermissions(resource, actions)}
+                                                    aria-label={`Select all ${resourceLabel(resource)} permissions`}
+                                                  />
+                                                  All
+                                                </label>
+                                              </div>
+                                              {RESOURCE_SCOPE_DESCRIPTIONS[resource] && (
+                                                <div className="mt-1 text-xs font-normal text-slate-500 dark:text-slate-400">
+                                                  {RESOURCE_SCOPE_DESCRIPTIONS[resource]}
+                                                </div>
+                                              )}
+                                            </TableCell>
+                                            {allActions.map((action) => (
+                                              <TableCell key={action} className="text-center">
+                                                {actions.includes(action) ? (
+                                                  <Checkbox
+                                                    checked={perm?.actions.includes(action) || false}
+                                                    onCheckedChange={() => togglePermission(resource, action)}
+                                                    className="h-4 w-4"
+                                                  />
+                                                ) : <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">—</span>}
+                                              </TableCell>
+                                            ))}
+                                          </TableRow>
+                                        );
+                                      })}
+                                    </Fragment>
+                                  ))}
                                 </TableBody>
-                              </Table>
+                              </table>
                             </div>
                           </>
                         )}

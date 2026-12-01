@@ -227,13 +227,13 @@ export default function PosVouchersPage() {
           <h1 className="mt-1 text-2xl font-bold">Promotional vouchers</h1>
           <p className="mt-1 text-sm text-muted-foreground">Discount codes only. Gift cards continue to hold stored value.</p>
         </div>
-        {canCreate && <Button type="button" onClick={() => { setEditingId(''); setBulkCount('1'); setGeneratedCodes([]); setForm(emptyForm()); }}><Plus className="mr-2 h-4 w-4" />Create voucher</Button>}
+        {canCreate && <Button type="button" permission="pos_vouchers:create" onClick={() => { setEditingId(''); setBulkCount('1'); setGeneratedCodes([]); setForm(emptyForm()); }}><Plus className="mr-2 h-4 w-4" />Create voucher</Button>}
       </header>
 
       {generatedCodes.length > 0 && <section role="status" className="space-y-3 rounded-xl border border-emerald-700 bg-emerald-950/30 p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div><h2 className="font-semibold text-emerald-100">Codes shown once</h2><p className="text-sm text-emerald-200">Download or securely share these codes now. The list will not reveal them again.</p></div>
-          <Button type="button" variant="outline" onClick={downloadCodes}><Download className="mr-2 h-4 w-4" />Export CSV</Button>
+          <Button type="button" variant="outline" permission="pos_vouchers:generate" onClick={downloadCodes}><Download className="mr-2 h-4 w-4" />Export CSV</Button>
         </div>
         <div className="max-h-48 overflow-auto rounded-lg bg-slate-950 p-3 font-mono text-sm text-slate-100">
           {generatedCodes.map(({ voucher, code }) => <p key={voucher._id}>{code} — {voucher.name}</p>)}
@@ -249,7 +249,7 @@ export default function PosVouchersPage() {
           <NumberField label="Invalid attempts before lockout (3–20)" value={settings.invalidAttemptsBeforeLockout} onChange={(value) => setSettings((current) => ({ ...current, invalidAttemptsBeforeLockout: value }))} min={3} max={20} />
           <NumberField label="Lockout minutes (1–60)" value={settings.lockoutMinutes} onChange={(value) => setSettings((current) => ({ ...current, lockoutMinutes: value }))} min={1} max={60} />
         </div>
-        <Button type="button" className="mt-3" size="sm" onClick={() => updateSettings.mutate()} disabled={updateSettings.isPending}>{updateSettings.isPending ? 'Saving…' : 'Save controls'}</Button>
+        <Button type="button" className="mt-3" size="sm" permission="pos_vouchers:settings" onClick={() => updateSettings.mutate()} disabled={updateSettings.isPending}>{updateSettings.isPending ? 'Saving…' : 'Save controls'}</Button>
       </section>}
 
       {form && <section className="space-y-4 rounded-xl border border-cyan-800 bg-card p-4">
@@ -279,7 +279,7 @@ export default function PosVouchersPage() {
         </div>
         {!editingId && Number(bulkCount) > 1 && !canGenerate && <p role="alert" className="text-sm text-amber-600">You do not have permission to generate voucher batches.</p>}
         <div className="flex flex-wrap gap-2">
-          <Button type="button" onClick={() => saveVoucher.mutate()} disabled={saveVoucher.isPending || !form.name.trim() || !form.value || !form.startsAt || !form.endsAt || !editingId && Number(bulkCount) > 1 && !canGenerate}>
+          <Button type="button" permission={editingId ? "pos_vouchers:edit" : Number(bulkCount) > 1 ? "pos_vouchers:generate" : "pos_vouchers:create"} onClick={() => saveVoucher.mutate()} disabled={saveVoucher.isPending || !form.name.trim() || !form.value || !form.startsAt || !form.endsAt || !editingId && Number(bulkCount) > 1 && !canGenerate}>
             {saveVoucher.isPending ? 'Saving…' : editingId ? 'Save changes' : Number(bulkCount) > 1 ? 'Generate codes' : 'Create code'}
           </Button>
           <Button type="button" variant="outline" onClick={() => { setForm(null); setEditingId(''); }} disabled={saveVoucher.isPending}>Cancel</Button>
@@ -303,11 +303,11 @@ export default function PosVouchersPage() {
                   <td className="p-2">{voucher.redeemedCount} redeemed · {voucher.reservedCount} reserved{voucher.totalUsageLimit ? ` / ${voucher.totalUsageLimit}` : ''}</td>
                   <td className="p-2"><span className={`rounded-full px-2 py-1 text-xs ${voucher.status === 'ACTIVE' ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200' : voucher.status === 'PAUSED' ? 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200' : 'bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300'}`}>{voucher.status}</span></td>
                   <td className="p-2"><div className="flex flex-wrap gap-1">
-                    {canEdit && voucher.status !== 'CANCELLED' && <Button type="button" size="sm" variant="outline" onClick={() => editVoucher(voucher)} aria-label={`Edit ${voucher.name}`}><Pencil className="h-4 w-4" /></Button>}
-                    {canHistory && <Button type="button" size="sm" variant="outline" onClick={() => setHistoryVoucher(voucher)} aria-label={`View history for ${voucher.name}`}><History className="h-4 w-4" /></Button>}
-                    {voucher.status === 'ACTIVE' && canPause && <Button type="button" size="sm" variant="outline" onClick={() => changeStatus.mutate({ voucher, status: 'PAUSED' })} aria-label={`Pause ${voucher.name}`}><Pause className="h-4 w-4" /></Button>}
-                    {voucher.status === 'PAUSED' && canEdit && <Button type="button" size="sm" variant="outline" onClick={() => changeStatus.mutate({ voucher, status: 'ACTIVE' })} aria-label={`Activate ${voucher.name}`}>Activate</Button>}
-                    {voucher.status !== 'CANCELLED' && canCancel && <Button type="button" size="sm" variant="destructive" onClick={() => { if (window.confirm(`Cancel ${voucher.name}? This cannot be undone.`)) changeStatus.mutate({ voucher, status: 'CANCELLED' }); }} aria-label={`Cancel ${voucher.name}`}><XCircle className="h-4 w-4" /></Button>}
+                    {canEdit && voucher.status !== 'CANCELLED' && <Button type="button" size="sm" variant="outline" permission="pos_vouchers:edit" onClick={() => editVoucher(voucher)} aria-label={`Edit ${voucher.name}`}><Pencil className="h-4 w-4" /></Button>}
+                    {canHistory && <Button type="button" size="sm" variant="outline" permission="pos_vouchers:history" onClick={() => setHistoryVoucher(voucher)} aria-label={`View history for ${voucher.name}`}><History className="h-4 w-4" /></Button>}
+                    {voucher.status === 'ACTIVE' && canPause && <Button type="button" size="sm" variant="outline" permission="pos_vouchers:pause" onClick={() => changeStatus.mutate({ voucher, status: 'PAUSED' })} aria-label={`Pause ${voucher.name}`}><Pause className="h-4 w-4" /></Button>}
+                    {voucher.status === 'PAUSED' && canEdit && <Button type="button" size="sm" variant="outline" permission="pos_vouchers:pause" onClick={() => changeStatus.mutate({ voucher, status: 'ACTIVE' })} aria-label={`Activate ${voucher.name}`}>Activate</Button>}
+                    {voucher.status !== 'CANCELLED' && canCancel && <Button type="button" size="sm" variant="destructive" permission="pos_vouchers:cancel" onClick={() => { if (window.confirm(`Cancel ${voucher.name}? This cannot be undone.`)) changeStatus.mutate({ voucher, status: 'CANCELLED' }); }} aria-label={`Cancel ${voucher.name}`}><XCircle className="h-4 w-4" /></Button>}
                   </div></td>
                 </tr>)}</tbody>
               </table></div>}
@@ -319,7 +319,7 @@ export default function PosVouchersPage() {
           : historyQuery.isError ? <p role="alert" className="text-sm text-rose-600">{historyQuery.error.message}</p>
             : <div className="space-y-2">{historyQuery.data?.length ? historyQuery.data.map((row) => <article key={row.id} className="grid gap-2 rounded-lg border border-border p-3 text-sm md:grid-cols-[1fr_auto]">
               <div><p className="font-semibold">{row.status} · {formatCurrency(row.discountRwf)} · {row.code}</p><p className="text-xs text-muted-foreground">Sale: {row.invoiceId || 'Not completed'} · {new Date(row.redeemedAt || row.createdAt).toLocaleString()}</p>{row.restoreReason && <p className="text-xs">Restoration reason: {row.restoreReason}</p>}</div>
-              {canRestore && row.status === 'REDEEMED' && <div className="flex gap-2"><Input aria-label={`Restoration reason for ${row.id}`} value={restoreReasons[row.id] || ''} onChange={(event) => setRestoreReasons((current) => ({ ...current, [row.id]: event.target.value }))} placeholder="Manager reason (min. 5 chars)" maxLength={500} /><Button type="button" size="sm" onClick={() => restore.mutate({ id: row.id, reason: restoreReasons[row.id] || '' })} disabled={restore.isPending || (restoreReasons[row.id] || '').trim().length < 5}><RotateCcw className="mr-1 h-4 w-4" />Restore</Button></div>}
+              {canRestore && row.status === 'REDEEMED' && <div className="flex gap-2"><Input aria-label={`Restoration reason for ${row.id}`} value={restoreReasons[row.id] || ''} onChange={(event) => setRestoreReasons((current) => ({ ...current, [row.id]: event.target.value }))} placeholder="Manager reason (min. 5 chars)" maxLength={500} /><Button type="button" size="sm" permission="pos_vouchers:restore" onClick={() => restore.mutate({ id: row.id, reason: restoreReasons[row.id] || '' })} disabled={restore.isPending || (restoreReasons[row.id] || '').trim().length < 5}><RotateCcw className="mr-1 h-4 w-4" />Restore</Button></div>}
             </article>) : <p className="text-sm text-muted-foreground">No voucher uses recorded.</p>}</div>}
       </section>}
     </main>

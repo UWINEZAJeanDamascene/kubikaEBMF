@@ -504,7 +504,7 @@ function HeroHeader({ report }: { report: FinancialRatiosReportWithCache }) {
               variant="outline"
               size="sm"
               className="h-9 gap-1.5 dark:border-slate-700 dark:text-slate-200"
-            >
+             permission="reports:read">
               <Download className="h-4 w-4" />
               Export
             </Button>

@@ -939,7 +939,7 @@ export default function InvoiceDetailPage() {
               {/* Action Buttons */}
               <div className="mt-5 flex flex-wrap gap-2 border-t border-slate-100 pt-5 dark:border-slate-800">
                 {canCorrectTaxFromDeliveryNote && (
-                  <Button size="sm" variant="outline" onClick={handleDeliveryNoteTaxCorrection} disabled={actionLoading} className="gap-1.5 border-amber-300 text-amber-800 hover:bg-amber-50 dark:border-amber-800 dark:text-amber-300 dark:hover:bg-amber-950/30">
+                  <Button permission="sales_invoices:update" size="sm" variant="outline" onClick={handleDeliveryNoteTaxCorrection} disabled={actionLoading} className="gap-1.5 border-amber-300 text-amber-800 hover:bg-amber-50 dark:border-amber-800 dark:text-amber-300 dark:hover:bg-amber-950/30">
                     {actionLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
                     {t('invoice.applyDeliveryTax')}
                   </Button>
@@ -948,6 +948,7 @@ export default function InvoiceDetailPage() {
                   <>
                     {hasTraceabilityTrackedLines && (
                       <Button
+                        permission="delivery_notes:create"
                         size="sm"
                         variant="outline"
                         onClick={() => navigate(draftDeliveryNote
@@ -960,23 +961,23 @@ export default function InvoiceDetailPage() {
                         {draftDeliveryNote ? t('invoice.continuePicking') : t('invoice.assignTraceability')}
                       </Button>
                     )}
-                    <Button size="sm" onClick={handleConfirm} disabled={actionLoading} className="gap-1.5 bg-emerald-600 hover:bg-emerald-700">
+                    <Button permission="sales_invoices:approve" size="sm" onClick={handleConfirm} disabled={actionLoading} className="gap-1.5 bg-emerald-600 hover:bg-emerald-700">
                       <CheckCircle className="h-4 w-4" />
                       {t('invoice.confirm')}
                     </Button>
-                    <Button size="sm" variant="outline" onClick={handleCancel} disabled={actionLoading} className="gap-1.5 border-rose-200 text-rose-700 hover:bg-rose-50 dark:border-rose-900/60 dark:text-rose-300 dark:hover:bg-rose-950/30">
+                    <Button permission={invoice.posOrigin ? "sales_invoices:create" : "sales_invoices:delete"} size="sm" variant="outline" onClick={handleCancel} disabled={actionLoading} className="gap-1.5 border-rose-200 text-rose-700 hover:bg-rose-50 dark:border-rose-900/60 dark:text-rose-300 dark:hover:bg-rose-950/30">
                       <Ban className="h-4 w-4" />
                       {t('invoice.cancelAction')}
                     </Button>
                   </>
                 )}
                 {(invoice.status === 'confirmed' || invoice.status === 'partially_paid' || invoice.status === 'partial') && canRecordPayment && (
-                  <Button size="sm" onClick={handleRecordPayment} disabled={actionLoading} className="gap-1.5 bg-blue-600 hover:bg-blue-700">
+                  <Button permission="ar_receipts:create" size="sm" onClick={handleRecordPayment} disabled={actionLoading} className="gap-1.5 bg-blue-600 hover:bg-blue-700">
                     <DollarSign className="h-4 w-4" />
                     {t('invoice.recordPayment')}
                   </Button>
                 )}
-                {ebmEnabled && <Button size="sm" variant="outline" onClick={handleVerifyCustomerTin} disabled={verifyingTin || !/^\d{9}$/.test(customerTin)} className="gap-1.5 dark:border-slate-700 dark:text-slate-200">
+                {ebmEnabled && <Button permission="sales_invoices:update" size="sm" variant="outline" onClick={handleVerifyCustomerTin} disabled={verifyingTin || !/^\d{9}$/.test(customerTin)} className="gap-1.5 dark:border-slate-700 dark:text-slate-200">
                   <ShieldCheck className="h-4 w-4" />
                   {verifyingTin ? t('invoice.verifyingTin') : t('invoice.verifyTin')}
                 </Button>}
@@ -989,7 +990,7 @@ export default function InvoiceDetailPage() {
                   {t('invoice.printReceipt')}
                 </Button>
                 {invoice.status !== 'draft' && invoice.status !== 'cancelled' && (
-                  <Button size="sm" variant="outline" onClick={handleSendEmail} className="gap-1.5 dark:border-slate-700 dark:text-slate-200">
+                  <Button permission="sales_invoices:send" size="sm" variant="outline" onClick={handleSendEmail} className="gap-1.5 dark:border-slate-700 dark:text-slate-200">
                     <Send className="h-4 w-4" />
                   {t('invoice.sendEmail')}
                   </Button>
@@ -1300,6 +1301,7 @@ export default function InvoiceDetailPage() {
                   {ebmSetupAvailable && invoice.status !== "draft" && invoice.status !== "cancelled" && (
                     <div className="flex flex-wrap gap-2">
                       <Button
+                        permission="sales_invoices:update"
                         size="sm"
                         onClick={handleSubmitEbm}
                         disabled={!!ebmSubmitting || invoice.ebm?.ebmStatus === "submitted"}
@@ -1399,7 +1401,7 @@ export default function InvoiceDetailPage() {
                     </div>
                     <CardTitle className="text-base text-slate-900 dark:text-white">{t('invoice.deliveryNotes')}</CardTitle>
                   </div>
-                  <Button variant="outline" size="sm" onClick={() => navigate(`/delivery-notes/new?invoice=${id}`)} className="gap-1.5 dark:border-slate-700 dark:text-slate-200">
+                  <Button permission="delivery_notes:create" variant="outline" size="sm" onClick={() => navigate(`/delivery-notes/new?invoice=${id}`)} className="gap-1.5 dark:border-slate-700 dark:text-slate-200">
                     <Truck className="h-3.5 w-3.5" />
                     {t('invoice.newDelivery')}
                   </Button>
@@ -1550,7 +1552,7 @@ export default function InvoiceDetailPage() {
               </div>
               <DialogFooter>
                 <Button variant="outline" onClick={() => setShowPaymentDialog(false)} className="dark:border-slate-700 dark:text-slate-200">{t('invoice.cancelAction')}</Button>
-                <Button onClick={handlePaymentSubmit} disabled={actionLoading || !paymentAmount} className="bg-emerald-600 hover:bg-emerald-700">
+                <Button permission="ar_receipts:create" onClick={handlePaymentSubmit} disabled={actionLoading || !paymentAmount} className="bg-emerald-600 hover:bg-emerald-700">
                   {actionLoading ? t('invoice.processing') : t('invoice.recordPayment')}
                 </Button>
               </DialogFooter>

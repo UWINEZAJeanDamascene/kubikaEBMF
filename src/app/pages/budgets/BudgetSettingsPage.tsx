@@ -457,7 +457,7 @@ export default function BudgetSettingsPage() {
                   <Button
                     onClick={openCreate}
                     className="h-10 gap-2 bg-violet-600 hover:bg-violet-700 dark:bg-violet-600 dark:hover:bg-violet-500"
-                  >
+                   permission="budgets:admin">
                     <Plus className="h-4 w-4" />
                     {t("budgetUi.create_workflow")}
                   </Button>
@@ -607,7 +607,7 @@ export default function BudgetSettingsPage() {
               <GitBranch className="h-12 w-12 text-slate-300 mx-auto mb-4 dark:text-slate-600" />
               <h3 className="text-lg font-medium mb-2 text-slate-900 dark:text-white">{t("budgetUi.no_workflow_configurations")}</h3>
               <p className="text-slate-500 mb-4 dark:text-slate-400">{t("budgetUi.create_your_first_approval_workflow_to_get_started")}</p>
-              <Button onClick={openCreate} className="gap-2 bg-violet-600 hover:bg-violet-700">
+              <Button onClick={openCreate} className="gap-2 bg-violet-600 hover:bg-violet-700" permission="budgets:admin">
                 <Plus className="h-4 w-4" />
                 {t("budgetUi.create_workflow")}
               </Button>
@@ -653,7 +653,7 @@ export default function BudgetSettingsPage() {
                             onClick={() => handleSetDefault(config)}
                             disabled={actionLoading === `default-${config._id}`}
                             title={t("budgetUi.set_as_default")}
-                          >
+                           permission="budgets:admin">
                             {actionLoading === `default-${config._id}` ? (
                               <Loader2 className="h-4 w-4 animate-spin" />
                             ) : (
@@ -667,7 +667,7 @@ export default function BudgetSettingsPage() {
                           className="h-8 w-8 p-0"
                           onClick={() => openEdit(config)}
                           title={t("budgetUi.edit")}
-                        >
+                         permission="budgets:admin">
                           <Edit2 className="h-4 w-4 text-slate-600 dark:text-slate-300" />
                         </Button>
                         <Button
@@ -676,7 +676,7 @@ export default function BudgetSettingsPage() {
                           className="h-8 w-8 p-0 text-red-600 hover:text-red-700 dark:text-red-400"
                           onClick={() => openDeleteDialog(config)}
                           title={t("budgetUi.delete")}
-                        >
+                         permission="budgets:admin">
                           <Trash2 className="h-4 w-4" />
                         </Button>
                       </div>
@@ -901,7 +901,7 @@ export default function BudgetSettingsPage() {
                       <div className="space-y-4">
                         <div className="flex items-center justify-between">
                           <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">{t("budgetUi.approval_steps")}</h3>
-                          <Button variant="outline" size="sm" onClick={handleAddStep} className="gap-2 dark:border-slate-700 dark:text-slate-200">
+                          <Button variant="outline" size="sm" onClick={handleAddStep} className="gap-2 dark:border-slate-700 dark:text-slate-200" permission="budgets:admin">
                             <Plus className="h-4 w-4" />
                             {t("budgetUi.add_step")}
                           </Button>
@@ -935,7 +935,7 @@ export default function BudgetSettingsPage() {
                                           size="sm"
                                           className="h-7 px-2 text-red-600 hover:text-red-700 dark:text-red-400"
                                           onClick={(e) => { e.stopPropagation(); handleRemoveStep(index); }}
-                                        >
+                                         permission="budgets:admin">
                                           <Trash2 className="h-4 w-4" />
                                         </Button>
                                       )}
@@ -1115,7 +1115,7 @@ export default function BudgetSettingsPage() {
                         onClick={drawerMode === 'create' ? handleCreate : handleUpdate}
                         className="w-full gap-2 bg-violet-600 hover:bg-violet-700 dark:bg-violet-600 dark:hover:bg-violet-500"
                         disabled={actionLoading === 'create' || actionLoading === 'update'}
-                      >
+                       permission="budgets:admin">
                         {(actionLoading === 'create' || actionLoading === 'update') ? (
                           <Loader2 className="h-4 w-4 animate-spin" />
                         ) : (
@@ -1269,7 +1269,7 @@ export default function BudgetSettingsPage() {
                   variant="destructive"
                   onClick={handleDelete}
                   disabled={!!actionLoading}
-                >
+                 permission="budgets:admin">
                   {actionLoading ? (
                     <Loader2 className="h-4 w-4 animate-spin mr-2" />
                   ) : (

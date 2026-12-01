@@ -312,6 +312,7 @@ const ARReconciliationPage: React.FC = () => {
           </div>
           <div className="flex gap-2">
             <Button
+              permission="ar_reconciliation:update"
               variant="outline"
               onClick={handleVerify}
               disabled={loading.verify}
@@ -324,9 +325,10 @@ const ARReconciliationPage: React.FC = () => {
               {t('arReconciliation.verifyIntegrity', 'Verify Integrity')}
             </Button>
             <Button
+              permission="ar_reconciliation:update"
               onClick={handleReconcile}
               disabled={isReconciling}
-            >
+             permission="ar_receipts:update">
               {isReconciling ? (
                 <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
               ) : (
@@ -335,6 +337,7 @@ const ARReconciliationPage: React.FC = () => {
               {t('arReconciliation.reconcile', 'Reconcile & Correct')}
             </Button>
             <Button
+              permission="ar_reconciliation:update"
               variant="outline"
               onClick={handleVerifyAll}
               disabled={isReconciling}
@@ -953,11 +956,11 @@ const ARReconciliationPage: React.FC = () => {
 
                 <div className="flex justify-end gap-2">
                   {!verificationResult.verified && (
-                    <Button onClick={() => { setIsVerifyDialogOpen(false); handleReconcile(); }}>
+                    <Button permission="ar_reconciliation:update" onClick={() => { setIsVerifyDialogOpen(false); handleReconcile(); }} >
                       {t('arReconciliation.reconcileNow', 'Reconcile Now')}
                     </Button>
                   )}
-                  <Button variant="outline" onClick={() => setIsVerifyDialogOpen(false)}>
+                  <Button variant="outline" onClick={() => setIsVerifyDialogOpen(false)} >
                     {t('common.close', 'Close')}
                   </Button>
                 </div>

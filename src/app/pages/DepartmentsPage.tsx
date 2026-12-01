@@ -298,6 +298,7 @@ export default function DepartmentsPage() {
                         setEditingDept(null);
                         setShowModal(true);
                       }}
+                      permission="departments:create"
                       className="h-10 gap-2 bg-blue-600 hover:bg-blue-700"
                     >
                       <Plus className="h-4 w-4" />
@@ -465,6 +466,7 @@ export default function DepartmentsPage() {
                             className="h-8 w-8 text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
                             title="Assign Employees"
                             onClick={() => openAssignModal(dept._id)}
+                            permission="departments:update"
                           >
                             <UserPlus className="h-4 w-4" />
                           </Button>
@@ -477,6 +479,7 @@ export default function DepartmentsPage() {
                               setEditingDept(dept);
                               setShowModal(true);
                             }}
+                            permission="departments:update"
                           >
                             <Edit2 className="h-4 w-4" />
                           </Button>
@@ -486,6 +489,7 @@ export default function DepartmentsPage() {
                             className="h-8 w-8 text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300"
                             title={t('common.delete')}
                             onClick={() => handleDelete(dept._id)}
+                            permission="departments:delete"
                           >
                             <Trash2 className="h-4 w-4" />
                           </Button>
@@ -545,6 +549,7 @@ export default function DepartmentsPage() {
                                   className="h-7 w-7 text-red-500 hover:text-red-600 dark:text-red-400 dark:hover:text-red-300"
                                   title="Remove Employee"
                                   onClick={() => handleRemoveEmployee(dept._id, emp._id)}
+                                  permission="departments:update"
                                 >
                                   <UserMinus className="h-3.5 w-3.5" />
                                 </Button>
@@ -653,6 +658,7 @@ export default function DepartmentsPage() {
                   <Button
                     type="submit"
                     disabled={submitting}
+                    permission={editingDept ? 'departments:update' : 'departments:create'}
                     className="gap-2 bg-blue-600 hover:bg-blue-700"
                   >
                     {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
@@ -733,6 +739,7 @@ export default function DepartmentsPage() {
                 </Button>
                 <Button
                   onClick={handleAssignEmployees}
+                  permission="departments:update"
                   disabled={selectedEmployeeIds.length === 0 || assignLoading}
                   className="gap-2 bg-blue-600 hover:bg-blue-700"
                 >

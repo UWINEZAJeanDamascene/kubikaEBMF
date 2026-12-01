@@ -64,21 +64,21 @@ export default function PosDevicesPage() {
     return (
       <div className="flex flex-wrap gap-2">
         {device.status === "disabled" && (
-          <Button size="sm" variant="outline" disabled={busy} onClick={() => changeStatus(device, "active")}>
+          <Button size="sm" variant="outline" permission="pos.admin:registers" disabled={busy} onClick={() => changeStatus(device, "active")}>
             {t("posDevices.enable", { defaultValue: "Enable" })}
           </Button>
         )}
         {device.status === "active" && (
-          <Button size="sm" variant="outline" disabled={busy} onClick={() => changeStatus(device, "disabled")}>
+          <Button size="sm" variant="outline" permission="pos.admin:registers" disabled={busy} onClick={() => changeStatus(device, "disabled")}>
             {t("posDevices.disable", { defaultValue: "Disable" })}
           </Button>
         )}
         {device.status !== "revoked" && (
-          <Button size="sm" variant="outline" disabled={busy} onClick={() => changeStatus(device, "revoked")}>
+          <Button size="sm" variant="outline" permission="pos.admin:registers" disabled={busy} onClick={() => changeStatus(device, "revoked")}>
             {t("posDevices.revoke", { defaultValue: "Revoke" })}
           </Button>
         )}
-        <Button size="sm" variant="destructive" disabled={busy} onClick={() => wipe(device)}>
+        <Button size="sm" variant="destructive" permission="pos.admin:registers" disabled={busy} onClick={() => wipe(device)}>
           <Trash2 className="mr-1.5 h-3.5 w-3.5" />
           {t("posDevices.requestWipe", { defaultValue: "Request wipe" })}
         </Button>

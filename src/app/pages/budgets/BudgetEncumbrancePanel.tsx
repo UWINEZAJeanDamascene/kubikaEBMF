@@ -363,7 +363,7 @@ export function BudgetEncumbrancePanel({
           )}
         </div>
         {canCreateEncumbrance && (
-          <Button onClick={() => setShowCreateDialog(true)} size="sm" className="shrink-0 gap-2">
+          <Button onClick={() => setShowCreateDialog(true)} size="sm" className="shrink-0 gap-2" permission="budgets:update">
             <Lock className="h-4 w-4" />
             {t("budgetUi.reserve_budget")}
           </Button>
@@ -601,7 +601,7 @@ export function BudgetEncumbrancePanel({
             <Button
               onClick={handleCreateEncumbrance}
               disabled={submitting || !budgetLineId || !sourceNumber || !amount || !description}
-            >
+             permission="budgets:create">
               {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               {t("budgetUi.reserve_budget")}
             </Button>
@@ -636,7 +636,7 @@ export function BudgetEncumbrancePanel({
               variant="destructive"
               onClick={handleRelease}
               disabled={submitting || !releaseReason}
-            >
+             permission="budgets:update">
               {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               {t("budgetUi.release")}
             </Button>

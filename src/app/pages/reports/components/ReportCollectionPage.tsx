@@ -294,7 +294,7 @@ export function ReportCollectionPage({
                               className="border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-900"
                               onClick={() => onDownloadPDF(report.id)}
                               disabled={isLoadingPDF}
-                            >
+                             permission="reports:read">
                               {isLoadingPDF ? <Spinner /> : <Download className="mr-1.5 h-4 w-4" />}
                               PDF
                             </Button>
@@ -306,7 +306,7 @@ export function ReportCollectionPage({
                               className="border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-900"
                               onClick={() => onDownloadExcel(report.id)}
                               disabled={isLoadingExcel}
-                            >
+                             permission="reports:read">
                               {isLoadingExcel ? <Spinner /> : <Download className="mr-1.5 h-4 w-4" />}
                               Excel
                             </Button>

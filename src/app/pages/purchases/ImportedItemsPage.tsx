@@ -386,10 +386,10 @@ export function ImportedItemsContent({ branchId }: { branchId?: string } = {}) {
         <p className="text-xs">Batch / serial tracking: {trackingType === "batch" ? input.batchNo : trackingType === "serial" ? `${(input.serials || "").split(/[\n,;]/).map((value) => value.trim()).filter(Boolean).length} serial number(s)` : "not required"}</p>
         {input.supplierInvoiceNo.trim() && <p className="text-xs">Supplier document: {input.supplierInvoiceNo.trim()}</p>}
         <p className="text-xs text-muted-foreground">Creating this draft does not post stock. Confirm the GRN to post inventory and accounting records.</p>
-        <div className="flex gap-2"><Button size="sm" className="flex-1" onClick={() => createReceiptDraft(item)} disabled={busyId === item._id}>{busyId === item._id ? "Creating…" : "Confirm and create GRN draft"}</Button><Button size="sm" variant="outline" onClick={() => setReviewingReceiptId(null)} disabled={busyId === item._id}>Cancel</Button></div>
+        <div className="flex gap-2"><Button permission="grn:create" size="sm" className="flex-1" onClick={() => createReceiptDraft(item)} disabled={busyId === item._id}>{busyId === item._id ? "Creating…" : "Confirm and create GRN draft"}</Button><Button size="sm" variant="outline" onClick={() => setReviewingReceiptId(null)} disabled={busyId === item._id}>Cancel</Button></div>
       </div>}
       {!savedMappingMatches && <p className="text-xs text-amber-700">Save the mapping changes above before reviewing this receipt.</p>}
-      {reviewingReceiptId !== item._id && <Button size="sm" className="w-full" onClick={() => reviewReceipt(item)} disabled={busyId === item._id || !selectedLine || !savedMappingMatches}>Review receipt</Button>}
+      {reviewingReceiptId !== item._id && <Button permission="grn:create" size="sm" className="w-full" onClick={() => reviewReceipt(item)} disabled={busyId === item._id || !selectedLine || !savedMappingMatches}>Review receipt</Button>}
     </div>;
   };
 
@@ -419,7 +419,7 @@ export function ImportedItemsContent({ branchId }: { branchId?: string } = {}) {
         <SelectTrigger aria-label="Mapped supplier"><SelectValue placeholder="Select supplier" /></SelectTrigger>
         <SelectContent>{suppliers.map((supplier) => <SelectItem key={supplier._id} value={supplier._id}>{supplier.name}{supplier.code ? ` · ${supplier.code}` : ""}</SelectItem>)}</SelectContent>
       </Select>
-      <Button size="sm" variant="outline" className="w-full" onClick={() => saveMapping(item)} disabled={busyId === item._id}>
+      <Button permission="ebm:update" size="sm" variant="outline" className="w-full" onClick={() => saveMapping(item)} disabled={busyId === item._id}>
         {busyId === item._id ? "Saving…" : "Save local mapping"}
       </Button>
       <p className="text-xs text-muted-foreground">Mapping alone does not change RRA status or stock.</p>
@@ -452,7 +452,7 @@ export function ImportedItemsContent({ branchId }: { branchId?: string } = {}) {
             <RefreshCw className={`mr-2 h-4 w-4 ${loading ? "animate-spin" : ""}`} />
             Refresh receipt status
           </Button>
-            <Button onClick={syncImports} disabled={syncing}>
+            <Button permission="ebm:update" onClick={syncImports} disabled={syncing}>
               {syncing ? (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               ) : (
@@ -508,7 +508,7 @@ export function ImportedItemsContent({ branchId }: { branchId?: string } = {}) {
                   <p className="text-xs text-slate-500">RRA status: {formatRraStatus(item)} · Receipt: {getReceiptStatus(item)} · Mode: {item.mode}</p>
                   {item.grn && <Link to={`/grn/${item.grn._id}`} className="text-xs font-medium text-blue-600 hover:underline">Open GRN {item.grn.referenceNo}</Link>}
                   {item.stockUpdateError && <p className="text-xs text-red-600">{item.stockUpdateError}</p>}
-                  {item.confirmationStatus === "pending" && (item.grn || item.stockUpdated ? <p className="text-xs text-amber-700">This import already has receipt activity. Use the linked GRN to review it; another receipt or local rejection is disabled.</p> : <>{canManageEbmImports && mappingControls(item)}{canCreateGrn ? receiptControls(item) : <p className="text-xs text-muted-foreground">GRN create permission is required to prepare a local receipt.</p>}{canCreateGrn && <p className="text-xs text-amber-700">Only the quantity you enter is received. Supplier, currency, and cost come from the approved PO; RRA declaration values are not used for posting.{canConfirmGrn ? " You can confirm the GRN to post stock." : " A user with GRN confirm permission must confirm it to post stock."}</p>}{canManageEbmImports && <><p className="text-xs text-muted-foreground">Local rejection affects this system only. It does not update the RRA import status.</p><Input placeholder="Reason for local rejection" value={rejectionReasons[item._id] || ""} onChange={(event) => setRejectionReasons((prev) => ({ ...prev, [item._id]: event.target.value }))} /><Button className="w-full" size="sm" variant="outline" onClick={() => rejectImport(item)} disabled={busyId === item._id}>Reject locally (no RRA update)</Button></>}{!canManageEbmImports && !canCreateGrn && <p className="text-xs text-muted-foreground">You have read-only access to this import record.</p>}</>)}
+                  {item.confirmationStatus === "pending" && (item.grn || item.stockUpdated ? <p className="text-xs text-amber-700">This import already has receipt activity. Use the linked GRN to review it; another receipt or local rejection is disabled.</p> : <>{canManageEbmImports && mappingControls(item)}{canCreateGrn ? receiptControls(item) : <p className="text-xs text-muted-foreground">GRN create permission is required to prepare a local receipt.</p>}{canCreateGrn && <p className="text-xs text-amber-700">Only the quantity you enter is received. Supplier, currency, and cost come from the approved PO; RRA declaration values are not used for posting.{canConfirmGrn ? " You can confirm the GRN to post stock." : " A user with GRN confirm permission must confirm it to post stock."}</p>}{canManageEbmImports && <><p className="text-xs text-muted-foreground">Local rejection affects this system only. It does not update the RRA import status.</p><Input placeholder="Reason for local rejection" value={rejectionReasons[item._id] || ""} onChange={(event) => setRejectionReasons((prev) => ({ ...prev, [item._id]: event.target.value }))} /><Button permission="ebm:update" className="w-full" size="sm" variant="outline" onClick={() => rejectImport(item)} disabled={busyId === item._id}>Reject locally (no RRA update)</Button></>}{!canManageEbmImports && !canCreateGrn && <p className="text-xs text-muted-foreground">You have read-only access to this import record.</p>}</>)}
                 </article>)}
                 {items.length === 0 && <EmptyState compact icon={DownloadCloud} title="No imported items yet" description="Imported-item records will appear here after a successful sync." />}
               </div>
@@ -590,6 +590,7 @@ export function ImportedItemsContent({ branchId }: { branchId?: string } = {}) {
                                 }
                               />
                               <Button
+                                permission="ebm:update"
                                 size="sm"
                                 variant="outline"
                                 onClick={() => rejectImport(item)}

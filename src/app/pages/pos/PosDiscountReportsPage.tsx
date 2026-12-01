@@ -124,7 +124,7 @@ export default function PosDiscountReportsPage() {
           <h1 className="mt-2 text-2xl font-bold">Discount and approval reports</h1>
           <p className="mt-1 max-w-3xl text-sm text-muted-foreground">Analyze discounts by cashier, register, and reason; promotional voucher cost; approvals; and cashier discount and price-override rates.</p>
         </div>
-        <Button type="button" variant="outline" disabled={!data} onClick={() => data && downloadReportCsv(data)}>
+        <Button type="button" variant="outline" permission="pos.admin:reports" disabled={!data} onClick={() => data && downloadReportCsv(data)}>
           <Download className="mr-2 h-4 w-4" />Export filtered CSV
         </Button>
       </header>

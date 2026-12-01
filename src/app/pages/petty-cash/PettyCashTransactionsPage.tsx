@@ -236,7 +236,7 @@ export default function PettyCashTransactionsPage() {
                     {fund.currentBalance >= fund.floatAmount ? t("pettyCashPages.fundHealthy", "Fund healthy") : t("pettyCashPages.replenishmentNeeded", "Replenishment needed")}
                   </Badge>
                 )}
-                <Button variant="outline" size="sm" onClick={exportTransactions} disabled={exportLoading} className="h-9 gap-2 dark:border-slate-700 dark:text-slate-200">
+                <Button variant="outline" size="sm" onClick={exportTransactions} disabled={exportLoading} className="h-9 gap-2 dark:border-slate-700 dark:text-slate-200" permission="petty_cash:read">
                   {exportLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
                   {exportLoading ? "Exporting…" : t("common.export", "Export")}
                 </Button>
@@ -333,7 +333,7 @@ export default function PettyCashTransactionsPage() {
               <Label className="text-xs text-slate-500 dark:text-slate-400">{t("pettyCashPages.to", 'To')}</Label>
               <Input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className="h-9 dark:bg-slate-900 dark:text-white dark:border-slate-700" />
             </div>
-            <Button type="submit" variant="outline" size="sm" className="h-9 gap-2 dark:border-slate-700 dark:text-slate-200">
+            <Button type="submit" variant="outline" size="sm" className="h-9 gap-2 dark:border-slate-700 dark:text-slate-200" permission="petty_cash:create">
               <Filter className="h-4 w-4" />
               Apply Filters
             </Button>

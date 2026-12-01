@@ -719,6 +719,7 @@ function DeliveryNoteCreatePageContent() {
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
                   <Button
+                    permission={isEditMode ? "delivery_notes:update" : "delivery_notes:create"}
                     variant="outline"
                     size="icon"
                     onClick={() => navigate('/delivery-notes')}
@@ -746,6 +747,7 @@ function DeliveryNoteCreatePageContent() {
                     {t('deliveryNote.saveDraft', 'Save as Draft')}
                   </Button>
                   <Button
+                    permission={isEditMode ? "delivery_notes:update" : "delivery_notes:create"}
                     onClick={() => handleSave(true)}
                     disabled={saving || !formData.invoice}
                     className="gap-2 bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-600 dark:hover:bg-indigo-500"
@@ -1018,6 +1020,7 @@ function DeliveryNoteCreatePageContent() {
               {/* Actions */}
               <div className="flex flex-col gap-2">
                 <Button
+                  permission={isEditMode ? "delivery_notes:update" : "delivery_notes:create"}
                   variant="outline"
                   onClick={() => handleSave(false)}
                   disabled={saving || !formData.invoice}
@@ -1027,6 +1030,7 @@ function DeliveryNoteCreatePageContent() {
                   {t('deliveryNote.saveDraft', 'Save as Draft')}
                 </Button>
                 <Button
+                  permission={isEditMode ? "delivery_notes:update" : "delivery_notes:create"}
                   onClick={() => handleSave(true)}
                   disabled={saving || !formData.invoice}
                   className="h-10 gap-2 bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-600 dark:hover:bg-indigo-500"

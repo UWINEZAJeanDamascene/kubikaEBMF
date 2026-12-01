@@ -457,6 +457,7 @@ export default function PurchaseOrdersListPage() {
               <div className="flex flex-col justify-center rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-950/40">
                 <div className="flex flex-wrap gap-2">
                   <Button
+                    permission="purchase_orders:create"
                     size="sm"
                     className="bg-slate-900 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200"
                     onClick={() => navigate('/purchase-orders/new')}
@@ -467,6 +468,7 @@ export default function PurchaseOrdersListPage() {
                     {t('purchase.orders.newPO', 'New PO')}
                   </Button>
                   <Button
+                    permission="purchase_orders:create"
                     variant="outline"
                     size="sm"
                     className="border-slate-200 text-slate-900 dark:border-slate-700 dark:text-white"
@@ -683,7 +685,7 @@ export default function PurchaseOrdersListPage() {
                 title={t('purchase.orders.noOrders', 'No purchase orders yet')}
                 description={t('purchase.orders.noOrdersHint', 'Create a purchase order to start the procurement process with your suppliers.')}
                 action={
-                  <Button onClick={() => navigate('/purchase-orders/new')} className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-white shadow-md shadow-cyan-500/30 hover:brightness-110">
+                  <Button permission="purchase_orders:create" onClick={() => navigate('/purchase-orders/new')} className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-white shadow-md shadow-cyan-500/30 hover:brightness-110">
                     <Plus className="h-4 w-4 mr-2" />
                     {t('purchase.orders.new', 'New Purchase Order')}
                   </Button>
@@ -787,6 +789,7 @@ export default function PurchaseOrdersListPage() {
                               <>
                                 {canUpdatePurchaseOrder && (
                                   <Button
+                                    permission="purchase_orders:update"
                                     variant="ghost"
                                     size="sm"
                                     onClick={(e) => {
@@ -799,6 +802,7 @@ export default function PurchaseOrdersListPage() {
                                 )}
                                 {canApprovePurchaseOrder && (
                                   <Button
+                                    permission="purchase_orders:approve"
                                     variant="ghost"
                                     size="sm"
                                     onClick={(e) => {
@@ -811,6 +815,7 @@ export default function PurchaseOrdersListPage() {
                                 )}
                                 {canCancelPurchaseOrder && (
                                   <Button
+                                    permission="purchase_orders:delete"
                                     variant="ghost"
                                     size="sm"
                                     onClick={(e) => {

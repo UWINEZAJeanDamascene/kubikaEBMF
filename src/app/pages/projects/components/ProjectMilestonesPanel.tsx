@@ -124,7 +124,7 @@ export default function ProjectMilestonesPanel({ project }: { project: Project }
           <p className="text-sm text-slate-500 dark:text-slate-400">{t("projectUi.track_key_delivery_points_owners_dependencies_and_progress")}</p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" size="sm" onClick={() => void refresh()}><RefreshCw className="mr-2 h-4 w-4" />{t("projectUi.refresh")}</Button>
+          <Button variant="outline" size="sm" onClick={() => void refresh()} permission="projects:update"><RefreshCw className="mr-2 h-4 w-4" />{t("projectUi.refresh")}</Button>
           <Button size="sm" onClick={openNew}><Plus className="mr-2 h-4 w-4" />{t("projectUi.add_milestone")}</Button>
         </div>
       </div>
@@ -247,7 +247,7 @@ export default function ProjectMilestonesPanel({ project }: { project: Project }
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>{t("projectUi.cancel")}</Button>
-            <Button type="submit" disabled={saving}>{saving ? "Saving…" : editing ? "Save Changes" : "Create Milestone"}</Button>
+            <Button type="submit" disabled={saving} permission="projects:update">{saving ? "Saving…" : editing ? "Save Changes" : "Create Milestone"}</Button>
           </DialogFooter>
         </form>
       </DialogContent>

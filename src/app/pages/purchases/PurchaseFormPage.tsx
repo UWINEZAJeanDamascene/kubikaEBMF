@@ -773,7 +773,7 @@ export default function PurchaseFormPage() {
                     <Package className="h-4 w-4 text-slate-500" />
                     {t('purchase.form.lines', 'Line Items')}
                   </CardTitle>
-                  <Button variant="outline" size="sm" onClick={addLine} className="gap-1.5 dark:border-slate-700 dark:text-white">
+                  <Button permission={isEdit ? "purchase_orders:update" : "purchase_orders:create"} variant="outline" size="sm" onClick={addLine} className="gap-1.5 dark:border-slate-700 dark:text-white">
                     <Plus className="h-4 w-4" />
                     {t('purchase.form.addLine', 'Add Line')}
                   </Button>
@@ -788,7 +788,7 @@ export default function PurchaseFormPage() {
                     <>
                     <div className="space-y-3 xl:hidden">
                       {formData.items.map((line, index) => <article key={index} className="space-y-3 rounded-lg border border-slate-200 p-3 dark:border-slate-700 dark:bg-slate-900">
-                        <div className="flex items-center justify-between gap-2"><div className="flex min-w-0 items-center gap-2"><ProductImage src={products.find((product) => product._id === line.product)?.imageUrl} alt={line.productName || 'Product'} className="h-10 w-10 shrink-0 rounded-md" /><h3 className="truncate text-sm font-semibold text-slate-900 dark:text-white">{products.find((product) => product._id === line.product)?.name || t('purchase.form.selectProduct', 'Select product')}</h3></div><Button variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={() => removeLine(index)}><Trash2 className="h-4 w-4 text-red-500" /></Button></div>
+                        <div className="flex items-center justify-between gap-2"><div className="flex min-w-0 items-center gap-2"><ProductImage src={products.find((product) => product._id === line.product)?.imageUrl} alt={line.productName || 'Product'} className="h-10 w-10 shrink-0 rounded-md" /><h3 className="truncate text-sm font-semibold text-slate-900 dark:text-white">{products.find((product) => product._id === line.product)?.name || t('purchase.form.selectProduct', 'Select product')}</h3></div><Button permission={isEdit ? "purchase_orders:update" : "purchase_orders:create"} variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={() => removeLine(index)}><Trash2 className="h-4 w-4 text-red-500" /></Button></div>
                         <Select value={line.product} onValueChange={(value) => handleProductSelect(index, value)}><SelectTrigger className="h-9 text-sm"><SelectValue placeholder={t('purchase.form.selectProduct', 'Select product...')} /></SelectTrigger><SelectContent>{products.map((product) => <SelectItem key={product._id} value={product._id}><span className="flex items-center gap-2"><ProductImage src={product.imageUrl} alt="" className="h-7 w-7 shrink-0 rounded" /><span>{product.name} ({product.sku})</span></span></SelectItem>)}</SelectContent></Select>
                         {line.product && <div><Label className="text-xs">{t('purchase.form.purchaseUnit', 'Purchase unit')}</Label><Select value={getLinePurchaseUnit(line).code} onValueChange={(value) => handlePurchaseUnitChange(index, value)}><SelectTrigger className="mt-1 w-full"><SelectValue /></SelectTrigger><SelectContent>{getPurchaseUnitOptions(products.find((product) => product._id === line.product), line.purchaseUnitSnapshot).map((unit) => <SelectItem key={unit.code} value={unit.code}>{unit.label} · {unit.baseQuantity} {line.productUnit || 'unit'}{unit.baseQuantity === 1 ? '' : 's'}</SelectItem>)}</SelectContent></Select><p className="mt-1 text-xs text-slate-500">{t('purchase.form.stockUnitQuantity', '{{count}} {{unit}} in stock units', { count: line.quantity * getLinePurchaseUnit(line).baseQuantity, unit: line.productUnit || t('purchase.form.baseUnit', 'base units') })}</p></div>}
                         <div className="grid grid-cols-2 gap-3"><label className="space-y-1 text-xs text-slate-500">{t('purchase.form.qty', 'Quantity')}<Input type="number" min="0.0001" step="any" value={line.quantity} onChange={(e) => handleLineChange(index, 'quantity', parseFloat(e.target.value) || 0)} /></label><label className="space-y-1 text-xs text-slate-500">{t('purchase.form.unitCost', 'Unit cost')} ({formData.currency})<Input type="number" min="0" step="0.01" value={line.unitCost} onChange={(e) => handleLineChange(index, 'unitCost', parseFloat(e.target.value) || 0)} /></label><label className="space-y-1 text-xs text-slate-500">{t('purchase.form.discount', 'Discount')}<Input type="number" min="0" step="0.01" value={line.discount} onChange={(e) => handleLineChange(index, 'discount', parseFloat(e.target.value) || 0)} /></label><label className="space-y-1 text-xs text-slate-500">{t('purchase.form.taxRate', 'Tax %')}<Input type="number" min="0" max="100" value={line.taxRate} onChange={(e) => handleLineChange(index, 'taxRate', parseFloat(e.target.value) || 0)} /></label></div>
@@ -845,7 +845,7 @@ export default function PurchaseFormPage() {
                               <TableCell className="text-right font-mono text-sm text-slate-600 dark:text-slate-300">{formatCurrency(line.taxAmount)}</TableCell>
                               <TableCell className="text-right font-mono text-sm font-medium text-slate-900 dark:text-white">{formatCurrency(line.totalWithTax)}</TableCell>
                               <TableCell>
-                                <Button variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={() => removeLine(index)}>
+                                <Button permission={isEdit ? "purchase_orders:update" : "purchase_orders:create"} variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={() => removeLine(index)}>
                                   <Trash2 className="h-4 w-4 text-red-500" />
                                 </Button>
                               </TableCell>
@@ -903,7 +903,7 @@ export default function PurchaseFormPage() {
                     <Mail className="h-4 w-4 text-slate-400" />
                     Send email to supplier
                   </label>
-                  <Button className="h-10 w-full gap-1.5 bg-slate-900 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200" onClick={handleSave} disabled={saving}>
+                  <Button permission={isEdit ? "purchase_orders:update" : "purchase_orders:create"} className="h-10 w-full gap-1.5 bg-slate-900 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200" onClick={handleSave} disabled={saving}>
                     {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
                     {isEdit ? t('purchase.form.update', 'Update Purchase') : t('purchase.form.save', 'Save Purchase')}
                   </Button>

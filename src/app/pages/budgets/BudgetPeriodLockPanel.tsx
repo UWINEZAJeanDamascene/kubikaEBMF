@@ -334,7 +334,7 @@ export function BudgetPeriodLockPanel({ budgetId }: BudgetPeriodLockPanelProps) 
             <Button variant="outline" onClick={() => setShowLockDialog(false)}>
               {t("budgetUi.cancel")}
             </Button>
-            <Button onClick={handleLock} disabled={saving}>
+            <Button onClick={handleLock} disabled={saving} permission="budgets:update">
               {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               <Lock className="mr-2 h-4 w-4" />
               {t("budgetUi.lock_period")}
@@ -356,7 +356,7 @@ export function BudgetPeriodLockPanel({ budgetId }: BudgetPeriodLockPanelProps) 
             <Button variant="outline" onClick={() => setShowUnlockDialog(false)}>
               {t("budgetUi.cancel")}
             </Button>
-            <Button variant="destructive" onClick={handleUnlock} disabled={saving}>
+            <Button variant="destructive" onClick={handleUnlock} disabled={saving} permission="budgets:update">
               {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               <Unlock className="mr-2 h-4 w-4" />
               {t("budgetUi.unlock")}

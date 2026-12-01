@@ -403,7 +403,7 @@ export function BudgetApprovalPanel({ budgetId, budgetStatus, budgetAmount, depa
                     setShowApproveDialog(true);
                   }}
                   className="gap-2"
-                >
+                 permission="budgets:approve">
                   <CheckCircle className="h-4 w-4" />
                   {t("budgetUi.approve")}
                 </Button>
@@ -429,7 +429,7 @@ export function BudgetApprovalPanel({ budgetId, budgetStatus, budgetAmount, depa
                     setShowRejectDialog(true);
                   }}
                   className="gap-2"
-                >
+                 permission="budgets:approve">
                   <XCircle className="h-4 w-4" />
                   {t("budgetUi.reject")}
                 </Button>
@@ -442,7 +442,7 @@ export function BudgetApprovalPanel({ budgetId, budgetStatus, budgetAmount, depa
           <CardHeader className="pb-3"><CardTitle className="flex items-center gap-2 text-base text-slate-900 dark:text-white"><AlertCircle className="h-4 w-4 text-orange-500" />{t("budgetUi.changes_requested")} {getStatusBadge("changes_requested")}</CardTitle></CardHeader>
           <CardContent className="space-y-3">
             <p className="text-sm text-slate-700 dark:text-slate-300">{latestChangeRequestAction?.comments || "Review the approval history for requested changes."}</p>
-            {budgetStatus === "draft" && String(changesRequesterId || "") === String(currentUserId) && <Button size="sm" onClick={() => handleResubmit(changesRequestedApproval)} disabled={submitting}>{submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin"/>}{t("budgetUi.resubmit_for_approval")}</Button>}
+            {budgetStatus === "draft" && String(changesRequesterId || "") === String(currentUserId) && <Button size="sm" onClick={() => handleResubmit(changesRequestedApproval)} disabled={submitting} permission="budgets:update">{submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin"/>}{t("budgetUi.resubmit_for_approval")}</Button>}
             {budgetStatus === "draft" && String(changesRequesterId || "") !== String(currentUserId) && <p className="text-xs text-slate-500">{t("budgetUi.waiting_for_the_original_requester_to_revise_and_resubmit_this_budget")}</p>}
           </CardContent>
         </Card>
@@ -548,7 +548,7 @@ export function BudgetApprovalPanel({ budgetId, budgetStatus, budgetAmount, depa
             <Button variant="outline" onClick={() => setShowSubmitDialog(false)}>
               {t("budgetUi.cancel")}
             </Button>
-            <Button onClick={handleSubmitForApproval} disabled={submitting}>
+            <Button onClick={handleSubmitForApproval} disabled={submitting} permission="budgets:create">
               {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               {t("budgetUi.submit")}
             </Button>
@@ -560,7 +560,7 @@ export function BudgetApprovalPanel({ budgetId, budgetStatus, budgetAmount, depa
         <DialogContent>
           <DialogHeader><DialogTitle>{t("budgetUi.request_budget_changes")}</DialogTitle><DialogDescription>{t("budgetUi.explain_what_must_be_revised_the_request_will_return_to_draft_for_its_requester")}</DialogDescription></DialogHeader>
           <div className="py-4"><Textarea placeholder={t("budgetUi.changes_required")} value={changesRequired} onChange={event => setChangesRequired(event.target.value)}/></div>
-          <DialogFooter><Button variant="outline" onClick={() => setShowChangesDialog(false)}>{t("budgetUi.cancel")}</Button><Button onClick={handleRequestChanges} disabled={submitting || !changesRequired.trim()}>{submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin"/>}{t("budgetUi.request_changes")}</Button></DialogFooter>
+          <DialogFooter><Button variant="outline" onClick={() => setShowChangesDialog(false)}>{t("budgetUi.cancel")}</Button><Button onClick={handleRequestChanges} disabled={submitting || !changesRequired.trim()} permission="budgets:approve">{submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin"/>}{t("budgetUi.request_changes")}</Button></DialogFooter>
         </DialogContent>
       </Dialog>
 
@@ -589,7 +589,7 @@ export function BudgetApprovalPanel({ budgetId, budgetStatus, budgetAmount, depa
             <Button variant="outline" onClick={() => setShowApproveDialog(false)}>
               {t("budgetUi.cancel")}
             </Button>
-            <Button onClick={handleApprove} disabled={submitting}>
+            <Button onClick={handleApprove} disabled={submitting} permission="budgets:approve">
               {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               {t("budgetUi.approve")}
             </Button>
@@ -617,7 +617,7 @@ export function BudgetApprovalPanel({ budgetId, budgetStatus, budgetAmount, depa
             <Button variant="outline" onClick={() => setShowRejectDialog(false)}>
               {t("budgetUi.cancel")}
             </Button>
-            <Button variant="destructive" onClick={handleReject} disabled={submitting || !rejectReason}>
+            <Button variant="destructive" onClick={handleReject} disabled={submitting || !rejectReason} permission="budgets:approve">
               {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               {t("budgetUi.reject")}
             </Button>

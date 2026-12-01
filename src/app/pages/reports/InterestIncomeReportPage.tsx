@@ -95,7 +95,7 @@ export default function InterestIncomeReportPage() {
                       <Button variant="outline" size="sm" onClick={() => previewMutation.mutate({ id: acc._id, y: year, m: month })} disabled={previewMutation.isPending}>
                         <Calculator className="mr-1 h-3.5 w-3.5" /> Preview
                       </Button>
-                      <Button size="sm" onClick={() => postMutation.mutate({ id: acc._id, y: year, m: month })} disabled={postMutation.isPending}>
+                      <Button size="sm" onClick={() => postMutation.mutate({ id: acc._id, y: year, m: month })} disabled={postMutation.isPending} permission="bank_accounts:create">
                         <Send className="mr-1 h-3.5 w-3.5" /> Post
                       </Button>
                     </div>
@@ -125,12 +125,12 @@ export default function InterestIncomeReportPage() {
                     <div className="flex items-center gap-2">
                       <Badge className={statusColors[a.status] || "bg-slate-100"}>{a.status}</Badge>
                       {a.status === "pending" && (
-                        <Button variant="outline" size="sm" onClick={() => confirmMutation.mutate(a._id)} disabled={confirmMutation.isPending}>
+                        <Button variant="outline" size="sm" onClick={() => confirmMutation.mutate(a._id)} disabled={confirmMutation.isPending} permission="bank_accounts:update">
                           <CheckCircle className="mr-1 h-3.5 w-3.5" /> Confirm
                         </Button>
                       )}
                       {a.status !== "reversed" && (
-                        <Button variant="ghost" size="icon" className="h-7 w-7 text-red-500" onClick={() => reverseMutation.mutate(a._id)} disabled={reverseMutation.isPending}>
+                        <Button variant="ghost" size="icon" className="h-7 w-7 text-red-500" onClick={() => reverseMutation.mutate(a._id)} disabled={reverseMutation.isPending} permission="bank_accounts:update">
                           <RotateCcw className="h-3.5 w-3.5" />
                         </Button>
                       )}

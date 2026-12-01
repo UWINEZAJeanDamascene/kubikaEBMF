@@ -251,7 +251,7 @@ export default function PurchasesListPage() {
                 </div>
               </div>
             </div>
-            <Button onClick={() => navigate('/purchases/new')} className="gap-1.5 bg-slate-900 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200">
+            <Button permission="purchase_orders:create" onClick={() => navigate('/purchases/new')} className="gap-1.5 bg-slate-900 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200">
               <Plus className="h-4 w-4" />
               {t('purchases.newDirectPurchase', 'New Direct Purchase')}
             </Button>
@@ -430,12 +430,12 @@ export default function PurchasesListPage() {
                                 <Eye className="h-4 w-4 text-slate-500" />
                               </Button>
                               {(p.status === 'draft' || p.status === 'ordered') && (
-                                <Button variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={() => handleReceive(p._id)} title={t('purchases.receive', 'Receive')}>
+                                <Button permission="purchase_orders:update" variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={() => handleReceive(p._id)} title={t('purchases.receive', 'Receive')}>
                                   <Truck className="h-4 w-4 text-emerald-600" />
                                 </Button>
                               )}
                               {p.status !== 'cancelled' && p.status !== 'received' && p.status !== 'paid' && (
-                                <Button variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={() => handleCancel(p._id)} title={t('common.cancel', 'Cancel')}>
+                                <Button permission="purchase_orders:delete" variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={() => handleCancel(p._id)} title={t('common.cancel', 'Cancel')}>
                                   <XCircle className="h-4 w-4 text-red-500" />
                                 </Button>
                               )}

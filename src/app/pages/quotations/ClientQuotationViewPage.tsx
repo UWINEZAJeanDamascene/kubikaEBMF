@@ -305,6 +305,7 @@ export default function ClientQuotationViewPage() {
                   {canTakeAction && (
                     <>
                       <Button
+                        permission="quotations:approve"
                         variant="outline"
                         size="sm"
                         onClick={() => setShowRejectDialog(true)}
@@ -315,6 +316,7 @@ export default function ClientQuotationViewPage() {
                         {t('quotation.public.reject')}
                       </Button>
                       <Button
+                        permission="quotations:approve"
                         size="sm"
                         onClick={handleAccept}
                         disabled={processing || quotation.status !== 'sent'}
@@ -351,6 +353,7 @@ export default function ClientQuotationViewPage() {
                   </div>
                   <div className="flex gap-2">
                     <Button
+                      permission="quotations:approve"
                       variant="outline"
                       size="sm"
                       onClick={() => setShowRejectDialog(true)}
@@ -361,6 +364,7 @@ export default function ClientQuotationViewPage() {
                       {t('quotation.public.reject')}
                     </Button>
                     <Button
+                      permission="quotations:approve"
                       size="sm"
                       onClick={handleAccept}
                       disabled={processing || quotation.status !== 'sent'}
@@ -602,6 +606,7 @@ export default function ClientQuotationViewPage() {
                 {t('quotation.public.cancel')}
               </Button>
               <Button
+                permission="quotations:approve"
                 variant="destructive"
                 onClick={handleReject}
                 disabled={processing || !rejectionReason.trim()}

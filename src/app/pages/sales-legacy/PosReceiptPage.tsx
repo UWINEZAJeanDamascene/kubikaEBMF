@@ -838,24 +838,25 @@ export default function PosReceiptPage() {
                 <SelectItem value="80">{t('salesLegacy.receipt.paper80')}</SelectItem>
               </SelectContent>
             </Select>
-            <Button className="min-h-11 min-w-0 whitespace-normal px-2 text-center text-sm leading-tight lg:px-3" variant="outline" onClick={() => void handleThermalPrint()} disabled={!receipt || !fiscalReceiptReady || thermalBusy || printDecisionPending}>
+            <Button className="min-h-11 min-w-0 whitespace-normal px-2 text-center text-sm leading-tight lg:px-3" variant="outline" permission="pos.till:reprint" onClick={() => void handleThermalPrint()} disabled={!receipt || !fiscalReceiptReady || thermalBusy || printDecisionPending}>
               {thermalBusy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Printer className="mr-2 h-4 w-4" />}
               {thermalBusy ? t('salesLegacy.receipt.sending') : t('salesLegacy.receipt.printThermal')}
             </Button>
-            <Button className="min-h-11 min-w-0 whitespace-normal px-2 text-center text-sm leading-tight lg:px-3" onClick={handlePrint} disabled={!receipt || !fiscalReceiptReady || printDecisionPending}>
+            <Button className="min-h-11 min-w-0 whitespace-normal px-2 text-center text-sm leading-tight lg:px-3" permission="pos.till:reprint" onClick={handlePrint} disabled={!receipt || !fiscalReceiptReady || printDecisionPending}>
               <Printer className="mr-2 h-4 w-4" /> {t('salesLegacy.receipt.printInvoice')}
             </Button>
             <Button
               className="min-h-11 min-w-0 whitespace-normal px-2 text-center text-sm leading-tight lg:px-3"
               variant="outline"
               onClick={() => void handleA4Print()}
+              permission="pos.till:reprint"
               disabled={!receipt || !fiscalReceiptReady || a4Busy || !hardwareSettingsQuery.data?.data.printers.a4}
             >
               {a4Busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <FileText className="mr-2 h-4 w-4" />}
               {a4Busy ? t('salesLegacy.receipt.a4Preparing') : t('salesLegacy.receipt.printA4')}
             </Button>
             {canReprintReceipt && !receipt?.receiptCopy?.isCopy && receipt?.copyAvailable && (
-              <Button className="min-h-11 min-w-0 whitespace-normal px-2 text-center text-sm leading-tight lg:px-3" variant="outline" onClick={() => { setShowCopyReason((open) => !open); setCopyReason(''); }} disabled={copyBusy}>
+              <Button className="min-h-11 min-w-0 whitespace-normal px-2 text-center text-sm leading-tight lg:px-3" variant="outline" permission="pos.till:reprint" onClick={() => { setShowCopyReason((open) => !open); setCopyReason(''); }} disabled={copyBusy}>
                 {copyBusy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Printer className="mr-2 h-4 w-4" />}
                 {copyBusy ? t('pos.settings.preparingReceiptCopy') : t('pos.settings.reprintCopy')}
               </Button>
@@ -877,7 +878,7 @@ export default function PosReceiptPage() {
           <textarea id="receipt-copy-reason" value={copyReason} onChange={(event) => setCopyReason(event.target.value)} maxLength={500} required minLength={3} rows={2} className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950" placeholder={t('salesLegacy.receipt.reprintReasonPlaceholder')} />
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" onClick={() => { setShowCopyReason(false); setCopyReason(''); }}>{t('common.cancel')}</Button>
-            <Button type="submit" disabled={copyBusy || copyReason.trim().length < 3}>{copyBusy ? t('pos.settings.preparingReceiptCopy') : t('salesLegacy.receipt.confirmReprint')}</Button>
+            <Button type="submit" permission="pos.till:reprint" disabled={copyBusy || copyReason.trim().length < 3}>{copyBusy ? t('pos.settings.preparingReceiptCopy') : t('salesLegacy.receipt.confirmReprint')}</Button>
           </div>
         </form>}
 
@@ -917,20 +918,20 @@ export default function PosReceiptPage() {
           <p>{printMessage}</p>
           {printAttempt?.state === 'confirm' || printAttempt?.state === 'fallback' || printAttempt?.state === 'uncertain' ? <div className="flex flex-wrap items-center gap-2">
             <span className="min-w-0 break-words sm:mr-1">{t('salesLegacy.receipt.confirmPrinted')}</span>
-            <Button className="min-h-10" size="sm" onClick={() => void completeReceiptPrintDecision(invoiceId, t('salesLegacy.receipt.printConfirmed'), 'confirm')}>{t('salesLegacy.receipt.yesPrinted')}</Button>
+            <Button className="min-h-10" size="sm" permission="pos.till:sell" onClick={() => void completeReceiptPrintDecision(invoiceId, t('salesLegacy.receipt.printConfirmed'), 'confirm')}>{t('salesLegacy.receipt.yesPrinted')}</Button>
             {canReprintReceipt && receipt?.copyAvailable && <Button size="sm" variant="outline" onClick={() => {
               setPrintAttempt({ ...printAttempt, state: 'uncertain' });
               setPrintMessage(t('salesLegacy.receipt.outcomeUncertain'));
               setCopyReason('');
               setShowCopyReason(true);
             }} className="min-h-10">{t('salesLegacy.receipt.noRetry')}</Button>}
-            <Button className="min-h-10" size="sm" variant="outline" onClick={deferCurrentReceipt}>{t('salesLegacy.receipt.printLater')}</Button>
+            <Button className="min-h-10" size="sm" variant="outline" permission="pos.till:sell" onClick={deferCurrentReceipt}>{t('salesLegacy.receipt.printLater')}</Button>
           </div> : printAttempt?.state === 'failed' ? <div className="flex flex-wrap items-center gap-2">
             <span>{t('salesLegacy.receipt.retryHint')}</span>
-            <Button size="sm" variant="outline" onClick={() => void handleThermalPrint()} disabled={!receipt || !fiscalReceiptReady || thermalBusy}>{t('salesLegacy.receipt.retryThermal')}</Button>
-            <Button size="sm" variant="outline" onClick={() => void handlePrint()} disabled={!receipt || !fiscalReceiptReady}>{t('salesLegacy.receipt.retryBrowser')}</Button>
-            <Button size="sm" variant="outline" onClick={deferCurrentReceipt}>{t('salesLegacy.receipt.printLater')}</Button>
-            <Button size="sm" variant="ghost" onClick={() => void completeReceiptPrintDecision(invoiceId, t('salesLegacy.receipt.printSkipped'), 'cancel')}>{t('salesLegacy.receipt.skipPrinting')}</Button>
+            <Button size="sm" variant="outline" permission="pos.till:reprint" onClick={() => void handleThermalPrint()} disabled={!receipt || !fiscalReceiptReady || thermalBusy}>{t('salesLegacy.receipt.retryThermal')}</Button>
+            <Button size="sm" variant="outline" permission="pos.till:reprint" onClick={() => void handlePrint()} disabled={!receipt || !fiscalReceiptReady}>{t('salesLegacy.receipt.retryBrowser')}</Button>
+            <Button size="sm" variant="outline" permission="pos.till:sell" onClick={deferCurrentReceipt}>{t('salesLegacy.receipt.printLater')}</Button>
+            <Button size="sm" variant="ghost" permission="pos.till:sell" onClick={() => void completeReceiptPrintDecision(invoiceId, t('salesLegacy.receipt.printSkipped'), 'cancel')}>{t('salesLegacy.receipt.skipPrinting')}</Button>
           </div> : null}
         </section>}
         {ebmEnabled && searchParams.get('print') === '1' && fiscalMode !== 'mock' && !fiscalHasResponse && fiscalStatus !== 'failed' && !fiscalWaitExpired && (
@@ -1049,7 +1050,7 @@ export default function PosReceiptPage() {
               <section className="space-y-3">
               <h2 className="font-semibold text-slate-900 dark:text-white">{t('salesLegacy.receipt.digitalSharing')}</h2>
               {!digitalReceiptAllowed && <p className="text-sm text-slate-500">{t('salesLegacy.receipt.digitalConsentRequired')}</p>}
-              {canShareReceipt && digitalReceiptAllowed && <Button variant="outline" className="w-full" onClick={() => void createOrCopyPublicLink()} disabled={linkBusy || !fiscalReceiptReady}>
+              {canShareReceipt && digitalReceiptAllowed && <Button variant="outline" className="w-full" permission="pos.till:share_receipt" onClick={() => void createOrCopyPublicLink()} disabled={linkBusy || !fiscalReceiptReady}>
                 {linkBusy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <FileText className="mr-2 h-4 w-4" />}
                 {t('salesLegacy.receipt.createCopyLink')}
               </Button>}
@@ -1063,7 +1064,7 @@ export default function PosReceiptPage() {
                 <span>{t('salesLegacy.receipt.emailAddress')}</span>
                 <Input value={deliveryEmail} onChange={(event) => setDeliveryEmail(event.target.value)} placeholder="name@example.com" inputMode="email" autoComplete="email" />
               </label>
-              <Button variant="outline" className="w-full" onClick={() => void sendReceiptEmail()} disabled={deliveryBusy || !receipt || !fiscalReceiptReady}>
+              <Button variant="outline" className="w-full" permission="pos.till:share_receipt" onClick={() => void sendReceiptEmail()} disabled={deliveryBusy || !receipt || !fiscalReceiptReady}>
                 {deliveryBusy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}{t('salesLegacy.receipt.sendEmail')}
               </Button>
               <label className="block space-y-1.5 text-sm text-slate-600 dark:text-slate-300">
@@ -1071,11 +1072,11 @@ export default function PosReceiptPage() {
                 <Input value={deliveryPhone} onChange={(event) => setDeliveryPhone(event.target.value)} placeholder={t('pos.settings.receiptPhonePlaceholder')} inputMode="tel" autoComplete="tel" />
               </label>
               <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
-                <Button variant="outline" onClick={() => void sendReceiptSms()} disabled={deliveryBusy || !receipt || !fiscalReceiptReady}>
+                <Button variant="outline" permission="pos.till:share_receipt" onClick={() => void sendReceiptSms()} disabled={deliveryBusy || !receipt || !fiscalReceiptReady}>
                   {deliveryBusy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}
                   {deliveryBusy ? t('pos.settings.sendingReceipt') : t('salesLegacy.receipt.sendSmsLink')}
                 </Button>
-                <Button variant="outline" onClick={() => void sendReceiptWhatsApp()} disabled={deliveryBusy || !receipt || !fiscalReceiptReady}>
+                <Button variant="outline" permission="pos.till:share_receipt" onClick={() => void sendReceiptWhatsApp()} disabled={deliveryBusy || !receipt || !fiscalReceiptReady}>
                   {deliveryBusy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <MessageCircle className="mr-2 h-4 w-4" />}
                   {deliveryBusy ? t('pos.settings.sendingReceipt') : t('salesLegacy.receipt.openWhatsApp')}
                 </Button>
@@ -1084,7 +1085,7 @@ export default function PosReceiptPage() {
               {deliveryMessage && <p role="status" className="text-xs leading-5 text-slate-500 dark:text-slate-400">{deliveryMessage}</p>}
               {canManageReceiptLinks && <details className="rounded-md border p-2">
                 <summary className="cursor-pointer text-sm font-medium">{t('salesLegacy.receipt.manageLinks')}</summary>
-                {publicLinksQuery.isLoading ? <p className="py-2 text-xs text-slate-500">{t('salesLegacy.receipt.loadingLinks')}</p> : (publicLinksQuery.data?.data || []).length === 0 ? <p className="py-2 text-xs text-slate-500">{t('salesLegacy.receipt.noLinks')}</p> : <ul className="mt-2 max-h-48 space-y-2 overflow-y-auto">{publicLinksQuery.data?.data.map((link) => <li key={link.id} className="flex items-center justify-between gap-2 border-t pt-2 text-xs"><span>{t(`salesLegacy.receipt.linkStatus.${link.status}`, { defaultValue: link.status })} · {t('salesLegacy.receipt.views', { count: link.viewCount })}<br />{new Date(link.expiresAt).toLocaleString()}</span>{link.status === 'active' && <Button size="sm" variant="destructive" onClick={() => void revokeReceiptLink(link.id)}>{t('salesLegacy.receipt.revokeLink')}</Button>}</li>)}</ul>}
+                {publicLinksQuery.isLoading ? <p className="py-2 text-xs text-slate-500">{t('salesLegacy.receipt.loadingLinks')}</p> : (publicLinksQuery.data?.data || []).length === 0 ? <p className="py-2 text-xs text-slate-500">{t('salesLegacy.receipt.noLinks')}</p> : <ul className="mt-2 max-h-48 space-y-2 overflow-y-auto">{publicLinksQuery.data?.data.map((link) => <li key={link.id} className="flex items-center justify-between gap-2 border-t pt-2 text-xs"><span>{t(`salesLegacy.receipt.linkStatus.${link.status}`, { defaultValue: link.status })} · {t('salesLegacy.receipt.views', { count: link.viewCount })}<br />{new Date(link.expiresAt).toLocaleString()}</span>{link.status === 'active' && <Button size="sm" variant="destructive" permission="pos.receipt:manage" onClick={() => void revokeReceiptLink(link.id)}>{t('salesLegacy.receipt.revokeLink')}</Button>}</li>)}</ul>}
               </details>}
               </section>
               <section className="space-y-3 border-t border-slate-200 pt-4 dark:border-slate-700">

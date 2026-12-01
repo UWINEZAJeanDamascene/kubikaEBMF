@@ -309,10 +309,10 @@ export default function APPaymentDetailPage() {
                 <Button
                   variant="outline"
                   onClick={() => navigate(`/ap-payments/${payment._id}/edit`)}
-                >
+                 permission="ap_payments:update">
                   {t("common.edit", "Edit")}
                 </Button>
-                <Button onClick={handlePost} disabled={posting}>
+                <Button onClick={handlePost} disabled={posting} permission="ap_payments:create">
                   {posting ? (
                     <RefreshCw className="mr-2 h-4 w-4 animate-spin" />
                   ) : (
@@ -329,7 +329,7 @@ export default function APPaymentDetailPage() {
                 variant="destructive"
                 onClick={handleReverse}
                 disabled={reversing}
-              >
+               permission="ap_payments:update">
                 {reversing ? (
                   <RefreshCw className="mr-2 h-4 w-4 animate-spin" />
                 ) : (

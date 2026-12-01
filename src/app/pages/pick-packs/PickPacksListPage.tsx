@@ -273,6 +273,7 @@ export default function PickPacksListPage() {
                 </p>
                 <div className="mt-5 flex flex-wrap gap-2">
                   <Button
+                    permission="pick_packs:create"
                     size="sm"
                     onClick={() => navigate('/pick-packs/create')}
                     className="h-10 gap-2 bg-blue-600 hover:bg-blue-700"
@@ -500,6 +501,7 @@ export default function PickPacksListPage() {
                                 </Button>
                                 {task.status === 'draft' && (
                                   <Button
+                                    permission="pick_packs:update"
                                     variant="ghost"
                                     size="sm"
                                     onClick={() => handleStartPicking(task._id)}
@@ -511,6 +513,7 @@ export default function PickPacksListPage() {
                                 )}
                                 {task.status === 'picking' && (
                                   <Button
+                                    permission="pick_packs:update"
                                     variant="ghost"
                                     size="sm"
                                     onClick={() => navigate(`/pick-packs/${task._id}/pick`)}
@@ -522,6 +525,7 @@ export default function PickPacksListPage() {
                                 )}
                                 {task.status === 'picked' && (
                                   <Button
+                                    permission="pick_packs:update"
                                     variant="ghost"
                                     size="sm"
                                     onClick={() => handleStartPacking(task._id)}
@@ -533,6 +537,7 @@ export default function PickPacksListPage() {
                                 )}
                                 {task.status === 'packed' && (
                                   <Button
+                                    permission="pick_packs:update"
                                     variant="ghost"
                                     size="sm"
                                     onClick={() => navigate(`/pick-packs/${task._id}/pack`)}
@@ -544,6 +549,7 @@ export default function PickPacksListPage() {
                                 )}
                                 {task.status !== 'ready_for_delivery' && task.status !== 'cancelled' && (
                                   <Button
+                                    permission="pick_packs:delete"
                                     variant="ghost"
                                     size="sm"
                                     onClick={() => handleCancel(task._id)}
@@ -646,6 +652,7 @@ export default function PickPacksListPage() {
                             </Button>
                             {task.status === 'draft' && (
                               <Button
+                                permission="pick_packs:update"
                                 variant="ghost"
                                 size="sm"
                                 onClick={() => handleStartPicking(task._id)}
@@ -656,6 +663,7 @@ export default function PickPacksListPage() {
                             )}
                             {task.status === 'picking' && (
                               <Button
+                                permission="pick_packs:update"
                                 variant="ghost"
                                 size="sm"
                                 onClick={() => navigate(`/pick-packs/${task._id}/pick`)}
@@ -666,6 +674,7 @@ export default function PickPacksListPage() {
                             )}
                             {task.status === 'picked' && (
                               <Button
+                                permission="pick_packs:update"
                                 variant="ghost"
                                 size="sm"
                                 onClick={() => handleStartPacking(task._id)}
@@ -676,6 +685,7 @@ export default function PickPacksListPage() {
                             )}
                             {task.status === 'packed' && (
                               <Button
+                                permission="pick_packs:update"
                                 variant="ghost"
                                 size="sm"
                                 onClick={() => navigate(`/pick-packs/${task._id}/pack`)}
@@ -686,6 +696,7 @@ export default function PickPacksListPage() {
                             )}
                             {task.status !== 'ready_for_delivery' && task.status !== 'cancelled' && (
                               <Button
+                                permission="pick_packs:delete"
                                 variant="ghost"
                                 size="sm"
                                 onClick={() => handleCancel(task._id)}

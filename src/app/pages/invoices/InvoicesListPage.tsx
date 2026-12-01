@@ -280,11 +280,11 @@ export default function InvoicesListPage() {
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Button variant="outline" size="sm" onClick={handleExport} className="gap-1.5 dark:border-slate-700 dark:text-slate-200">
+                  <Button permission="sales_invoices:export" variant="outline" size="sm" onClick={handleExport} className="gap-1.5 dark:border-slate-700 dark:text-slate-200">
                     <Download className="h-4 w-4" />
                     <span className="hidden sm:inline">{t('common.export', 'Export')}</span>
                   </Button>
-                  <Button size="sm" onClick={() => navigate('/invoices/new')} className="gap-1.5 bg-blue-600 hover:bg-blue-700">
+                  <Button permission="sales_invoices:create" size="sm" onClick={() => navigate('/invoices/new')} className="gap-1.5 bg-blue-600 hover:bg-blue-700">
                     <Plus className="h-4 w-4" />
                     {t('invoice.newInvoice', 'Create Invoice')}
                   </Button>
@@ -507,12 +507,12 @@ export default function InvoicesListPage() {
                                   <Eye className="h-4 w-4 text-blue-600 dark:text-blue-400" />
                                 </Button>
                                 {invoice.status === 'draft' && (
-                                  <Button variant="ghost" size="sm" onClick={() => navigate(`/invoices/${invoice._id}/edit`)} className="h-8 w-8 p-0 hover:bg-slate-100 dark:hover:bg-slate-700" title={t('common.edit', 'Edit')}>
+                                  <Button permission="sales_invoices:update" variant="ghost" size="sm" onClick={() => navigate(`/invoices/${invoice._id}/edit`)} className="h-8 w-8 p-0 hover:bg-slate-100 dark:hover:bg-slate-700" title={t('common.edit', 'Edit')}>
                                     <Edit className="h-4 w-4 text-slate-600 dark:text-slate-400" />
                                   </Button>
                                 )}
                                 {invoice.status === 'draft' && (
-                                <Button variant="ghost" size="sm" className="h-8 w-8 p-0 hover:bg-emerald-50 dark:hover:bg-emerald-950/30" onClick={async () => { try { await invoicesApi.confirm(invoice._id); await queryClient.invalidateQueries({ queryKey: ['invoices'] }); } catch (e) { console.error(e); } }} title={t('invoice.confirm', 'Confirm')}>
+                                <Button permission="sales_invoices:approve" variant="ghost" size="sm" className="h-8 w-8 p-0 hover:bg-emerald-50 dark:hover:bg-emerald-950/30" onClick={async () => { try { await invoicesApi.confirm(invoice._id); await queryClient.invalidateQueries({ queryKey: ['invoices'] }); } catch (e) { console.error(e); } }} title={t('invoice.confirm', 'Confirm')}>
                                     <CheckCircle className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                                   </Button>
                                 )}
@@ -562,10 +562,10 @@ export default function InvoicesListPage() {
                           </Button>
                           {invoice.status === 'draft' && (
                             <>
-                              <Button variant="ghost" size="sm" onClick={(e) => { e.stopPropagation(); navigate(`/invoices/${invoice._id}/edit`); }} className="h-8 w-8 p-0">
+                              <Button permission="sales_invoices:update" variant="ghost" size="sm" onClick={(e) => { e.stopPropagation(); navigate(`/invoices/${invoice._id}/edit`); }} className="h-8 w-8 p-0">
                                 <Edit className="h-4 w-4 text-slate-600 dark:text-slate-400" />
                               </Button>
-                              <Button variant="ghost" size="sm" onClick={async (e) => { e.stopPropagation(); try { await invoicesApi.confirm(invoice._id); await queryClient.invalidateQueries({ queryKey: ['invoices'] }); } catch (err) { console.error(err); } }} className="h-8 w-8 p-0">
+                              <Button permission="sales_invoices:approve" variant="ghost" size="sm" onClick={async (e) => { e.stopPropagation(); try { await invoicesApi.confirm(invoice._id); await queryClient.invalidateQueries({ queryKey: ['invoices'] }); } catch (err) { console.error(err); } }} className="h-8 w-8 p-0">
                                 <CheckCircle className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                               </Button>
                             </>

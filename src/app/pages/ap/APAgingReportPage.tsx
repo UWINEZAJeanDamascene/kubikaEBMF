@@ -198,7 +198,7 @@ export default function APAgingReportPage() {
               <Printer className="mr-2 h-4 w-4" />
               {t("common.print", "Print")}
             </Button>
-            <Button variant="outline">
+            <Button variant="outline" permission="ap_payments:read">
               <Download className="mr-2 h-4 w-4" />
               {t("common.export", "Export")}
             </Button>
@@ -244,7 +244,7 @@ export default function APAgingReportPage() {
                   variant="outline"
                   className="ml-auto"
                   onClick={() => navigate("/ap-reconciliation")}
-                >
+                 permission="ap_payments:update">
                   {t("apAging.reconcileNow", "Reconcile Now")}
                 </Button>
               )}
@@ -299,7 +299,7 @@ export default function APAgingReportPage() {
                   onClick={fetchAgingReport}
                   disabled={loading}
                   className="w-full"
-                >
+                 permission="ap_payments:create">
                   {loading ? (
                     <RefreshCw className="mr-2 h-4 w-4 animate-spin" />
                   ) : (

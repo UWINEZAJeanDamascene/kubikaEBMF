@@ -523,7 +523,7 @@ export default function ARReceiptsListPage() {
           </div>
           <div className="flex gap-2">
             {activeTab === 'aging' && (
-              <Button variant="outline" onClick={exportAgingToCSV} className="dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700">
+              <Button variant="outline" onClick={exportAgingToCSV} className="dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700" permission="ar_receipts:export">
                 <Download className="mr-2 h-4 w-4" />
                 {t('common.export', 'Export CSV')}
               </Button>
@@ -621,7 +621,7 @@ export default function ARReceiptsListPage() {
                 </div>
               ) : (
                 <>
-                <div className="space-y-3 p-3 xl:hidden">{receiptList.length === 0 ? <div className="py-6"><EmptyState compact icon={Wallet} title={t('arReceipt.noReceipts', 'No receipts yet')} description={t('arReceipt.noReceiptsHint', 'Customer payments and receipt records will appear here once created.')}/></div> : receiptList.map((receipt) => <article key={receipt._id} className="rounded-xl border border-slate-200 p-3 dark:border-slate-700"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="break-all font-mono text-sm font-semibold">{receipt.referenceNo || 'N/A'}</p><p className="mt-1 break-words text-sm">{receipt.client?.name || '-'}</p></div>{getStatusBadge(receipt.status)}</div><div className="mt-3 grid grid-cols-2 gap-3 border-t pt-3 text-xs dark:border-slate-700"><div className="text-muted-foreground">{t('arReceipt.date', 'Date')}<p className="mt-1 text-sm text-foreground">{formatDate(receipt.receiptDate)}</p></div><div className="text-muted-foreground">{t('arReceipt.paymentMethodLabel', 'Payment method')}<p className="mt-1 text-sm text-foreground">{getPaymentMethodLabel(receipt.paymentMethod)}</p></div><div className="col-span-2 text-muted-foreground">{t('arReceipt.amount', 'Amount')}<p className="mt-1 text-base font-semibold text-foreground">{formatCurrency(receipt.amountReceived, receipt.currencyCode)}</p></div></div><div className="mt-3 flex flex-wrap gap-2 border-t pt-3 dark:border-slate-700"><Button size="sm" variant="outline" onClick={() => navigate(`/ar-receipts/${receipt._id}`)}><Eye className="mr-1.5 h-4 w-4"/>{t('arReceipt.viewReceipt', 'View receipt')}</Button>{receipt.status === 'draft' && <><Button size="sm" variant="outline" onClick={() => navigate(`/ar-receipts/${receipt._id}/edit`)}><Send className="mr-1.5 h-4 w-4"/>{t('arReceipt.editReceipt', 'Edit receipt')}</Button><Button size="sm" onClick={() => handlePost(receipt._id)}><Send className="mr-1.5 h-4 w-4"/>{t('arReceipt.post', 'Post')}</Button></>}{receipt.status === 'posted' && <Button size="sm" variant="outline" onClick={() => handleReverse(receipt._id)}><Undo2 className="mr-1.5 h-4 w-4"/>{t('arReceipt.reverse', 'Reverse')}</Button>}</div></article>)}</div>
+                <div className="space-y-3 p-3 xl:hidden">{receiptList.length === 0 ? <div className="py-6"><EmptyState compact icon={Wallet} title={t('arReceipt.noReceipts', 'No receipts yet')} description={t('arReceipt.noReceiptsHint', 'Customer payments and receipt records will appear here once created.')}/></div> : receiptList.map((receipt) => <article key={receipt._id} className="rounded-xl border border-slate-200 p-3 dark:border-slate-700"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="break-all font-mono text-sm font-semibold">{receipt.referenceNo || 'N/A'}</p><p className="mt-1 break-words text-sm">{receipt.client?.name || '-'}</p></div>{getStatusBadge(receipt.status)}</div><div className="mt-3 grid grid-cols-2 gap-3 border-t pt-3 text-xs dark:border-slate-700"><div className="text-muted-foreground">{t('arReceipt.date', 'Date')}<p className="mt-1 text-sm text-foreground">{formatDate(receipt.receiptDate)}</p></div><div className="text-muted-foreground">{t('arReceipt.paymentMethodLabel', 'Payment method')}<p className="mt-1 text-sm text-foreground">{getPaymentMethodLabel(receipt.paymentMethod)}</p></div><div className="col-span-2 text-muted-foreground">{t('arReceipt.amount', 'Amount')}<p className="mt-1 text-base font-semibold text-foreground">{formatCurrency(receipt.amountReceived, receipt.currencyCode)}</p></div></div><div className="mt-3 flex flex-wrap gap-2 border-t pt-3 dark:border-slate-700"><Button size="sm" variant="outline" onClick={() => navigate(`/ar-receipts/${receipt._id}`)}><Eye className="mr-1.5 h-4 w-4"/>{t('arReceipt.viewReceipt', 'View receipt')}</Button>{receipt.status === 'draft' && <><Button size="sm" variant="outline" onClick={() => navigate(`/ar-receipts/${receipt._id}/edit`)} permission="ar_receipts:update"><Send className="mr-1.5 h-4 w-4"/>{t('arReceipt.editReceipt', 'Edit receipt')}</Button><Button size="sm" onClick={() => handlePost(receipt._id)} permission="ar_receipts:create"><Send className="mr-1.5 h-4 w-4"/>{t('arReceipt.post', 'Post')}</Button></>}{receipt.status === 'posted' && <Button size="sm" variant="outline" onClick={() => handleReverse(receipt._id)} permission="ar_receipts:reverse"><Undo2 className="mr-1.5 h-4 w-4"/>{t('arReceipt.reverse', 'Reverse')}</Button>}</div></article>)}</div>
                 <div className="hidden overflow-x-auto xl:block"><Table>
                   <TableHeader>
                     <TableRow className="dark:bg-slate-700/50">
@@ -686,7 +686,7 @@ export default function ARReceiptsListPage() {
                                         size="sm"
                                         onClick={() => navigate(`/ar-receipts/${receipt._id}/edit`)}
                                         className="dark:text-slate-300"
-                                      >
+                                       permission="ar_receipts:update">
                                         <Send className="h-4 w-4 text-green-500" />
                                       </Button>
                                     </TooltipTrigger>
@@ -701,7 +701,7 @@ export default function ARReceiptsListPage() {
                                         size="sm"
                                         onClick={() => handlePost(receipt._id)}
                                         className="dark:text-slate-300"
-                                      >
+                                       permission="ar_receipts:create">
                                         <Send className="h-4 w-4" />
                                       </Button>
                                     </TooltipTrigger>
@@ -719,7 +719,7 @@ export default function ARReceiptsListPage() {
                                       size="sm"
                                       onClick={() => handleReverse(receipt._id)}
                                       className="dark:text-slate-300"
-                                    >
+                                     permission="ar_receipts:reverse">
                                       <Undo2 className="h-4 w-4 text-red-500" />
                                     </Button>
                                   </TooltipTrigger>
@@ -979,15 +979,15 @@ export default function ARReceiptsListPage() {
           {/* Reconciliation Dashboard Tab */}
           <TabsContent value="reconciliation" className="space-y-6">
             <div className="flex justify-end gap-2">
-              <Button onClick={handleVerify} disabled={loadingRec.verify} variant="outline" className="dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700">
+              <Button permission="ar_reconciliation:update" onClick={handleVerify} disabled={loadingRec.verify} variant="outline" className="dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700">
                 {loadingRec.verify ? <RefreshCw className="mr-2 h-4 w-4 animate-spin" /> : <CheckCircle className="mr-2 h-4 w-4" />}
                 {t('arReconciliation.verifyIntegrity', 'Verify Integrity')}
               </Button>
-              <Button onClick={handleReconcile} disabled={loadingRec.reconcile}>
+              <Button onClick={handleReconcile} disabled={loadingRec.reconcile} permission="ar_reconciliation:update">
                 {loadingRec.reconcile ? <RefreshCw className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}
                 {t('arReconciliation.reconcile', 'Reconcile & Correct')}
               </Button>
-              <Button onClick={handleVerifyAll} disabled={loadingRec.reconcile} variant="outline" className="dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700">
+              <Button onClick={handleVerifyAll} disabled={loadingRec.reconcile} variant="outline" className="dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700" permission="ar_reconciliation:update">
                 <CheckCircle className="mr-2 h-4 w-4" />
                 {t('arReconciliation.verifyAll', 'Verify All Pending')}
               </Button>
@@ -1228,8 +1228,8 @@ export default function ARReceiptsListPage() {
                   </Alert>
                 )}
                 <div className="flex justify-end gap-2">
-                  {!verificationResult.verified && <Button onClick={() => { setIsVerifyDialogOpen(false); handleReconcile(); }}>{t('arReconciliation.reconcileNow', 'Reconcile Now')}</Button>}
-                  <Button variant="outline" onClick={() => setIsVerifyDialogOpen(false)} className="dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700">{t('common.close', 'Close')}</Button>
+                  {!verificationResult.verified && <Button onClick={() => { setIsVerifyDialogOpen(false); handleReconcile(); }} permission="ar_reconciliation:update">{t('arReconciliation.reconcileNow', 'Reconcile Now')}</Button>}
+                  <Button variant="outline" onClick={() => setIsVerifyDialogOpen(false)} className="dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700" >{t('common.close', 'Close')}</Button>
                 </div>
               </div>
             )}

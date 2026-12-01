@@ -454,7 +454,7 @@ export default function PurchaseDetailPage() {
                 <Printer className="h-4 w-4" /> {t('common.print', 'Print')}
               </Button>
               {purchase.status === 'draft' && (
-                <Button variant="outline" size="sm" onClick={() => navigate(`/purchases/${id}/edit`)} className="gap-1.5 dark:border-slate-700 dark:text-white">
+                <Button permission="purchase_orders:update" variant="outline" size="sm" onClick={() => navigate(`/purchases/${id}/edit`)} className="gap-1.5 dark:border-slate-700 dark:text-white">
                   <Pencil className="h-4 w-4" /> {t('common.edit', 'Edit')}
                 </Button>
               )}
@@ -567,18 +567,18 @@ export default function PurchaseDetailPage() {
             <div className="flex flex-wrap gap-2">
               {purchase.status === 'draft' && (
                 <>
-                  <Button size="sm" onClick={openReceiveDialog} disabled={actionLoading} className="h-9 gap-1.5 bg-emerald-600 text-white hover:bg-emerald-700">
+                  <Button permission="purchase_orders:update" size="sm" onClick={openReceiveDialog} disabled={actionLoading} className="h-9 gap-1.5 bg-emerald-600 text-white hover:bg-emerald-700">
                     {actionLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle className="h-4 w-4" />}
                     {t('purchases.detail.receive', 'Receive Stock')}
                   </Button>
-                  <Button size="sm" variant="outline" onClick={handleCancel} disabled={actionLoading} className="h-9 gap-1.5 border-red-200 text-red-600 hover:bg-red-50 dark:border-red-900/60 dark:text-red-400 dark:hover:bg-red-950/20">
+                  <Button permission="purchase_orders:delete" size="sm" variant="outline" onClick={handleCancel} disabled={actionLoading} className="h-9 gap-1.5 border-red-200 text-red-600 hover:bg-red-50 dark:border-red-900/60 dark:text-red-400 dark:hover:bg-red-950/20">
                     <XCircle className="h-4 w-4" />
                     {t('purchases.detail.cancel', 'Cancel')}
                   </Button>
                 </>
               )}
               {(purchase.status === 'received' || purchase.status === 'partial' || purchase.status === 'ordered') && remainingBalance > 0 && (
-                <Button size="sm" onClick={handleShowPaymentForm} disabled={actionLoading} className="h-9 gap-1.5 bg-sky-600 text-white hover:bg-sky-700">
+                <Button permission="ap_payments:create" size="sm" onClick={handleShowPaymentForm} disabled={actionLoading} className="h-9 gap-1.5 bg-sky-600 text-white hover:bg-sky-700">
                   <DollarSign className="h-4 w-4" />
                   {t('purchases.detail.recordPayment', 'Record Payment')}
                 </Button>
@@ -647,7 +647,7 @@ export default function PurchaseDetailPage() {
                   <Textarea value={paymentNotes} onChange={(e) => setPaymentNotes(e.target.value)} placeholder="Payment notes" rows={2} className="text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white" />
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <Button size="sm" onClick={handleRecordPayment} disabled={paymentLoading || !paymentAmount} className="h-9 gap-1.5 bg-emerald-600 text-white hover:bg-emerald-700">
+                  <Button permission="ap_payments:create" size="sm" onClick={handleRecordPayment} disabled={paymentLoading || !paymentAmount} className="h-9 gap-1.5 bg-emerald-600 text-white hover:bg-emerald-700">
                     {paymentLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <DollarSign className="h-4 w-4" />}
                     {t('purchases.payment.submit', 'Submit Payment')}
                   </Button>
@@ -950,7 +950,7 @@ export default function PurchaseDetailPage() {
                 </article>;
               })}
             </div>
-            <div className="mt-5 flex justify-end gap-2"><Button variant="outline" onClick={() => setShowReceiveDialog(false)} disabled={actionLoading}>{t('common.cancel', 'Cancel')}</Button><Button onClick={() => void handleReceive()} disabled={actionLoading} className="gap-2">{actionLoading && <Loader2 className="h-4 w-4 animate-spin" />}{t('purchases.detail.confirmReceipt', 'Confirm receipt and add stock')}</Button></div>
+            <div className="mt-5 flex justify-end gap-2"><Button variant="outline" onClick={() => setShowReceiveDialog(false)} disabled={actionLoading}>{t('common.cancel', 'Cancel')}</Button><Button permission="purchase_orders:update" onClick={() => void handleReceive()} disabled={actionLoading} className="gap-2">{actionLoading && <Loader2 className="h-4 w-4 animate-spin" />}{t('purchases.detail.confirmReceipt', 'Confirm receipt and add stock')}</Button></div>
           </section>
         </div>
       )}

@@ -354,15 +354,15 @@ export default function PharmacyReportsPage() {
               <RefreshCw className={`mr-2 h-4 w-4 ${reportQuery.isFetching ? "animate-spin" : ""}`} aria-hidden="true" />
               Refresh
             </Button>
-            <Button type="button" variant="outline" className="h-11 w-full rounded-xl sm:w-full lg:w-auto" onClick={() => report && downloadReport(report)} disabled={!report}>
+            <Button type="button" variant="outline" permission="pharmacy.till.sell" className="h-11 w-full rounded-xl sm:w-full lg:w-auto" onClick={() => report && downloadReport(report)} disabled={!report}>
               <Download className="mr-2 h-4 w-4" aria-hidden="true" />
               Export CSV
             </Button>
-            <Button type="button" variant="outline" className="h-11 w-full rounded-xl sm:w-full lg:w-auto" onClick={() => exportMutation.mutate("xlsx")} disabled={!report || exportMutation.isPending}>
+            <Button type="button" variant="outline" permission="pharmacy.till.sell" className="h-11 w-full rounded-xl sm:w-full lg:w-auto" onClick={() => exportMutation.mutate("xlsx")} disabled={!report || exportMutation.isPending}>
               <Download className="mr-2 h-4 w-4" aria-hidden="true" />
               Export Excel
             </Button>
-            <Button type="button" variant="outline" className="h-11 w-full rounded-xl sm:w-full lg:w-auto" onClick={() => exportMutation.mutate("pdf")} disabled={!report || exportMutation.isPending}>
+            <Button type="button" variant="outline" permission="pharmacy.till.sell" className="h-11 w-full rounded-xl sm:w-full lg:w-auto" onClick={() => exportMutation.mutate("pdf")} disabled={!report || exportMutation.isPending}>
               <Download className="mr-2 h-4 w-4" aria-hidden="true" />
               Export PDF
             </Button>
@@ -606,7 +606,7 @@ export default function PharmacyReportsPage() {
                       <input className="mt-1 h-10 w-full rounded-md border border-border bg-background px-2 text-sm text-foreground" value={ledgerReason} onChange={(event) => setLedgerReason(event.target.value)} minLength={3} maxLength={500} required />
                     </label>
                     <div className="flex items-end">
-                      <Button className="w-full" type="submit" disabled={ledgerMovement.isPending || !ledgerOptionKey}>
+                      <Button className="w-full" type="submit" permission="pharmacy.dispensing.review" disabled={ledgerMovement.isPending || !ledgerOptionKey}>
                         {ledgerMovement.isPending ? "Saving…" : "Record movement"}
                       </Button>
                     </div>

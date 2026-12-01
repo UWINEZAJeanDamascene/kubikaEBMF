@@ -216,7 +216,7 @@ export default function BankReconciliationPage({ embedded = false, accountId, ac
           <Input className="bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-50" type="date" value={form.periodEnd} onChange={(e) => setForm({ ...form, periodEnd: e.target.value })} />
           <Input className="bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-50" type="number" placeholder="Opening statement balance" value={form.openingStatementBalance} onChange={(e) => setForm({ ...form, openingStatementBalance: e.target.value })} />
           <Input className="bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-50" type="number" placeholder="Closing statement balance" value={form.closingStatementBalance} onChange={(e) => setForm({ ...form, closingStatementBalance: e.target.value })} />
-          <Button onClick={createSession} disabled={creating || !bankAccountId}>
+          <Button onClick={createSession} disabled={creating || !bankAccountId} permission="bank_accounts:create">
             {creating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
             New Session
           </Button>
@@ -267,8 +267,8 @@ export default function BankReconciliationPage({ embedded = false, accountId, ac
                 <SelectItem value="matched">Matched</SelectItem>
               </SelectContent>
             </Select>
-            <Button variant="outline" onClick={autoMatch} disabled={!activeSessionId || activeSession?.status === "locked"}>Auto Match</Button>
-            <Button onClick={matchSelected} disabled={!selectedBook || !selectedStatement || activeSession?.status === "locked"}>
+            <Button variant="outline" onClick={autoMatch} disabled={!activeSessionId || activeSession?.status === "locked"} permission="bank_accounts:update">Auto Match</Button>
+            <Button onClick={matchSelected} disabled={!selectedBook || !selectedStatement || activeSession?.status === "locked"} permission="bank_accounts:update">
               <LinkIcon className="mr-2 h-4 w-4" /> Match
             </Button>
             <label className="inline-flex cursor-pointer items-center rounded-md border px-3 py-2 text-sm">
@@ -326,8 +326,8 @@ export default function BankReconciliationPage({ embedded = false, accountId, ac
               <Badge className="bg-amber-50 text-amber-700 ring-1 ring-amber-200">Not balanced</Badge>
             )}
             <div className="flex flex-col gap-2 pt-2">
-              <Button onClick={complete} disabled={!summary?.isBalanced || activeSession?.status !== "in_progress"}>Complete Reconciliation</Button>
-              <Button variant="outline" onClick={lock} disabled={activeSession?.status !== "completed"}><Lock className="mr-2 h-4 w-4" /> Lock Session</Button>
+              <Button onClick={complete} disabled={!summary?.isBalanced || activeSession?.status !== "in_progress"} permission="bank_accounts:update">Complete Reconciliation</Button>
+              <Button variant="outline" onClick={lock} disabled={activeSession?.status !== "completed"} permission="bank_accounts:update"><Lock className="mr-2 h-4 w-4" /> Lock Session</Button>
               <Button variant="outline" onClick={() => window.print()} disabled={!activeSessionId}><FileDown className="mr-2 h-4 w-4" /> Print Report</Button>
             </div>
           </CardContent>

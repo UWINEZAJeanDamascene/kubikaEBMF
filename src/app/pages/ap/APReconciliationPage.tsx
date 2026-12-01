@@ -329,11 +329,11 @@ export default function APReconciliationPage() {
               {loading.verify ? <RefreshCw className="mr-2 h-4 w-4 animate-spin" /> : <CheckCircle className="mr-2 h-4 w-4" />}
               {t('apReconciliation.verifyIntegrity', 'Verify Integrity')}
             </Button>
-            <Button onClick={handleReconcile} disabled={loading.reconcile}>
+            <Button onClick={handleReconcile} disabled={loading.reconcile} permission="ap_payments:update">
               {loading.reconcile ? <RefreshCw className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}
               {t('apReconciliation.reconcile', 'Reconcile & Correct')}
             </Button>
-            <Button onClick={handleVerifyAll} disabled={loading.reconcile} variant="outline">
+            <Button onClick={handleVerifyAll} disabled={loading.reconcile} variant="outline" permission="ap_payments:update">
               {t('apReconciliation.verifyAll', 'Verify All Pending')}
             </Button>
           </div>
@@ -506,7 +506,7 @@ export default function APReconciliationPage() {
                     </p>
                   </div>
                   {!agingVerification.verified && (
-                    <Button variant="outline" className="ml-auto" onClick={handleReconcile}>
+                    <Button variant="outline" className="ml-auto" onClick={handleReconcile} permission="ap_payments:update">
                       {t('apAging.reconcileNow', 'Reconcile Now')}
                     </Button>
                   )}
@@ -542,7 +542,7 @@ export default function APReconciliationPage() {
                     </div>
                   </div>
                   <div className="flex items-end">
-                    <Button onClick={fetchAgingReport} disabled={loading.aging} className="w-full">
+                    <Button onClick={fetchAgingReport} disabled={loading.aging} className="w-full" permission="ap_payments:create">
                       {loading.aging ? (
                         <RefreshCw className="mr-2 h-4 w-4 animate-spin" />
                       ) : (
@@ -792,8 +792,8 @@ export default function APReconciliationPage() {
                   </Alert>
                 )}
                 <div className="flex justify-end gap-2">
-                  {!verificationResult.verified && <Button onClick={() => { setIsVerifyDialogOpen(false); handleReconcile(); }}>{t('apReconciliation.reconcileNow', 'Reconcile Now')}</Button>}
-                  <Button variant="outline" onClick={() => setIsVerifyDialogOpen(false)}>{t('common.close', 'Close')}</Button>
+                  {!verificationResult.verified && <Button onClick={() => { setIsVerifyDialogOpen(false); handleReconcile(); }} permission="ap_payments:update">{t('apReconciliation.reconcileNow', 'Reconcile Now')}</Button>}
+                  <Button variant="outline" onClick={() => setIsVerifyDialogOpen(false)} >{t('common.close', 'Close')}</Button>
                 </div>
               </div>
             )}

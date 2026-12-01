@@ -1184,7 +1184,7 @@ export default function LiabilityFormPage() {
               <Button type="button" variant="outline" onClick={() => navigate('/liabilities')} className="dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
                 {t('common.cancel')}
               </Button>
-              <Button type="submit" disabled={submitting} className="bg-indigo-600 text-white hover:bg-indigo-700 dark:bg-indigo-600 dark:hover:bg-indigo-500">
+              <Button type="submit" disabled={submitting} className="bg-indigo-600 text-white hover:bg-indigo-700 dark:bg-indigo-600 dark:hover:bg-indigo-500" permission={isEditMode ? "loans:update" : "loans:create"}>
                 {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 <Save className="mr-2 h-4 w-4" />
                 {t('common.save')}

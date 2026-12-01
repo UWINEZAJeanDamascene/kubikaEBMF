@@ -491,19 +491,19 @@ export default function PayrollDetailPage() {
             <Button variant="outline" onClick={() => setShowAudit(true)} className="h-10 gap-2 dark:border-slate-700 dark:text-slate-200"><History className="h-4 w-4" />{t("payroll.recordDetail.audit")}</Button>
             <Button variant="outline" onClick={handleDownloadPayslip} className="h-10 gap-2 dark:border-slate-700 dark:text-slate-200"><FileText className="h-4 w-4" />{t("payroll.recordDetail.downloadPayslip")}</Button>
             {!editing && canEdit(record) && hasPermission('payroll:update') && (
-              <Button variant="outline" onClick={() => setEditing(true)} className="h-10 gap-2 dark:border-slate-700 dark:text-slate-200">
+              <Button variant="outline" onClick={() => setEditing(true)} className="h-10 gap-2 dark:border-slate-700 dark:text-slate-200" permission="payroll:update">
                 <Edit className="h-4 w-4" />
                 {t('common.edit')}
               </Button>
             )}
             {canFinalise(record) && hasPermission('payroll:approve') && !isPreparer && (
-              <Button variant="outline" onClick={handleFinalise} disabled={submitting} className="h-10 gap-2 dark:border-slate-700 dark:text-slate-200">
+              <Button variant="outline" onClick={handleFinalise} disabled={submitting} className="h-10 gap-2 dark:border-slate-700 dark:text-slate-200" permission="payroll:post">
                 {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileText className="h-4 w-4" />}
                 {t('payroll.finaliseSelected') || 'Finalise'}
               </Button>
             )}
             {canDelete(record) && hasPermission('payroll:delete') && (
-              <Button variant="destructive" onClick={() => setShowDeleteDialog(true)} className="h-10 gap-2">
+              <Button variant="destructive" onClick={() => setShowDeleteDialog(true)} className="h-10 gap-2" permission="payroll:delete">
                 <Trash2 className="h-4 w-4" />
                 {t('common.delete')}
               </Button>
@@ -566,7 +566,7 @@ export default function PayrollDetailPage() {
                   size="sm"
                   className="mt-2 text-xs dark:border-slate-600"
                   onClick={() => navigate(`/employees/${record.employee_id}`)}
-                >
+                 permission="payroll:create">
                   <User className="mr-1 h-3 w-3" />
                   Open Employee Master
                 </Button>
@@ -759,11 +759,11 @@ export default function PayrollDetailPage() {
 
             {/* Edit Actions */}
             <div className="flex justify-end gap-2">
-              <Button variant="outline" onClick={() => { setEditing(false); populateEditForm(record); }}>
+              <Button variant="outline" onClick={() => { setEditing(false); populateEditForm(record); }} >
                 <X className="mr-2 h-4 w-4" />
                 {t('common.cancel')}
               </Button>
-              <Button onClick={handleUpdate} disabled={submitting}>
+              <Button onClick={handleUpdate} disabled={submitting} permission="payroll:update">
                 {submitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
                 {t('common.save') || 'Save'}
               </Button>
@@ -1027,7 +1027,7 @@ export default function PayrollDetailPage() {
             </DialogHeader>
             <DialogFooter>
               <Button variant="outline" onClick={() => setShowDeleteDialog(false)} className="dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700">{t('common.cancel')}</Button>
-              <Button variant="destructive" onClick={handleDelete} disabled={submitting}>
+              <Button variant="destructive" onClick={handleDelete} disabled={submitting} permission="payroll:delete">
                 {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 {t('common.delete')}
               </Button>
@@ -1043,7 +1043,7 @@ export default function PayrollDetailPage() {
               <div className="space-y-1"><Label>{t("payroll.recordDetail.paymentReference")}</Label><Input value={paymentForm.reference} onChange={(event) => setPaymentForm({ ...paymentForm, reference: event.target.value })} placeholder={t("payroll.recordDetail.bankTransactionReference")} /></div>
               <div className="space-y-1"><Label>{t("payroll.recordDetail.optionalNotes")}</Label><Input value={paymentForm.notes} onChange={(event) => setPaymentForm({ ...paymentForm, notes: event.target.value })} /></div>
             </div>
-            <DialogFooter><Button variant="outline" onClick={() => setShowPaymentDialog(false)}>{t("payroll.recordDetail.cancel")}</Button><Button onClick={handleProcessPayment} disabled={paymentBusy || (paymentForm.paymentMethod !== 'cash' && !paymentForm.bankAccountId)}>{paymentBusy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Confirm payment</Button></DialogFooter>
+            <DialogFooter><Button variant="outline" onClick={() => setShowPaymentDialog(false)}>{t("payroll.recordDetail.cancel")}</Button><Button onClick={handleProcessPayment} disabled={paymentBusy || (paymentForm.paymentMethod !== 'cash' && !paymentForm.bankAccountId)} permission="payroll:approve">{paymentBusy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Confirm payment</Button></DialogFooter>
           </DialogContent>
         </Dialog>
         <PayrollAuditHistoryDialog open={showAudit} onOpenChange={setShowAudit} entityType="payroll" entityId={record._id} title={t("payroll.recordDetail.auditTitle")} />

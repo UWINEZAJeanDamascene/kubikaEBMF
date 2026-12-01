@@ -323,7 +323,7 @@ export default function ARDashboardPage() {
                   <Button variant="outline" size="sm" onClick={() => navigate('/ar-receipts/list')} className="gap-1.5 dark:border-slate-700 dark:text-slate-200">
                     <Receipt className="h-4 w-4" /> Receipt history
                   </Button>
-                  <Button size="sm" onClick={() => navigate('/ar-receipts/new')} className="gap-1.5">
+                  <Button size="sm" onClick={() => navigate('/ar-receipts/new')} className="gap-1.5" permission="ar_receipts:create">
                     <Receipt className="h-4 w-4" /> New receipt
                   </Button>
                   <Button variant="outline" size="sm" onClick={() => { loadAging(); loadOutstandingInvoices(1); loadTransactions(1); }} className="gap-1.5 dark:border-slate-700 dark:text-slate-200">

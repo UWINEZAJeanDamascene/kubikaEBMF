@@ -394,24 +394,24 @@ export default function ExpenseDetailPage() {
               <div className="flex flex-wrap gap-2">
                 {expense.status === 'pending' && (
                   <>
-                    <Button onClick={handleApprove} disabled={submitting}>
+                    <Button onClick={handleApprove} disabled={submitting} permission="expenses:approve">
                       <CheckCircle className="mr-2 h-4 w-4" />
                       {t("expenses.page.approve", "Approve")}
                     </Button>
-                    <Button onClick={() => setRejectDialogOpen(true)} disabled={submitting} variant="outline">
+                    <Button onClick={() => setRejectDialogOpen(true)} disabled={submitting} variant="outline" permission="expenses:update">
                       <XCircle className="mr-2 h-4 w-4" />
                       {t("expenses.page.reject", "Reject")}
                     </Button>
                   </>
                 )}
                 {expense.status === 'approved' && (
-                  <Button onClick={() => handlePost()} disabled={submitting}>
+                  <Button onClick={() => handlePost()} disabled={submitting} permission="expenses:post">
                     <CheckCircle className="mr-2 h-4 w-4" />
                     {t("expenses.page.postExpense", "Post Expense")}
                   </Button>
                 )}
                 {expense.status === 'pending' && (
-                  <Button variant="outline" onClick={() => setEditDialogOpen(true)}>
+                  <Button variant="outline" onClick={() => setEditDialogOpen(true)} permission="expenses:update">
                     <Edit className="mr-2 h-4 w-4" />
                     {t("expenses.page.edit", "Edit")}
                   </Button>
@@ -995,7 +995,7 @@ export default function ExpenseDetailPage() {
             <Button variant="outline" onClick={() => setEditDialogOpen(false)} className="border-slate-200 text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
               {t("expenses.page.cancel", "Cancel")}
             </Button>
-            <Button onClick={handleUpdate} disabled={submitting} className="bg-indigo-600 text-white hover:bg-indigo-700 dark:bg-indigo-600 dark:hover:bg-indigo-700">
+            <Button onClick={handleUpdate} disabled={submitting} className="bg-indigo-600 text-white hover:bg-indigo-700 dark:bg-indigo-600 dark:hover:bg-indigo-700" permission="expenses:update">
               {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Update Expense
             </Button>
@@ -1019,7 +1019,7 @@ export default function ExpenseDetailPage() {
             <Button variant="outline" onClick={() => setDeleteDialogOpen(false)} className="border-slate-200 text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
               {t("expenses.page.keepExpense", "No, Keep It")}
             </Button>
-            <Button variant="destructive" onClick={handleDelete} disabled={submitting}>
+            <Button variant="destructive" onClick={handleDelete} disabled={submitting} permission="expenses:delete">
               {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Yes, Cancel Expense
             </Button>
@@ -1062,7 +1062,7 @@ function ReasonForm({ onSubmit, loading, onClose, submitLabel }: { onSubmit: (re
   return (
     <form onSubmit={(event) => { event.preventDefault(); if (reason.trim()) onSubmit(reason.trim()); }} className="space-y-4">
       <div className="space-y-2"><Label htmlFor="expense-rejection-reason" className="dark:text-slate-200">{t("expenses.page.reason", "Reason *")}</Label><Input id="expense-rejection-reason" autoFocus required value={reason} onChange={(event) => setReason(event.target.value)} className="min-h-11 dark:border-slate-700 dark:bg-slate-800 dark:text-white" placeholder={t("expenses.page.rejectPlaceholder", "Explain why this expense is being rejected")} /></div>
-      <DialogFooter className="gap-2"><Button type="button" variant="outline" onClick={onClose} disabled={loading} className="min-h-10">{t("expenses.page.keepPending", "Keep Pending")}</Button><Button type="submit" variant="destructive" disabled={loading || !reason.trim()} className="min-h-10">{loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}{submitLabel}</Button></DialogFooter>
+      <DialogFooter className="gap-2"><Button type="button" variant="outline" onClick={onClose} disabled={loading} className="min-h-10">{t("expenses.page.keepPending", "Keep Pending")}</Button><Button type="submit" variant="destructive" disabled={loading || !reason.trim()} className="min-h-10" permission="expenses:create">{loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}{submitLabel}</Button></DialogFooter>
     </form>
   );
 }
@@ -1093,7 +1093,7 @@ function ReverseForm({ onSubmit, loading, onClose }: { onSubmit: (reason: string
         <Button type="button" variant="outline" onClick={onClose} className="border-slate-200 text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
           {t("expenses.page.cancel", "Cancel")}
         </Button>
-        <Button type="submit" variant="destructive" disabled={loading || !reason}>
+        <Button type="submit" variant="destructive" disabled={loading || !reason} permission="expenses:update">
           {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           Reverse Expense
         </Button>

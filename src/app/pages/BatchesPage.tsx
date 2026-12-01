@@ -34,6 +34,7 @@ import {
 } from 'lucide-react';
 import { EmptyState } from '@/app/components/EmptyState';
 import { useCurrency } from '@/contexts/CurrencyContext';
+import { useAuth } from '@/contexts/AuthContext';
 import { stockBatchApi, StockBatch, warehousesApi, productsApi, tillApi } from '@/lib/api';
 import { Layout } from '../layout/Layout';
 import { toast } from 'sonner';
@@ -54,6 +55,7 @@ interface Warehouse {
 export default function BatchesPage() {
   const { t } = useTranslation();
   const { baseCurrency, formatCurrency } = useCurrency();
+  const { hasPermission } = useAuth();
   const queryClient = useQueryClient();
   const [batches, setBatches] = useState<StockBatch[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
@@ -444,7 +446,7 @@ export default function BatchesPage() {
                       <Typography variant="caption" display="block" noWrap sx={{ color: dark ? '#cbd5e1' : '#475569' }}>{t('common.batches.batchLabel')} {batch.batchNo} · {warehouseName} · {t('common.batches.expires')} {formatDate(batch.expiryDate)}</Typography>
                       <Chip size="small" color={batch.isQuarantined ? 'default' : expired ? 'error' : 'warning'} label={batch.isQuarantined ? t('common.batches.quarantinedUnavailable') : expired ? t('common.batches.expiredReviewNow') : t('common.batches.expiringSoon')} sx={{ mt: 0.75, height: 22 }} />
                     </div>
-                    <Button size="small" variant={batch.isQuarantined ? 'outlined' : 'contained'} disabled={updating === batch._id || (batch.quarantineReason === 'temperature_excursion' && batch.isQuarantined)} title={batch.quarantineReason === 'temperature_excursion' ? 'Review the excursion from Pharmacy cold storage setup before releasing stock.' : undefined} onClick={() => void handleToggleQuarantine(batch._id)}>
+                    <Button size="small" variant={batch.isQuarantined ? 'outlined' : 'contained'} disabled={!hasPermission('stock:update') || updating === batch._id || (batch.quarantineReason === 'temperature_excursion' && batch.isQuarantined)} title={batch.quarantineReason === 'temperature_excursion' ? 'Review the excursion from Pharmacy cold storage setup before releasing stock.' : undefined} onClick={() => void handleToggleQuarantine(batch._id)}>
                       {batch.isQuarantined ? t('common.batches.unquarantine') : t('common.batches.quarantine')}
                     </Button>
                   </div>;
@@ -648,7 +650,7 @@ export default function BatchesPage() {
                           <IconButton
                             size="small"
                             onClick={() => handleToggleQuarantine(batch._id)}
-                            disabled={updating === batch._id || (batch.quarantineReason === 'temperature_excursion' && batch.isQuarantined)}
+                            disabled={!hasPermission('stock:update') || updating === batch._id || (batch.quarantineReason === 'temperature_excursion' && batch.isQuarantined)}
                             aria-label={batch.isQuarantined ? t('common.batches.removeQuarantineAria') : t('common.batches.quarantineAria')}
                             title={batch.quarantineReason === 'temperature_excursion' ? 'Review the excursion from Pharmacy cold storage setup before releasing stock.' : batch.isQuarantined ? t('common.batches.unquarantine', 'Remove Quarantine') : t('common.batches.quarantine', 'Quarantine')}
                             sx={{ border: `1px solid ${dark ? '#334155' : '#cbd5e1'}`, color: dark ? '#e2e8f0' : '#334155' }}
@@ -658,21 +660,21 @@ export default function BatchesPage() {
                           {pharmacyMode && (
                             <div className="flex flex-wrap justify-end gap-2">
                               {batch.product?.customFields?.pharmacy && (
-                                <Button size="small" variant="outlined" onClick={() => setPriceCeilingDraft({
+                                <Button size="small" variant="outlined" disabled={!hasPermission('stock:update')} onClick={() => setPriceCeilingDraft({
                                   batch,
                                   value: batch.pharmacyPriceCeiling == null ? '' : String(batch.pharmacyPriceCeiling),
                                 })}>
                                   {batch.pharmacyPriceCeiling == null ? 'Set price ceiling' : 'Edit price ceiling'}
                                 </Button>
                               )}
-                              <Button size="small" variant="outlined" disabled={traceLoading} onClick={() => void openRecallTrace(batch)}>
+                              <Button size="small" variant="outlined" disabled={!hasPermission('stock:read') || traceLoading} onClick={() => void openRecallTrace(batch)}>
                                 Recall trace
                               </Button>
                               <Button
                                 size="small"
                                 color={batch.recallStatus === 'recalled' ? 'success' : 'error'}
                                 variant="outlined"
-                                disabled={updating === batch._id}
+                                disabled={!hasPermission('stock:update') || updating === batch._id}
                                 onClick={() => openRecallDialog(batch._id)}
                               >
                                 {batch.recallStatus === 'recalled' ? 'Clear recall' : 'Mark recalled'}
@@ -726,7 +728,7 @@ export default function BatchesPage() {
               </label>
               <DialogFooter>
                 <Button variant="outlined" onClick={() => setPriceCeilingDraft(null)} disabled={updating !== null}>Cancel</Button>
-                <Button variant="contained" onClick={() => void handleSavePharmacyPriceCeiling()} disabled={!priceCeilingDraft || updating === priceCeilingDraft.batch._id}>
+                <Button variant="contained" onClick={() => void handleSavePharmacyPriceCeiling()} disabled={!hasPermission('stock:update') || !priceCeilingDraft || updating === priceCeilingDraft.batch._id}>
                   {updating ? 'Saving…' : 'Save ceiling'}
                 </Button>
               </DialogFooter>
@@ -762,7 +764,7 @@ export default function BatchesPage() {
                   variant="contained"
                   color={recallDraft?.status === 'recalled' ? 'error' : 'success'}
                   onClick={() => void handleRecall()}
-                  disabled={!recallDraft || updating === recallDraft.batch._id || recallReason.trim().length < 3}
+                  disabled={!hasPermission('stock:update') || !recallDraft || updating === recallDraft.batch._id || recallReason.trim().length < 3}
                 >
                   {updating ? 'Saving…' : recallDraft?.status === 'recalled' ? 'Recall and quarantine' : 'Clear recall'}
                 </Button>

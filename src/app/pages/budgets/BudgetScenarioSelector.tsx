@@ -200,7 +200,7 @@ export function BudgetScenarioSelector({
                     variant="ghost"
                     className="h-7 shrink-0 rounded-md px-2 text-xs"
                     onClick={(e) => handleSetPrimary(scenario._id, e)}
-                  >
+                   permission="budgets:update">
                     {t("budgets.scenarios.setPrimaryShort", "Set Primary")}
                   </Button>
                 )}

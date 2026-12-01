@@ -427,6 +427,7 @@ export default function RecurringInvoiceFormPage() {
                   </div>
                 </div>
                 <Button
+                  permission={isEdit ? "recurring_invoices:update" : "recurring_invoices:create"}
                   onClick={handleSave}
                   disabled={saving}
                   className="gap-2 bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-600 dark:hover:bg-indigo-500"
@@ -616,7 +617,7 @@ export default function RecurringInvoiceFormPage() {
                       {t('recurringInvoices.lineItemsDescription', 'Products to include in each generated invoice')}
                     </CardDescription>
                   </div>
-                  <Button onClick={handleAddLine} size="sm" className="gap-2 bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-600 dark:hover:bg-indigo-500">
+                  <Button permission={isEdit ? "recurring_invoices:update" : "recurring_invoices:create"} onClick={handleAddLine} size="sm" className="gap-2 bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-600 dark:hover:bg-indigo-500">
                     <Plus className="h-4 w-4" />
                     {t('recurringInvoices.addLine', 'Add Line')}
                   </Button>
@@ -630,7 +631,7 @@ export default function RecurringInvoiceFormPage() {
                   ) : (
                     <>
                     <div className="space-y-3 p-3 xl:hidden">
-                      {lines.map((line) => <article key={line.id} className="space-y-3 rounded-lg border border-slate-200 p-3 dark:border-slate-700 dark:bg-slate-900"><div className="flex items-start justify-between gap-2"><h3 className="font-medium text-slate-900 dark:text-white">{line.product?.name || t('recurringInvoices.selectProduct', 'Select product')}</h3><Button variant="ghost" size="sm" className="h-8 w-8 p-0 text-red-600" onClick={() => handleRemoveLine(line.id)}><Trash2 className="h-4 w-4" /></Button></div><Select value={line.product?._id || ''} onValueChange={(value) => handleLineChange(line.id, 'product', value)}><SelectTrigger><SelectValue placeholder={t('recurringInvoices.selectProduct', 'Select Product')} /></SelectTrigger><SelectContent>{products.map((product) => <SelectItem key={product._id} value={product._id}>{product.name} ({product.code})</SelectItem>)}</SelectContent></Select><Select value={line.warehouse?._id || ''} onValueChange={(value) => handleLineChange(line.id, 'warehouse', value)}><SelectTrigger><SelectValue placeholder={t('recurringInvoices.selectWarehouse', 'Select warehouse')} /></SelectTrigger><SelectContent>{warehouses.map((warehouse) => <SelectItem key={warehouse._id} value={warehouse._id}>{warehouse.name}</SelectItem>)}</SelectContent></Select><div className="grid grid-cols-2 gap-3">{([['qty', 'Qty'], ['unitPrice', 'Unit price'], ['taxRate', 'Tax %'], ['discountPct', 'Discount %']] as const).map(([field, label]) => <label key={field} className="space-y-1 text-xs text-slate-500">{label}<Input type="number" min="0" value={line[field]} onChange={(e) => handleLineChange(line.id, field, e.target.value)} /></label>)}</div><p className="border-t border-slate-200 pt-2 text-right text-sm font-semibold dark:border-slate-700">{formatCurrency(line.lineTotal)}</p></article>)}
+                      {lines.map((line) => <article key={line.id} className="space-y-3 rounded-lg border border-slate-200 p-3 dark:border-slate-700 dark:bg-slate-900"><div className="flex items-start justify-between gap-2"><h3 className="font-medium text-slate-900 dark:text-white">{line.product?.name || t('recurringInvoices.selectProduct', 'Select product')}</h3><Button permission={isEdit ? "recurring_invoices:update" : "recurring_invoices:create"} variant="ghost" size="sm" className="h-8 w-8 p-0 text-red-600" onClick={() => handleRemoveLine(line.id)}><Trash2 className="h-4 w-4" /></Button></div><Select value={line.product?._id || ''} onValueChange={(value) => handleLineChange(line.id, 'product', value)}><SelectTrigger><SelectValue placeholder={t('recurringInvoices.selectProduct', 'Select Product')} /></SelectTrigger><SelectContent>{products.map((product) => <SelectItem key={product._id} value={product._id}>{product.name} ({product.code})</SelectItem>)}</SelectContent></Select><Select value={line.warehouse?._id || ''} onValueChange={(value) => handleLineChange(line.id, 'warehouse', value)}><SelectTrigger><SelectValue placeholder={t('recurringInvoices.selectWarehouse', 'Select warehouse')} /></SelectTrigger><SelectContent>{warehouses.map((warehouse) => <SelectItem key={warehouse._id} value={warehouse._id}>{warehouse.name}</SelectItem>)}</SelectContent></Select><div className="grid grid-cols-2 gap-3">{([['qty', 'Qty'], ['unitPrice', 'Unit price'], ['taxRate', 'Tax %'], ['discountPct', 'Discount %']] as const).map(([field, label]) => <label key={field} className="space-y-1 text-xs text-slate-500">{label}<Input type="number" min="0" value={line[field]} onChange={(e) => handleLineChange(line.id, field, e.target.value)} /></label>)}</div><p className="border-t border-slate-200 pt-2 text-right text-sm font-semibold dark:border-slate-700">{formatCurrency(line.lineTotal)}</p></article>)}
                     </div>
                     <div className="hidden overflow-x-auto xl:block">
                       <Table>
@@ -728,6 +729,7 @@ export default function RecurringInvoiceFormPage() {
                               </TableCell>
                               <TableCell>
                                 <Button
+                                  permission={isEdit ? "recurring_invoices:update" : "recurring_invoices:create"}
                                   variant="ghost"
                                   size="sm"
                                   onClick={() => handleRemoveLine(line.id)}

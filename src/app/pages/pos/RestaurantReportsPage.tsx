@@ -588,11 +588,11 @@ export default function RestaurantReportsPage() {
                 {t("restaurantReports.from")} {report.from.slice(0, 10)} — {t("restaurantReports.to")} {report.to.slice(0, 10)}
               </p>
               <div className="restaurant-report-actions flex flex-wrap justify-end gap-2">
-                <Button type="button" variant="outline" onClick={printReport} className="min-h-10 rounded-xl">
+                <Button type="button" variant="outline" permission="pos.report.x" onClick={printReport} className="min-h-10 rounded-xl">
                   <Printer className="mr-2 size-4" />
                   {t("restaurantReports.exportPdf")}
                 </Button>
-                <Button type="button" onClick={() => void exportToExcel()} disabled={exporting} className="min-h-10 rounded-xl">
+                <Button type="button" permission="pos.report.x" onClick={() => void exportToExcel()} disabled={exporting} className="min-h-10 rounded-xl">
                   {exporting ? <LoaderCircle className="mr-2 size-4 animate-spin" /> : <Download className="mr-2 size-4" />}
                   {exporting ? t("restaurantReports.exporting") : t("restaurantReports.exportExcel")}
                 </Button>
@@ -874,6 +874,7 @@ export default function RestaurantReportsPage() {
                           || tipPayoutReason.trim().length < 10
                           || waiterTipBalances.find((balance) => balance.waiterId === tipPayoutWaiterId)?.postingPending === true}
                         onClick={() => void submitTipPayout()}
+                        permission="pos.payment.reconcile"
                         className="mt-3 min-h-11 w-full rounded-xl sm:w-auto"
                       >
                         {tipPayoutBusy && <LoaderCircle className="mr-2 size-4 animate-spin" />}
@@ -944,6 +945,7 @@ export default function RestaurantReportsPage() {
                                 variant="outline"
                                 disabled={!networkAvailable || tipPayoutBusy || Number(tipReversalAmounts[tip.id] ?? tip.availableToReverse) <= 0 || (tipReversalReasons[tip.id] || "").trim().length < 10}
                                 onClick={() => void submitTipReversal(tip.id)}
+                                permission="pos.payment.reconcile"
                                 className="min-h-10 rounded-lg"
                               >
                                 {t("restaurantReports.reverseTip")}

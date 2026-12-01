@@ -122,7 +122,7 @@ export function BudgetAlertPanel({ budgetId }: BudgetAlertPanelProps) {
             <RefreshCw className="h-4 w-4" />
             {t("budgetUi.check_now")}
           </Button>
-          <Button size="sm" onClick={handleSave} disabled={saving} className="gap-2">
+          <Button size="sm" onClick={handleSave} disabled={saving} className="gap-2" permission="budgets:update">
             {saving && <Loader2 className="h-4 w-4 animate-spin" />}
             {t("budgetUi.save_changes")}
           </Button>

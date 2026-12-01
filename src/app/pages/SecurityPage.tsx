@@ -910,7 +910,7 @@ export default function SecurityPage() {
                     <p className="text-sm text-slate-500">
                       {ipList.length} {ipList.length === 1 ? 'entry' : 'entries'}
                     </p>
-                    <Button onClick={() => setShowIPModal(true)} size="sm" className="gap-2">
+                    <Button onClick={() => setShowIPModal(true)} permission="settings:update" size="sm" className="gap-2">
                       <Plus className="h-4 w-4" /> {t('security.addIP')}
                     </Button>
                   </div>
@@ -967,6 +967,7 @@ export default function SecurityPage() {
                               size="icon"
                               className="h-8 w-8 text-red-500 hover:text-red-700 hover:bg-red-50"
                               onClick={() => handleDeleteIP(entry._id)}
+                              permission="settings:update"
                             >
                               <Trash2 className="h-4 w-4" />
                             </Button>
@@ -1007,7 +1008,7 @@ export default function SecurityPage() {
             </div>
             <DialogFooter>
               <Button variant="outline" onClick={() => setShowIPModal(false)}>Cancel</Button>
-              <Button onClick={handleSaveIP}>{t('security.addIP')}</Button>
+              <Button onClick={handleSaveIP} permission="settings:update">{t('security.addIP')}</Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
