@@ -178,7 +178,7 @@ export default function ProductsListPage() {
     queryKey: ['categories', 'picker'],
     queryFn: async (): Promise<Category[]> => {
       const response = await categoriesApi.getAll({ isActive: true, forPicker: '1' });
-      if (!response.success) throw new Error('Failed to load categories');
+      if (!response.success) throw new Error(t('products.loadFailed'));
       return Array.isArray(response.data) ? response.data as Category[] : [];
     },
     staleTime: 5 * 60 * 1000,
@@ -436,7 +436,7 @@ export default function ProductsListPage() {
     const sellableStock = Math.max(0, stock - Number(product.quarantinedStock || 0));
     const threshold = product.lowStockThreshold || 10;
     
-    if (sellableStock === 0 && Number(product.quarantinedStock || 0) > 0) return { label: 'Quarantined', color: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300' };
+    if (sellableStock === 0 && Number(product.quarantinedStock || 0) > 0) return { label: t('products.screen.quarantined'), color: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300' };
     if (sellableStock === 0) return { label: t('products.outOfStock'), color: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400' };
     if (sellableStock <= threshold) return { label: t('products.lowStock'), color: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400' };
     return { label: t('products.inStock'), color: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' };
@@ -499,7 +499,7 @@ export default function ProductsListPage() {
           title={t('products.title') || 'Products'}
           subtitle={ebmSetupAvailable
             ? t('products.subtitle') || 'Manage stock, pricing, suppliers, and RRA EBM readiness from one place.'
-            : 'Manage stock, pricing, and suppliers from one place.'}
+            : t('products.screen.subtitleNoEbm')}
           icon={Package}
           actions={
             <>
@@ -829,8 +829,8 @@ export default function ProductsListPage() {
                             </span>
                           </div>
                           {Number(product.quarantinedStock || 0) > 0 && (
-                            <div className="mt-1 text-xs font-medium text-amber-600 dark:text-amber-400" title="Quarantined stock is excluded from available inventory">
-                              {Number(product.quarantinedStock).toFixed(0)} quarantined
+                            <div className="mt-1 text-xs font-medium text-amber-600 dark:text-amber-400" title={t('products.screen.quarantinedStockExcluded')}>
+                              {Number(product.quarantinedStock).toFixed(0)} {t('products.screen.quarantined').toLocaleLowerCase()}
                             </div>
                           )}
                         </TableCell>

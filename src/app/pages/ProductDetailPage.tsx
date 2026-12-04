@@ -294,7 +294,7 @@ export default function ProductDetailPage() {
     queryKey: ['products', 'detail', id],
     queryFn: async ({ signal }) => {
       const response = await productsApi.getById(id as string, signal);
-      if (!response.success || !response.data) throw new Error('Failed to load product');
+      if (!response.success || !response.data) throw new Error(t('products.screen.loadProductFailed'));
       return response.data as Product;
     },
     enabled: !!id,
@@ -387,7 +387,7 @@ export default function ProductDetailPage() {
     queryKey: ['products', id, 'movements', movementPagination.currentPage],
     queryFn: async ({ signal }) => {
       const response = await stockApi.getMovements({ productId: id, page: movementPagination.currentPage, limit: 20 }, signal);
-      if (!response.success) throw new Error('Failed to load movements');
+      if (!response.success) throw new Error(t('products.screen.loadMovementsFailed'));
       return response.data as any;
     },
     enabled: Boolean(id && activeTab === 'movements'),
@@ -400,7 +400,7 @@ export default function ProductDetailPage() {
     queryKey: ['products', id, 'history'],
     queryFn: async ({ signal }) => {
       const response = await productsApi.getHistory(id as string, signal);
-      if (!response.success) throw new Error('Failed to load history');
+      if (!response.success) throw new Error(t('products.screen.loadHistoryFailed'));
       return (response.data || []) as ProductHistoryEntry[];
     },
     enabled: Boolean(id && activeTab === 'history'),
@@ -411,7 +411,7 @@ export default function ProductDetailPage() {
     queryKey: ['products', id, 'lifecycle'],
     queryFn: async ({ signal }) => {
       const response = await productsApi.getLifecycle(id as string, signal);
-      if (!response.success) throw new Error('Failed to load lifecycle');
+      if (!response.success) throw new Error(t('products.screen.loadLifecycleFailed'));
       return ((response.data as any)?.timeline || []) as LifecycleTimelineEntry[];
     },
     enabled: Boolean(id && activeTab === 'lifecycle'),
@@ -573,7 +573,7 @@ export default function ProductDetailPage() {
   const quantityUnit = ebmQuantityUnits.find((code) => code.code === ebm.qtyUnitCd);
   const ebmStatusBadge = ebm.isRegisteredWithEBM ? (
     <Badge className="bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
-      {ebm.ebmRegistrationMode === 'mock' ? 'Mock simulated · not RRA verified' : ebm.ebmRegistrationMode === 'sandbox' ? 'RRA sandbox accepted · not production' : ebm.ebmRegistrationMode === 'production' ? t('products.registeredWithRra') : 'Registration environment unknown · verify'}
+      {ebm.ebmRegistrationMode === 'mock' ? t('products.screen.mockNotVerified') : ebm.ebmRegistrationMode === 'sandbox' ? t('products.screen.sandboxNotProduction') : ebm.ebmRegistrationMode === 'production' ? t('products.registeredWithRra') : t('products.screen.environmentVerify')}
     </Badge>
   ) : ebm.ebmRegistrationError ? (
     <Badge className="bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300">{t('products.registrationFailed')}</Badge>
@@ -606,7 +606,7 @@ export default function ProductDetailPage() {
                 <Badge variant="outline">{product.category?.name || t('products.uncategorized')}</Badge>
                 <Badge variant="outline" className="uppercase">{product.costingMethod || 'fifo'}</Badge>
                 {ebmEnabled && (product.ebm?.isRegisteredWithEBM ? (
-                  <Badge className="bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">{product.ebm?.ebmRegistrationMode === 'mock' ? 'Mock simulated' : product.ebm?.ebmRegistrationMode === 'sandbox' ? 'Sandbox accepted' : product.ebm?.ebmRegistrationMode === 'production' ? t('products.ebmRegistered') : 'Environment unknown'}</Badge>
+                  <Badge className="bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">{product.ebm?.ebmRegistrationMode === 'mock' ? t('products.screen.mockSimulated') : product.ebm?.ebmRegistrationMode === 'sandbox' ? t('products.screen.sandboxAccepted') : product.ebm?.ebmRegistrationMode === 'production' ? t('products.ebmRegistered') : t('products.screen.environmentUnknown')}</Badge>
                 ) : product.ebm?.ebmRegistrationError ? (
                   <Badge className="bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300">{t('products.ebmFailed')}</Badge>
                 ) : (
@@ -764,10 +764,10 @@ export default function ProductDetailPage() {
                 )}
                 <FieldRow label={t('products.status')} value={ebmStatusBadge} />
                 <FieldRow
-                  label="RRA code cache"
+                  label={t('products.screen.rraCodeCache')}
                   value={ebmCodeSyncState?.lastSuccessfulSyncAt
                     ? `${ebmCodeSyncState.mode || 'unknown environment'} · ${new Date(ebmCodeSyncState.lastSuccessfulSyncAt).toLocaleString()}`
-                    : 'Successful sync time/environment not recorded'}
+                    : t('products.screen.cacheNotRecorded')}
                 />
                 {product.ebm?.isRegisteredWithEBM && (
                   <>
@@ -842,8 +842,8 @@ export default function ProductDetailPage() {
                         <span className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">{tr('products.scanValue', 'Scan Value')}</span>
                         <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">
                           {barcodeType === 'QR'
-                            ? 'This product is configured for QR scanning.'
-                            : 'No printable linear barcode is configured.'}
+                            ? t('products.screen.qrConfigured')
+                            : t('products.screen.noPrintableBarcode')}
                         </p>
                         <code className="mt-3 inline-flex max-w-full break-all rounded bg-white px-2 py-1 text-xs dark:bg-slate-900">{scanValue}</code>
                       </div>
@@ -863,7 +863,7 @@ export default function ProductDetailPage() {
                       )}
                       </div>
                       <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
-                        QR payload resolves in POS by {product.barcode ? 'barcode' : 'SKU'}.
+                        {product.barcode ? t('products.screen.qrPayloadBarcode') : t('products.screen.qrPayloadSku')}
                       </p>
                     </div>
                   </div>
@@ -888,7 +888,7 @@ export default function ProductDetailPage() {
                         {t('products.formHelp.thresholdGap', { threshold: threshold.toLocaleString(), gap: reorderGap.toLocaleString(), unit: product.unit })}
                       </p>
                     </div>
-                    <div className="text-sm font-semibold text-slate-900 dark:text-white">{stockCoverage}% covered</div>
+                    <div className="text-sm font-semibold text-slate-900 dark:text-white">{t('products.screen.covered', { percent: stockCoverage })}</div>
                   </div>
                   <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
                     <div

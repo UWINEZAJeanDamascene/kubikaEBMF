@@ -743,44 +743,44 @@ export default function ProductFormPage() {
     if (pharmacyMedicineEnabled) {
       const baseSellingPrice = Number(formData.sellingPrice);
       if (!Number.isSafeInteger(baseSellingPrice) || baseSellingPrice < 0) {
-        toast.error('The Pharmacy base-unit selling price must be a whole-RWF amount.');
+        toast.error(t('products.pharmacy.basePriceWholeRwf'));
         return;
       }
       if (!formData.pharmacyGenericName.trim()) {
-        toast.error('Medicine generic name is required for Pharmacy catalogue items.');
+        toast.error(t('products.pharmacy.genericRequired'));
         return;
       }
       if (!formData.pharmacyDosageForm.trim()) {
-        toast.error('Dosage form is required for Pharmacy catalogue items.');
+        toast.error(t('products.pharmacy.dosageRequired'));
         return;
       }
       if (formData.pharmacyRestrictedStatus && formData.pharmacyPrescriptionStatus !== 'RESTRICTED') {
-        toast.error('A restricted medicine must use the RESTRICTED prescription status.');
+        toast.error(t('products.pharmacy.restrictedStatusRequired'));
         return;
       }
       if (formData.pharmacyFdaRegistrationExpiry && !/^\d{4}-\d{2}-\d{2}$/.test(formData.pharmacyFdaRegistrationExpiry)) {
-        toast.error('Rwanda FDA registration expiry must use YYYY-MM-DD.');
+        toast.error(t('products.pharmacy.fdaExpiryFormat'));
         return;
       }
       const ingredientRows = formData.pharmacyActiveIngredients.filter((ingredient) => ingredient.name.trim() || ingredient.strength.trim());
       if (ingredientRows.length > 20 || ingredientRows.some((ingredient) => !ingredient.name.trim() || !ingredient.strength.trim())) {
-        toast.error('Each active ingredient needs a name and strength; enter no more than 20 ingredients.');
+        toast.error(t('products.pharmacy.ingredientValidation'));
         return;
       }
       const ingredientNames = ingredientRows.map((ingredient) => ingredient.name.trim().normalize('NFKC').toLocaleLowerCase());
       if (new Set(ingredientNames).size !== ingredientNames.length) {
-        toast.error('Active ingredient names must be unique within a medicine.');
+        toast.error(t('products.pharmacy.ingredientUnique'));
         return;
       }
       const atcCode = formData.pharmacyAtcCode.trim().toUpperCase();
       const atcCodeValid = /^(?:[A-Z]|[A-Z]\d{2}|[A-Z]\d{2}[A-Z]|[A-Z]\d{2}[A-Z]{2}|[A-Z]\d{2}[A-Z]{2}\d{2})$/.test(atcCode);
       if ((atcCode && !atcCodeValid) || Boolean(atcCode) !== Boolean(formData.pharmacyAtcName.trim())) {
-        toast.error('Enter a valid ATC code and its classification name together, or leave both blank.');
+        toast.error(t('products.pharmacy.atcValidation'));
         return;
       }
       if (formData.pharmacyTherapeuticCategory.trim().length > 120
         || formData.pharmacyPharmacologicalCategory.trim().length > 120) {
-        toast.error('Therapeutic and pharmacological categories must be 120 characters or fewer.');
+        toast.error(t('products.pharmacy.categoryLength'));
         return;
       }
     }
@@ -896,7 +896,7 @@ export default function ProductFormPage() {
       }
       const pharmacyBasePrice = Number(formData.sellingPrice);
       if (pharmacyMedicineEnabled && (!Number.isSafeInteger(pharmacyBasePrice) || pharmacyBasePrice < 0)) {
-        throw new Error('Pharmacy base-unit prices must be whole RWF amounts.');
+        throw new Error(t('products.pharmacy.basePricesWholeRwf'));
       }
       const pharmacySalesUnits = pharmacyMedicineEnabled ? formData.pharmacySalesUnits.split(/\r?\n/).map((line) => line.trim()).filter(Boolean).map((line) => {
         const [code, label, quantityRaw, priceRaw, ...extra] = line.split(',').map((value) => value.trim());
@@ -908,12 +908,12 @@ export default function ProductFormPage() {
         if (extra.length || !/^[a-z0-9_-]{1,24}$/i.test(unitCode) || unitCode.toLowerCase() === 'base'
           || !label || label.length > 40 || !Number.isInteger(baseQuantity) || baseQuantity <= 1 || baseQuantity > 100000
           || !Number.isSafeInteger(priceRwf) || priceRwf < 0) {
-          throw new Error('Pharmacy sell units must use code,label,whole base-unit quantity,whole-RWF price.');
+          throw new Error(t('products.pharmacy.sellUnitFormat'));
         }
         return { code: unitCode.toLowerCase(), label, baseQuantity, priceRwf };
       }) : [];
       if (new Set(pharmacySalesUnits.map((unit) => unit.code)).size !== pharmacySalesUnits.length) {
-        throw new Error('Each Pharmacy sell-unit code must be unique.');
+        throw new Error(t('products.pharmacy.sellUnitUnique'));
       }
       const pharmacyUnitCodes = new Set(['base', ...pharmacySalesUnits.map((unit) => unit.code)]);
       const pharmacySalesUnitTiers = pharmacyMedicineEnabled ? formData.pharmacySalesUnitTiers.split(/\r?\n/).map((line) => line.trim()).filter(Boolean).map((line) => {
@@ -925,12 +925,12 @@ export default function ProductFormPage() {
         if (extra.length || !pharmacyUnitCodes.has(salesUnitCode)
           || !Number.isInteger(minQuantity) || minQuantity <= 0
           || !Number.isSafeInteger(priceRwf) || priceRwf < 0 || customerGroupTag.length > 80) {
-          throw new Error('Pharmacy price tiers must use sell-unit code,minimum quantity,whole-RWF price[,customer group tag].');
+          throw new Error(t('products.pharmacy.tierFormat'));
         }
         return { salesUnitCode, minQuantity, priceRwf, ...(customerGroupTag ? { customerGroupTag: customerGroupTag.toLowerCase() } : {}) };
       }) : [];
       if (new Set(pharmacySalesUnitTiers.map((tier) => `${tier.salesUnitCode}:${tier.minQuantity}:${tier.customerGroupTag || ''}`)).size !== pharmacySalesUnitTiers.length) {
-        throw new Error('Each Pharmacy sell-unit and customer-group tier threshold must be unique.');
+        throw new Error(t('products.pharmacy.tierUnique'));
       }
       const pharmacyCustomerGroupPrices = pharmacyMedicineEnabled ? formData.pharmacyCustomerGroupPrices.split(/\r?\n/).map((line) => line.trim()).filter(Boolean).map((line) => {
         const [unitCodeRaw, groupTagRaw, priceRaw, ...extra] = line.split(',').map((value) => value.trim());
@@ -939,12 +939,12 @@ export default function ProductFormPage() {
         const priceRwf = Number(priceRaw);
         if (extra.length || !pharmacyUnitCodes.has(salesUnitCode) || !customerGroupTag || customerGroupTag.length > 80
           || !Number.isSafeInteger(priceRwf) || priceRwf < 0) {
-          throw new Error('Customer-group prices must use sell-unit code,customer group tag,whole-RWF price.');
+          throw new Error(t('products.pharmacy.customerFormat'));
         }
         return { salesUnitCode, customerGroupTag, priceRwf };
       }) : [];
       if (new Set(pharmacyCustomerGroupPrices.map((entry) => `${entry.salesUnitCode}:${entry.customerGroupTag}`)).size !== pharmacyCustomerGroupPrices.length) {
-        throw new Error('Each Pharmacy sell unit can have only one base price per customer group.');
+        throw new Error(t('products.pharmacy.customerUnique'));
       }
       if (pharmacyMedicineEnabled) {
         const baseQuantities = new Map<string, number>([
@@ -963,7 +963,7 @@ export default function ProductFormPage() {
           const baseQuantity = baseQuantities.get(price.salesUnitCode);
           return baseQuantity == null || !hasEbmCompatiblePrice(price.priceRwf, baseQuantity);
         })) {
-          throw new Error('Every Pharmacy pack, tier, and customer-group price must divide into an exact base-unit price with at most two decimals for EBM.');
+          throw new Error(t('products.pharmacy.exactBasePrice'));
         }
       }
       const purchaseUnits = formData.purchaseUnits.split(/\r?\n/).map((line) => line.trim()).filter(Boolean).map((line) => {
@@ -1134,13 +1134,13 @@ export default function ProductFormPage() {
 
         {pharmacyConfiguration.isError && (
           <div role="alert" className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100">
-            <span>Pharmacy register configuration could not be checked. Retry to load medicine fields.</span>
+            <span>{t('products.pharmacy.configurationError')}</span>
             <button
               type="button"
               onClick={() => void pharmacyConfiguration.refetch()}
               className="rounded-md border border-current px-3 py-1.5 font-semibold hover:bg-amber-100 dark:hover:bg-amber-900/50"
             >
-              Retry
+              {t('products.screen.retry')}
             </button>
           </div>
         )}
@@ -1356,9 +1356,9 @@ export default function ProductFormPage() {
             {pharmacyMode && (
               <Card>
                 <CardHeader className="border-b border-slate-200 px-6 py-4 dark:border-slate-800">
-                  <CardTitle>Pharmacy classification</CardTitle>
+                  <CardTitle>{t('products.pharmacy.classification')}</CardTitle>
                   <CardDescription>
-                    Choose this only for medicines managed through the Pharmacy catalogue. Other products keep their normal inventory and batch or serial tracking settings.
+                    {t('products.pharmacy.classificationDesc')}
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="p-4 sm:p-6">
@@ -1369,10 +1369,10 @@ export default function ProductFormPage() {
                       disabled={isEditMode && Boolean(formData.customFields.pharmacy)}
                       onChange={(event) => handleChange('pharmacyMedicineEnabled', event.target.checked)}
                     />
-                    This product is a Pharmacy medicine
+                    {t('products.pharmacy.medicineCheckbox')}
                   </label>
                   {isEditMode && Boolean(formData.customFields.pharmacy) && (
-                    <p className="mt-2 text-xs text-muted-foreground">Pharmacy classification is locked for existing medicines to preserve batch and expiry safety.</p>
+                    <p className="mt-2 text-xs text-muted-foreground">{t('products.pharmacy.classificationLocked')}</p>
                   )}
                 </CardContent>
               </Card>
@@ -1383,36 +1383,36 @@ export default function ProductFormPage() {
                 <CardHeader className="border-b border-slate-200 px-6 py-4 dark:border-slate-800">
                   <CardTitle className="flex items-center gap-2 text-slate-900 dark:text-white">
                     <ShieldCheck className="h-5 w-5 text-cyan-600" />
-                    Pharmacy medicine details
+                    {t('products.pharmacy.medicineDetails')}
                   </CardTitle>
                   <CardDescription className="text-slate-500 dark:text-slate-300">
-                    These fields appear because a Pharmacy register is configured. Retail and Restaurant catalogue behaviour remains unchanged.
+                    {t('products.pharmacy.medicineDetailsDesc')}
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="grid gap-4 px-4 py-4 sm:px-6 sm:py-6 md:grid-cols-2">
                   {([
-                    ["pharmacyGenericName", "Generic name", "e.g., Paracetamol"],
-                    ["pharmacyBrandName", "Brand name", "e.g., Panadol"],
-                    ["pharmacyManufacturerName", "Manufacturer", "e.g., Example Laboratories Ltd"],
-                    ["pharmacyStrength", "Strength", "e.g., 500 mg"],
-                    ["pharmacyRoute", "Route", "e.g., oral"],
-                    ["pharmacyPackSize", "Pack size", "e.g., 100 tablets"],
-                    ["pharmacyStorageTemperature", "Storage temperature", "e.g., 2-8 C"],
-                    ["pharmacyColdChainStorageUnitCode", "Monitored cold storage unit code", "e.g., PHARM-FRIDGE-1"],
-                    ["pharmacyFdaRegistrationNumber", "Rwanda FDA registration number", "Registration number"],
-                    ["pharmacyFdaRegistrationExpiry", "Rwanda FDA registration expiry", "YYYY-MM-DD"],
-                    ["pharmacyDispensingLimit", "Dispensing limit", "Maximum quantity per event"],
-                    ["pharmacyMinimumStock", "Minimum stock", "Minimum safe quantity"],
-                    ["pharmacyMaximumStock", "Maximum stock", "Maximum safe quantity"],
-                    ["pharmacyRegulatedPriceCeiling", "Regulated price ceiling (RWF per base unit)", "Optional maximum price per tablet, capsule, ml, etc."],
-                    ["pharmacySubstitutionGroup", "Substitution group", "e.g., Paracetamol 500 mg"],
-                    ["pharmacyAtcCode", "ATC code", "e.g., J01CA04"],
-                    ["pharmacyAtcName", "ATC classification name", "e.g., Ampicillin"],
-                    ["pharmacyTherapeuticCategory", "Therapeutic category", "e.g., Analgesic"],
-                    ["pharmacyPharmacologicalCategory", "Pharmacological category", "e.g., Non-opioid analgesic"],
+                    ["pharmacyGenericName", "genericName", "e.g., Paracetamol"],
+                    ["pharmacyBrandName", "brandName", "e.g., Panadol"],
+                    ["pharmacyManufacturerName", "manufacturer", "e.g., Example Laboratories Ltd"],
+                    ["pharmacyStrength", "strength", "e.g., 500 mg"],
+                    ["pharmacyRoute", "route", "e.g., oral"],
+                    ["pharmacyPackSize", "packSize", "e.g., 100 tablets"],
+                    ["pharmacyStorageTemperature", "storageTemperature", "e.g., 2-8 C"],
+                    ["pharmacyColdChainStorageUnitCode", "coldStorageUnit", "e.g., PHARM-FRIDGE-1"],
+                    ["pharmacyFdaRegistrationNumber", "fdaNumber", "Registration number"],
+                    ["pharmacyFdaRegistrationExpiry", "fdaExpiry", "YYYY-MM-DD"],
+                    ["pharmacyDispensingLimit", "dispensingLimit", "Maximum quantity per event"],
+                    ["pharmacyMinimumStock", "minimumStock", "Minimum safe quantity"],
+                    ["pharmacyMaximumStock", "maximumStock", "Maximum safe quantity"],
+                    ["pharmacyRegulatedPriceCeiling", "regulatedCeiling", "Optional maximum price per tablet, capsule, ml, etc."],
+                    ["pharmacySubstitutionGroup", "substitutionGroup", "e.g., Paracetamol 500 mg"],
+                    ["pharmacyAtcCode", "atcCode", "e.g., J01CA04"],
+                    ["pharmacyAtcName", "atcName", "e.g., Ampicillin"],
+                    ["pharmacyTherapeuticCategory", "therapeuticCategory", "e.g., Analgesic"],
+                    ["pharmacyPharmacologicalCategory", "pharmacologicalCategory", "e.g., Non-opioid analgesic"],
                   ] as const).map(([field, label, placeholder]) => (
                     <div key={field} className="space-y-2">
-                      <Label>{label}</Label>
+                      <Label>{t(`products.pharmacy.${label}`)}</Label>
                       <Input
                         value={formData[field] as string}
                         onChange={(event) => handleChange(field, event.target.value)}
@@ -1429,8 +1429,8 @@ export default function ProductFormPage() {
                   <div className="space-y-2 md:col-span-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <Label>Active medicine ingredients</Label>
-                        <p className="mt-1 text-xs text-muted-foreground">These are the medicine substances that produce its therapeutic effect. Add each substance with its strength; combination medicines can have several.</p>
+                        <Label>{t('products.pharmacy.activeIngredients')}</Label>
+                        <p className="mt-1 text-xs text-muted-foreground">{t('products.pharmacy.activeIngredientsDesc')}</p>
                       </div>
                       <Button
                         type="button"
@@ -1442,16 +1442,16 @@ export default function ProductFormPage() {
                           pharmacyActiveIngredients: [...current.pharmacyActiveIngredients, { name: '', strength: '' }],
                         }))}
                       >
-                        <Plus className="mr-1 h-4 w-4" />Add ingredient
+                        <Plus className="mr-1 h-4 w-4" />{t('products.pharmacy.addIngredient')}
                       </Button>
                     </div>
                     {formData.pharmacyActiveIngredients.length === 0 && (
-                      <p className="rounded-md border border-dashed border-border px-3 py-3 text-sm text-muted-foreground">No active ingredients added.</p>
+                      <p className="rounded-md border border-dashed border-border px-3 py-3 text-sm text-muted-foreground">{t('products.pharmacy.noIngredients')}</p>
                     )}
                     {formData.pharmacyActiveIngredients.map((ingredient, index) => (
                       <div key={`ingredient-${index}`} className="grid gap-2 rounded-lg border border-border p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,0.7fr)_auto]">
                         <label className="space-y-1 text-sm font-medium">
-                          Ingredient {index + 1}
+                          {t('products.pharmacy.ingredient')} {index + 1}
                           <Input
                             aria-label={`Active medicine ingredient ${index + 1}`}
                             value={ingredient.name}
@@ -1494,9 +1494,9 @@ export default function ProductFormPage() {
                     <p className="text-xs text-muted-foreground">ATC codes are stored with their level and description. The workspace validates code structure; tenants should use their approved ATC reference for classification names.</p>
                   </div>
                   <div className="space-y-2">
-                    <Label>Dosage form *</Label>
+                    <Label>{t('products.pharmacy.dosageForm')} *</Label>
                     <Select value={formData.pharmacyDosageForm} onValueChange={(value) => handleChange("pharmacyDosageForm", value)}>
-                      <SelectTrigger className="h-10"><SelectValue placeholder="Select dosage form" /></SelectTrigger>
+                      <SelectTrigger className="h-10"><SelectValue placeholder={t('products.pharmacy.selectDosageForm')} /></SelectTrigger>
                       <SelectContent>
                         {["tablet", "capsule", "syrup", "suspension", "injection", "cream", "ointment", "drops", "inhaler", "powder", "solution", "other"].map((value) =>
                           <SelectItem key={value} value={value}>{value}</SelectItem>)}
@@ -1504,18 +1504,18 @@ export default function ProductFormPage() {
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label>Prescription status *</Label>
+                    <Label>{t('products.pharmacy.prescriptionStatus')} *</Label>
                     <Select value={formData.pharmacyPrescriptionStatus} onValueChange={(value) => handleChange("pharmacyPrescriptionStatus", value)}>
                       <SelectTrigger className="h-10"><SelectValue /></SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="OTC">Over-the-counter</SelectItem>
-                        <SelectItem value="PRESCRIPTION">Prescription required</SelectItem>
-                        <SelectItem value="RESTRICTED">Restricted medicine</SelectItem>
+                        <SelectItem value="OTC">{t('products.pharmacy.otc')}</SelectItem>
+                        <SelectItem value="PRESCRIPTION">{t('products.pharmacy.prescriptionRequired')}</SelectItem>
+                        <SelectItem value="RESTRICTED">{t('products.pharmacy.restrictedMedicine')}</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
                   <div className="space-y-2 md:col-span-2">
-                    <Label>Safety warning</Label>
+                    <Label>{t('products.pharmacy.safetyWarning')}</Label>
                     <Textarea
                       rows={3}
                       value={formData.pharmacySafetyWarning}
@@ -1524,15 +1524,15 @@ export default function ProductFormPage() {
                     />
                   </div>
                   {([
-                    ["pharmacyRestrictedStatus", "Restricted medicine"],
-                    ["pharmacyRequiresPharmacistReview", "Requires pharmacist review"],
-                    ["pharmacyColdChain", "Cold-chain medicine"],
-                    ["pharmacyLightSensitive", "Light sensitive"],
-                    ["pharmacyHumiditySensitive", "Humidity sensitive"],
+                    ["pharmacyRestrictedStatus", "restrictedMedicine"],
+                    ["pharmacyRequiresPharmacistReview", "pharmacistReview"],
+                    ["pharmacyColdChain", "coldChain"],
+                    ["pharmacyLightSensitive", "lightSensitive"],
+                    ["pharmacyHumiditySensitive", "humiditySensitive"],
                   ] as const).map(([field, label]) => (
                     <label key={field} className="flex min-h-11 items-center gap-3 rounded-lg border border-border bg-background px-3 text-sm font-medium">
                       <input type="checkbox" checked={Boolean(formData[field])} onChange={(event) => handleChange(field, event.target.checked)} />
-                      {label}
+                      {t(`products.pharmacy.${label}`)}
                     </label>
                   ))}
                 </CardContent>
@@ -1542,14 +1542,14 @@ export default function ProductFormPage() {
             {pharmacyMedicineEnabled && (
               <Card>
                 <CardHeader className="border-b border-slate-200 px-6 py-4 dark:border-slate-800">
-                  <CardTitle>Pharmacy sell-unit prices</CardTitle>
+                  <CardTitle>{t('products.pharmacy.sellUnitPrices')}</CardTitle>
                   <CardDescription>
-                    Set the smallest stock unit as the default. Pack prices must divide into an exact base-unit price with at most two decimals for EBM; for example, 2,208 RWF / 24 tablets = 92 RWF per tablet. Other tills keep their existing pricing.
+                    {t('products.pharmacy.sellUnitDesc')}
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="grid gap-4 px-4 py-4 sm:px-6 sm:py-6 lg:grid-cols-3">
                   <div className="space-y-2">
-                    <Label htmlFor="pharmacySalesUnits">Sell units</Label>
+                    <Label htmlFor="pharmacySalesUnits">{t('products.pharmacy.sellUnits')}</Label>
                     <textarea
                       id="pharmacySalesUnits"
                       rows={5}
@@ -1558,10 +1558,10 @@ export default function ProductFormPage() {
                       placeholder={'box,Box,24,2208\ncarton,Carton,240,21000'}
                       className="w-full rounded-md border border-input bg-background px-3 py-2 font-mono text-sm"
                     />
-                    <p className="text-xs text-muted-foreground">One per line: code,label,base units per pack[,whole-RWF price]. A blank price starts at base price × pack size. Prices must convert to an exact base-unit price with at most two decimals.</p>
+                    <p className="text-xs text-muted-foreground">{t('products.pharmacy.sellUnitsHelp')}</p>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="pharmacySalesUnitTiers">Quantity breaks by sell unit</Label>
+                    <Label htmlFor="pharmacySalesUnitTiers">{t('products.pharmacy.quantityBreaksByUnit')}</Label>
                     <textarea
                       id="pharmacySalesUnitTiers"
                       rows={5}
@@ -1570,10 +1570,10 @@ export default function ProductFormPage() {
                       placeholder={'box,3,2100\nbox,2,2052,clinic'}
                       className="w-full rounded-md border border-input bg-background px-3 py-2 font-mono text-sm"
                     />
-                    <p className="text-xs text-muted-foreground">One per line: sell-unit code,minimum pack quantity,whole-RWF price[,customer group tag].</p>
+                    <p className="text-xs text-muted-foreground">{t('products.pharmacy.quantityBreaksHelp')}</p>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="pharmacyCustomerGroupPrices">Customer-group prices</Label>
+                    <Label htmlFor="pharmacyCustomerGroupPrices">{t('products.pharmacy.customerGroupPrices')}</Label>
                     <textarea
                       id="pharmacyCustomerGroupPrices"
                       rows={5}
@@ -1582,7 +1582,7 @@ export default function ProductFormPage() {
                       placeholder={'box,clinic,2150\nbase,clinic,90'}
                       className="w-full rounded-md border border-input bg-background px-3 py-2 font-mono text-sm"
                     />
-                    <p className="text-xs text-muted-foreground">One per line: sell-unit code,customer group tag,whole-RWF price. Group tags match the customer record.</p>
+                    <p className="text-xs text-muted-foreground">{t('products.pharmacy.customerGroupHelp')}</p>
                   </div>
                 </CardContent>
               </Card>
@@ -1641,10 +1641,10 @@ export default function ProductFormPage() {
 
                 {ebmCodeSyncState?.lastSuccessfulSyncAt && (
                   <div className="md:col-span-2 text-xs text-slate-500 dark:text-slate-400">
-                    Cached code reference data for <strong>{ebmCodeSyncState.mode || 'unknown environment'}</strong>;
-                    {' '}last successful sync {new Date(ebmCodeSyncState.lastSuccessfulSyncAt).toLocaleString()}.
-                    {ebmCodeSyncState.mode === 'mock' && ' Mock data is a local simulation and is not RRA-verified.'}
-                    {' '}A successful code sync does not by itself confirm RRA acceptance of an item registration or unit semantics.
+                    {t('products.pharmacy.cacheSummary')} <strong>{ebmCodeSyncState.mode || t('products.pharmacy.unknownEnvironment')}</strong>;
+                    {' '}{t('products.pharmacy.lastSuccessfulSync')} {new Date(ebmCodeSyncState.lastSuccessfulSyncAt).toLocaleString()}.
+                    {ebmCodeSyncState.mode === 'mock' && ` ${t('products.pharmacy.mockNote')}`}
+                    {' '}{t('products.pharmacy.syncAcceptanceNote')}
                   </div>
                 )}
                 {ebmCodeSyncState?.lastErrorMessage

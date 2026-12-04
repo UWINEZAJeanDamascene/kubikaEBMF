@@ -101,7 +101,7 @@ export default function CategoriesPage() {
       }
     } catch (error) {
       console.error('Failed to fetch categories:', error);
-      toast.error(t('common.error'));
+      toast.error(t('pages.categories.loadFailed'));
     } finally {
       setLoading(false);
     }
@@ -399,8 +399,7 @@ export default function CategoriesPage() {
   const allCategories = flattenTree(categories);
   const activeCategories = allCategories.filter(category => category.isActive !== false).length;
   const leafCategories = allCategories.filter(category => !category.children || category.children.length === 0).length;
-  const translatedCategoryTitle = t('common.categories');
-  const categoryTitle = translatedCategoryTitle === 'common.categories' ? 'Categories' : translatedCategoryTitle;
+  const categoryTitle = t('pages.categories.categoryTree');
 
   return (
     <Layout>

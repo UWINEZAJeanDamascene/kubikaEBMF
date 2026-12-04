@@ -262,7 +262,7 @@ export default function WarehousesPage() {
       setWarehouseStockRows(response.data as unknown as WarehouseStockLevel[]);
       setWarehouseStockPages(Math.max(1, response.pagination?.pages || 1));
       setWarehouseStockTotal(response.pagination?.total || 0);
-    }).catch((error: unknown) => {
+    }).catch(() => {
       if (!active) return;
       setWarehouseStockRows([]);
       setWarehouseStockError(t('pages.warehouses.stock.loadError'));
@@ -733,7 +733,7 @@ export default function WarehousesPage() {
               </div>
               <Boxes className="h-9 w-9 text-emerald-500" />
             </div>
-            <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">{t('pages.warehouses.summary.productLinks', { count: warehouseSummary.products.toLocaleString() })}</p>
+            <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">{t('pages.warehouses.summary.productLinks', { count: warehouseSummary.products })}</p>
           </div>
           <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900">
             <div className="flex items-center justify-between">
@@ -768,12 +768,12 @@ export default function WarehousesPage() {
               <EmptyState
                 compact
                 icon={WarehouseIcon}
-                title={t('pages.warehouses.noWarehouses', 'No warehouses yet')}
-                description={t('pages.warehouses.noWarehousesHint', 'Add warehouses to track stock across multiple locations and manage transfers.')}
+                title={t('pages.warehouses.noWarehouses')}
+                description={t('pages.warehouses.noWarehousesHint')}
                 action={
                   <Button onClick={() => handleOpenDialog()} permission="warehouses:create" className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-white shadow-md shadow-cyan-500/30 hover:brightness-110">
                     <Plus className="h-4 w-4 mr-2" />
-                    {t('pages.warehouses.addWarehouse', 'Add warehouse')}
+                    {t('pages.warehouses.addWarehouse')}
                   </Button>
                 }
                 className="m-4"
@@ -830,7 +830,7 @@ export default function WarehousesPage() {
                             <div className="mt-0.5 text-xs font-normal text-slate-500 dark:text-slate-400">{warehouse.description}</div>
                           )}
                           <Button variant="link" size="sm" className="h-auto px-0 py-1 text-xs" onClick={() => openWarehouseInventory(warehouse)}>
-                            {t('pages.warehouses.stock.viewItems', { count: (warehouse.totalProducts || 0).toLocaleString(), quantity: (warehouse.totalQuantity || 0).toLocaleString() })}
+                            {t('pages.warehouses.stock.viewItems', { count: warehouse.totalProducts || 0, quantity: warehouse.totalQuantity || 0 })}
                           </Button>
                         </td>
                         <td className="px-4 py-3 text-sm text-muted-foreground">
@@ -973,7 +973,7 @@ export default function WarehousesPage() {
                   placeholder={t('pages.warehouses.stock.search')}
                   className="sm:max-w-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white"
                 />
-                <p className="text-sm text-slate-500 dark:text-slate-400">{t('pages.warehouses.stock.records', { count: warehouseStockTotal.toLocaleString() })}</p>
+                <p className="text-sm text-slate-500 dark:text-slate-400">{t('pages.warehouses.stock.records', { count: warehouseStockTotal })}</p>
               </div>
               {warehouseStockError && <div role="alert" className="rounded-md border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">{warehouseStockError}</div>}
               <div className="overflow-hidden rounded-lg border border-slate-200 dark:border-slate-700">
@@ -1330,7 +1330,7 @@ export default function WarehousesPage() {
                 ) : (
                   <>
                     {t('pages.warehouses.deleteConfirmMessage', { name: deletingWarehouse?.name })}
-                    {t('pages.warehouses.deleteWarning') || ' This action cannot be undone.'}
+                    {t('pages.warehouses.deleteWarning')}
                   </>
                 )}
               </AlertDialogDescription>

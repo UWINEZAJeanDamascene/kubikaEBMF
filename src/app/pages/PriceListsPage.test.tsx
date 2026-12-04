@@ -13,6 +13,21 @@ const api = vi.hoisted(() => ({
 vi.mock("@/lib/api", () => ({ salesLegacyApi: api }));
 vi.mock("@/app/layout/Layout", () => ({ Layout: ({ children }: { children: React.ReactNode }) => <>{children}</> }));
 vi.mock("sonner", () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
+vi.mock("react-i18next", () => ({
+  useTranslation: () => ({
+    t: (key: string, options?: Record<string, unknown>) => {
+      const translations: Record<string, string> = {
+        "pages.priceLists.title": "Store price lists",
+        "pages.priceLists.assignmentsHeading": "Warehouse assignments",
+        "pages.priceLists.productPricesHeading": "Product prices",
+        "pages.priceLists.saveProductPrices": "Save product prices",
+        "pages.priceLists.priceListFor": `Price list for ${String(options?.name || "")}`,
+        "pages.priceLists.listPriceFor": `List price for ${String(options?.name || "")}`,
+      };
+      return translations[key] || key;
+    },
+  }),
+}));
 
 const data = {
   priceLists: [{ _id: "list-1", name: "Main pharmacy", description: "OTC prices", isActive: true }],
