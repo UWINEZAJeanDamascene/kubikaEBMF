@@ -55,8 +55,9 @@ interface Supplier {
 }
 
 export default function SuppliersListPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { formatCurrency } = useCurrency();
+  const locale = i18n.resolvedLanguage || i18n.language;
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [page, setPage] = useState(1);
@@ -123,15 +124,16 @@ export default function SuppliersListPage() {
   };
 
   const getPaymentTermsLabel = (terms: string) => {
-    const labels: Record<string, string> = {
-      cash: 'Cash',
-      credit_7: 'Credit 7 Days',
-      credit_15: 'Credit 15 Days',
-      credit_30: 'Credit 30 Days',
-      credit_45: 'Credit 45 Days',
-      credit_60: 'Credit 60 Days',
+    const keys: Record<string, string> = {
+      cash: 'suppliers.cash',
+      credit_7: 'suppliers.credit7',
+      credit_15: 'suppliers.credit15',
+      credit_30: 'suppliers.credit30',
+      credit_45: 'suppliers.credit45',
+      credit_60: 'suppliers.credit60',
     };
-    return labels[terms] || terms;
+    const key = keys[terms];
+    return key ? t(key, terms) : terms;
   };
 
   // Aggregates
@@ -226,7 +228,7 @@ export default function SuppliersListPage() {
                   </h1>
                   {!loading && (
                     <Badge variant="secondary" className="h-6">
-                      {total} total
+                      {t('suppliers.totalCount', '{{count}} total', { count: total })}
                     </Badge>
                   )}
                 </div>
@@ -245,16 +247,16 @@ export default function SuppliersListPage() {
               </div>
               <div className="grid grid-cols-1 gap-3 rounded-lg border border-slate-200 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-950/40 sm:grid-cols-3">
                 <div className="rounded-lg bg-white p-3 shadow-sm dark:bg-slate-900">
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Active</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{t('common.active', 'Active')}</p>
                   <p className="mt-1 text-xl font-bold text-emerald-600 dark:text-emerald-400">{activeCount}</p>
                 </div>
                 <div className="rounded-lg bg-white p-3 shadow-sm dark:bg-slate-900">
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Inactive</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{t('common.inactive', 'Inactive')}</p>
                   <p className="mt-1 text-xl font-bold text-amber-600 dark:text-amber-400">{inactiveCount}</p>
                 </div>
                 <div className="rounded-lg bg-white p-3 shadow-sm dark:bg-slate-900">
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Total Spend</p>
-                  <p className="mt-1 text-xl font-bold text-blue-600 dark:text-blue-400 truncate">{formatCurrency(totalPurchases)}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{t('suppliers.totalPurchases', 'Total purchases')}</p>
+                  <p className="mt-1 text-xl font-bold text-blue-600 dark:text-blue-400 truncate">{formatCurrency(totalPurchases, undefined, locale)}</p>
                 </div>
               </div>
             </div>
@@ -268,7 +270,10 @@ export default function SuppliersListPage() {
               icon={<Users className="h-5 w-5" />}
               tone="blue"
               loading={loading}
-              subtitle={`${activeCount} active · ${inactiveCount} inactive`}
+              subtitle={t('suppliers.statusCountSummary', '{{active}} active · {{inactive}} inactive', {
+                active: activeCount,
+                inactive: inactiveCount,
+              })}
             />
             <MetricTile
               title={t('suppliers.activeSuppliers', 'Active Suppliers')}
@@ -276,7 +281,9 @@ export default function SuppliersListPage() {
               icon={<TrendingUp className="h-5 w-5" />}
               tone="emerald"
               loading={loading}
-              subtitle={total > 0 ? `${Math.round((activeCount / total) * 100)}% of total` : '-'}
+              subtitle={total > 0 ? t('suppliers.percentOfTotal', '{{percent}}% of total', {
+                percent: Math.round((activeCount / total) * 100),
+              }) : '-'}
             />
             <MetricTile
               title={t('suppliers.inactiveSuppliers', 'Inactive Suppliers')}
@@ -284,11 +291,13 @@ export default function SuppliersListPage() {
               icon={<AlertCircle className="h-5 w-5" />}
               tone="amber"
               loading={loading}
-              subtitle={total > 0 ? `${Math.round((inactiveCount / total) * 100)}% of total` : '-'}
+              subtitle={total > 0 ? t('suppliers.percentOfTotal', '{{percent}}% of total', {
+                percent: Math.round((inactiveCount / total) * 100),
+              }) : '-'}
             />
             <MetricTile
               title={t('suppliers.totalPurchases', 'Total Purchases')}
-              value={formatCurrency(totalPurchases)}
+              value={formatCurrency(totalPurchases, undefined, locale)}
               icon={<Package className="h-5 w-5" />}
               tone="slate"
               loading={loading}
@@ -372,7 +381,7 @@ export default function SuppliersListPage() {
                     <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 border-t border-slate-100 pt-3 text-sm dark:border-slate-800">
                       <div className="col-span-2 min-w-0"><dt className="text-xs text-slate-500 dark:text-slate-400">{t('suppliers.contact', 'Contact')}</dt><dd className="mt-0.5 space-y-0.5 break-words text-slate-700 dark:text-slate-200">{supplier.contact?.contactPerson && <div>{supplier.contact.contactPerson}</div>}{supplier.contact?.email && <div>{supplier.contact.email}</div>}{supplier.contact?.phone && <div>{supplier.contact.phone}</div>}{!supplier.contact?.contactPerson && !supplier.contact?.email && !supplier.contact?.phone && '—'}</dd></div>
                       <div><dt className="text-xs text-slate-500 dark:text-slate-400">{t('suppliers.paymentTerms', 'Payment Terms')}</dt><dd className="mt-0.5 text-slate-700 dark:text-slate-200">{getPaymentTermsLabel(supplier.paymentTerms)}</dd></div>
-                      <div><dt className="text-xs text-slate-500 dark:text-slate-400">{t('suppliers.totalPurchases', 'Total Purchases')}</dt><dd className="mt-0.5 font-mono font-medium text-slate-950 dark:text-white">{formatCurrency(supplier.totalPurchases)}</dd></div>
+                      <div><dt className="text-xs text-slate-500 dark:text-slate-400">{t('suppliers.totalPurchases', 'Total Purchases')}</dt><dd className="mt-0.5 font-mono font-medium text-slate-950 dark:text-white">{formatCurrency(supplier.totalPurchases, undefined, locale)}</dd></div>
                     </dl>
                     <div className="mt-3 flex gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
                       <Button variant="outline" className="min-h-11 flex-1" onClick={() => navigate(`/suppliers/${supplier._id}`)}><Eye className="mr-2 h-4 w-4" />{t('common.view', 'View')}</Button>
@@ -442,7 +451,7 @@ export default function SuppliersListPage() {
                           {getPaymentTermsLabel(supplier.paymentTerms)}
                         </TableCell>
                         <TableCell className="text-right font-mono font-medium text-slate-950 dark:text-white">
-                          {formatCurrency(supplier.totalPurchases)}
+                          {formatCurrency(supplier.totalPurchases, undefined, locale)}
                         </TableCell>
                         <TableCell>
                           <Badge
@@ -509,6 +518,7 @@ export default function SuppliersListPage() {
                   className={`flex h-9 w-9 items-center justify-center rounded-md border border-slate-200 text-sm transition-colors hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800 ${page === 1 ? 'pointer-events-none opacity-50' : ''}`}
                   onClick={() => setPage(Math.max(1, page - 1))}
                   disabled={page === 1}
+                  aria-label={t('suppliers.previousPage', 'Previous page')}
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </button>
@@ -532,6 +542,7 @@ export default function SuppliersListPage() {
                   className={`flex h-9 w-9 items-center justify-center rounded-md border border-slate-200 text-sm transition-colors hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800 ${page === totalPages ? 'pointer-events-none opacity-50' : ''}`}
                   onClick={() => setPage(page + 1)}
                   disabled={page === totalPages}
+                  aria-label={t('suppliers.nextPage', 'Next page')}
                 >
                   <ChevronRight className="h-4 w-4" />
                 </button>

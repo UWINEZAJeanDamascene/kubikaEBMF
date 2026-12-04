@@ -80,8 +80,9 @@ interface PurchaseRecord {
 }
 
 export default function SupplierDetailPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { formatCurrency } = useCurrency();
+  const locale = i18n.resolvedLanguage || i18n.language;
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
 
@@ -140,7 +141,7 @@ export default function SupplierDetailPage() {
   };
 
   const formatDate = (date: string) => {
-    return new Date(date).toLocaleDateString();
+    return new Date(date).toLocaleDateString(locale);
   };
 
   const getPaymentTermsLabel = (terms: string) => {
@@ -348,7 +349,7 @@ export default function SupplierDetailPage() {
                   {t('suppliers.totalPurchases', 'Total Purchases')}
                 </p>
                 <p className="mt-1 text-3xl font-bold text-slate-950 dark:text-white">
-                  {formatCurrency(supplier.totalPurchases)}
+                  {formatCurrency(supplier.totalPurchases, undefined, locale)}
                 </p>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
                   {supplier.currency && (
@@ -368,10 +369,12 @@ export default function SupplierDetailPage() {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <MetricTile
               title={t('suppliers.totalPurchases', 'Total Purchases')}
-              value={formatCurrency(supplier.totalPurchases)}
+              value={formatCurrency(supplier.totalPurchases, undefined, locale)}
               icon={<Package className="h-5 w-5" />}
               tone="blue"
-              subtitle={`${purchaseSummary.totalPurchases} transactions`}
+              subtitle={t('suppliers.transactionCount', '{{count}} transactions', {
+                count: purchaseSummary.totalPurchases,
+              })}
             />
             <MetricTile
               title={t('suppliers.paymentTerms', 'Payment Terms')}
@@ -422,7 +425,7 @@ export default function SupplierDetailPage() {
             />
             <MetricTile
               title={t('suppliers.averageOrder', 'Average Order')}
-              value={formatCurrency(avgOrder)}
+              value={formatCurrency(avgOrder, undefined, locale)}
               icon={<ArrowUpRight className="h-5 w-5" />}
               tone="blue"
               subtitle={t('suppliers.perTransaction', 'Per transaction')}
@@ -599,7 +602,7 @@ export default function SupplierDetailPage() {
                         {t('suppliers.minimumOrder', 'Min Order')}
                       </span>
                       <span className="text-sm font-semibold text-slate-950 dark:text-white">
-                        {formatCurrency(supplier.minimumOrder)}
+                        {formatCurrency(supplier.minimumOrder, undefined, locale)}
                       </span>
                     </div>
                   )}
@@ -690,7 +693,10 @@ export default function SupplierDetailPage() {
                 title={t('suppliers.purchaseHistory', 'Purchase History')}
                 subtitle={
                   purchaseSummary.totalPurchases > 0
-                    ? `${purchaseSummary.totalPurchases} ${t('suppliers.records', 'records')} · ${t('suppliers.total', 'Total')}: ${formatCurrency(purchaseSummary.totalAmount)}`
+                    ? t('suppliers.purchaseSummary', '{{count}} records · Total: {{amount}}', {
+                        count: purchaseSummary.totalPurchases,
+                        amount: formatCurrency(purchaseSummary.totalAmount, undefined, locale),
+                      })
                     : undefined
                 }
               />
@@ -719,7 +725,7 @@ export default function SupplierDetailPage() {
                       </div>
                       <dl className="mt-3 grid grid-cols-2 gap-3 border-t border-slate-200 pt-3 text-sm dark:border-slate-700">
                         <div><dt className="text-xs text-slate-500 dark:text-slate-400">{t('suppliers.quantity', 'Quantity')}</dt><dd className="mt-0.5 text-slate-700 dark:text-slate-200">{purchase.quantity} {purchase.product?.unit || ''}</dd></div>
-                        <div><dt className="text-xs text-slate-500 dark:text-slate-400">{t('suppliers.totalCost', 'Total Cost')}</dt><dd className="mt-0.5 font-mono font-medium text-slate-950 dark:text-white">{formatCurrency(purchase.totalCost)}</dd></div>
+                        <div><dt className="text-xs text-slate-500 dark:text-slate-400">{t('suppliers.totalCost', 'Total Cost')}</dt><dd className="mt-0.5 font-mono font-medium text-slate-950 dark:text-white">{formatCurrency(purchase.totalCost, undefined, locale)}</dd></div>
                       </dl>
                     </article>
                   ))}
@@ -763,7 +769,7 @@ export default function SupplierDetailPage() {
                             {purchase.quantity} {purchase.product?.unit || ''}
                           </TableCell>
                           <TableCell className="text-right font-mono font-medium text-slate-950 dark:text-white">
-                            {formatCurrency(purchase.totalCost)}
+                            {formatCurrency(purchase.totalCost, undefined, locale)}
                           </TableCell>
                         </TableRow>
                       ))}
