@@ -10,8 +10,8 @@ export function cn(...inputs: ClassValue[]) {
 // Currency formatting: values are base-currency (RWF) amounts and are shown
 // in the currency selected in the sidebar (converted at the latest rate).
 
-export function formatCurrency(value: number | undefined | null): string {
-  return formatBaseAmount(value);
+export function formatCurrency(value: number | undefined | null, locale?: string): string {
+  return formatBaseAmount(value, { locale });
 }
 
 export function formatCurrencyWithDecimals(value: number | undefined | null): string {

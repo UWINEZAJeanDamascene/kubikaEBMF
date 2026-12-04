@@ -62,6 +62,7 @@ import {
   TooltipProvider,
 } from '@/app/components/ui/tooltip';
 import { useTranslation } from 'react-i18next';
+import { useFormatCurrency } from '@/lib/currencyUtils';
 
 interface ARReceipt {
   _id: string;
@@ -98,7 +99,8 @@ interface Client {
 }
 
 export default function ARReceiptsListPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const formatBaseCurrency = useFormatCurrency(i18n.resolvedLanguage || i18n.language);
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [receiptList, setReceiptList] = useState<ARReceipt[]>([]);
@@ -390,12 +392,15 @@ export default function ARReceiptsListPage() {
   const handleReconcile = async () => {
     setLoadingRec(prev => ({ ...prev, reconcile: true }));
     try {
-      const response = await arReconciliationApi.reconcileAndCorrect({
+      await arReconciliationApi.reconcileAndCorrect({
         clientId: recFilters.clientId || undefined,
         startDate: recFilters.startDate || undefined,
         endDate: recFilters.endDate || undefined
       });
-      toast({ title: t('common.success'), description: response.message });
+      toast({
+        title: t('arReconciliation.reconcileSuccess', 'Reconciliation completed'),
+        description: t('arReconciliation.reconcileSuccessDescription', 'Receivable transactions and balances have been reconciled.'),
+      });
       fetchDashboard();
     } catch (error) {
       toast({ title: t('common.error'), description: t('arReconciliation.reconcileFailed', 'Reconciliation failed'), variant: 'destructive' });
@@ -408,7 +413,10 @@ export default function ARReceiptsListPage() {
     setLoadingRec(prev => ({ ...prev, reconcile: true }));
     try {
       const response = await arReconciliationApi.verifyAllPending();
-      toast({ title: t('common.success'), description: response.message });
+      toast({
+        title: t('arReconciliation.transactionsVerified', 'Transactions verified'),
+        description: t('arReconciliation.transactionsVerifiedCount', '{{count}} transactions verified', { count: response.count }),
+      });
       fetchDashboard();
     } catch (error) {
       toast({ title: t('common.error'), description: t('arReconciliation.verifyAllFailed', 'Failed to verify all'), variant: 'destructive' });
@@ -424,7 +432,11 @@ export default function ARReceiptsListPage() {
       reversed: { variant: 'destructive', label: t('arReceipt.status.reversed', 'Reversed'), className: '' },
     };
 
-    const config = statusConfig[status] || { variant: 'secondary', label: status, className: '' };
+    const config = statusConfig[status] || {
+      variant: 'secondary',
+      label: t('arReceipt.statusUnknown', 'Unknown status'),
+      className: '',
+    };
     return <Badge variant={config.variant} className={config.className}>{config.label}</Badge>;
   };
 
@@ -436,17 +448,18 @@ export default function ARReceiptsListPage() {
       card: t('arReceipt.paymentMethod.card', 'Card'),
       other: t('arReceipt.paymentMethod.other', 'Other'),
     };
-    return labels[method] || method;
+    return labels[method] || t('arReceipt.paymentMethod.other', 'Other');
   };
 
-  const formatCurrency = (amount: string | number | undefined, currency: string = 'USD') => {
+  const formatCurrency = (amount: string | number | undefined, currency?: string) => {
     const num = typeof amount === 'string' ? parseFloat(amount) : (amount ?? 0);
-    return new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(num || 0);
+    if (!currency) return formatBaseCurrency(num);
+    return new Intl.NumberFormat(i18n.resolvedLanguage || i18n.language, { style: 'currency', currency }).format(num || 0);
   };
 
   const formatDate = (dateStr: string) => {
     if (!dateStr) return '-';
-    return new Date(dateStr).toLocaleDateString();
+    return new Date(dateStr).toLocaleDateString(i18n.resolvedLanguage || i18n.language);
   };
 
   const getTransactionTypeBadge = (type: string) => {
@@ -461,7 +474,11 @@ export default function ARReceiptsListPage() {
       manual_adjustment: { variant: 'secondary', label: t('arReconciliation.types.manualAdjustment', 'Manual adjustment'), className: 'dark:bg-slate-600 dark:text-white' },
       system_correction: { variant: 'outline', label: t('arReconciliation.types.systemCorrection', 'System correction'), className: 'dark:bg-slate-700 dark:text-slate-300' }
     };
-    const c = config[type] || { variant: 'secondary', label: type, className: '' };
+    const c = config[type] || {
+      variant: 'secondary',
+      label: t('arReconciliation.types.unknown', 'Other transaction'),
+      className: '',
+    };
     return <Badge variant={c.variant} className={c.className}>{c.label}</Badge>;
   };
 
@@ -472,7 +489,11 @@ export default function ARReceiptsListPage() {
       discrepancy: { variant: 'destructive', label: t('arReconciliation.discrepancy', 'Discrepancy'), className: '' },
       corrected: { variant: 'outline', label: t('arReconciliation.corrected', 'Corrected'), className: 'dark:bg-slate-700 dark:text-slate-300' }
     };
-    const c = config[status] || config.pending;
+    const c = config[status] || {
+      variant: 'secondary',
+      label: t('arReconciliation.statusUnknown', 'Unknown status'),
+      className: '',
+    };
     return <Badge variant={c.variant} className={c.className}>{c.label}</Badge>;
   };
 
@@ -504,11 +525,17 @@ export default function ARReceiptsListPage() {
     const statusConfig: Record<string, { variant: 'default' | 'secondary' | 'outline' | 'destructive'; label: string; className: string }> = {
       draft: { variant: 'secondary', label: t('invoices.draft', 'Draft'), className: 'dark:bg-slate-600 dark:text-white' },
       confirmed: { variant: 'default', label: t('invoices.confirmed', 'Confirmed'), className: 'dark:bg-blue-600' },
-      partial: { variant: 'outline', label: t('invoices.partial', 'Partial'), className: 'dark:bg-slate-700 dark:text-slate-300' },
-      paid: { variant: 'default', label: t('invoices.paid', 'Paid'), className: 'dark:bg-green-600' },
+      partial: { variant: 'outline', label: t('arDashboard.status.partiallyPaid', 'Partially paid'), className: 'dark:bg-slate-700 dark:text-slate-300' },
+      partially_paid: { variant: 'outline', label: t('arDashboard.status.partiallyPaid', 'Partially paid'), className: 'dark:bg-slate-700 dark:text-slate-300' },
+      paid: { variant: 'default', label: t('arDashboard.status.paid', 'Paid'), className: 'dark:bg-green-600' },
+      fully_paid: { variant: 'default', label: t('arDashboard.status.paid', 'Paid'), className: 'dark:bg-green-600' },
       cancelled: { variant: 'destructive', label: t('invoices.cancelled', 'Cancelled'), className: '' },
     };
-    const config = statusConfig[status] || { variant: 'outline', label: status, className: '' };
+    const config = statusConfig[status] || {
+      variant: 'outline',
+      label: t('arDashboard.status.unknown', 'Unknown status'),
+      className: '',
+    };
     return <Badge variant={config.variant} className={config.className}>{config.label}</Badge>;
   };
 
@@ -579,7 +606,7 @@ export default function ARReceiptsListPage() {
                   </Select>
                 </div>
                 <div>
-                  <label className="text-sm font-medium mb-1 block dark:text-slate-200">{t('arReceipt.status', 'Status')}</label>
+                  <label className="text-sm font-medium mb-1 block dark:text-slate-200">{t('arReceipt.statusLabel', 'Status')}</label>
                   <Select value={statusFilter || 'all'} onValueChange={(value) => setStatusFilter(value === 'all' ? '' : value)}>
                     <SelectTrigger className="dark:bg-slate-700 dark:text-white dark:border-slate-600">
                       <SelectValue placeholder={t('arReceipt.allStatuses', 'All Statuses')} />
@@ -630,7 +657,7 @@ export default function ARReceiptsListPage() {
                       <TableHead className="dark:text-slate-200">{t('arReceipt.date', 'Date')}</TableHead>
                       <TableHead className="dark:text-slate-200">{t('arReceipt.paymentMethodLabel', 'Payment Method')}</TableHead>
                       <TableHead className="dark:text-slate-200">{t('arReceipt.amount', 'Amount')}</TableHead>
-                      <TableHead className="dark:text-slate-200">{t('arReceipt.status', 'Status')}</TableHead>
+                      <TableHead className="dark:text-slate-200">{t('arReceipt.statusLabel', 'Status')}</TableHead>
                       <TableHead className="text-right dark:text-slate-200">{t('common.actions', 'Actions')}</TableHead>
                     </TableRow>
                   </TableHeader>
@@ -1009,26 +1036,26 @@ export default function ARReceiptsListPage() {
                   <Card className="dark:bg-slate-800">
                     <CardHeader className="pb-2">
                       <CardDescription className="dark:text-slate-400">{t('arReconciliation.totalTransactions', 'Total Transactions')}</CardDescription>
-                      <CardTitle className="text-3xl dark:text-white">{((dashboardData.stats?.totalTransactions) || 0).toLocaleString()}</CardTitle>
+                      <CardTitle className="text-3xl dark:text-white">{((dashboardData.stats?.totalTransactions) || 0).toLocaleString(i18n.resolvedLanguage || i18n.language)}</CardTitle>
                     </CardHeader>
                   </Card>
                   <Card className="dark:bg-slate-800">
                     <CardHeader className="pb-2">
                       <CardDescription className="dark:text-slate-400">{t('arReconciliation.recentTransactions', 'Recent (30 Days)')}</CardDescription>
-                      <CardTitle className="text-3xl dark:text-white">{((dashboardData.stats?.recentTransactions) || 0).toLocaleString()}</CardTitle>
+                      <CardTitle className="text-3xl dark:text-white">{((dashboardData.stats?.recentTransactions) || 0).toLocaleString(i18n.resolvedLanguage || i18n.language)}</CardTitle>
                     </CardHeader>
                   </Card>
                   <Card className="dark:bg-slate-800">
                     <CardHeader className="pb-2">
                       <CardDescription className="dark:text-slate-400">{t('arReconciliation.pendingReconciliation', 'Pending Reconciliation')}</CardDescription>
-                      <CardTitle className="text-3xl text-yellow-600 dark:text-yellow-400">{((dashboardData.stats?.pendingReconciliation) || 0).toLocaleString()}</CardTitle>
+                      <CardTitle className="text-3xl text-yellow-600 dark:text-yellow-400">{((dashboardData.stats?.pendingReconciliation) || 0).toLocaleString(i18n.resolvedLanguage || i18n.language)}</CardTitle>
                     </CardHeader>
                   </Card>
                   <Card className="dark:bg-slate-800">
                     <CardHeader className="pb-2">
                       <CardDescription className="dark:text-slate-400">{t('arReconciliation.discrepancies', 'Discrepancies')}</CardDescription>
                       <CardTitle className={`text-3xl ${(dashboardData.stats?.discrepancyCount || 0) > 0 ? 'text-red-600 dark:text-red-400' : 'text-green-600 dark:text-green-400'}`}>
-                        {((dashboardData.stats?.discrepancyCount) || 0).toLocaleString()}
+                        {((dashboardData.stats?.discrepancyCount) || 0).toLocaleString(i18n.resolvedLanguage || i18n.language)}
                       </CardTitle>
                     </CardHeader>
                   </Card>
@@ -1108,9 +1135,7 @@ export default function ARReceiptsListPage() {
                             <TableCell className="text-right dark:text-slate-300">{formatCurrency(inv.amountPaid)}</TableCell>
                             <TableCell className="text-right font-medium text-blue-600 dark:text-blue-400">{formatCurrency(inv.balance)}</TableCell>
                             <TableCell>
-                              <Badge variant={inv.status === 'paid' ? 'default' : inv.status === 'partially_paid' ? 'secondary' : 'outline'}>
-                                {inv.status}
-                              </Badge>
+                              {getInvoiceStatusBadge(inv.status)}
                             </TableCell>
                           </TableRow>
                         ))
@@ -1151,7 +1176,7 @@ export default function ARReceiptsListPage() {
 
             <Card className="dark:bg-slate-800">
               <CardHeader>
-                <CardTitle className="dark:text-white">{t('arReconciliation.transactions', 'Transactions')} ({recPagination.total} total)</CardTitle>
+                <CardTitle className="dark:text-white">{t('arReconciliation.transactions', 'Transactions')} ({t('arReconciliation.totalCount', '{{count}} total', { count: recPagination.total })})</CardTitle>
               </CardHeader>
               <CardContent>
                 {loadingRec.transactions ? (

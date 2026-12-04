@@ -84,7 +84,7 @@ interface ARReceiptDetail {
 }
 
 export default function ARReceiptDetailPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const { id } = useParams();
   const { toast } = useToast();
@@ -209,7 +209,7 @@ export default function ARReceiptDetailPage() {
           </Badge>
         );
       default:
-        return <Badge variant="outline">{status}</Badge>;
+        return <Badge variant="outline">{t("arReceipt.statusUnknown", "Unknown status")}</Badge>;
     }
   };
 
@@ -224,12 +224,12 @@ export default function ARReceiptDetailPage() {
       card: t("arReceipt.paymentMethods.card", "Card"),
       other: t("arReceipt.paymentMethods.other", "Other"),
     };
-    return methods[method] || method;
+    return methods[method] || t("arReceipt.paymentMethod.other", "Other");
   };
 
   const formatCurrency = (amount: string | number, currency: string) => {
     const num = typeof amount === "string" ? parseFloat(amount) : amount;
-    return new Intl.NumberFormat("en-US", {
+    return new Intl.NumberFormat(i18n.resolvedLanguage || i18n.language, {
       style: "currency",
       currency: currency,
     }).format(num);
@@ -237,7 +237,7 @@ export default function ARReceiptDetailPage() {
 
   const formatDate = (date: string) => {
     if (!date) return "-";
-    return new Date(date).toLocaleDateString();
+    return new Date(date).toLocaleDateString(i18n.resolvedLanguage || i18n.language);
   };
 
   if (loading) {

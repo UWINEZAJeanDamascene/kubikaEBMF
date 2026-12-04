@@ -18,7 +18,7 @@ interface CurrencyContextType {
   setBaseCurrency: (currency: string) => void;
   refreshRates: () => Promise<void>;
   convertAmount: (amount: number, from?: string) => number;
-  formatCurrency: (amount: number, from?: string) => string;
+  formatCurrency: (amount: number, from?: string, locale?: string) => string;
   getCurrencySymbol: (currency?: string) => string;
 }
 
@@ -149,12 +149,12 @@ export function CurrencyProvider({ children }: CurrencyProviderProps) {
     return known?.symbol || FALLBACK_SYMBOLS[curr] || curr;
   }, [displayCurrency, currencies]);
 
-  const formatCurrency = useCallback((amount: number, from?: string): string => {
+  const formatCurrency = useCallback((amount: number, from?: string, locale?: string): string => {
     const convertedAmount = convertAmount(toNumericAmount(amount), from);
     const symbol = getCurrencySymbol(displayCurrency);
     const known = currencies.find((c) => c.code === displayCurrency);
     const decimals = known?.decimal_places ?? (displayCurrency === 'RWF' ? 0 : 2);
-    const formatted = convertedAmount.toLocaleString(undefined, {
+    const formatted = convertedAmount.toLocaleString(locale, {
       minimumFractionDigits: decimals,
       maximumFractionDigits: decimals
     });

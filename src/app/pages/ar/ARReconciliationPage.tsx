@@ -50,28 +50,28 @@ import {
 import { arReconciliationApi, ARTransaction, ARDashboardData } from '@/lib/api';
 import { useToast } from '@/hooks/use-toast';
 import { Layout } from '@/app/layout/Layout';
-import { formatDate, formatCurrency } from '@/lib/utils';
+import { formatCurrency as formatBaseCurrency } from '@/lib/utils';
 
 interface TransactionTypeOption {
   value: string;
-  label: string;
+  labelKey: string;
   color: string;
 }
 
 const transactionTypes: TransactionTypeOption[] = [
-  { value: 'invoice_created', label: 'Invoice Created', color: 'bg-blue-100 text-blue-800' },
-  { value: 'invoice_cancelled', label: 'Invoice Cancelled', color: 'bg-red-100 text-red-800' },
-  { value: 'receipt_posted', label: 'Receipt Posted', color: 'bg-green-100 text-green-800' },
-  { value: 'receipt_reversed', label: 'Receipt Reversed', color: 'bg-orange-100 text-orange-800' },
-  { value: 'credit_note_applied', label: 'Credit Note Applied', color: 'bg-purple-100 text-purple-800' },
-  { value: 'bad_debt_writeoff', label: 'Bad Debt Write-off', color: 'bg-gray-100 text-gray-800' },
-  { value: 'payment_recorded', label: 'Payment Recorded', color: 'bg-green-100 text-green-800' },
-  { value: 'manual_adjustment', label: 'Manual Adjustment', color: 'bg-yellow-100 text-yellow-800' },
-  { value: 'system_correction', label: 'System Correction', color: 'bg-indigo-100 text-indigo-800' },
+  { value: 'invoice_created', labelKey: 'invoiceCreated', color: 'bg-blue-100 text-blue-800' },
+  { value: 'invoice_cancelled', labelKey: 'invoiceCancelled', color: 'bg-red-100 text-red-800' },
+  { value: 'receipt_posted', labelKey: 'receiptPosted', color: 'bg-green-100 text-green-800' },
+  { value: 'receipt_reversed', labelKey: 'receiptReversed', color: 'bg-orange-100 text-orange-800' },
+  { value: 'credit_note_applied', labelKey: 'creditNoteApplied', color: 'bg-purple-100 text-purple-800' },
+  { value: 'bad_debt_writeoff', labelKey: 'badDebtWriteoff', color: 'bg-gray-100 text-gray-800' },
+  { value: 'payment_recorded', labelKey: 'paymentRecorded', color: 'bg-green-100 text-green-800' },
+  { value: 'manual_adjustment', labelKey: 'manualAdjustment', color: 'bg-yellow-100 text-yellow-800' },
+  { value: 'system_correction', labelKey: 'systemCorrection', color: 'bg-indigo-100 text-indigo-800' },
 ];
 
 const ARReconciliationPage: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { toast } = useToast();
   const navigate = useNavigate();
 
@@ -109,6 +109,31 @@ const ARReconciliationPage: React.FC = () => {
     receivables: false,
     verify: false,
   });
+
+  const formatLocalizedDate = (date: string | Date | null | undefined) =>
+    date ? new Date(date).toLocaleDateString(i18n.resolvedLanguage || i18n.language) : '-';
+  const formatCurrency = (amount: number | null | undefined) =>
+    formatBaseCurrency(amount, i18n.resolvedLanguage || i18n.language);
+
+  const getTransactionTypeLabel = (type: string) => {
+    const typeConfig = transactionTypes.find((option) => option.value === type);
+    return typeConfig
+      ? t(`arReconciliation.types.${typeConfig.labelKey}`)
+      : t('arReconciliation.types.unknown', 'Other transaction');
+  };
+
+  const getInvoiceStatusLabel = (status: string) =>
+    status === 'partially_paid'
+      ? t('arDashboard.status.partiallyPaid', 'Partially paid')
+      : t('arDashboard.status.confirmed', 'Confirmed');
+
+  const getDiscrepancyTypeLabel = (type: string) => {
+    const labels: Record<string, string> = {
+      invoice: t('arReconciliation.discrepancyTypes.invoice', 'Invoice balance'),
+      client: t('arReconciliation.discrepancyTypes.customer', 'Customer balance'),
+    };
+    return labels[type] || t('arReconciliation.discrepancyType', 'Balance discrepancy');
+  };
 
   // Fetch dashboard data
   const fetchDashboard = useCallback(async () => {
@@ -197,13 +222,13 @@ const ARReconciliationPage: React.FC = () => {
   const handleReconcile = async () => {
     setIsReconciling(true);
     try {
-      const response = await arReconciliationApi.reconcileAndCorrect({
+      await arReconciliationApi.reconcileAndCorrect({
         startDate: filters.startDate || undefined,
         endDate: filters.endDate || undefined,
       });
       toast({
         title: t('arReconciliation.reconcileSuccess', 'Reconciliation completed'),
-        description: response.message,
+        description: t('arReconciliation.reconcileSuccessDescription', 'Receivable transactions and balances have been reconciled.'),
       });
       // Refresh data
       fetchDashboard();
@@ -227,8 +252,8 @@ const ARReconciliationPage: React.FC = () => {
     try {
       const response = await arReconciliationApi.verifyAllPending();
       toast({
-        title: 'Transactions Verified',
-        description: response.message || `${response.count} transactions verified`,
+        title: t('arReconciliation.transactionsVerified', 'Transactions verified'),
+        description: t('arReconciliation.transactionsVerifiedCount', '{{count}} transactions verified', { count: response.count }),
       });
       // Refresh data
       fetchDashboard();
@@ -272,7 +297,7 @@ const ARReconciliationPage: React.FC = () => {
     const typeConfig = transactionTypes.find(t => t.value === type);
     return (
       <Badge className={typeConfig?.color || 'bg-gray-100'}>
-        {typeConfig?.label || type}
+        {getTransactionTypeLabel(type)}
       </Badge>
     );
   };
@@ -292,9 +317,15 @@ const ARReconciliationPage: React.FC = () => {
       discrepancy: 'bg-red-100 text-red-800',
       corrected: 'bg-blue-100 text-blue-800',
     };
+    const labels: Record<string, string> = {
+      verified: t('arReconciliation.verified', 'Verified'),
+      pending: t('arReconciliation.pending', 'Pending'),
+      discrepancy: t('arReconciliation.discrepancy', 'Discrepancy'),
+      corrected: t('arReconciliation.corrected', 'Corrected'),
+    };
     return (
       <Badge className={colors[status] || 'bg-gray-100'}>
-        {status.charAt(0).toUpperCase() + status.slice(1)}
+        {labels[status] || t('arReconciliation.statusUnknown', 'Unknown status')}
       </Badge>
     );
   };
@@ -327,8 +358,7 @@ const ARReconciliationPage: React.FC = () => {
             <Button
               permission="ar_reconciliation:update"
               onClick={handleReconcile}
-              disabled={isReconciling}
-             permission="ar_receipts:update">
+              disabled={isReconciling}>
               {isReconciling ? (
                 <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
               ) : (
@@ -378,7 +408,7 @@ const ARReconciliationPage: React.FC = () => {
                     <CardHeader className="pb-2">
                       <CardDescription>{t('arReconciliation.totalTransactions', 'Total Transactions')}</CardDescription>
                       <CardTitle className="text-3xl">
-                        {dashboardData.stats.totalTransactions.toLocaleString()}
+                        {dashboardData.stats.totalTransactions.toLocaleString(i18n.resolvedLanguage || i18n.language)}
                       </CardTitle>
                     </CardHeader>
                   </Card>
@@ -386,7 +416,7 @@ const ARReconciliationPage: React.FC = () => {
                     <CardHeader className="pb-2">
                       <CardDescription>{t('arReconciliation.recentTransactions', 'Recent (30 Days)')}</CardDescription>
                       <CardTitle className="text-3xl">
-                        {dashboardData.stats.recentTransactions.toLocaleString()}
+                        {dashboardData.stats.recentTransactions.toLocaleString(i18n.resolvedLanguage || i18n.language)}
                       </CardTitle>
                     </CardHeader>
                   </Card>
@@ -394,7 +424,7 @@ const ARReconciliationPage: React.FC = () => {
                     <CardHeader className="pb-2">
                       <CardDescription>{t('arReconciliation.pendingReconciliation', 'Pending Reconciliation')}</CardDescription>
                       <CardTitle className="text-3xl text-yellow-600">
-                        {dashboardData.stats.pendingReconciliation.toLocaleString()}
+                        {dashboardData.stats.pendingReconciliation.toLocaleString(i18n.resolvedLanguage || i18n.language)}
                       </CardTitle>
                     </CardHeader>
                   </Card>
@@ -402,7 +432,7 @@ const ARReconciliationPage: React.FC = () => {
                     <CardHeader className="pb-2">
                       <CardDescription>{t('arReconciliation.discrepancies', 'Discrepancies')}</CardDescription>
                       <CardTitle className={`text-3xl ${dashboardData.stats.discrepancyCount > 0 ? 'text-red-600' : 'text-green-600'}`}>
-                        {dashboardData.stats.discrepancyCount.toLocaleString()}
+                        {dashboardData.stats.discrepancyCount.toLocaleString(i18n.resolvedLanguage || i18n.language)}
                       </CardTitle>
                     </CardHeader>
                   </Card>
@@ -419,10 +449,10 @@ const ARReconciliationPage: React.FC = () => {
                         <div key={type._id} className="flex items-center justify-between p-3 border rounded-lg">
                           <div>
                             <p className="font-medium">
-                              {transactionTypes.find(t => t.value === type._id)?.label || type._id}
+                              {getTransactionTypeLabel(type._id)}
                             </p>
                             <p className="text-sm text-muted-foreground">
-                              {type.count} transactions
+                              {t('arReconciliation.transactionCount', '{{count}} transactions', { count: type.count })}
                             </p>
                           </div>
                           <Badge variant="secondary">
@@ -441,7 +471,7 @@ const ARReconciliationPage: React.FC = () => {
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-3 xl:hidden">
-                      {dashboardData.recentActivity.map((transaction) => <button key={transaction._id} type="button" className="w-full rounded-xl border p-3 text-left" onClick={() => { setSelectedTransaction(transaction); setIsDetailOpen(true); }}><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="break-words text-sm font-semibold">{transaction.client?.name || '-'}</p><p className="mt-1 text-xs text-muted-foreground">{formatDate(transaction.transactionDate)} · {transaction.transactionType}</p></div><span className="shrink-0 text-sm font-semibold">{formatCurrency(transaction.amount)}</span></div><div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t pt-3"><span className="min-w-0 break-words text-xs text-muted-foreground">{transaction.description || '-'}</span>{getReconciliationStatusBadge(transaction.reconciliationStatus)}</div></button>)}
+                      {dashboardData.recentActivity.map((transaction) => <button key={transaction._id} type="button" className="w-full rounded-xl border p-3 text-left" onClick={() => { setSelectedTransaction(transaction); setIsDetailOpen(true); }}><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="break-words text-sm font-semibold">{transaction.client?.name || '-'}</p><p className="mt-1 text-xs text-muted-foreground">{formatLocalizedDate(transaction.transactionDate)} · {getTransactionTypeLabel(transaction.transactionType)}</p></div><span className="shrink-0 text-sm font-semibold">{formatCurrency(transaction.amount)}</span></div><div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t pt-3"><span className="min-w-0 break-words text-xs text-muted-foreground">{transaction.description || '-'}</span>{getReconciliationStatusBadge(transaction.reconciliationStatus)}</div></button>)}
                     </div>
                     <div className="hidden overflow-x-auto xl:block"><Table>
                       <TableHeader>
@@ -464,7 +494,7 @@ const ARReconciliationPage: React.FC = () => {
                               setIsDetailOpen(true);
                             }}
                           >
-                            <TableCell>{formatDate(transaction.transactionDate)}</TableCell>
+                            <TableCell>{formatLocalizedDate(transaction.transactionDate)}</TableCell>
                             <TableCell>{getTransactionTypeBadge(transaction.transactionType)}</TableCell>
                             <TableCell>{transaction.client?.name || '-'}</TableCell>
                             <TableCell className="max-w-xs truncate">
@@ -504,7 +534,7 @@ const ARReconciliationPage: React.FC = () => {
                   <CardHeader className="pb-2">
                     <CardDescription>{t('arReconciliation.totalInvoices', 'Total Invoices')}</CardDescription>
                     <CardTitle className="text-2xl">
-                      {receivablesSummary.totalInvoices.toLocaleString()}
+                      {receivablesSummary.totalInvoices.toLocaleString(i18n.resolvedLanguage || i18n.language)}
                     </CardTitle>
                   </CardHeader>
                 </Card>
@@ -520,7 +550,7 @@ const ARReconciliationPage: React.FC = () => {
                   <CardHeader className="pb-2">
                     <CardDescription>{t('arReconciliation.overdueCount', 'Overdue Invoices')}</CardDescription>
                     <CardTitle className={`text-2xl ${receivablesSummary.overdueCount > 0 ? 'text-red-600' : 'text-green-600'}`}>
-                      {receivablesSummary.overdueCount.toLocaleString()}
+                      {receivablesSummary.overdueCount.toLocaleString(i18n.resolvedLanguage || i18n.language)}
                     </CardTitle>
                   </CardHeader>
                 </Card>
@@ -533,7 +563,7 @@ const ARReconciliationPage: React.FC = () => {
                 <CardTitle>
                   {t('arReconciliation.outstandingInvoices', 'Outstanding Invoices')}
                   <span className="text-sm font-normal text-muted-foreground ml-2">
-                    ({currentReceivables.length} loaded)
+                    ({t('arReconciliation.loadedCount', '{{count}} loaded', { count: currentReceivables.length })})
                   </span>
                 </CardTitle>
               </CardHeader>
@@ -547,9 +577,9 @@ const ARReconciliationPage: React.FC = () => {
                   <div className="space-y-3 xl:hidden">
                     {currentReceivables.map((invoice) => (
                       <button key={invoice._id} type="button" className="w-full rounded-xl border p-3 text-left" onClick={() => navigate(`/invoices/${invoice._id}`)}>
-                        <div className="flex items-start justify-between gap-3"><span className="break-all font-medium">{invoice.invoiceNumber || invoice.referenceNo || '-'}</span><Badge className={invoice.status === 'partially_paid' ? 'bg-yellow-100 text-yellow-800' : 'bg-blue-100 text-blue-800'}>{invoice.status === 'partially_paid' ? 'Partially Paid' : 'Confirmed'}</Badge></div>
+                        <div className="flex items-start justify-between gap-3"><span className="break-all font-medium">{invoice.invoiceNumber || invoice.referenceNo || '-'}</span><Badge className={invoice.status === 'partially_paid' ? 'bg-yellow-100 text-yellow-800' : 'bg-blue-100 text-blue-800'}>{getInvoiceStatusLabel(invoice.status)}</Badge></div>
                         <p className="mt-1 break-words text-sm text-muted-foreground">{invoice.client?.name || '-'}</p>
-                        <div className="mt-3 grid grid-cols-2 gap-2 border-t pt-3 text-xs"><span className="text-muted-foreground">{t('arReconciliation.invoiceDate', 'Date')}<b className="mt-1 block text-sm text-foreground">{formatDate(invoice.invoiceDate)}</b></span><span className="text-muted-foreground">{t('arReconciliation.dueDate', 'Due Date')}<b className={`mt-1 block text-sm ${invoice.dueDate && new Date(invoice.dueDate) < new Date() ? 'text-red-600' : 'text-foreground'}`}>{formatDate(invoice.dueDate)}</b></span><span className="text-muted-foreground">{t('arReconciliation.totalAmount', 'Total')}<b className="mt-1 block text-sm text-foreground">{formatCurrency(invoice.totalAmount)}</b></span><span className="text-muted-foreground">{t('arReconciliation.outstanding', 'Outstanding')}<b className="mt-1 block text-sm font-semibold text-blue-600">{formatCurrency(invoice.amountOutstanding)}</b></span></div>
+                        <div className="mt-3 grid grid-cols-2 gap-2 border-t pt-3 text-xs"><span className="text-muted-foreground">{t('arReconciliation.invoiceDate', 'Date')}<b className="mt-1 block text-sm text-foreground">{formatLocalizedDate(invoice.invoiceDate)}</b></span><span className="text-muted-foreground">{t('arReconciliation.dueDate', 'Due date')}<b className={`mt-1 block text-sm ${invoice.dueDate && new Date(invoice.dueDate) < new Date() ? 'text-red-600' : 'text-foreground'}`}>{formatLocalizedDate(invoice.dueDate)}</b></span><span className="text-muted-foreground">{t('arReconciliation.totalAmount', 'Total')}<b className="mt-1 block text-sm text-foreground">{formatCurrency(invoice.totalAmount)}</b></span><span className="text-muted-foreground">{t('arReconciliation.outstanding', 'Outstanding')}<b className="mt-1 block text-sm font-semibold text-blue-600">{formatCurrency(invoice.amountOutstanding)}</b></span></div>
                       </button>
                     ))}
                     {currentReceivables.length === 0 && <p className="py-6 text-center text-sm text-muted-foreground">{t('arReconciliation.noOutstandingInvoices', 'No outstanding invoices found')}</p>}
@@ -582,12 +612,12 @@ const ARReconciliationPage: React.FC = () => {
                           >
                             <TableCell>{invoice.invoiceNumber || invoice.referenceNo || '-'}</TableCell>
                             <TableCell>{invoice.client?.name || '-'}</TableCell>
-                            <TableCell>{formatDate(invoice.invoiceDate)}</TableCell>
+                            <TableCell>{formatLocalizedDate(invoice.invoiceDate)}</TableCell>
                             <TableCell>
                               {invoice.dueDate && new Date(invoice.dueDate) < new Date() ? (
-                                <span className="text-red-600 font-medium">{formatDate(invoice.dueDate)} (Overdue)</span>
+                                <span className="text-red-600 font-medium">{formatLocalizedDate(invoice.dueDate)} ({t('arReconciliation.overdue', 'Overdue')})</span>
                               ) : (
-                                formatDate(invoice.dueDate)
+                                formatLocalizedDate(invoice.dueDate)
                               )}
                             </TableCell>
                             <TableCell className="text-right">{formatCurrency(invoice.totalAmount)}</TableCell>
@@ -596,7 +626,7 @@ const ARReconciliationPage: React.FC = () => {
                             </TableCell>
                             <TableCell>
                               <Badge className={invoice.status === 'partially_paid' ? 'bg-yellow-100 text-yellow-800' : 'bg-blue-100 text-blue-800'}>
-                                {invoice.status === 'partially_paid' ? 'Partially Paid' : 'Confirmed'}
+                                {getInvoiceStatusLabel(invoice.status)}
                               </Badge>
                             </TableCell>
                           </TableRow>
@@ -631,7 +661,7 @@ const ARReconciliationPage: React.FC = () => {
                         <SelectItem value="all">{t('arReconciliation.allTypes', 'All Types')}</SelectItem>
                         {transactionTypes.map((type) => (
                           <SelectItem key={type.value} value={type.value}>
-                            {type.label}
+                            {t(`arReconciliation.types.${type.labelKey}`)}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -690,7 +720,7 @@ const ARReconciliationPage: React.FC = () => {
                 <CardTitle>
                   {t('arReconciliation.transactions', 'Transactions')}
                   <span className="text-sm font-normal text-muted-foreground ml-2">
-                    ({pagination.total} total)
+                    ({t('arReconciliation.totalCount', '{{count}} total', { count: pagination.total })})
                   </span>
                 </CardTitle>
               </CardHeader>
@@ -702,7 +732,7 @@ const ARReconciliationPage: React.FC = () => {
                 ) : (
                   <>
                     <div className="space-y-3 xl:hidden">
-                      {transactions.map((transaction) => <button key={transaction._id} type="button" className="w-full rounded-xl border p-3 text-left" onClick={() => { setSelectedTransaction(transaction); setIsDetailOpen(true); }}><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="break-words text-sm font-semibold">{transaction.client?.name || '-'}</p><p className="mt-1 text-xs text-muted-foreground">{formatDate(transaction.transactionDate)} · {transaction.transactionType}</p></div><span className="flex shrink-0 items-center gap-1 text-sm font-semibold">{getDirectionIcon(transaction.direction)}{formatCurrency(transaction.amount)}</span></div><div className="mt-3 grid grid-cols-2 gap-2 border-t pt-3 text-xs"><span className="text-muted-foreground">Reference<b className="mt-1 block break-all text-sm text-foreground">{transaction.referenceNo || '-'}</b></span><span className="text-muted-foreground">Balance<b className="mt-1 block text-sm text-foreground">{transaction.clientBalanceAfter !== undefined ? formatCurrency(transaction.clientBalanceAfter) : '-'}</b></span><span className="col-span-2 break-words text-muted-foreground">{transaction.description || '-'}</span><span className="col-span-2">{getReconciliationStatusBadge(transaction.reconciliationStatus)}</span></div></button>)}
+                      {transactions.map((transaction) => <button key={transaction._id} type="button" className="w-full rounded-xl border p-3 text-left" onClick={() => { setSelectedTransaction(transaction); setIsDetailOpen(true); }}><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="break-words text-sm font-semibold">{transaction.client?.name || '-'}</p><p className="mt-1 text-xs text-muted-foreground">{formatLocalizedDate(transaction.transactionDate)} · {getTransactionTypeLabel(transaction.transactionType)}</p></div><span className="flex shrink-0 items-center gap-1 text-sm font-semibold">{getDirectionIcon(transaction.direction)}{formatCurrency(transaction.amount)}</span></div><div className="mt-3 grid grid-cols-2 gap-2 border-t pt-3 text-xs"><span className="text-muted-foreground">{t('arReconciliation.reference', 'Reference')}<b className="mt-1 block break-all text-sm text-foreground">{transaction.referenceNo || '-'}</b></span><span className="text-muted-foreground">{t('arReconciliation.balance', 'Balance')}<b className="mt-1 block text-sm text-foreground">{transaction.clientBalanceAfter !== undefined ? formatCurrency(transaction.clientBalanceAfter) : '-'}</b></span><span className="col-span-2 break-words text-muted-foreground">{transaction.description || '-'}</span><span className="col-span-2">{getReconciliationStatusBadge(transaction.reconciliationStatus)}</span></div></button>)}
                       {transactions.length === 0 && <p className="py-6 text-center text-sm text-muted-foreground">{t('arReconciliation.noTransactions', 'No transactions found')}</p>}
                     </div>
                     <div className="hidden overflow-x-auto xl:block"><Table>
@@ -735,7 +765,7 @@ const ARReconciliationPage: React.FC = () => {
                                 setIsDetailOpen(true);
                               }}
                             >
-                              <TableCell>{formatDate(transaction.transactionDate)}</TableCell>
+                              <TableCell>{formatLocalizedDate(transaction.transactionDate)}</TableCell>
                               <TableCell>{getTransactionTypeBadge(transaction.transactionType)}</TableCell>
                               <TableCell>{transaction.referenceNo || '-'}</TableCell>
                               <TableCell>{transaction.client?.name || '-'}</TableCell>
@@ -817,7 +847,7 @@ const ARReconciliationPage: React.FC = () => {
                     <label className="text-sm font-medium">{t('arReconciliation.date', 'Date')}</label>
                     <p className="flex items-center gap-2">
                       <Calendar className="w-4 h-4" />
-                      {formatDate(selectedTransaction.transactionDate)}
+                      {formatLocalizedDate(selectedTransaction.transactionDate)}
                     </p>
                   </div>
                   <div>
@@ -852,7 +882,9 @@ const ARReconciliationPage: React.FC = () => {
                       {formatCurrency(selectedTransaction.amount)}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {selectedTransaction.direction === 'increase' ? 'Increases AR' : 'Decreases AR'}
+                      {selectedTransaction.direction === 'increase'
+                        ? t('arDashboard.increasesReceivables', 'Increases receivables')
+                        : t('arDashboard.reducesReceivables', 'Reduces receivables')}
                     </p>
                   </div>
                   {selectedTransaction.invoiceBalanceAfter !== undefined && (
@@ -923,7 +955,7 @@ const ARReconciliationPage: React.FC = () => {
                 {!verificationResult.verified && verificationResult.discrepancies?.length > 0 && (
                   <>
                   <div className="max-h-96 space-y-3 overflow-auto xl:hidden">
-                    {verificationResult.discrepancies.map((disc: any) => <article key={disc.id} className="rounded-xl border p-3"><div className="flex items-start justify-between gap-3"><span className="font-medium capitalize">{disc.type}</span><span className={`text-sm font-semibold ${disc.difference > 0 ? 'text-red-600' : 'text-green-600'}`}>{disc.difference > 0 ? '+' : ''}{formatCurrency(disc.difference)}</span></div><p className="mt-1 break-all text-sm text-muted-foreground">{disc.reference || disc.name || disc.id}</p><div className="mt-3 grid grid-cols-2 gap-2 border-t pt-3 text-xs"><span>Ledger<b className="mt-1 block text-sm">{formatCurrency(disc.ledgerBalance)}</b></span><span>Actual<b className="mt-1 block text-sm">{formatCurrency(disc.actualBalance)}</b></span></div></article>)}
+                    {verificationResult.discrepancies.map((disc: any) => <article key={disc.id} className="rounded-xl border p-3"><div className="flex items-start justify-between gap-3"><span className="font-medium">{getDiscrepancyTypeLabel(disc.type)}</span><span className={`text-sm font-semibold ${disc.difference > 0 ? 'text-red-600' : 'text-green-600'}`}>{disc.difference > 0 ? '+' : ''}{formatCurrency(disc.difference)}</span></div><p className="mt-1 break-all text-sm text-muted-foreground">{disc.reference || disc.name || disc.id}</p><div className="mt-3 grid grid-cols-2 gap-2 border-t pt-3 text-xs"><span>{t('arReconciliation.ledgerBalance', 'Ledger balance')}<b className="mt-1 block text-sm">{formatCurrency(disc.ledgerBalance)}</b></span><span>{t('arReconciliation.actualBalance', 'Actual balance')}<b className="mt-1 block text-sm">{formatCurrency(disc.actualBalance)}</b></span></div></article>)}
                   </div>
                   <div className="hidden max-h-96 overflow-auto xl:block">
                     <Table>
@@ -931,15 +963,15 @@ const ARReconciliationPage: React.FC = () => {
                         <TableRow>
                           <TableHead>{t('arReconciliation.type', 'Type')}</TableHead>
                           <TableHead>{t('arReconciliation.reference', 'Reference')}</TableHead>
-                          <TableHead className="text-right">{t('arReconciliation.ledgerBalance', 'Ledger')}</TableHead>
-                          <TableHead className="text-right">{t('arReconciliation.actualBalance', 'Actual')}</TableHead>
+                          <TableHead className="text-right">{t('arReconciliation.ledgerBalance', 'Ledger balance')}</TableHead>
+                          <TableHead className="text-right">{t('arReconciliation.actualBalance', 'Actual balance')}</TableHead>
                           <TableHead className="text-right">{t('arReconciliation.difference', 'Difference')}</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
                         {verificationResult.discrepancies.map((disc: any) => (
                           <TableRow key={disc.id}>
-                            <TableCell className="capitalize">{disc.type}</TableCell>
+                            <TableCell>{getDiscrepancyTypeLabel(disc.type)}</TableCell>
                             <TableCell>{disc.reference || disc.name || disc.id}</TableCell>
                             <TableCell className="text-right">{formatCurrency(disc.ledgerBalance)}</TableCell>
                             <TableCell className="text-right">{formatCurrency(disc.actualBalance)}</TableCell>

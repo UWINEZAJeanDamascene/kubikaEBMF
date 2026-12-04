@@ -57,6 +57,7 @@ import {
   DialogTitle,
 } from '@/app/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
+import { useTranslation } from 'react-i18next';
 
 interface AgingBucket {
   client: { _id: string; name: string; code: string };
@@ -107,6 +108,7 @@ function toAmount(value: number | string | null | undefined): number {
 
 export default function ARDashboardPage() {
   const { toast } = useToast();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
 
   const [loading, setLoading] = useState(true);
@@ -226,7 +228,11 @@ export default function ARDashboardPage() {
       setClientStatement(res?.data || null);
     } catch (e) {
       console.error('Failed to load client statement', e);
-      toast({ title: 'Error', description: 'Failed to load client statement', variant: 'destructive' });
+      toast({
+        title: t('common.error', 'Error'),
+        description: t('arDashboard.statementLoadError', 'Could not load the customer statement.'),
+        variant: 'destructive',
+      });
     } finally {
       setLoadingStatement(false);
     }
@@ -255,7 +261,11 @@ export default function ARDashboardPage() {
 
   useLiveRefresh(refreshDashboard);
 
-  const formatMoney = useFormatCurrency();
+  const formatMoney = useFormatCurrency(i18n.resolvedLanguage || i18n.language);
+  const formatDate = (date: string | null | undefined) => {
+    if (!date) return '-';
+    return new Date(date).toLocaleDateString(i18n.resolvedLanguage || i18n.language);
+  };
 
   const getStatusStyle = (status: string) => {
     const map: Record<string, string> = {
@@ -269,9 +279,12 @@ export default function ARDashboardPage() {
 
   const getStatusLabel = (status: string) => {
     const map: Record<string, string> = {
-      confirmed: 'Confirmed', partially_paid: 'Partially Paid', fully_paid: 'Paid', cancelled: 'Cancelled',
+      confirmed: t('arDashboard.status.confirmed', 'Confirmed'),
+      partially_paid: t('arDashboard.status.partiallyPaid', 'Partially paid'),
+      fully_paid: t('arDashboard.status.paid', 'Paid'),
+      cancelled: t('arDashboard.status.cancelled', 'Cancelled'),
     };
-    return map[status] || status;
+    return map[status] || t('arDashboard.status.unknown', 'Unknown status');
   };
 
   const getTransactionStyle = (type: string) => {
@@ -286,9 +299,12 @@ export default function ARDashboardPage() {
 
   const getTransactionLabel = (type: string) => {
     const map: Record<string, string> = {
-      invoice_created: 'Invoice', receipt_posted: 'Payment', credit_note_applied: 'Credit Note', bad_debt_writeoff: 'Write-off',
+      invoice_created: t('arReconciliation.types.invoiceCreated', 'Invoice created'),
+      receipt_posted: t('arReconciliation.types.receiptPosted', 'Receipt posted'),
+      credit_note_applied: t('arReconciliation.types.creditNoteApplied', 'Credit note applied'),
+      bad_debt_writeoff: t('arReconciliation.types.badDebtWriteoff', 'Bad debt write-off'),
     };
-    return map[type] || type;
+    return map[type] || t('arReconciliation.types.unknown', 'Other transaction');
   };
 
   // Built once instead of on every dashboard re-render: this list can hold a
@@ -315,19 +331,19 @@ export default function ARDashboardPage() {
                     <Landmark className="h-5 w-5" />
                   </div>
                   <div>
-                    <h1 className="text-xl font-bold tracking-tight text-slate-950 dark:text-white sm:text-2xl">Accounts Receivable</h1>
-                    <p className="text-sm text-slate-500 dark:text-slate-400">Customer balances, overdue invoices, and receipts</p>
+                    <h1 className="text-xl font-bold tracking-tight text-slate-950 dark:text-white sm:text-2xl">{t('arDashboard.title', 'Accounts Receivable')}</h1>
+                    <p className="text-sm text-slate-500 dark:text-slate-400">{t('arDashboard.subtitle', 'Customer balances, overdue invoices, and receipts')}</p>
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <Button variant="outline" size="sm" onClick={() => navigate('/ar-receipts/list')} className="gap-1.5 dark:border-slate-700 dark:text-slate-200">
-                    <Receipt className="h-4 w-4" /> Receipt history
+                    <Receipt className="h-4 w-4" /> {t('arDashboard.receiptHistory', 'Receipt history')}
                   </Button>
                   <Button size="sm" onClick={() => navigate('/ar-receipts/new')} className="gap-1.5" permission="ar_receipts:create">
-                    <Receipt className="h-4 w-4" /> New receipt
+                    <Receipt className="h-4 w-4" /> {t('arDashboard.newReceipt', 'New receipt')}
                   </Button>
                   <Button variant="outline" size="sm" onClick={() => { loadAging(); loadOutstandingInvoices(1); loadTransactions(1); }} className="gap-1.5 dark:border-slate-700 dark:text-slate-200">
-                    <RotateCcw className="h-4 w-4" /> Refresh
+                    <RotateCcw className="h-4 w-4" /> {t('arDashboard.refresh', 'Refresh')}
                   </Button>
                 </div>
               </div>
@@ -347,10 +363,10 @@ export default function ARDashboardPage() {
           ) : (
             <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
               <TabsList className="grid w-full grid-cols-2 bg-white p-1 shadow-sm dark:border dark:border-slate-800 dark:bg-slate-950 sm:grid-cols-4">
-                <TabsTrigger value="overview" className="gap-1.5 data-[state=active]:bg-indigo-50 data-[state=active]:text-indigo-700 dark:data-[state=active]:bg-indigo-950/40 dark:data-[state=active]:text-indigo-300">Overview</TabsTrigger>
-                <TabsTrigger value="aging" className="gap-1.5 data-[state=active]:bg-indigo-50 data-[state=active]:text-indigo-700 dark:data-[state=active]:bg-indigo-950/40 dark:data-[state=active]:text-indigo-300">Aging Report</TabsTrigger>
-                <TabsTrigger value="outstanding" className="gap-1.5 data-[state=active]:bg-indigo-50 data-[state=active]:text-indigo-700 dark:data-[state=active]:bg-indigo-950/40 dark:data-[state=active]:text-indigo-300">Outstanding</TabsTrigger>
-                <TabsTrigger value="ledger" className="gap-1.5 data-[state=active]:bg-indigo-50 data-[state=active]:text-indigo-700 dark:data-[state=active]:bg-indigo-950/40 dark:data-[state=active]:text-indigo-300">Customer Ledger</TabsTrigger>
+                <TabsTrigger value="overview" className="gap-1.5 data-[state=active]:bg-indigo-50 data-[state=active]:text-indigo-700 dark:data-[state=active]:bg-indigo-950/40 dark:data-[state=active]:text-indigo-300">{t('arDashboard.overview', 'Overview')}</TabsTrigger>
+                <TabsTrigger value="aging" className="gap-1.5 data-[state=active]:bg-indigo-50 data-[state=active]:text-indigo-700 dark:data-[state=active]:bg-indigo-950/40 dark:data-[state=active]:text-indigo-300">{t('arDashboard.agingReport', 'Aging report')}</TabsTrigger>
+                <TabsTrigger value="outstanding" className="gap-1.5 data-[state=active]:bg-indigo-50 data-[state=active]:text-indigo-700 dark:data-[state=active]:bg-indigo-950/40 dark:data-[state=active]:text-indigo-300">{t('arDashboard.outstanding', 'Outstanding')}</TabsTrigger>
+                <TabsTrigger value="ledger" className="gap-1.5 data-[state=active]:bg-indigo-50 data-[state=active]:text-indigo-700 dark:data-[state=active]:bg-indigo-950/40 dark:data-[state=active]:text-indigo-300">{t('arDashboard.customerLedger', 'Customer ledger')}</TabsTrigger>
               </TabsList>
 
               {/* Overview Tab */}
@@ -363,11 +379,11 @@ export default function ARDashboardPage() {
                           <Wallet className="h-4 w-4" />
                         </div>
                         <div>
-                          <p className="text-xs text-slate-500 dark:text-slate-400">Total Outstanding</p>
+                          <p className="text-xs text-slate-500 dark:text-slate-400">{t('arDashboard.totalOutstanding', 'Total outstanding')}</p>
                           <p className="text-lg font-bold text-slate-900 dark:text-white">{formatMoney(agingSummary.total)}</p>
                         </div>
                       </div>
-                      <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Across all customers</p>
+                      <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">{t('arDashboard.acrossAllCustomers', 'Across all customers')}</p>
                     </CardContent>
                   </Card>
                   <Card className="overflow-hidden border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
@@ -377,11 +393,11 @@ export default function ARDashboardPage() {
                           <CheckCircle className="h-4 w-4" />
                         </div>
                         <div>
-                          <p className="text-xs text-slate-500 dark:text-slate-400">Current (Not Due)</p>
+                          <p className="text-xs text-slate-500 dark:text-slate-400">{t('arDashboard.currentNotDue', 'Current (not due)')}</p>
                           <p className="text-lg font-bold text-emerald-700 dark:text-emerald-300">{formatMoney(agingSummary.current)}</p>
                         </div>
                       </div>
-                      <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Within terms</p>
+                      <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">{t('arDashboard.withinTerms', 'Within payment terms')}</p>
                     </CardContent>
                   </Card>
                   <Card className="overflow-hidden border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
@@ -391,11 +407,11 @@ export default function ARDashboardPage() {
                           <Clock className="h-4 w-4" />
                         </div>
                         <div>
-                          <p className="text-xs text-slate-500 dark:text-slate-400">Overdue · 1–30 days</p>
+                          <p className="text-xs text-slate-500 dark:text-slate-400">{t('arDashboard.overdueOneToThirty', 'Overdue · 1–30 days')}</p>
                           <p className="text-lg font-bold text-amber-700 dark:text-amber-300">{formatMoney(agingSummary['1-30'])}</p>
                         </div>
                       </div>
-                      <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Past due</p>
+                      <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">{t('arDashboard.pastDue', 'Past due')}</p>
                     </CardContent>
                   </Card>
                   <Card className="overflow-hidden border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
@@ -405,11 +421,11 @@ export default function ARDashboardPage() {
                           <AlertTriangle className="h-4 w-4" />
                         </div>
                         <div>
-                          <p className="text-xs text-slate-500 dark:text-slate-400">Overdue · 31+ days</p>
+                          <p className="text-xs text-slate-500 dark:text-slate-400">{t('arDashboard.overdueThirtyOnePlus', 'Overdue · 31+ days')}</p>
                           <p className="text-lg font-bold text-rose-700 dark:text-rose-300">{formatMoney((agingSummary['31-60'] || 0) + (agingSummary['61-90'] || 0) + (agingSummary['90+'] || 0))}</p>
                         </div>
                       </div>
-                      <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Requires attention</p>
+                      <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">{t('arDashboard.requiresAttention', 'Requires attention')}</p>
                     </CardContent>
                   </Card>
                 </div>
@@ -421,8 +437,8 @@ export default function ARDashboardPage() {
                         <TrendingUp className="h-4 w-4" />
                       </div>
                       <div>
-                        <CardTitle className="text-base text-slate-900 dark:text-white">Largest customer balances</CardTitle>
-                        <CardDescription className="text-xs dark:text-slate-400">Customers with the highest outstanding amounts</CardDescription>
+                        <CardTitle className="text-base text-slate-900 dark:text-white">{t('arDashboard.largestCustomerBalances', 'Largest customer balances')}</CardTitle>
+                        <CardDescription className="text-xs dark:text-slate-400">{t('arDashboard.topOutstandingCustomers', 'Customers with the highest outstanding amounts')}</CardDescription>
                       </div>
                     </div>
                   </CardHeader>
@@ -430,20 +446,20 @@ export default function ARDashboardPage() {
                     {clientSummary.length === 0 ? (
                       <div className="flex flex-col items-center justify-center py-10 text-slate-500 dark:text-slate-400">
                         <Landmark className="mb-2 h-8 w-8 opacity-40" />
-                        <p className="text-sm">No outstanding receivables</p>
+                        <p className="text-sm">{t('arDashboard.noOutstandingReceivables', 'No outstanding receivables')}</p>
                       </div>
                     ) : (
                       <>
                       <div className="space-y-3 p-3 xl:hidden">
-                        {clientSummary.map((cs) => <article key={cs._id} className="rounded-xl border border-slate-200 p-3 dark:border-slate-800"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="break-words text-sm font-semibold text-slate-900 dark:text-white">{cs.client?.name || 'Unknown'}</p>{cs.client?.code && <p className="text-xs text-muted-foreground">{cs.client.code}</p>}</div><Button variant="outline" size="sm" className="min-h-10 shrink-0" onClick={() => openClientStatement(cs.client)}><FileText className="mr-1.5 h-4 w-4"/>Statement</Button></div><div className="mt-3 flex items-center justify-between border-t pt-3 text-sm"><span className="text-muted-foreground">{cs.invoiceCount} invoices</span><b>{formatMoney(cs.totalOutstanding)}</b></div></article>)}
+                        {clientSummary.map((cs) => <article key={cs._id} className="rounded-xl border border-slate-200 p-3 dark:border-slate-800"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="break-words text-sm font-semibold text-slate-900 dark:text-white">{cs.client?.name || t('arDashboard.unknownCustomer', 'Unknown customer')}</p>{cs.client?.code && <p className="text-xs text-muted-foreground">{cs.client.code}</p>}</div><Button variant="outline" size="sm" className="min-h-10 shrink-0" onClick={() => openClientStatement(cs.client)}><FileText className="mr-1.5 h-4 w-4"/>{t('arDashboard.statement', 'Statement')}</Button></div><div className="mt-3 flex items-center justify-between border-t pt-3 text-sm"><span className="text-muted-foreground">{t(cs.invoiceCount === 1 ? 'arDashboard.invoiceCountOne' : 'arDashboard.invoiceCountMany', '{{count}} invoices', { count: cs.invoiceCount })}</span><b>{formatMoney(cs.totalOutstanding)}</b></div></article>)}
                       </div>
                       <div className="hidden overflow-x-auto xl:block"><Table>
                         <TableHeader>
                           <TableRow className="border-b-slate-200 hover:bg-transparent dark:border-b-slate-800">
-                            <TableHead className="text-xs font-semibold text-slate-500 dark:text-slate-400">Customer</TableHead>
-                            <TableHead className="text-xs font-semibold text-slate-500 dark:text-slate-400">Outstanding Balance</TableHead>
-                            <TableHead className="text-xs font-semibold text-slate-500 dark:text-slate-400">Invoices</TableHead>
-                            <TableHead className="text-right text-xs font-semibold text-slate-500 dark:text-slate-400">Actions</TableHead>
+                            <TableHead className="text-xs font-semibold text-slate-500 dark:text-slate-400">{t('arDashboard.customer', 'Customer')}</TableHead>
+                            <TableHead className="text-xs font-semibold text-slate-500 dark:text-slate-400">{t('arDashboard.outstandingBalance', 'Outstanding balance')}</TableHead>
+                            <TableHead className="text-xs font-semibold text-slate-500 dark:text-slate-400">{t('arDashboard.invoices', 'Invoices')}</TableHead>
+                            <TableHead className="text-right text-xs font-semibold text-slate-500 dark:text-slate-400">{t('arDashboard.actions', 'Actions')}</TableHead>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -455,7 +471,7 @@ export default function ARDashboardPage() {
                                     <Building2 className="h-4 w-4" />
                                   </div>
                                   <div>
-                                    <p className="text-sm font-medium text-slate-900 dark:text-white">{cs.client?.name || 'Unknown'}</p>
+                                    <p className="text-sm font-medium text-slate-900 dark:text-white">{cs.client?.name || t('arDashboard.unknownCustomer', 'Unknown customer')}</p>
                                     {cs.client?.code && <p className="text-xs text-slate-500 dark:text-slate-400">({cs.client.code})</p>}
                                   </div>
                                 </div>
@@ -464,7 +480,7 @@ export default function ARDashboardPage() {
                               <TableCell className="text-sm text-slate-600 dark:text-slate-300">{cs.invoiceCount}</TableCell>
                               <TableCell className="text-right">
                                 <Button variant="ghost" size="sm" onClick={() => openClientStatement(cs.client)} className="gap-1.5 dark:text-slate-300">
-                                  <FileText className="h-4 w-4" /> Statement
+                                  <FileText className="h-4 w-4" /> {t('arDashboard.statement', 'Statement')}
                                 </Button>
                               </TableCell>
                             </TableRow>
@@ -484,16 +500,16 @@ export default function ARDashboardPage() {
                     <div className="flex flex-wrap items-center gap-2">
                       <Select value={agingClientFilter} onValueChange={setAgingClientFilter}>
                         <SelectTrigger className="w-[200px] bg-white dark:border-slate-800 dark:bg-slate-900 dark:text-white">
-                          <SelectValue placeholder="All Customers" />
+                          <SelectValue placeholder={t('arDashboard.allCustomers', 'All customers')} />
                         </SelectTrigger>
                         <SelectContent className="dark:border-slate-800 dark:bg-slate-950">
-                          <SelectItem value="all" className="dark:text-slate-200">All Customers</SelectItem>
+                          <SelectItem value="all" className="dark:text-slate-200">{t('arDashboard.allCustomers', 'All customers')}</SelectItem>
                           {clientOptions}
                         </SelectContent>
                       </Select>
                       <Input type="date" value={agingAsOfDate} onChange={(e) => setAgingAsOfDate(e.target.value)} className="w-[160px] bg-white dark:border-slate-800 dark:bg-slate-900 dark:text-white" />
                     </div>
-                    {loadingAging && <span className="text-sm text-slate-500 dark:text-slate-400">Loading...</span>}
+                    {loadingAging && <span className="text-sm text-slate-500 dark:text-slate-400">{t('arDashboard.loading', 'Loading...')}</span>}
                   </div>
                 </div>
 
@@ -504,27 +520,27 @@ export default function ARDashboardPage() {
                         <Scale className="h-4 w-4" />
                       </div>
                       <div>
-                        <CardTitle className="text-base text-slate-900 dark:text-white">Aging Report</CardTitle>
-                        <CardDescription className="text-xs dark:text-slate-400">Outstanding balances grouped by invoice age</CardDescription>
+                        <CardTitle className="text-base text-slate-900 dark:text-white">{t('arDashboard.agingReport', 'Aging report')}</CardTitle>
+                        <CardDescription className="text-xs dark:text-slate-400">{t('arDashboard.invoiceAgingDescription', 'Outstanding balances grouped by how long invoices are overdue')}</CardDescription>
                       </div>
                     </div>
                   </CardHeader>
                   <CardContent className="p-0">
                     <div className="space-y-3 p-3 xl:hidden">
-                      {agingData.map((bucket) => <article key={bucket.client?._id || bucket.client?.name} className="rounded-xl border border-slate-200 p-3 dark:border-slate-800"><div className="flex items-center justify-between gap-2"><p className="break-words text-sm font-semibold text-slate-900 dark:text-white">{bucket.client?.name || 'Unknown'}</p><Button variant="outline" size="sm" className="min-h-10 shrink-0" onClick={() => openClientStatement(bucket.client)}><FileText className="mr-1.5 h-4 w-4"/>Statement</Button></div><div className="mt-3 grid grid-cols-2 gap-2 border-t pt-3 text-xs sm:grid-cols-3"><span className="text-muted-foreground">Current<b className="mt-1 block text-sm text-foreground">{formatMoney(bucket.current)}</b></span><span className="text-muted-foreground">1–30 days<b className="mt-1 block text-sm text-foreground">{formatMoney(bucket['1-30'])}</b></span><span className="text-muted-foreground">31–60 days<b className="mt-1 block text-sm text-foreground">{formatMoney(bucket['31-60'])}</b></span><span className="text-muted-foreground">61–90 days<b className="mt-1 block text-sm text-foreground">{formatMoney(bucket['61-90'])}</b></span><span className="text-muted-foreground">90+ days<b className="mt-1 block text-sm text-rose-600">{formatMoney(bucket['90+'])}</b></span><span className="text-muted-foreground">Total<b className="mt-1 block text-sm font-semibold text-foreground">{formatMoney(bucket.totalBalance)}</b></span></div></article>)}
-                      {agingData.length === 0 && <p className="py-6 text-center text-sm text-muted-foreground">No outstanding receivables</p>}
+                      {agingData.map((bucket) => <article key={bucket.client?._id || bucket.client?.name} className="rounded-xl border border-slate-200 p-3 dark:border-slate-800"><div className="flex items-center justify-between gap-2"><p className="break-words text-sm font-semibold text-slate-900 dark:text-white">{bucket.client?.name || t('arDashboard.unknownCustomer', 'Unknown customer')}</p><Button variant="outline" size="sm" className="min-h-10 shrink-0" onClick={() => openClientStatement(bucket.client)}><FileText className="mr-1.5 h-4 w-4"/>{t('arDashboard.statement', 'Statement')}</Button></div><div className="mt-3 grid grid-cols-2 gap-2 border-t pt-3 text-xs sm:grid-cols-3"><span className="text-muted-foreground">{t('arAging.current', 'Current')}<b className="mt-1 block text-sm text-foreground">{formatMoney(bucket.current)}</b></span><span className="text-muted-foreground">{t('arDashboard.rangeOneToThirty', '1–30 days')}<b className="mt-1 block text-sm text-foreground">{formatMoney(bucket['1-30'])}</b></span><span className="text-muted-foreground">{t('arDashboard.rangeThirtyOneToSixty', '31–60 days')}<b className="mt-1 block text-sm text-foreground">{formatMoney(bucket['31-60'])}</b></span><span className="text-muted-foreground">{t('arDashboard.rangeSixtyOneToNinety', '61–90 days')}<b className="mt-1 block text-sm text-foreground">{formatMoney(bucket['61-90'])}</b></span><span className="text-muted-foreground">{t('arDashboard.rangeNinetyPlus', '90+ days')}<b className="mt-1 block text-sm text-rose-600">{formatMoney(bucket['90+'])}</b></span><span className="text-muted-foreground">{t('arDashboard.total', 'Total')}<b className="mt-1 block text-sm font-semibold text-foreground">{formatMoney(bucket.totalBalance)}</b></span></div></article>)}
+                      {agingData.length === 0 && <p className="py-6 text-center text-sm text-muted-foreground">{t('arDashboard.noOutstandingReceivables', 'No outstanding receivables')}</p>}
                     </div>
                     <div className="hidden overflow-x-auto xl:block">
                       <Table>
                         <TableHeader>
                           <TableRow className="border-b-slate-200 hover:bg-transparent dark:border-b-slate-800">
-                            <TableHead className="text-xs font-semibold text-slate-500 dark:text-slate-400">Customer</TableHead>
-                            <TableHead className="text-right text-xs font-semibold text-slate-500 dark:text-slate-400">Current</TableHead>
-                            <TableHead className="text-right text-xs font-semibold text-slate-500 dark:text-slate-400">1-30 Days</TableHead>
-                            <TableHead className="text-right text-xs font-semibold text-slate-500 dark:text-slate-400">31-60 Days</TableHead>
-                            <TableHead className="text-right text-xs font-semibold text-slate-500 dark:text-slate-400">61-90 Days</TableHead>
-                            <TableHead className="text-right text-xs font-semibold text-slate-500 dark:text-slate-400">90+ Days</TableHead>
-                            <TableHead className="text-right text-xs font-semibold text-slate-500 dark:text-slate-400">Total</TableHead>
+                            <TableHead className="text-xs font-semibold text-slate-500 dark:text-slate-400">{t('arDashboard.customer', 'Customer')}</TableHead>
+                            <TableHead className="text-right text-xs font-semibold text-slate-500 dark:text-slate-400">{t('arAging.current', 'Current')}</TableHead>
+                            <TableHead className="text-right text-xs font-semibold text-slate-500 dark:text-slate-400">{t('arDashboard.rangeOneToThirty', '1–30 days')}</TableHead>
+                            <TableHead className="text-right text-xs font-semibold text-slate-500 dark:text-slate-400">{t('arDashboard.rangeThirtyOneToSixty', '31–60 days')}</TableHead>
+                            <TableHead className="text-right text-xs font-semibold text-slate-500 dark:text-slate-400">{t('arDashboard.rangeSixtyOneToNinety', '61–90 days')}</TableHead>
+                            <TableHead className="text-right text-xs font-semibold text-slate-500 dark:text-slate-400">{t('arDashboard.rangeNinetyPlus', '90+ days')}</TableHead>
+                            <TableHead className="text-right text-xs font-semibold text-slate-500 dark:text-slate-400">{t('arDashboard.total', 'Total')}</TableHead>
                             <TableHead className="w-24"></TableHead>
                           </TableRow>
                         </TableHeader>
@@ -534,7 +550,7 @@ export default function ARDashboardPage() {
                               <TableCell colSpan={8} className="py-8 text-center text-sm text-slate-500 dark:text-slate-400">
                                 <div className="flex flex-col items-center">
                                   <Scale className="mb-2 h-8 w-8 opacity-40" />
-                                  No outstanding receivables
+                                  {t('arDashboard.noOutstandingReceivables', 'No outstanding receivables')}
                                 </div>
                               </TableCell>
                             </TableRow>
@@ -546,7 +562,7 @@ export default function ARDashboardPage() {
                                     <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
                                       <Building2 className="h-4 w-4" />
                                     </div>
-                                    <p className="text-sm font-medium text-slate-900 dark:text-white">{bucket.client?.name || 'Unknown'}</p>
+                                    <p className="text-sm font-medium text-slate-900 dark:text-white">{bucket.client?.name || t('arDashboard.unknownCustomer', 'Unknown customer')}</p>
                                   </div>
                                 </TableCell>
                                 <TableCell className="text-right text-sm text-slate-900 dark:text-white">{formatMoney(bucket.current)}</TableCell>
@@ -556,7 +572,7 @@ export default function ARDashboardPage() {
                                 <TableCell className="text-right text-sm font-medium text-rose-600 dark:text-rose-400">{formatMoney(bucket['90+'])}</TableCell>
                                 <TableCell className="text-right text-sm font-bold text-slate-900 dark:text-white">{formatMoney(bucket.totalBalance)}</TableCell>
                                 <TableCell>
-                                  <Button variant="ghost" size="sm" onClick={() => openClientStatement(bucket.client)} className="h-8 w-8 p-0 dark:text-slate-300">
+                                  <Button variant="ghost" size="sm" aria-label={t('arDashboard.statement', 'Statement')} onClick={() => openClientStatement(bucket.client)} className="h-8 w-8 p-0 dark:text-slate-300">
                                     <FileText className="h-4 w-4" />
                                   </Button>
                                 </TableCell>
@@ -579,8 +595,8 @@ export default function ARDashboardPage() {
                         <Receipt className="h-4 w-4" />
                       </div>
                       <div>
-                        <CardTitle className="text-base text-slate-900 dark:text-white">Outstanding Invoices</CardTitle>
-                        <CardDescription className="text-xs dark:text-slate-400">Unpaid and partially paid invoices</CardDescription>
+                        <CardTitle className="text-base text-slate-900 dark:text-white">{t('arDashboard.outstandingInvoices', 'Outstanding invoices')}</CardTitle>
+                        <CardDescription className="text-xs dark:text-slate-400">{t('arDashboard.unpaidOrPartiallyPaid', 'Unpaid and partially paid invoices')}</CardDescription>
                       </div>
                     </div>
                   </CardHeader>
@@ -595,24 +611,24 @@ export default function ARDashboardPage() {
                     ) : outstandingInvoices.length === 0 ? (
                       <div className="flex flex-col items-center justify-center py-10 text-slate-500 dark:text-slate-400">
                         <Receipt className="mb-2 h-8 w-8 opacity-40" />
-                        <p className="text-sm">No outstanding invoices</p>
+                        <p className="text-sm">{t('arDashboard.noOutstandingInvoices', 'No outstanding invoices')}</p>
                       </div>
                     ) : (
                       <>
                         <div className="space-y-3 p-3 xl:hidden">
-                          {outstandingInvoices.map((inv) => <article key={inv._id} className="rounded-xl border border-slate-200 p-3 dark:border-slate-800"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="break-all text-sm font-semibold text-slate-900 dark:text-white">{inv.invoiceNumber || inv.referenceNo}</p><p className="mt-1 break-words text-sm text-slate-600 dark:text-slate-300">{inv.client?.name || 'Unknown'}</p></div><span className={`shrink-0 rounded-full border px-2 py-1 text-xs ${getStatusStyle(inv.status)}`}>{getStatusLabel(inv.status)}</span></div><div className="mt-3 grid grid-cols-2 gap-2 border-t pt-3 text-xs"><span className="text-muted-foreground">Invoice date<b className="mt-1 block text-sm text-foreground">{inv.invoiceDate ? new Date(inv.invoiceDate).toLocaleDateString() : '-'}</b></span><span className="text-muted-foreground">Due date<b className="mt-1 block text-sm text-foreground">{inv.dueDate ? new Date(inv.dueDate).toLocaleDateString() : '-'}</b></span><span className="text-muted-foreground">Total<b className="mt-1 block text-sm text-foreground">{formatMoney(parseFloat(inv.balance?.toString() || '0') + parseFloat(inv.amountOutstanding?.toString() || '0'))}</b></span><span className="text-muted-foreground">Outstanding<b className="mt-1 block text-sm font-semibold text-foreground">{formatMoney(parseFloat(inv.amountOutstanding?.toString() || '0'))}</b></span></div></article>)}
+                          {outstandingInvoices.map((inv) => <article key={inv._id} className="rounded-xl border border-slate-200 p-3 dark:border-slate-800"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="break-all text-sm font-semibold text-slate-900 dark:text-white">{inv.invoiceNumber || inv.referenceNo}</p><p className="mt-1 break-words text-sm text-slate-600 dark:text-slate-300">{inv.client?.name || t('arDashboard.unknownCustomer', 'Unknown customer')}</p></div><span className={`shrink-0 rounded-full border px-2 py-1 text-xs ${getStatusStyle(inv.status)}`}>{getStatusLabel(inv.status)}</span></div><div className="mt-3 grid grid-cols-2 gap-2 border-t pt-3 text-xs"><span className="text-muted-foreground">{t('arDashboard.invoiceDate', 'Invoice date')}<b className="mt-1 block text-sm text-foreground">{formatDate(inv.invoiceDate)}</b></span><span className="text-muted-foreground">{t('arDashboard.dueDate', 'Due date')}<b className="mt-1 block text-sm text-foreground">{formatDate(inv.dueDate)}</b></span><span className="text-muted-foreground">{t('arDashboard.total', 'Total')}<b className="mt-1 block text-sm text-foreground">{formatMoney(parseFloat(inv.balance?.toString() || '0') + parseFloat(inv.amountOutstanding?.toString() || '0'))}</b></span><span className="text-muted-foreground">{t('arDashboard.outstanding', 'Outstanding')}<b className="mt-1 block text-sm font-semibold text-foreground">{formatMoney(parseFloat(inv.amountOutstanding?.toString() || '0'))}</b></span></div></article>)}
                         </div>
                         <div className="hidden overflow-x-auto xl:block">
                           <Table>
                             <TableHeader>
                               <TableRow className="border-b-slate-200 hover:bg-transparent dark:border-b-slate-800">
-                                <TableHead className="text-xs font-semibold text-slate-500 dark:text-slate-400">Invoice #</TableHead>
-                                <TableHead className="text-xs font-semibold text-slate-500 dark:text-slate-400">Customer</TableHead>
-                                <TableHead className="text-xs font-semibold text-slate-500 dark:text-slate-400">Date</TableHead>
-                                <TableHead className="text-xs font-semibold text-slate-500 dark:text-slate-400">Due Date</TableHead>
-                                <TableHead className="text-right text-xs font-semibold text-slate-500 dark:text-slate-400">Total</TableHead>
-                                <TableHead className="text-right text-xs font-semibold text-slate-500 dark:text-slate-400">Outstanding</TableHead>
-                                <TableHead className="text-xs font-semibold text-slate-500 dark:text-slate-400">Status</TableHead>
+                                <TableHead className="text-xs font-semibold text-slate-500 dark:text-slate-400">{t('arDashboard.invoiceNumber', 'Invoice #')}</TableHead>
+                                <TableHead className="text-xs font-semibold text-slate-500 dark:text-slate-400">{t('arDashboard.customer', 'Customer')}</TableHead>
+                                <TableHead className="text-xs font-semibold text-slate-500 dark:text-slate-400">{t('arDashboard.date', 'Date')}</TableHead>
+                                <TableHead className="text-xs font-semibold text-slate-500 dark:text-slate-400">{t('arDashboard.dueDate', 'Due date')}</TableHead>
+                                <TableHead className="text-right text-xs font-semibold text-slate-500 dark:text-slate-400">{t('arDashboard.total', 'Total')}</TableHead>
+                                <TableHead className="text-right text-xs font-semibold text-slate-500 dark:text-slate-400">{t('arDashboard.outstanding', 'Outstanding')}</TableHead>
+                                <TableHead className="text-xs font-semibold text-slate-500 dark:text-slate-400">{t('arDashboard.statusLabel', 'Status')}</TableHead>
                               </TableRow>
                             </TableHeader>
                             <TableBody>
@@ -620,14 +636,14 @@ export default function ARDashboardPage() {
                                 <TableRow key={inv._id} className="border-b-slate-100 transition-colors hover:bg-slate-50 dark:border-b-slate-800/60 dark:hover:bg-slate-800/50">
                                   <TableCell className="text-sm font-medium text-slate-900 dark:text-white">{inv.invoiceNumber || inv.referenceNo}</TableCell>
                                   <TableCell className="text-sm text-slate-600 dark:text-slate-300">{inv.client?.name || 'Unknown'}</TableCell>
-                                  <TableCell className="text-sm text-slate-600 dark:text-slate-300">{inv.invoiceDate ? new Date(inv.invoiceDate).toLocaleDateString() : '-'}</TableCell>
+                                  <TableCell className="text-sm text-slate-600 dark:text-slate-300">{formatDate(inv.invoiceDate)}</TableCell>
                                   <TableCell>
                                     {inv.dueDate ? (
                                       <div className="flex items-center gap-1.5 text-sm">
                                         <Calendar className="h-3.5 w-3.5 text-slate-400" />
-                                        {new Date(inv.dueDate).toLocaleDateString()}
+                                        {formatDate(inv.dueDate)}
                                         {new Date(inv.dueDate) < new Date() && (
-                                          <span className="inline-flex items-center rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 text-xs font-medium text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300">Overdue</span>
+                                          <span className="inline-flex items-center rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 text-xs font-medium text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300">{t('arDashboard.overdue', 'Overdue')}</span>
                                         )}
                                       </div>
                                     ) : '-'}
@@ -674,8 +690,8 @@ export default function ARDashboardPage() {
                         <PiggyBank className="h-4 w-4" />
                       </div>
                       <div>
-                        <CardTitle className="text-base text-slate-900 dark:text-white">Customer Ledger</CardTitle>
-                        <CardDescription className="text-xs dark:text-slate-400">Transaction history for all customers</CardDescription>
+                        <CardTitle className="text-base text-slate-900 dark:text-white">{t('arDashboard.customerLedger', 'Customer ledger')}</CardTitle>
+                        <CardDescription className="text-xs dark:text-slate-400">{t('arDashboard.transactionHistory', 'Transaction history for all customers')}</CardDescription>
                       </div>
                     </div>
                   </CardHeader>
@@ -690,31 +706,31 @@ export default function ARDashboardPage() {
                     ) : transactions.length === 0 ? (
                       <div className="flex flex-col items-center justify-center py-10 text-slate-500 dark:text-slate-400">
                         <PiggyBank className="mb-2 h-8 w-8 opacity-40" />
-                        <p className="text-sm">No transactions found</p>
+                        <p className="text-sm">{t('arDashboard.noTransactions', 'No transactions found')}</p>
                       </div>
                     ) : (
                       <>
                         <div className="space-y-3 p-3 xl:hidden">
-                          {transactions.map((tx) => <article key={tx._id} className="rounded-xl border border-slate-200 p-3 dark:border-slate-800"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="text-sm font-semibold text-slate-900 dark:text-white">{tx.client?.name || 'Unknown'}</p><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{tx.transactionDate ? new Date(tx.transactionDate).toLocaleDateString() : '-'} · {getTransactionLabel(tx.transactionType)}</p></div><span className="shrink-0 text-sm font-semibold">{formatMoney(tx.amount)}</span></div><div className="mt-3 border-t pt-3 text-xs"><p className="break-words text-slate-600 dark:text-slate-300">{tx.description || '-'}</p><div className="mt-2 flex flex-wrap items-center justify-between gap-2"><span className="break-all text-muted-foreground">{tx.referenceNo || tx.invoice?.referenceNo || tx.invoice?.invoiceNumber || '-'}</span><span className="inline-flex items-center gap-1 rounded-full border px-2 py-1">{tx.direction === 'increase' ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}{tx.direction === 'increase' ? 'Increases AR' : 'Reduces AR'}</span></div></div></article>)}
+                          {transactions.map((tx) => <article key={tx._id} className="rounded-xl border border-slate-200 p-3 dark:border-slate-800"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="text-sm font-semibold text-slate-900 dark:text-white">{tx.client?.name || t('arDashboard.unknownCustomer', 'Unknown customer')}</p><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{formatDate(tx.transactionDate)} · {getTransactionLabel(tx.transactionType)}</p></div><span className="shrink-0 text-sm font-semibold">{formatMoney(tx.amount)}</span></div><div className="mt-3 border-t pt-3 text-xs"><p className="break-words text-slate-600 dark:text-slate-300">{tx.description || '-'}</p><div className="mt-2 flex flex-wrap items-center justify-between gap-2"><span className="break-all text-muted-foreground">{tx.referenceNo || tx.invoice?.referenceNo || tx.invoice?.invoiceNumber || '-'}</span><span className="inline-flex items-center gap-1 rounded-full border px-2 py-1">{tx.direction === 'increase' ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}{tx.direction === 'increase' ? t('arDashboard.increasesReceivables', 'Increases receivables') : t('arDashboard.reducesReceivables', 'Reduces receivables')}</span></div></div></article>)}
                         </div>
                         <div className="hidden overflow-x-auto xl:block">
                           <Table>
                             <TableHeader>
                               <TableRow className="border-b-slate-200 hover:bg-transparent dark:border-b-slate-800">
-                                <TableHead className="text-xs font-semibold text-slate-500 dark:text-slate-400">Date</TableHead>
-                                <TableHead className="text-xs font-semibold text-slate-500 dark:text-slate-400">Customer</TableHead>
-                                <TableHead className="text-xs font-semibold text-slate-500 dark:text-slate-400">Type</TableHead>
-                                <TableHead className="text-xs font-semibold text-slate-500 dark:text-slate-400">Reference</TableHead>
-                                <TableHead className="text-xs font-semibold text-slate-500 dark:text-slate-400">Description</TableHead>
-                                <TableHead className="text-right text-xs font-semibold text-slate-500 dark:text-slate-400">Amount</TableHead>
-                                <TableHead className="text-right text-xs font-semibold text-slate-500 dark:text-slate-400">Direction</TableHead>
+                                <TableHead className="text-xs font-semibold text-slate-500 dark:text-slate-400">{t('arDashboard.date', 'Date')}</TableHead>
+                                <TableHead className="text-xs font-semibold text-slate-500 dark:text-slate-400">{t('arDashboard.customer', 'Customer')}</TableHead>
+                                <TableHead className="text-xs font-semibold text-slate-500 dark:text-slate-400">{t('arDashboard.type', 'Type')}</TableHead>
+                                <TableHead className="text-xs font-semibold text-slate-500 dark:text-slate-400">{t('arDashboard.reference', 'Reference')}</TableHead>
+                                <TableHead className="text-xs font-semibold text-slate-500 dark:text-slate-400">{t('arDashboard.description', 'Description')}</TableHead>
+                                <TableHead className="text-right text-xs font-semibold text-slate-500 dark:text-slate-400">{t('arDashboard.amount', 'Amount')}</TableHead>
+                                <TableHead className="text-right text-xs font-semibold text-slate-500 dark:text-slate-400">{t('arDashboard.direction', 'Effect on receivables')}</TableHead>
                               </TableRow>
                             </TableHeader>
                             <TableBody>
                               {transactions.map((tx) => (
                                 <TableRow key={tx._id} className="border-b-slate-100 transition-colors hover:bg-slate-50 dark:border-b-slate-800/60 dark:hover:bg-slate-800/50">
-                                  <TableCell className="text-sm text-slate-600 dark:text-slate-300">{tx.transactionDate ? new Date(tx.transactionDate).toLocaleDateString() : '-'}</TableCell>
-                                  <TableCell className="text-sm font-medium text-slate-900 dark:text-white">{tx.client?.name || 'Unknown'}</TableCell>
+                                  <TableCell className="text-sm text-slate-600 dark:text-slate-300">{formatDate(tx.transactionDate)}</TableCell>
+                                  <TableCell className="text-sm font-medium text-slate-900 dark:text-white">{tx.client?.name || t('arDashboard.unknownCustomer', 'Unknown customer')}</TableCell>
                                   <TableCell>
                                     <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium ${getTransactionStyle(tx.transactionType)}`}>{getTransactionLabel(tx.transactionType)}</span>
                                   </TableCell>
@@ -724,7 +740,7 @@ export default function ARDashboardPage() {
                                   <TableCell className="text-right">
                                     <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium ${tx.direction === 'increase' ? 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-900/60' : 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-900/60'}`}>
                                       {tx.direction === 'increase' ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
-                                      {tx.direction === 'increase' ? 'Increases AR' : 'Reduces AR'}
+                                      {tx.direction === 'increase' ? t('arDashboard.increasesReceivables', 'Increases receivables') : t('arDashboard.reducesReceivables', 'Reduces receivables')}
                                     </span>
                                   </TableCell>
                                 </TableRow>
@@ -765,7 +781,7 @@ export default function ARDashboardPage() {
                   <div className="rounded-lg bg-indigo-50 p-1.5 text-indigo-600 dark:bg-indigo-950/40 dark:text-indigo-300">
                     <User className="h-4 w-4" />
                   </div>
-                  Customer Statement: {selectedClient?.name}
+                  {t('arDashboard.customerStatementTitle', 'Customer statement: {{name}}', { name: selectedClient?.name || '' })}
                 </DialogTitle>
               </DialogHeader>
               {loadingStatement ? (
@@ -782,42 +798,42 @@ export default function ARDashboardPage() {
                   <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-3">
                     <Card className="min-w-0 overflow-hidden border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950">
                       <CardContent className="p-4">
-                        <p className="text-xs text-slate-500 dark:text-slate-400">Total Invoiced</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">{t('arDashboard.totalInvoiced', 'Total invoiced')}</p>
                         <p className="text-lg font-bold text-slate-900 dark:text-white">{formatMoney(clientStatement.summary?.totalInvoiced || 0)}</p>
                       </CardContent>
                     </Card>
                     <Card className="min-w-0 overflow-hidden border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950">
                       <CardContent className="p-4">
-                        <p className="text-xs text-slate-500 dark:text-slate-400">Total Paid</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">{t('arDashboard.totalPaid', 'Total paid')}</p>
                         <p className="text-lg font-bold text-emerald-600 dark:text-emerald-300">{formatMoney(clientStatement.summary?.totalPaid || 0)}</p>
                       </CardContent>
                     </Card>
                     <Card className="min-w-0 overflow-hidden border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950">
                       <CardContent className="p-4">
-                        <p className="text-xs text-slate-500 dark:text-slate-400">Balance</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">{t('arDashboard.balance', 'Balance')}</p>
                         <p className="text-lg font-bold text-rose-600 dark:text-rose-300">{formatMoney(clientStatement.summary?.balance || 0)}</p>
                       </CardContent>
                     </Card>
                   </div>
                   <div className="space-y-3 xl:hidden">
-                    {(clientStatement.transactions || []).map((tx: any, idx: number) => <article key={idx} className="rounded-xl border p-3"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="break-all text-sm font-semibold">{tx.reference || '-'}</p><p className="mt-1 text-xs text-muted-foreground">{tx.date ? new Date(tx.date).toLocaleDateString() : '-'}</p></div><b className="shrink-0 text-sm">{formatMoney(tx.runningBalance || 0)}</b></div><p className="mt-2 break-words text-sm text-muted-foreground">{tx.description || '-'}</p><div className="mt-3 grid grid-cols-2 gap-2 border-t pt-3 text-xs"><span>Debit<b className="mt-1 block text-sm text-blue-600">{tx.debit ? formatMoney(tx.debit) : '-'}</b></span><span>Credit<b className="mt-1 block text-sm text-emerald-600">{tx.credit ? formatMoney(tx.credit) : '-'}</b></span></div></article>)}
+                    {(clientStatement.transactions || []).map((tx: any, idx: number) => <article key={idx} className="rounded-xl border p-3"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="break-all text-sm font-semibold">{tx.reference || '-'}</p><p className="mt-1 text-xs text-muted-foreground">{formatDate(tx.date)}</p></div><b className="shrink-0 text-sm">{formatMoney(tx.runningBalance || 0)}</b></div><p className="mt-2 break-words text-sm text-muted-foreground">{tx.description || '-'}</p><div className="mt-3 grid grid-cols-2 gap-2 border-t pt-3 text-xs"><span>{t('arDashboard.debit', 'Debit')}<b className="mt-1 block text-sm text-blue-600">{tx.debit ? formatMoney(tx.debit) : '-'}</b></span><span>{t('arDashboard.credit', 'Credit')}<b className="mt-1 block text-sm text-emerald-600">{tx.credit ? formatMoney(tx.credit) : '-'}</b></span></div></article>)}
                   </div>
                   <div className="hidden min-w-0 max-w-full xl:block">
                     <Table className="min-w-[760px]">
                       <TableHeader>
                         <TableRow className="border-b-slate-200 hover:bg-transparent dark:border-b-slate-800">
-                          <TableHead className="text-xs font-semibold text-slate-500 dark:text-slate-400">Date</TableHead>
-                          <TableHead className="text-xs font-semibold text-slate-500 dark:text-slate-400">Reference</TableHead>
-                          <TableHead className="text-xs font-semibold text-slate-500 dark:text-slate-400">Description</TableHead>
-                          <TableHead className="text-right text-xs font-semibold text-slate-500 dark:text-slate-400">Debit</TableHead>
-                          <TableHead className="text-right text-xs font-semibold text-slate-500 dark:text-slate-400">Credit</TableHead>
-                          <TableHead className="text-right text-xs font-semibold text-slate-500 dark:text-slate-400">Balance</TableHead>
+                          <TableHead className="text-xs font-semibold text-slate-500 dark:text-slate-400">{t('arDashboard.date', 'Date')}</TableHead>
+                          <TableHead className="text-xs font-semibold text-slate-500 dark:text-slate-400">{t('arDashboard.reference', 'Reference')}</TableHead>
+                          <TableHead className="text-xs font-semibold text-slate-500 dark:text-slate-400">{t('arDashboard.description', 'Description')}</TableHead>
+                          <TableHead className="text-right text-xs font-semibold text-slate-500 dark:text-slate-400">{t('arDashboard.debit', 'Debit')}</TableHead>
+                          <TableHead className="text-right text-xs font-semibold text-slate-500 dark:text-slate-400">{t('arDashboard.credit', 'Credit')}</TableHead>
+                          <TableHead className="text-right text-xs font-semibold text-slate-500 dark:text-slate-400">{t('arDashboard.balance', 'Balance')}</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
                         {(clientStatement.transactions || []).map((tx: any, idx: number) => (
                           <TableRow key={idx} className="border-b-slate-100 transition-colors hover:bg-slate-50 dark:border-b-slate-800/60 dark:hover:bg-slate-800/50">
-                            <TableCell className="text-sm text-slate-600 dark:text-slate-300">{tx.date ? new Date(tx.date).toLocaleDateString() : '-'}</TableCell>
+                            <TableCell className="text-sm text-slate-600 dark:text-slate-300">{formatDate(tx.date)}</TableCell>
                             <TableCell className="text-sm text-slate-600 dark:text-slate-300">{tx.reference || '-'}</TableCell>
                             <TableCell className="text-sm text-slate-600 dark:text-slate-300">{tx.description || '-'}</TableCell>
                             <TableCell className="text-right text-sm font-medium text-blue-600 dark:text-blue-400">{tx.debit ? formatMoney(tx.debit) : '-'}</TableCell>
@@ -832,7 +848,7 @@ export default function ARDashboardPage() {
               ) : (
                 <div className="flex flex-col items-center justify-center py-10 text-slate-500 dark:text-slate-400">
                   <FileText className="mb-2 h-8 w-8 opacity-40" />
-                  <p className="text-sm">No statement data available</p>
+                  <p className="text-sm">{t('arDashboard.noStatementData', 'No statement data available')}</p>
                 </div>
               )}
             </DialogContent>

@@ -59,7 +59,7 @@ interface Client {
 }
 
 export default function ARAgingPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [loading, setLoading] = useState(true);
   const [clients, setClients] = useState<Client[]>([]);
   const [clientFilter, setClientFilter] = useState<string>('');
@@ -110,7 +110,7 @@ export default function ARAgingPage() {
           : Array.isArray(response)
             ? response
             : [];
-      const normalizedRows = rows.map((item: AgingBucket) => ({
+      const normalizedRows: AgingBucket[] = rows.map((item: AgingBucket) => ({
         ...item,
         current: Number(item.current) || 0,
         '1-30': Number(item['1-30']) || 0,
@@ -173,27 +173,38 @@ export default function ARAgingPage() {
     }
   };
 
-  const formatCurrency = useFormatCurrency();
+  const formatCurrency = useFormatCurrency(i18n.resolvedLanguage || i18n.language);
 
   const formatDate = (dateStr: string) => {
     if (!dateStr) return '-';
-    return new Date(dateStr).toLocaleDateString();
+    return new Date(dateStr).toLocaleDateString(i18n.resolvedLanguage || i18n.language);
   };
 
   const getStatusBadge = (status: string) => {
     const statusConfig: Record<string, { variant: 'default' | 'secondary' | 'outline' | 'destructive'; label: string }> = {
-      draft: { variant: 'secondary', label: 'Draft' },
-      confirmed: { variant: 'default', label: 'Confirmed' },
-      partial: { variant: 'outline', label: 'Partial' },
-      paid: { variant: 'default', label: 'Paid' },
-      cancelled: { variant: 'destructive', label: 'Cancelled' },
+      draft: { variant: 'secondary', label: t('invoices.draft', 'Draft') },
+      confirmed: { variant: 'default', label: t('invoices.confirmed', 'Confirmed') },
+      partial: { variant: 'outline', label: t('arDashboard.status.partiallyPaid', 'Partially paid') },
+      partially_paid: { variant: 'outline', label: t('arDashboard.status.partiallyPaid', 'Partially paid') },
+      paid: { variant: 'default', label: t('invoices.paid', 'Paid') },
+      fully_paid: { variant: 'default', label: t('invoices.paid', 'Paid') },
+      cancelled: { variant: 'destructive', label: t('invoices.cancelled', 'Cancelled') },
     };
-    const config = statusConfig[status] || { variant: 'outline', label: status };
+    const config = statusConfig[status] || { variant: 'outline' as const, label: t('arAging.unknownStatus', 'Unknown status') };
     return <Badge variant={config.variant}>{config.label}</Badge>;
   };
 
   const exportToCSV = () => {
-    const headers = ['Client', 'Current', '1-30 Days', '31-60 Days', '61-90 Days', '90+ Days', 'Total'];
+    const days = t('arAging.days', 'Days');
+    const headers = [
+      t('arAging.client', 'Client'),
+      t('arAging.current', 'Current'),
+      `1-30 ${days}`,
+      `31-60 ${days}`,
+      `61-90 ${days}`,
+      `90+ ${days}`,
+      t('arAging.total', 'Total'),
+    ];
     const rows = visibleAgingData.map((item) => [
       item.client.name,
       item.current || 0,

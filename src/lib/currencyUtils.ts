@@ -14,14 +14,16 @@ import { formatBaseAmount } from './currencyDisplay';
  * sidebar display currency; pass `overrideCurrency` when the amount is
  * denominated in a specific document currency instead.
  */
-export function useFormatCurrency() {
+export function useFormatCurrency(locale?: string) {
   try {
     const { formatCurrency } = useCurrency();
 
     return (amount: number | any, overrideCurrency?: string): string => {
       const num = typeof amount === 'number' ? amount : Number(amount) || 0;
       // No override: amount is in base currency, convert to display currency.
-      return overrideCurrency ? formatCurrency(num, overrideCurrency) : formatCurrency(num);
+      return overrideCurrency
+        ? formatCurrency(num, overrideCurrency, locale)
+        : formatCurrency(num, undefined, locale);
     };
   } catch (err) {
     // If there's no CurrencyProvider in the tree, provide a safe fallback
@@ -29,7 +31,7 @@ export function useFormatCurrency() {
     return (amount: number | any, overrideCurrency?: string): string => {
       const num = typeof amount === 'number' ? amount : Number(amount) || 0;
       const currency = overrideCurrency || 'RWF';
-      return formatWithSymbol(num, currency);
+      return formatWithSymbol(num, currency, locale);
     };
   }
 }
@@ -42,20 +44,21 @@ export function useFormatCurrency() {
  */
 export function formatCurrency(
   amount: number | any,
-  currency?: string
+  currency?: string,
+  locale?: string
 ): string {
   let num = typeof amount === 'number' ? amount : Number(amount) || 0;
   if (isNaN(num)) num = 0;
   if (!currency) {
-    return formatBaseAmount(num);
+    return formatBaseAmount(num, { locale });
   }
   if (currency === 'RWF' || currency === 'FRW') {
-    return `RWF ${new Intl.NumberFormat('en-US', {
+    return `RWF ${new Intl.NumberFormat(locale ?? 'en-US', {
       minimumFractionDigits: 0,
       maximumFractionDigits: 0,
     }).format(num)}`;
   }
-  return new Intl.NumberFormat('en-US', {
+  return new Intl.NumberFormat(locale ?? 'en-US', {
     style: 'currency',
     currency
   }).format(num);
@@ -159,12 +162,13 @@ export function getCurrencySymbol(currency: string): string {
  */
 export function formatWithSymbol(
   amount: number | any,
-  currency: string = 'RWF'
+  currency: string = 'RWF',
+  locale?: string
 ): string {
   const num = typeof amount === 'number' ? amount : Number(amount) || 0;
   const symbol = getCurrencySymbol(currency);
   const isWholeFranc = currency === 'RWF' || currency === 'FRW';
-  const formatted = num.toLocaleString(undefined, {
+  const formatted = num.toLocaleString(locale, {
     minimumFractionDigits: isWholeFranc ? 0 : 2,
     maximumFractionDigits: isWholeFranc ? 0 : 2
   });

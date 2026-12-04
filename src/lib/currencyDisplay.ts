@@ -50,7 +50,7 @@ export function convertBaseToDisplay(amount: number): number {
  */
 export function formatBaseAmount(
   value: number | null | undefined,
-  opts: { decimals?: number } = {},
+  opts: { decimals?: number; locale?: string } = {},
 ): string {
   const num = typeof value === 'number' && !isNaN(value) ? value : 0;
   const isBase = state.displayCurrency === state.baseCurrency;
@@ -60,7 +60,7 @@ export function formatBaseAmount(
   const symbol = isBase || hasRate ? state.symbol : state.baseCurrency;
   const decimals = opts.decimals ?? state.decimals;
 
-  return `${symbol} ${converted.toLocaleString('en-US', {
+  return `${symbol} ${converted.toLocaleString(opts.locale ?? 'en-US', {
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,
   })}`;
