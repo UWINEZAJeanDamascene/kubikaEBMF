@@ -230,7 +230,7 @@ export default function PickPacksListPage() {
     if (!confirm(t('pickPack.cancelConfirm', 'Are you sure you want to cancel this pick pack task?'))) return;
     
     try {
-      const response = await pickPackApi.cancel(id, 'Cancelled by user');
+      const response = await pickPackApi.cancel(id, t('pickPack.cancelledByUser'));
       if (response.success) {
         toast.success(t('pickPack.cancelled', 'Pick pack cancelled'));
         fetchPickPacks();

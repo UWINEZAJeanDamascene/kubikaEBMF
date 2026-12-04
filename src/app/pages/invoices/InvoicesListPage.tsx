@@ -145,7 +145,7 @@ export default function InvoicesListPage() {
     queryKey: ['invoices', 'list', invoiceParams],
     queryFn: async ({ signal }) => {
       const response = await invoicesApi.getAll(invoiceParams as any, signal);
-      if (!response || !response.success) throw new Error('Failed to load invoices');
+      if (!response || !response.success) throw new Error(t('invoice.loadFailed'));
       const payload = response.data as any;
       const rows = Array.isArray(payload) ? payload : (payload?.data || []);
       return {

@@ -83,6 +83,7 @@ interface SalesOrder {
   expectedDate?: string;
   status: 'draft' | 'confirmed' | 'picking' | 'packed' | 'delivered' | 'invoiced' | 'closed' | 'cancelled';
   fulfillmentStatus?: string;
+  fulfillmentPercent?: number;
   lines: SalesOrderLine[];
   subtotal: number;
   taxTotal: number;
@@ -176,7 +177,7 @@ export default function SalesOrderDetailPage() {
   const doCancel = async () => {
     setCancelling(true);
     try {
-      const response = await salesOrdersApi.cancel(id!, 'Cancelled by user', sendEmail);
+      const response = await salesOrdersApi.cancel(id!, t('salesOrders.cancelledByUser'), sendEmail);
       if (response.success) {
         toast.success(t('salesOrders.cancelSuccess'));
         fetchSalesOrder();

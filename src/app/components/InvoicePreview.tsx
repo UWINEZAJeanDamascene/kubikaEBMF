@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Printer, FileText, CheckCircle, Download, Loader2 } from 'lucide-react';
 import { toPng } from 'html-to-image';
 import { type InvoiceData, formatCurrency, type InvoiceTemplateStyle } from '@/lib/invoiceTemplates';
@@ -14,6 +15,7 @@ interface InvoicePreviewProps {
 }
 
 export default function InvoicePreview({ data }: InvoicePreviewProps) {
+  const { t } = useTranslation();
   const { data: capabilities } = useEffectiveCapabilities();
   const ebmEnabled = isModuleEnabled(capabilities, 'fiscal.ebm');
   const printRef = useRef<HTMLDivElement>(null);
@@ -27,7 +29,7 @@ export default function InvoicePreview({ data }: InvoicePreviewProps) {
     printWindow.document.write(`
       <html>
         <head>
-          <title>Invoice ${data.invoiceNumber}</title>
+          <title>${t('invoice.previewTitle')} ${data.invoiceNumber}</title>
           <script src="https://cdn.tailwindcss.com"></script>
         </head>
         <body class="bg-white p-8">
@@ -57,7 +59,7 @@ export default function InvoicePreview({ data }: InvoicePreviewProps) {
       document.body.removeChild(link);
     } catch (err) {
       console.error('[InvoiceDownload]', err);
-      alert('Failed to download invoice: ' + (err instanceof Error ? err.message : 'Unknown error'));
+      alert(t('invoice.previewDownloadFailed') + ': ' + (err instanceof Error ? err.message : t('invoice.unknownError')));
     } finally {
       setDownloading(false);
     }
@@ -67,7 +69,7 @@ export default function InvoicePreview({ data }: InvoicePreviewProps) {
     <div className="my-3 rounded-xl border border-slate-700/60 bg-slate-900/80 overflow-hidden">
       <div className="flex items-center gap-2 border-b border-slate-700/60 bg-slate-800/50 px-3 py-2">
         <FileText className="h-4 w-4 text-emerald-400" />
-        <span className="text-xs font-semibold text-slate-200">Invoice Preview</span>
+        <span className="text-xs font-semibold text-slate-200">{t('invoice.previewTitle')}</span>
         <span className="ml-auto text-[10px] text-slate-500">{style.replace(/-/g, ' ')}</span>
         <button
           onClick={handleDownload}
@@ -75,13 +77,13 @@ export default function InvoicePreview({ data }: InvoicePreviewProps) {
           className="ml-2 flex items-center gap-1 rounded-lg bg-indigo-600/20 px-2 py-1 text-[10px] font-medium text-indigo-300 hover:bg-indigo-600/30 disabled:opacity-50 transition-colors"
         >
           {downloading ? <Loader2 className="h-3 w-3 animate-spin" /> : <Download className="h-3 w-3" />}
-          Download
+          {t('invoice.download')}
         </button>
         <button
           onClick={handlePrint}
           className="flex items-center gap-1 rounded-lg bg-slate-700/60 px-2 py-1 text-[10px] text-slate-300 hover:bg-slate-700 transition-colors"
         >
-          <Printer className="h-3 w-3" /> Print
+          <Printer className="h-3 w-3" /> {t('invoice.print')}
         </button>
       </div>
       <div className="max-h-[520px] overflow-auto p-4 bg-white" ref={printRef}>
@@ -96,6 +98,7 @@ export default function InvoicePreview({ data }: InvoicePreviewProps) {
 // ═══════════════════════════════════════════════════════════════════════════════
 
 function InvoiceRenderer({ data, style, showFiscal }: { data: InvoiceData; style: InvoiceTemplateStyle; showFiscal: boolean }) {
+  const { t } = useTranslation();
   let template = <KigaliModern data={data} showFiscal={showFiscal} />;
   switch (style) {
     case 'classic-trust': template = <ClassicTrust data={data} />; break;
@@ -111,7 +114,7 @@ function InvoiceRenderer({ data, style, showFiscal }: { data: InvoiceData; style
     <div>
       {template}
       <InvoiceTransactionDetails data={data} />
-      {showFiscal && <EBMFiscalReceiptBlock receipt={data.ebmReceipt} documentLabel="Invoice" className="mx-auto mt-4 max-w-2xl" />}
+      {showFiscal && <EBMFiscalReceiptBlock receipt={data.ebmReceipt} documentLabel={t('invoice.invoiceDocumentLabel')} className="mx-auto mt-4 max-w-2xl" />}
     </div>
   );
 }
@@ -119,27 +122,28 @@ function InvoiceRenderer({ data, style, showFiscal }: { data: InvoiceData; style
 // ─── Shared sub-components ──────────────────────────────────────────────────
 
 function InvoiceItemsTable({ data, className = '' }: { data: InvoiceData; className?: string }) {
+  const { t } = useTranslation();
   return (
     <table className={`w-full text-left ${className}`}>
       <thead>
         <tr className="border-b-2 border-slate-800">
-          <th className="py-2 text-xs font-bold uppercase tracking-wide">Item / description</th>
-          <th className="py-2 text-xs font-bold uppercase tracking-wide text-right">Quantity</th>
-          <th className="py-2 text-xs font-bold uppercase tracking-wide text-right">Unit price</th>
-          <th className="py-2 text-xs font-bold uppercase tracking-wide text-right">Tax class / rate</th>
-          <th className="py-2 text-xs font-bold uppercase tracking-wide text-right">Tax</th>
-          <th className="py-2 text-xs font-bold uppercase tracking-wide text-right">Line total</th>
+          <th className="py-2 text-xs font-bold uppercase tracking-wide">{t('invoice.previewItemDescription')}</th>
+          <th className="py-2 text-xs font-bold uppercase tracking-wide text-right">{t('invoice.previewQuantity')}</th>
+          <th className="py-2 text-xs font-bold uppercase tracking-wide text-right">{t('invoice.previewUnitPrice')}</th>
+          <th className="py-2 text-xs font-bold uppercase tracking-wide text-right">{t('invoice.previewTaxClassRate')}</th>
+          <th className="py-2 text-xs font-bold uppercase tracking-wide text-right">{t('invoice.tax')}</th>
+          <th className="py-2 text-xs font-bold uppercase tracking-wide text-right">{t('invoice.previewLineTotal')}</th>
         </tr>
       </thead>
       <tbody>
         {data.items.map((item, i) => (
           <tr key={i} className="border-b border-slate-200">
-            <td className="py-2 text-sm">{item.description}{item.itemCode && <span className="mt-0.5 block text-xs text-slate-500">Code: {item.itemCode}</span>}</td>
+            <td className="py-2 text-sm">{item.description}{item.itemCode && <span className="mt-0.5 block text-xs text-slate-500">{t('invoice.previewCode')}: {item.itemCode}</span>}</td>
             <td className="py-2 text-sm text-right">{item.qty} {item.unit}</td>
             <td className="py-2 text-sm text-right">{formatCurrency(item.unitPrice, data.currency)}</td>
-            <td className="py-2 text-sm text-right">{item.taxClassCode ? `${item.taxClassCode}${item.taxRate == null ? '' : ` (${item.taxRate}%)`}` : item.taxRate == null ? 'Not assigned' : `${item.taxRate}%`}</td>
+            <td className="py-2 text-sm text-right">{item.taxClassCode ? `${item.taxClassCode}${item.taxRate == null ? '' : ` (${item.taxRate}%)`}` : item.taxRate == null ? t('invoice.previewNotAssigned') : `${item.taxRate}%`}</td>
             <td className="py-2 text-sm text-right">{item.taxAmount == null ? '—' : formatCurrency(item.taxAmount, data.currency)}</td>
-            <td className="py-2 text-sm text-right font-medium">{formatCurrency(item.total, data.currency)}{Number(item.discountAmount) > 0 && <span className="mt-0.5 block text-xs font-normal text-slate-500">Discount: {formatCurrency(item.discountAmount!, data.currency)}</span>}</td>
+            <td className="py-2 text-sm text-right font-medium">{formatCurrency(item.total, data.currency)}{Number(item.discountAmount) > 0 && <span className="mt-0.5 block text-xs font-normal text-slate-500">{t('invoice.discount')}: {formatCurrency(item.discountAmount!, data.currency)}</span>}</td>
           </tr>
         ))}
       </tbody>
@@ -162,19 +166,20 @@ function getInvoiceTaxBreakdown(data: InvoiceData) {
 }
 
 function InvoiceTotals({ data, accentColor = 'bg-slate-900' }: { data: InvoiceData; accentColor?: string }) {
+  const { t } = useTranslation();
   const taxBreakdown = getInvoiceTaxBreakdown(data);
   return (
     <div className="mt-4 space-y-1">
       <div className="flex justify-between text-sm">
-        <span className="text-slate-600">Subtotal</span>
+        <span className="text-slate-600">{t('invoice.subtotal')}</span>
         <span className="font-medium">{formatCurrency(data.subtotal, data.currency)}</span>
       </div>
       {taxBreakdown.length ? taxBreakdown.map((row) => <div key={`${row.code}-${row.rate ?? 'unspecified'}`} className="flex justify-between gap-4 text-sm">
-        <span className="text-slate-600">Tax class {row.code}{row.rate == null ? '' : ` (${row.rate}%)`} - taxable {formatCurrency(row.taxableAmount, data.currency)}</span>
+        <span className="text-slate-600">{t('invoice.previewTaxClass')} {row.code}{row.rate == null ? '' : ` (${row.rate}%)`} - {t('invoice.previewTaxable')} {formatCurrency(row.taxableAmount, data.currency)}</span>
         <span className="font-medium">{formatCurrency(row.taxAmount, data.currency)}</span>
-      </div>) : <div className="flex justify-between text-sm"><span className="text-slate-600">Tax total{data.vatRate == null ? '' : ` (${data.vatRate}%)`}</span><span className="font-medium">{formatCurrency(data.vatAmount, data.currency)}</span></div>}
+      </div>) : <div className="flex justify-between text-sm"><span className="text-slate-600">{t('invoice.previewTaxTotal')}{data.vatRate == null ? '' : ` (${data.vatRate}%)`}</span><span className="font-medium">{formatCurrency(data.vatAmount, data.currency)}</span></div>}
       <div className={`flex justify-between text-base font-bold ${accentColor} text-white px-3 py-2 rounded-lg mt-2`}>
-        <span>Total</span>
+        <span>{t('invoice.total')}</span>
         <span>{formatCurrency(data.total, data.currency)}</span>
       </div>
     </div>
@@ -182,28 +187,29 @@ function InvoiceTotals({ data, accentColor = 'bg-slate-900' }: { data: InvoiceDa
 }
 
 function InvoiceTransactionDetails({ data }: { data: InvoiceData }) {
+  const { t } = useTranslation();
   const mode = String(data.ebmReceipt?.mode || data.ebmReceipt?.environment || data.ebmReceipt?.fiscalEnvironment || '').toLowerCase();
   const submitted = String(data.ebmReceipt?.ebmStatus || data.fiscalStatus || '').toLowerCase() === 'submitted';
   const fiscalLabel = mode === 'mock'
-    ? 'Mock response - not RRA certified'
+    ? t('invoice.previewFiscalMock')
     : mode === 'sandbox'
-      ? 'Sandbox response - not production certified'
+      ? t('invoice.previewFiscalSandbox')
       : mode === 'production' && submitted
-        ? 'RRA response accepted'
+        ? t('invoice.previewFiscalAccepted')
         : submitted
-          ? 'Fiscal response - environment unverified'
-          : 'Not yet fiscalized';
+          ? t('invoice.previewFiscalUnverified')
+          : t('invoice.previewNotFiscalized');
   const details = [
-    ['Seller TIN', data.company.tin],
-    ['RRA branch', data.company.branchId],
-    ['Buyer TIN', data.client.tin],
-    ['Buyer phone', data.client.phone],
-    ['Purchase code', data.client.purchaseCode],
-    ['Currency', data.currency],
+    [t('invoice.previewSellerTin'), data.company.tin],
+    [t('invoice.previewRraBranch'), data.company.branchId],
+    [t('invoice.previewBuyerTin'), data.client.tin],
+    [t('invoice.previewBuyerPhone'), data.client.phone],
+    [t('invoice.previewPurchaseCode'), data.client.purchaseCode],
+    [t('invoice.previewCurrency'), data.currency],
   ].filter(([, value]) => value);
   return <section className="mx-auto mt-5 max-w-2xl rounded-lg border border-slate-200 bg-white p-4 text-slate-900 print:break-inside-avoid">
     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
-      <h3 className="text-xs font-bold uppercase tracking-wide">Tax and transaction details</h3>
+      <h3 className="text-xs font-bold uppercase tracking-wide">{t('invoice.previewTaxAndTransactionDetails')}</h3>
       <span className={`text-xs font-semibold ${mode === 'mock' ? 'text-amber-700' : 'text-slate-600'}`}>{fiscalLabel}</span>
     </div>
     <dl className="mt-3 grid gap-x-5 gap-y-2 text-xs sm:grid-cols-2">{details.map(([label, value]) => <div key={label} className="flex justify-between gap-3"><dt className="text-slate-500">{label}</dt><dd className="break-all text-right font-medium">{value}</dd></div>)}</dl>
@@ -215,6 +221,7 @@ function InvoiceTransactionDetails({ data }: { data: InvoiceData }) {
 // ═══════════════════════════════════════════════════════════════════════════════
 
 function KigaliModern({ data, showFiscal }: { data: InvoiceData; showFiscal: boolean }) {
+  const { t } = useTranslation();
   return (
     <div className="text-slate-900 font-sans max-w-2xl mx-auto p-6">
       <div className="flex justify-between items-start mb-6">
@@ -225,7 +232,7 @@ function KigaliModern({ data, showFiscal }: { data: InvoiceData; showFiscal: boo
         </div>
         <div className="text-right">
           <div className="inline-block bg-gradient-to-br from-indigo-600 to-violet-600 text-white px-4 py-2 rounded-xl shadow-lg">
-            <p className="text-[10px] uppercase tracking-wider font-semibold">Invoice</p>
+            <p className="text-[10px] uppercase tracking-wider font-semibold">{t('invoice.invoiceLabel')}</p>
             <p className="text-lg font-bold">{data.invoiceNumber}</p>
           </div>
         </div>
@@ -233,19 +240,19 @@ function KigaliModern({ data, showFiscal }: { data: InvoiceData; showFiscal: boo
 
       <div className="grid grid-cols-2 gap-6 mb-6 bg-slate-50 rounded-xl p-4">
         <div>
-          <p className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold mb-1">Bill To</p>
+          <p className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold mb-1">{t('invoice.billTo')}</p>
           <p className="font-semibold text-slate-800">{data.client.name}</p>
           {data.client.address && <p className="text-sm text-slate-500">{data.client.address}</p>}
           {data.client.tin && <p className="text-xs text-slate-400 mt-0.5">TIN: {data.client.tin}</p>}
         </div>
         <div className="text-right">
           <div className="mb-2">
-            <p className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Date</p>
+            <p className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">{t('invoice.dateLabel')}</p>
             <p className="text-sm font-medium">{data.date}</p>
           </div>
           {data.dueDate && (
             <div>
-              <p className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Due Date</p>
+              <p className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">{t('invoice.dueDateLabel')}</p>
               <p className="text-sm font-medium">{data.dueDate}</p>
             </div>
           )}
@@ -257,7 +264,7 @@ function KigaliModern({ data, showFiscal }: { data: InvoiceData; showFiscal: boo
 
       {data.bankDetails && (
         <div className="mt-6 pt-4 border-t border-slate-200 text-sm text-slate-600">
-          <p className="font-semibold text-slate-800 mb-1">Payment Details</p>
+          <p className="font-semibold text-slate-800 mb-1">{t('invoice.paymentDetails')}</p>
           <p>{data.bankDetails.bankName} — {data.bankDetails.accountNumber}</p>
           <p>{data.bankDetails.accountName}</p>
         </div>
@@ -270,7 +277,7 @@ function KigaliModern({ data, showFiscal }: { data: InvoiceData; showFiscal: boo
       {showFiscal && <div className="mt-6 text-center">
         <div className="inline-flex items-center gap-1 text-xs text-slate-600 font-medium bg-slate-100 px-3 py-1 rounded-full">
           <FileText className="h-3 w-3" />
-          Invoice preview - fiscal status shown below
+          {t('invoice.previewFiscalStatusNotice')}
         </div>
       </div>}
     </div>
@@ -282,6 +289,7 @@ function KigaliModern({ data, showFiscal }: { data: InvoiceData; showFiscal: boo
 // ═══════════════════════════════════════════════════════════════════════════════
 
 function ClassicTrust({ data }: { data: InvoiceData }) {
+  const { t } = useTranslation();
   return (
     <div className="text-slate-900 font-sans max-w-2xl mx-auto p-6 bg-[#fdfcfa]">
       <div className="border-b-2 border-amber-700/20 pb-4 mb-6">
@@ -291,14 +299,14 @@ function ClassicTrust({ data }: { data: InvoiceData }) {
 
       <div className="flex justify-between mb-6">
         <div>
-          <p className="text-xs uppercase tracking-widest text-amber-700/50 font-semibold">Invoice To</p>
+          <p className="text-xs uppercase tracking-widest text-amber-700/50 font-semibold">{t('invoice.invoiceTo')}</p>
           <p className="font-semibold text-lg mt-1">{data.client.name}</p>
           {data.client.address && <p className="text-sm text-slate-500">{data.client.address}</p>}
         </div>
         <div className="text-right">
-          <p className="text-xs uppercase tracking-widest text-amber-700/50 font-semibold">Invoice #{data.invoiceNumber}</p>
+          <p className="text-xs uppercase tracking-widest text-amber-700/50 font-semibold">{t('invoice.invoiceLabel')} #{data.invoiceNumber}</p>
           <p className="text-sm mt-1">{data.date}</p>
-          {data.dueDate && <p className="text-sm text-slate-500">Due: {data.dueDate}</p>}
+          {data.dueDate && <p className="text-sm text-slate-500">{t('invoice.dueDateLabel')}: {data.dueDate}</p>}
         </div>
       </div>
 
@@ -307,12 +315,12 @@ function ClassicTrust({ data }: { data: InvoiceData }) {
 
       {data.terms && (
         <div className="mt-6 text-xs text-slate-500 border-t border-amber-700/10 pt-4">
-          <span className="font-semibold text-slate-700">Terms:</span> {data.terms}
+          <span className="font-semibold text-slate-700">{t('invoice.previewTerms')}</span> {data.terms}
         </div>
       )}
 
       <div className="mt-8 text-center text-xs text-slate-400">
-        <p>Thank you for your business</p>
+        <p>{t('invoice.previewThankYou')}</p>
       </div>
     </div>
   );
@@ -323,6 +331,7 @@ function ClassicTrust({ data }: { data: InvoiceData }) {
 // ═══════════════════════════════════════════════════════════════════════════════
 
 function IndustrialBold({ data }: { data: InvoiceData }) {
+  const { t } = useTranslation();
   return (
     <div className="text-slate-900 font-sans max-w-2xl mx-auto p-6">
       <div className="bg-slate-900 text-white p-6 -mx-6 -mt-6 mb-6">
@@ -332,7 +341,7 @@ function IndustrialBold({ data }: { data: InvoiceData }) {
             {data.company.address && <p className="text-xs text-slate-400 mt-1">{data.company.address}</p>}
           </div>
           <div className="text-right">
-            <p className="text-[10px] uppercase tracking-widest text-slate-400">Invoice</p>
+            <p className="text-[10px] uppercase tracking-widest text-slate-400">{t('invoice.invoiceLabel')}</p>
             <p className="text-2xl font-black">{data.invoiceNumber}</p>
           </div>
         </div>
@@ -340,16 +349,16 @@ function IndustrialBold({ data }: { data: InvoiceData }) {
 
       <div className="grid grid-cols-3 gap-4 mb-6 text-sm">
         <div>
-          <p className="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Client</p>
+          <p className="text-[10px] uppercase tracking-wider text-slate-400 font-bold">{t('invoice.clientLabel')}</p>
           <p className="font-bold mt-1">{data.client.name}</p>
         </div>
         <div>
-          <p className="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Date</p>
+          <p className="text-[10px] uppercase tracking-wider text-slate-400 font-bold">{t('invoice.dateLabel')}</p>
           <p className="font-bold mt-1">{data.date}</p>
         </div>
         <div>
-          <p className="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Due</p>
-          <p className="font-bold mt-1">{data.dueDate || 'On Receipt'}</p>
+          <p className="text-[10px] uppercase tracking-wider text-slate-400 font-bold">{t('invoice.dueDateLabel')}</p>
+          <p className="font-bold mt-1">{data.dueDate || t('invoice.previewOnReceipt')}</p>
         </div>
       </div>
 
@@ -368,6 +377,7 @@ function IndustrialBold({ data }: { data: InvoiceData }) {
 // ═══════════════════════════════════════════════════════════════════════════════
 
 function ElegantMinimal({ data }: { data: InvoiceData }) {
+  const { t } = useTranslation();
   return (
     <div className="text-slate-900 font-sans max-w-2xl mx-auto p-8">
       <div className="mb-8">
@@ -377,14 +387,14 @@ function ElegantMinimal({ data }: { data: InvoiceData }) {
 
       <div className="flex justify-between mb-10 text-sm">
         <div>
-          <p className="text-xs uppercase tracking-widest text-slate-400 mb-1">Prepared For</p>
+          <p className="text-xs uppercase tracking-widest text-slate-400 mb-1">{t('invoice.preparedForLabel')}</p>
           <p className="font-medium">{data.client.name}</p>
           {data.client.address && <p className="text-slate-500">{data.client.address}</p>}
         </div>
         <div className="text-right space-y-1">
-          <p><span className="text-slate-400">Invoice</span> <span className="font-medium">{data.invoiceNumber}</span></p>
-          <p><span className="text-slate-400">Date</span> <span className="font-medium">{data.date}</span></p>
-          {data.dueDate && <p><span className="text-slate-400">Due</span> <span className="font-medium">{data.dueDate}</span></p>}
+          <p><span className="text-slate-400">{t('invoice.invoiceLabel')}</span> <span className="font-medium">{data.invoiceNumber}</span></p>
+          <p><span className="text-slate-400">{t('invoice.dateLabel')}</span> <span className="font-medium">{data.date}</span></p>
+          {data.dueDate && <p><span className="text-slate-400">{t('invoice.dueDateLabel')}</span> <span className="font-medium">{data.dueDate}</span></p>}
         </div>
       </div>
 
@@ -393,15 +403,15 @@ function ElegantMinimal({ data }: { data: InvoiceData }) {
       <div className="mt-6 flex justify-end">
         <div className="w-64 space-y-2">
           <div className="flex justify-between text-sm">
-            <span className="text-slate-500">Subtotal</span>
+            <span className="text-slate-500">{t('invoice.previewSubtotal')}</span>
             <span>{formatCurrency(data.subtotal, data.currency)}</span>
           </div>
           <div className="flex justify-between text-sm">
-            <span className="text-slate-500">Tax total{data.vatRate == null ? '' : ` (${data.vatRate}%)`}</span>
+            <span className="text-slate-500">{t('invoice.previewTaxTotal')}{data.vatRate == null ? '' : ` (${data.vatRate}%)`}</span>
             <span>{formatCurrency(data.vatAmount, data.currency)}</span>
           </div>
           <div className="flex justify-between text-lg font-light border-t-2 border-slate-900 pt-2 mt-2">
-            <span>Total</span>
+            <span>{t('invoice.previewTotal')}</span>
             <span>{formatCurrency(data.total, data.currency)}</span>
           </div>
         </div>
@@ -419,34 +429,35 @@ function ElegantMinimal({ data }: { data: InvoiceData }) {
 // ═══════════════════════════════════════════════════════════════════════════════
 
 function RwandaCorporate({ data, showFiscal }: { data: InvoiceData; showFiscal: boolean }) {
+  const { t } = useTranslation();
   return (
     <div className="text-slate-900 font-sans max-w-2xl mx-auto p-6 border-2 border-slate-200">
       <div className="text-center mb-6 border-b-2 border-slate-800 pb-4">
         <h1 className="text-xl font-bold uppercase tracking-wide">{data.company.name}</h1>
         {data.company.address && <p className="text-xs text-slate-500 mt-1">{data.company.address}</p>}
         <div className="flex justify-center gap-4 mt-2 text-xs text-slate-500">
-          {data.company.phone && <span>Tel: {data.company.phone}</span>}
-          {data.company.email && <span>Email: {data.company.email}</span>}
-          {data.company.tin && <span>TIN: {data.company.tin}</span>}
+          {data.company.phone && <span>{t('invoice.telephoneLabel')} {data.company.phone}</span>}
+          {data.company.email && <span>{t('invoice.emailLabel')} {data.company.email}</span>}
+          {data.company.tin && <span>{t('invoice.tinLabel')} {data.company.tin}</span>}
         </div>
       </div>
 
       <div className="text-center mb-6">
-        <p className="text-lg font-bold uppercase tracking-wider border-2 border-slate-800 inline-block px-6 py-1">Invoice</p>
+        <p className="text-lg font-bold uppercase tracking-wider border-2 border-slate-800 inline-block px-6 py-1">{t('invoice.invoiceLabel')}</p>
       </div>
 
       <div className="grid grid-cols-2 gap-6 mb-6 text-sm">
         <div className="border border-slate-300 p-3 rounded">
-          <p className="text-xs uppercase font-bold text-slate-500 mb-1">Buyer</p>
+          <p className="text-xs uppercase font-bold text-slate-500 mb-1">{t('invoice.buyerLabel')}</p>
           <p className="font-semibold">{data.client.name}</p>
           {data.client.address && <p className="text-slate-600">{data.client.address}</p>}
           {data.client.tin && <p className="text-xs text-slate-500 mt-1">TIN: {data.client.tin}</p>}
         </div>
         <div className="border border-slate-300 p-3 rounded">
-          <p className="text-xs uppercase font-bold text-slate-500 mb-1">Invoice Details</p>
-          <p><strong>No:</strong> {data.invoiceNumber}</p>
-          <p><strong>Date:</strong> {data.date}</p>
-          {data.dueDate && <p><strong>Due:</strong> {data.dueDate}</p>}
+          <p className="text-xs uppercase font-bold text-slate-500 mb-1">{t('invoice.invoiceDetailsLabel')}</p>
+          <p><strong>{t('invoice.numberLabel')}</strong> {data.invoiceNumber}</p>
+          <p><strong>{t('invoice.dateLabel')}:</strong> {data.date}</p>
+          {data.dueDate && <p><strong>{t('invoice.dueDateLabel')}:</strong> {data.dueDate}</p>}
         </div>
       </div>
 
@@ -454,8 +465,8 @@ function RwandaCorporate({ data, showFiscal }: { data: InvoiceData; showFiscal: 
       <InvoiceTotals data={data} accentColor="bg-slate-800" />
 
       {showFiscal && <div className="mt-6 text-center text-xs text-slate-500">
-        <p>Fiscal acceptance is shown separately from the local invoice status.</p>
-        <p>RRA receipt details appear below only when available.</p>
+        <p>{t('invoice.previewFiscalAcceptanceNotice')}</p>
+        <p>{t('invoice.previewRraReceiptNotice')}</p>
       </div>}
     </div>
   );
@@ -466,6 +477,7 @@ function RwandaCorporate({ data, showFiscal }: { data: InvoiceData; showFiscal: 
 // ═══════════════════════════════════════════════════════════════════════════════
 
 function CreativeFresh({ data, showFiscal }: { data: InvoiceData; showFiscal: boolean }) {
+  const { t } = useTranslation();
   return (
     <div className="text-slate-900 font-sans max-w-2xl mx-auto p-6">
       <div className="flex items-center gap-4 mb-6">
@@ -481,7 +493,7 @@ function CreativeFresh({ data, showFiscal }: { data: InvoiceData; showFiscal: bo
       <div className="bg-gradient-to-r from-teal-50 to-emerald-50 rounded-2xl p-4 mb-6">
         <div className="flex justify-between items-center">
           <div>
-            <p className="text-xs text-teal-600 font-semibold uppercase">Invoice To</p>
+            <p className="text-xs text-teal-600 font-semibold uppercase">{t('invoice.invoiceTo')}</p>
             <p className="font-bold text-slate-800">{data.client.name}</p>
           </div>
           <div className="text-right">
@@ -501,7 +513,7 @@ function CreativeFresh({ data, showFiscal }: { data: InvoiceData; showFiscal: bo
       {showFiscal && <div className="mt-6 flex justify-center">
         <div className="inline-flex items-center gap-2 bg-emerald-100 text-emerald-700 px-4 py-2 rounded-full text-xs font-semibold">
           <CheckCircle className="h-3 w-3" />
-          Payment and fiscal receipt details are shown below when available
+          {t('invoice.previewPaymentFiscalNotice')}
         </div>
       </div>}
     </div>

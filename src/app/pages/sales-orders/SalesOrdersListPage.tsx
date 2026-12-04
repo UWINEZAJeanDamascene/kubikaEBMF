@@ -207,7 +207,7 @@ export default function SalesOrdersListPage() {
     if (!pendingOrderId) return;
     setCancelling(true);
     try {
-      const response = await salesOrdersApi.cancel(pendingOrderId, 'Cancelled by user');
+      const response = await salesOrdersApi.cancel(pendingOrderId, t('salesOrders.cancelledByUser'));
       if (response.success) {
         toast.success(t('salesOrders.cancelSuccess', 'Sales order cancelled successfully'));
         await queryClient.invalidateQueries({ queryKey: ['sales-orders'] });
@@ -319,7 +319,7 @@ export default function SalesOrdersListPage() {
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:hidden">
               {['draft', 'confirmed', 'picking', 'packed', 'delivered', 'invoiced', 'closed'].map((s) => {
                 const count = salesOrders.filter((o) => o.status === s).length;
-                return <div key={s} className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 p-3 dark:border-slate-700"><span className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{s}</span><span className={`flex h-8 min-w-8 items-center justify-center rounded-full px-2 text-xs font-bold ring-1 ${count > 0 ? 'bg-indigo-50 text-indigo-700 ring-indigo-200 dark:bg-indigo-950/40 dark:text-indigo-300 dark:ring-indigo-800' : 'bg-slate-50 text-slate-400 ring-slate-200 dark:bg-slate-900 dark:text-slate-500 dark:ring-slate-700'}`}>{count}</span></div>;
+                return <div key={s} className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 p-3 dark:border-slate-700">                <span className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t(`salesOrders.status_options.${s}`, s)}</span><span className={`flex h-8 min-w-8 items-center justify-center rounded-full px-2 text-xs font-bold ring-1 ${count > 0 ? 'bg-indigo-50 text-indigo-700 ring-indigo-200 dark:bg-indigo-950/40 dark:text-indigo-300 dark:ring-indigo-800' : 'bg-slate-50 text-slate-400 ring-slate-200 dark:bg-slate-900 dark:text-slate-500 dark:ring-slate-700'}`}>{count}</span></div>;
               })}
             </div>
             <div className="hidden min-w-[700px] items-center justify-between gap-2 xl:flex">
@@ -336,7 +336,7 @@ export default function SalesOrdersListPage() {
                       }`}>
                         {count}
                       </div>
-                      <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{s}</span>
+                      <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t(`salesOrders.status_options.${s}`, s)}</span>
                     </div>
                     {!isLast && <ArrowRight className="h-3.5 w-3.5 text-slate-300 dark:text-slate-600" />}
                   </div>

@@ -406,7 +406,7 @@ export default function PickPackPickPage() {
                           <label className="mb-1 block text-sm font-medium text-slate-800 dark:text-slate-200">{t('pickPack.batchLot')}</label>
                           <select value={selectedBatches[line._id] || ''} disabled={submitting || pickedQty === 0} onChange={(event) => setSelectedBatches((current) => ({ ...current, [line._id]: event.target.value }))} className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white">
                             <option value="">{t('pickPack.selectAvailableBatch')}</option>
-                            {(availableBatches[line._id] || []).map((batch) => <option key={batch._id} value={batch._id}>{batch.batchNo} · available {Math.max(0, Number(batch.qtyOnHand) - Number(batch.reservedQuantity || 0))}</option>)}
+                            {(availableBatches[line._id] || []).map((batch) => <option key={batch._id} value={batch._id}>{batch.batchNo} · {t('pickPack.availableQuantity')} {Math.max(0, Number(batch.qtyOnHand) - Number(batch.reservedQuantity || 0))}</option>)}
                           </select>
                           {!availableBatches[line._id]?.length && <p className="mt-1 text-xs text-amber-600">{t('pickPack.noBatches')}</p>}
                         </div>

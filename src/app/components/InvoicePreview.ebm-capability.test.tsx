@@ -9,6 +9,20 @@ vi.mock("@/contexts/CapabilityContext", () => ({
     capabilities?.modules?.[code] === true,
 }));
 
+vi.mock("react-i18next", () => ({
+  useTranslation: () => ({
+    t: (key: string) => {
+      const translations: Record<string, string> = {
+      "invoice.invoiceDocumentLabel": "Invoice",
+      "invoice.previewFiscalStatusNotice": "Invoice preview - fiscal status shown below",
+      "invoice.previewFiscalAcceptanceNotice": "Fiscal acceptance is shown separately from the local invoice status.",
+      "invoice.previewPaymentFiscalNotice": "Payment and fiscal receipt details are shown below when available",
+      };
+      return translations[key] || key;
+    },
+  }),
+}));
+
 import InvoicePreview from "./InvoicePreview";
 import type { InvoiceData } from "@/lib/invoiceTemplates";
 

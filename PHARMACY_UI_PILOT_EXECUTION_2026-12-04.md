@@ -135,3 +135,17 @@ At the user's direction, two test-only invitations were sent through User Manage
 | Pharmacy Route Test 2 | Purchaser / no branch | User Management showed “Invitation pending”; a success notice confirmed the invitation was sent. No password setup or sign-in observed. |
 
 The first pending invite was left unchanged when the second email address was requested. Stage 1 remains **BLOCKED** until an invitee completes password setup and the Pharmacy route denial is tested with that identity. No password was created or viewed by the tester.
+
+### Accepted invite status and sign-in handoff (2026-12-04; UI only)
+
+- User Management now lists **Pharmacy Route Test 2** with the Purchaser role and no branch, without the earlier “Invitation pending” label. This confirms the invitation is no longer pending in the UI; a sign-in as that identity has not yet been observed.
+- The user supplied a password in chat. The tester did not enter, use, or record it. Because the credential was disclosed in chat, the user was advised to replace it with a new unique password and enter that directly in a private browser window.
+- Browser automation became unavailable for this chat, so the Pharmacy-route denial check awaits the user signing into the test account and returning control of the browser session.
+
+**Stage 1 remains BLOCKED** until the Purchaser identity is signed in and Pharmacy route denial is observed, along with the remaining non-Pharmacy/inactive register checks.
+
+### Test-account Pharmacy access grant (2026-12-04; User Management UI)
+
+At the user's explicit confirmation, Pharmacy Route Test 2 (`jineza74@gmail.com`) was changed from **Purchaser / no branch** to **Cashier / Main warehouse (RRA 00)**. User Management closed the access editor after save and displayed the account with the new role and branch, verifying the update persisted.
+
+This account is now intended for the allowed Pharmacy/POS route check; it is no longer the denied-access fixture. Pharmacy access as this user has not yet been verified: the controlled Chrome window remained signed in as Jay code (Administrator), including the other visible KUBIKA tab. Refresh/re-authenticate as Pharmacy Route Test 2 before continuing the allowed route check. Pharmacy Route Test (`inezaq467@gmail.com`) remains Purchaser / no branch and invitation pending as shown in User Management, so it remains the candidate denied-access fixture after its invite is accepted.

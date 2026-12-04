@@ -62,6 +62,7 @@ import { formatRraErrorMessage } from '@/lib/ebmErrors';
 
 interface Invoice {
   _id: string;
+  posOrigin?: boolean;
   fiscalMode?: 'none' | 'ebm' | null;
   referenceNo: string;
   invoiceNumber?: string;
@@ -613,7 +614,7 @@ export default function InvoiceDetailPage() {
     if (!id) return;
     try {
       await invoicesApi.sendEmail(id);
-      alert(t('invoice.emailSent', 'Invoice sent successfully'));
+      alert(t('invoice.emailSent'));
     } catch (error) {
       console.error('Failed to send email:', error);
     }
@@ -757,12 +758,12 @@ export default function InvoiceDetailPage() {
     ...(invoice.revenueJournalEntry ? [{
       _id: typeof invoice.revenueJournalEntry === 'string' ? invoice.revenueJournalEntry : invoice.revenueJournalEntry._id,
       entryNumber: typeof invoice.revenueJournalEntry === 'string' ? invoice.revenueJournalEntry : invoice.revenueJournalEntry.entryNumber,
-      description: 'Revenue Recognition',
+      description: t('invoice.revenueRecognition'),
     }] : []),
     ...(invoice.cogsJournalEntry ? [{
       _id: typeof invoice.cogsJournalEntry === 'string' ? invoice.cogsJournalEntry : invoice.cogsJournalEntry._id,
       entryNumber: typeof invoice.cogsJournalEntry === 'string' ? invoice.cogsJournalEntry : invoice.cogsJournalEntry.entryNumber,
-      description: 'COGS Recognition',
+      description: t('invoice.cogsRecognition'),
     }] : []),
   ].filter((entry, index, entries) => entries.findIndex((candidate) => candidate._id === entry._id) === index);
   const canRecordPayment =
@@ -813,7 +814,7 @@ export default function InvoiceDetailPage() {
               {hasInvalidCustomerTin && (
                 <div className="mb-4 flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-200">
                   <AlertTriangle className="h-4 w-4 flex-shrink-0" />
-                  Customer TIN invalid - verify before sending to customer.
+                  {t('invoice.invalidCustomerTinWarning')}
                 </div>
               )}
               <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
@@ -867,7 +868,17 @@ export default function InvoiceDetailPage() {
                       <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400">
                         <ShieldCheck className="h-3.5 w-3.5 text-slate-400" />
                         TIN: {ebmSetupAvailable && customerTinVerification?.status === 'valid'
-                          ? `${customerTin} matched${customerTinVerification.mode === 'mock' ? ' (mock)' : customerTinVerification.mode === 'sandbox' ? ' (sandbox)' : ' by RRA'} · taxpayer status: ${customerTinVerification.taxpayerStatusLabel || `unknown (${customerTinVerification.taxpayerStatusCode || 'missing'})`} · eligibility not evaluated`
+                          ? t('invoice.customerTinVerified', {
+                            tin: customerTin,
+                            source: t(customerTinVerification.mode === 'mock'
+                              ? 'invoice.customerTinVerifiedMock'
+                              : customerTinVerification.mode === 'sandbox'
+                                ? 'invoice.customerTinVerifiedSandbox'
+                                : 'invoice.customerTinVerifiedRra'),
+                            status: customerTinVerification.taxpayerStatusLabel || t('invoice.unknownTaxpayerStatus', {
+                              code: customerTinVerification.taxpayerStatusCode || 'missing',
+                            }),
+                          })
                           : customerTin}
                       </div>
                     )}
@@ -1283,7 +1294,7 @@ export default function InvoiceDetailPage() {
                   </div>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <EBMFiscalReceiptBlock receipt={invoice.ebm} documentLabel="Invoice" />
+                  <EBMFiscalReceiptBlock receipt={invoice.ebm} documentLabel={t('invoice.invoiceDocumentLabel')} />
                   {ebmSetupAvailable && <label className="block max-w-md space-y-1.5 text-sm">
                     <span className="font-medium text-slate-700 dark:text-slate-200">{t('invoice.buyerReceivedGoods')}</span>
                     <select
@@ -1308,7 +1319,7 @@ export default function InvoiceDetailPage() {
                         className="gap-1.5 bg-emerald-600 hover:bg-emerald-700"
                       >
                         {ebmSubmitting === "sale" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Receipt className="h-4 w-4" />}
-                        {ebmEnabled ? "Submit fiscal sale" : "Submit sandbox test sale"}
+                        {ebmEnabled ? t('invoice.submitFiscalSale') : t('invoice.submitSandboxSale')}
                       </Button>
                     </div>
                   )}
@@ -1331,7 +1342,7 @@ export default function InvoiceDetailPage() {
                     </div>
                     <div className="rounded-md border border-slate-200 p-3 dark:border-slate-800">
                       <p className="text-xs font-semibold uppercase text-slate-500">{t('invoice.qrSource')}</p>
-                      <p className="mt-1 break-words text-sm text-slate-900 dark:text-slate-100">{invoice.ebm?.qrCode ? "RRA payload" : "Pending"}</p>
+                      <p className="mt-1 break-words text-sm text-slate-900 dark:text-slate-100">{invoice.ebm?.qrCode ? t('invoice.rraPayload') : t('invoice.pending')}</p>
                     </div>
                   </div>
                 </CardContent>
@@ -1532,14 +1543,14 @@ export default function InvoiceDetailPage() {
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="reference" className="text-sm text-slate-700 dark:text-slate-300">{t('invoice.paymentReference')}</Label>
-                  <Input id="reference" value={paymentReference} onChange={(e) => setPaymentReference(e.target.value)} placeholder="Optional reference" className="bg-white dark:border-slate-800 dark:bg-slate-900 dark:text-white" />
+                  <Input id="reference" value={paymentReference} onChange={(e) => setPaymentReference(e.target.value)} placeholder={t('invoice.optionalReference')} className="bg-white dark:border-slate-800 dark:bg-slate-900 dark:text-white" />
                 </div>
                 {(paymentMethod === 'bank_transfer' || paymentMethod === 'cheque' || paymentMethod === 'mobile_money') && (
                   <div className="space-y-1.5">
                     <Label htmlFor="bankAccount" className="text-sm text-slate-700 dark:text-slate-300">{t('invoice.bankAccount')}</Label>
                     <Select value={bankAccountId} onValueChange={setBankAccountId}>
                       <SelectTrigger className="bg-white dark:border-slate-800 dark:bg-slate-900 dark:text-white">
-                        <SelectValue placeholder="Select bank account" />
+                        <SelectValue placeholder={t('invoice.selectBankAccount')} />
                       </SelectTrigger>
                       <SelectContent className="dark:border-slate-800 dark:bg-slate-950">
                         {bankAccounts.map((acc) => (
