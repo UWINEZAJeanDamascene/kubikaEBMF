@@ -172,7 +172,7 @@ export default function GRNCreatePage() {
     queryFn: async (): Promise<Warehouse[]> => {
       const response = await warehousesApi.getAll({ limit: 100, isActive: true });
       if (!response.success || !Array.isArray(response.data)) {
-        throw new Error(response.message || "Failed to load active warehouses");
+        throw new Error(response.message || t("grn.warehouseLoadError"));
       }
       return response.data as Warehouse[];
     },
@@ -361,7 +361,7 @@ export default function GRNCreatePage() {
           return;
         }
         if (line.isPharmacyMedicine && !line.expiryDate) {
-          alert(`An expiry date is required for Pharmacy batch ${line.batchNo}.`);
+          alert(t("grn.expiryDateRequired", { batchNo: line.batchNo }));
           setSaving(false);
           return;
         }
@@ -470,17 +470,17 @@ export default function GRNCreatePage() {
                   {loading ? (
                     <div className="flex items-center gap-2 py-2 text-sm text-slate-500">
                       <Loader2 className="h-4 w-4 animate-spin" />
-                      Loading PO details...
+                      {t("grn.loadingPurchaseOrder")}
                     </div>
                   ) : (
                     <Select value={selectedPOId || undefined} onValueChange={handlePOSelect}>
                       <SelectTrigger className="h-9 dark:border-slate-700 dark:bg-slate-900 dark:text-white">
-                        <SelectValue placeholder={purchaseOrders.length === 0 ? "No approved POs available" : t("grn.selectPOPlaceholder", "Select a purchase order...")} />
+                        <SelectValue placeholder={purchaseOrders.length === 0 ? t("grn.noPurchaseOrder") : t("grn.selectPOPlaceholder", "Select a purchase order...")} />
                       </SelectTrigger>
                       <SelectContent>
                         {purchaseOrders.map((po) => (
                           <SelectItem key={po._id} value={po._id}>
-                            {po.referenceNo} - {po.supplier?.name || "N/A"}
+                            {po.referenceNo} - {po.supplier?.name || t("grn.notProvided")}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -508,11 +508,46 @@ export default function GRNCreatePage() {
                     )}
                     <div className="space-y-3 xl:hidden">
                       <p className="rounded-md bg-blue-50 px-3 py-2 text-xs text-blue-800 dark:bg-blue-950/30 dark:text-blue-200">
-                        Enter receipt quantities in the purchase-order unit. Inventory and serial numbers are recorded in the product's base unit.
+                        {t("grn.receiptUnitGuidance")}
                       </p>
                       {lines.map((line, index) => {
                         const remaining = line.qtyOrdered - line.qtyPreviouslyReceived;
-                        return <article key={index} className="rounded-lg border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900"><div><h3 className="text-sm font-semibold text-slate-900 dark:text-white">{line.productName}</h3><p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{line.productSku}</p></div><dl className="mt-3 grid grid-cols-2 gap-3 border-t border-slate-200 pt-3 text-xs dark:border-slate-700"><div><dt className="text-slate-500 dark:text-slate-400">{t('grn.qtyOrdered', 'Ordered')}</dt><dd className="mt-0.5">{line.qtyOrdered}</dd></div><div><dt className="text-slate-500 dark:text-slate-400">{t('grn.remaining', 'Remaining')}</dt><dd className="mt-0.5">{remaining}</dd></div><div><Label className="text-xs text-slate-500 dark:text-slate-400">{t('grn.qtyReceived', 'Received')}</Label><Input type="number" min={0} max={remaining} inputMode="numeric" value={line.qtyReceived} onChange={(e) => handleLineChange(index, 'qtyReceived', e.target.value)} className="mt-1 w-full dark:border-slate-700 dark:bg-slate-900 dark:text-white" disabled={remaining <= 0} /></div><div><dt className="text-slate-500 dark:text-slate-400">{t('grn.unitCost', 'Unit Cost')}</dt><dd className="mt-0.5 font-mono">{line.unitCost.toFixed(2)}</dd></div><div className="col-span-2"><dt className="text-slate-500 dark:text-slate-400">{t('grn.lineTotal', 'Total')}</dt><dd className="mt-0.5 font-semibold">{(line.qtyReceived * line.unitCost).toFixed(2)}</dd></div></dl>{line.trackingType === 'batch' && <div className="mt-3 grid grid-cols-1 gap-3 border-t border-slate-200 pt-3 dark:border-slate-700"><div><Label className="text-xs">{t('grn.batchNo', 'Batch No')}</Label><Input value={line.batchNo || ''} onChange={(e) => handleLineChange(index, 'batchNo', e.target.value)} className="mt-1 w-full dark:border-slate-700 dark:bg-slate-900 dark:text-white" /></div><div><Label className="text-xs">{t('grn.mfgDate', 'Manufacture Date')}</Label><Input type="date" value={line.manufactureDate || ''} onChange={(e) => handleLineChange(index, 'manufactureDate', e.target.value)} className="mt-1 w-full dark:border-slate-700 dark:bg-slate-900 dark:text-white" /></div><div><Label className="text-xs">{t('grn.expDate', 'Expiry Date')}</Label><Input type="date" value={line.expiryDate || ''} onChange={(e) => handleLineChange(index, 'expiryDate', e.target.value)} className="mt-1 w-full dark:border-slate-700 dark:bg-slate-900 dark:text-white" /></div></div>}{line.trackingType === 'serial' && <div className="mt-3 border-t border-slate-200 pt-3 dark:border-slate-700"><Label className="text-xs">{t('grn.serialNumbers', 'Serial Numbers')}</Label><Input value={line.serialNumbers?.join(', ') || ''} onChange={(e) => handleLineChange(index, 'serialNumbers', e.target.value)} placeholder="SN001,SN002 or SN001-SN030" className="mt-1 w-full dark:border-slate-700 dark:bg-slate-900 dark:text-white" />{line.qtyReceived > 0 && <p className="mt-1 text-[10px] text-slate-500 dark:text-slate-400">{line.serialNumbers?.length || 0} / {line.qtyReceived * (line.purchaseUnitSnapshot?.baseQuantity || 1)} base units entered</p>}</div>}</article>;
+                        return (
+                          <article key={index} className="rounded-lg border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900">
+                            <div>
+                              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{line.productName}</h3>
+                              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{line.productSku}</p>
+                            </div>
+                            <dl className="mt-3 grid grid-cols-2 gap-3 border-t border-slate-200 pt-3 text-xs dark:border-slate-700">
+                              <div><dt className="text-slate-500 dark:text-slate-400">{t('grn.qtyOrdered', 'Ordered')}</dt><dd className="mt-0.5">{line.qtyOrdered}</dd></div>
+                              <div><dt className="text-slate-500 dark:text-slate-400">{t('grn.remaining', 'Remaining')}</dt><dd className="mt-0.5">{remaining}</dd></div>
+                              <div>
+                                <Label className="text-xs text-slate-500 dark:text-slate-400">{t('grn.qtyReceived', 'Received')}</Label>
+                                <Input type="number" min={0} max={remaining} inputMode="numeric" value={line.qtyReceived} onChange={(e) => handleLineChange(index, 'qtyReceived', e.target.value)} className="mt-1 w-full dark:border-slate-700 dark:bg-slate-900 dark:text-white" disabled={remaining <= 0} />
+                              </div>
+                              <div><dt className="text-slate-500 dark:text-slate-400">{t('grn.unitCost', 'Unit Cost')}</dt><dd className="mt-0.5 font-mono">{line.unitCost.toFixed(2)}</dd></div>
+                              <div className="col-span-2"><dt className="text-slate-500 dark:text-slate-400">{t('grn.lineTotal', 'Total')}</dt><dd className="mt-0.5 font-semibold">{(line.qtyReceived * line.unitCost).toFixed(2)}</dd></div>
+                            </dl>
+                            {line.trackingType === 'batch' && (
+                              <div className="mt-3 grid grid-cols-1 gap-3 border-t border-slate-200 pt-3 dark:border-slate-700">
+                                <div><Label className="text-xs">{t('grn.batchNo', 'Batch No')}</Label><Input value={line.batchNo || ''} onChange={(e) => handleLineChange(index, 'batchNo', e.target.value)} className="mt-1 w-full dark:border-slate-700 dark:bg-slate-900 dark:text-white" /></div>
+                                <div><Label className="text-xs">{t('grn.mfgDate', 'Manufacture Date')}</Label><Input type="date" value={line.manufactureDate || ''} onChange={(e) => handleLineChange(index, 'manufactureDate', e.target.value)} className="mt-1 w-full dark:border-slate-700 dark:bg-slate-900 dark:text-white" /></div>
+                                <div><Label className="text-xs">{t('grn.expDate', 'Expiry Date')}</Label><Input type="date" value={line.expiryDate || ''} onChange={(e) => handleLineChange(index, 'expiryDate', e.target.value)} className="mt-1 w-full dark:border-slate-700 dark:bg-slate-900 dark:text-white" /></div>
+                              </div>
+                            )}
+                            {line.trackingType === 'serial' && (
+                              <div className="mt-3 border-t border-slate-200 pt-3 dark:border-slate-700">
+                                <Label className="text-xs">{t('grn.serialNumbers', 'Serial Numbers')}</Label>
+                                <Input value={line.serialNumbers?.join(', ') || ''} onChange={(e) => handleLineChange(index, 'serialNumbers', e.target.value)} placeholder={t('grn.serialNumbersPlaceholder')} className="mt-1 w-full dark:border-slate-700 dark:bg-slate-900 dark:text-white" />
+                                {line.qtyReceived > 0 && (
+                                  <p className="mt-1 text-[10px] text-slate-500 dark:text-slate-400">
+                                    {t('grn.serialCountSummary', { entered: line.serialNumbers?.length || 0, expected: line.qtyReceived * (line.purchaseUnitSnapshot?.baseQuantity || 1) })}
+                                  </p>
+                                )}
+                              </div>
+                            )}
+                          </article>
+                        );
                       })}
                     </div>
                     <div className="hidden overflow-x-auto xl:block">
@@ -539,7 +574,7 @@ export default function GRNCreatePage() {
                               <TableRow key={index} className="transition-colors hover:bg-slate-50/60 dark:hover:bg-slate-900/40">
                                 <TableCell>
                                   <div className="font-medium text-slate-900 dark:text-white">{line.productName}</div>
-                                  <div className="text-xs text-slate-500 dark:text-slate-400">{line.productSku} · {line.purchaseUnitSnapshot?.label || line.productUnit || "unit"} (×{line.purchaseUnitSnapshot?.baseQuantity || 1} {line.productUnit || "base units"})</div>
+                                  <div className="text-xs text-slate-500 dark:text-slate-400">{line.productSku} · {line.purchaseUnitSnapshot?.label || line.productUnit || t("grn.unit")} (×{line.purchaseUnitSnapshot?.baseQuantity || 1} {line.productUnit || t("grn.baseUnits")})</div>
                                 </TableCell>
                                 <TableCell className="text-right text-slate-600 dark:text-slate-300">{line.qtyOrdered}</TableCell>
                                 <TableCell className="text-right">
@@ -564,7 +599,7 @@ export default function GRNCreatePage() {
                                         type="text"
                                         value={line.batchNo || ""}
                                         onChange={(e) => handleLineChange(index, "batchNo", e.target.value)}
-                                        placeholder="Batch"
+                                        placeholder={t("grn.batchNo", "Batch number")}
                                         className="w-20 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white"
                                       />
                                     </TableCell>
@@ -574,7 +609,7 @@ export default function GRNCreatePage() {
                                           type="text"
                                           value={line.lotNo || ""}
                                           onChange={(e) => handleLineChange(index, "lotNo", e.target.value)}
-                                          placeholder="Lot"
+                                          placeholder={t("grn.lot", "Lot")}
                                           className="w-20 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white"
                                         />
                                       </TableCell>
@@ -605,12 +640,12 @@ export default function GRNCreatePage() {
                                         type="text"
                                         value={line.serialNumbers?.join(", ") || ""}
                                         onChange={(e) => handleLineChange(index, "serialNumbers", e.target.value)}
-                                        placeholder="SN001-SN030"
+                                        placeholder={t("grn.serialNumbersPlaceholder")}
                                         className="w-32 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white"
                                       />
                                       {line.qtyReceived > 0 && (
                                         <span className="text-[10px] text-slate-500 dark:text-slate-400">
-                                          {line.serialNumbers?.length || 0} / {line.qtyReceived * (line.purchaseUnitSnapshot?.baseQuantity || 1)} base units
+                                          {t("grn.serialCountSummary", { entered: line.serialNumbers?.length || 0, expected: line.qtyReceived * (line.purchaseUnitSnapshot?.baseQuantity || 1) })}
                                         </span>
                                       )}
                                     </div>

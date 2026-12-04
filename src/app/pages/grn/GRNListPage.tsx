@@ -126,29 +126,33 @@ function StatTile({
    STATUS BADGES
    ═══════════════════════════════════════════════════════════════ */
 function StatusBadge({ status }: { status: string }) {
-  const config: Record<string, { bg: string; label: string }> = {
-    draft: { bg: "bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300", label: "Draft" },
-    confirmed: { bg: "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300", label: "Confirmed" },
+  const { t } = useTranslation();
+  const config: Record<string, { bg: string; labelKey: string }> = {
+    draft: { bg: "bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300", labelKey: "grn.status.draft" },
+    confirmed: { bg: "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300", labelKey: "grn.status.confirmed" },
   };
-  const c = config[status] || { bg: "bg-slate-100 text-slate-700 dark:bg-slate-950/40 dark:text-slate-300", label: status };
-  return <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${c.bg}`}>{c.label}</span>;
+  const c = config[status];
+  const bg = c?.bg || "bg-slate-100 text-slate-700 dark:bg-slate-950/40 dark:text-slate-300";
+  return <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${bg}`}>{c ? t(c.labelKey) : status}</span>;
 }
 
 function PaymentStatusBadge({ status }: { status: string }) {
-  const config: Record<string, { bg: string; label: string }> = {
-    pending: { bg: "bg-slate-100 text-slate-700 dark:bg-slate-950/40 dark:text-slate-300", label: "Pending" },
-    partially_paid: { bg: "bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300", label: "Partial" },
-    paid: { bg: "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300", label: "Paid" },
+  const { t } = useTranslation();
+  const config: Record<string, { bg: string; labelKey: string }> = {
+    pending: { bg: "bg-slate-100 text-slate-700 dark:bg-slate-950/40 dark:text-slate-300", labelKey: "grn.paymentStatuses.pending" },
+    partially_paid: { bg: "bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300", labelKey: "grn.paymentStatuses.partially_paid" },
+    paid: { bg: "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300", labelKey: "grn.paymentStatuses.paid" },
   };
-  const c = config[status] || { bg: "bg-slate-100 text-slate-700 dark:bg-slate-950/40 dark:text-slate-300", label: status };
-  return <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${c.bg}`}>{c.label}</span>;
+  const c = config[status];
+  const bg = c?.bg || "bg-slate-100 text-slate-700 dark:bg-slate-950/40 dark:text-slate-300";
+  return <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${bg}`}>{c ? t(c.labelKey) : status}</span>;
 }
 
 /* ═══════════════════════════════════════════════════════════════
    MAIN PAGE
    ═══════════════════════════════════════════════════════════════ */
 export default function GRNListPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { formatCurrency, convertAmount, displayCurrency } = useCurrency();
   const { data: capabilities } = useEffectiveCapabilities();
   const ebmEnabled = isModuleEnabled(capabilities, 'fiscal.ebm');
@@ -268,7 +272,7 @@ export default function GRNListPage() {
   const handleEdit = (id: string) => navigate(`/grn/${id}/edit`);
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Are you sure you want to delete this GRN? This action cannot be undone.")) return;
+    if (!confirm(t("grn.deleteConfirm"))) return;
     try {
       await grnApi.delete(id);
       void queryClient.invalidateQueries({ queryKey: ['grn'] });
@@ -280,7 +284,9 @@ export default function GRNListPage() {
 
   const formatDate = (dateStr: string) => {
     if (!dateStr) return "-";
-    return new Date(dateStr).toLocaleDateString();
+    const language = i18n.resolvedLanguage || i18n.language;
+    const locale = language.startsWith("fr") ? "fr-FR" : language.startsWith("rw") ? "rw-RW" : "en-US";
+    return new Date(dateStr).toLocaleDateString(locale);
   };
 
   return (
@@ -403,7 +409,7 @@ export default function GRNListPage() {
               <div className="space-y-3 p-3 xl:hidden">
                 {grnList.map((grn) => (
                   <article key={grn._id} className="rounded-lg border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-                    <div className="flex items-start justify-between gap-3"><div className="min-w-0"><h2 className="break-all text-sm font-semibold text-slate-900 dark:text-white">{grn.referenceNo || 'N/A'}</h2><p className="mt-1 truncate text-xs text-slate-500 dark:text-slate-400">{grn.supplier?.name || '-'}</p></div><StatusBadge status={grn.status} /></div>
+                    <div className="flex items-start justify-between gap-3"><div className="min-w-0"><h2 className="break-all text-sm font-semibold text-slate-900 dark:text-white">{grn.referenceNo || t("grn.notProvided")}</h2><p className="mt-1 truncate text-xs text-slate-500 dark:text-slate-400">{grn.supplier?.name || '-'}</p></div><StatusBadge status={grn.status} /></div>
                     <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 border-t border-slate-200 pt-3 text-xs dark:border-slate-700"><div><dt className="text-slate-500 dark:text-slate-400">{t('grn.poReference', 'PO Ref')}</dt><dd className="mt-0.5 break-all">{grn.purchaseOrder?.referenceNo || '-'}</dd></div><div><dt className="text-slate-500 dark:text-slate-400">{t('grn.receivedDate', 'Received')}</dt><dd className="mt-0.5">{formatDate(grn.receivedDate)}</dd></div><div><dt className="text-slate-500 dark:text-slate-400">{t('grn.totalAmount', 'Amount')}</dt><dd className="mt-0.5 font-semibold">{formatCurrency(Number(grn.totalAmount) || 0, grn.purchaseOrder?.currencyCode)}</dd></div><div><dt className="text-slate-500 dark:text-slate-400">{t('grn.paymentStatus', 'Payment')}</dt><dd className="mt-0.5"><PaymentStatusBadge status={grn.paymentStatus} /></dd></div>{ebmEnabled && <div className="col-span-2"><dt className="text-slate-500 dark:text-slate-400">{t('grn.rraStatus', 'RRA status')}</dt><dd className="mt-0.5"><EBMStatusBadge ebmStatus={grn.ebm?.stockStatus || grn.ebm?.ebmStatus} /></dd></div>}</dl>
                     <div className="mt-3 flex justify-end gap-1 border-t border-slate-200 pt-2 dark:border-slate-700"><Button variant="ghost" size="icon" onClick={() => navigate(`/grn/${grn._id}`)} title={t('common.view', 'View')} aria-label={`${t('common.view', 'View')} ${grn.referenceNo}`}><Eye className="h-4 w-4 text-slate-500" /></Button>{grn.status === 'draft' && <><Button variant="ghost" size="icon" onClick={() => handleEdit(grn._id)} title={t('common.edit', 'Edit')} aria-label={`${t('common.edit', 'Edit')} ${grn.referenceNo}`}><Pencil className="h-4 w-4 text-slate-500" /></Button><Button variant="ghost" size="icon" onClick={() => handleDelete(grn._id)} title={t('common.delete', 'Delete')} aria-label={`${t('common.delete', 'Delete')} ${grn.referenceNo}`}><Trash2 className="h-4 w-4 text-red-500" /></Button><Button variant="ghost" size="icon" onClick={() => handleConfirm(grn._id)} title={t('common.confirm', 'Confirm')} aria-label={`${t('common.confirm', 'Confirm')} ${grn.referenceNo}`}><CheckCircle className="h-4 w-4 text-emerald-500" /></Button></>}</div>
                   </article>
@@ -430,7 +436,7 @@ export default function GRNListPage() {
                         <TableCell>
                           <div className="flex items-center gap-2">
                             <FileText className="h-4 w-4 text-slate-400" />
-                            <span className="font-medium text-slate-900 dark:text-white">{grn.referenceNo || "N/A"}</span>
+                            <span className="font-medium text-slate-900 dark:text-white">{grn.referenceNo || t("grn.notProvided")}</span>
                           </div>
                         </TableCell>
                         <TableCell className="text-slate-600 dark:text-slate-300">{grn.purchaseOrder?.referenceNo || "-"}</TableCell>

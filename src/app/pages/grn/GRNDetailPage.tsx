@@ -102,17 +102,17 @@ interface GRNDetail {
 }
 
 interface HistoryEntry {
-  action: string;
+  action: "created" | "confirmed";
   timestamp: string;
   user?: string;
-  details?: string;
+  details: "createdAsDraft" | "confirmedAndInventoryUpdated";
 }
 
 /* ═══════════════════════════════════════════════════════════════
    COMPONENT
    ═══════════════════════════════════════════════════════════════ */
 export default function GRNDetailPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { formatCurrency: formatInDisplayCurrency } = useCurrency();
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
@@ -133,14 +133,14 @@ export default function GRNDetailPage() {
         const data = response.data as GRNDetail;
         setGRN(data);
         const entries: HistoryEntry[] = [
-          { action: "GRN Created", timestamp: data.createdAt, details: "Goods Received Note created as draft" },
+          { action: "created", timestamp: data.createdAt, details: "createdAsDraft" },
         ];
         if (data.confirmedAt) {
           entries.push({
-            action: "GRN Confirmed",
+            action: "confirmed",
             timestamp: data.confirmedAt,
             user: data.confirmedBy?.name,
-            details: "GRN confirmed and inventory updated",
+            details: "confirmedAndInventoryUpdated",
           });
         }
         setHistory(entries);
@@ -185,7 +185,9 @@ export default function GRNDetailPage() {
 
   const formatDate = (dateStr: string) => {
     if (!dateStr) return "-";
-    return new Date(dateStr).toLocaleDateString("en-US", {
+    const language = i18n.resolvedLanguage || i18n.language;
+    const locale = language.startsWith("fr") ? "fr-FR" : language.startsWith("rw") ? "rw-RW" : "en-US";
+    return new Date(dateStr).toLocaleDateString(locale, {
       year: "numeric",
       month: "short",
       day: "numeric",
@@ -196,7 +198,19 @@ export default function GRNDetailPage() {
 
   const formatDateShort = (dateStr: string) => {
     if (!dateStr) return "-";
-    return new Date(dateStr).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+    const language = i18n.resolvedLanguage || i18n.language;
+    const locale = language.startsWith("fr") ? "fr-FR" : language.startsWith("rw") ? "rw-RW" : "en-US";
+    return new Date(dateStr).toLocaleDateString(locale, { year: "numeric", month: "short", day: "numeric" });
+  };
+
+  const formatFreightPaymentMethod = (method?: string) => {
+    const labels: Record<string, string> = {
+      cash: "grn.cash",
+      bank_transfer: "grn.bankTransfer",
+      mobile_money: "grn.mobileMoney",
+      on_account: "grn.onAccount",
+    };
+    return method ? (labels[method] ? t(labels[method]) : method) : "—";
   };
 
   const toNum = (v: any): number => {
@@ -289,8 +303,8 @@ export default function GRNDetailPage() {
                 </div>
                 <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                   {grn.purchaseOrder?.referenceNo
-                    ? `Linked to PO ${grn.purchaseOrder.referenceNo}`
-                    : t("grn.noPurchaseOrder", "No purchase order linked")}
+                    ? t("grn.purchaseOrderLinked", { reference: grn.purchaseOrder.referenceNo })
+                    : t("grn.purchaseOrderNotLinked")}
                 </p>
               </div>
             </div>
@@ -310,7 +324,7 @@ export default function GRNDetailPage() {
                 </div>
                 <div>
                   <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">{t("grn.supplier", "Supplier")}</p>
-                  <p className="text-sm font-semibold text-slate-900 dark:text-white">{grn.supplier?.name || "N/A"}</p>
+                  <p className="text-sm font-semibold text-slate-900 dark:text-white">{grn.supplier?.name || t("grn.notProvided")}</p>
                   {grn.supplier?.code && <p className="text-xs text-slate-500 dark:text-slate-400">{grn.supplier.code}</p>}
                 </div>
               </CardContent>
@@ -323,7 +337,7 @@ export default function GRNDetailPage() {
                 </div>
                 <div>
                   <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">{t("grn.warehouse", "Warehouse")}</p>
-                  <p className="text-sm font-semibold text-slate-900 dark:text-white">{grn.warehouse?.name || "N/A"}</p>
+                  <p className="text-sm font-semibold text-slate-900 dark:text-white">{grn.warehouse?.name || t("grn.notProvided")}</p>
                   {grn.warehouse?.code && <p className="text-xs text-slate-500 dark:text-slate-400">{grn.warehouse.code}</p>}
                 </div>
               </CardContent>
@@ -370,7 +384,7 @@ export default function GRNDetailPage() {
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div className="space-y-2">
                       <p className="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase">{t("grn.supplier", "Supplier")}</p>
-                      <div className="text-sm text-slate-900 dark:text-white">{grn.supplier?.name || "N/A"}</div>
+                      <div className="text-sm text-slate-900 dark:text-white">{grn.supplier?.name || t("grn.notProvided")}</div>
                       {grn.supplier?.code && <div className="text-xs text-slate-500 dark:text-slate-400">{grn.supplier.code}</div>}
                       {grn.supplier?.contact?.address && <div className="text-xs text-slate-500 dark:text-slate-400">{grn.supplier.contact.address}</div>}
                       {grn.supplier?.contact?.email && <div className="text-xs text-slate-500 dark:text-slate-400">{grn.supplier.contact.email}</div>}
@@ -378,7 +392,7 @@ export default function GRNDetailPage() {
                     </div>
                     <div className="space-y-2">
                       <p className="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase">{t("grn.warehouse", "Warehouse")}</p>
-                      <div className="text-sm text-slate-900 dark:text-white">{grn.warehouse?.name || "N/A"}</div>
+                      <div className="text-sm text-slate-900 dark:text-white">{grn.warehouse?.name || t("grn.notProvided")}</div>
                       {grn.warehouse?.code && <div className="text-xs text-slate-500 dark:text-slate-400">{grn.warehouse.code}</div>}
                       {grn.supplierInvoiceNo && (
                         <>
@@ -475,7 +489,7 @@ export default function GRNDetailPage() {
                             </div>
                             <div>
                               <p className="text-xs text-slate-500 dark:text-slate-400">{t("grn.freightMethod", "Method")}</p>
-                              <p className="font-medium text-slate-900 dark:text-white">{grn.freight.paymentMethod?.replace('_', ' ') || "—"}</p>
+                              <p className="font-medium text-slate-900 dark:text-white">{formatFreightPaymentMethod(grn.freight.paymentMethod)}</p>
                             </div>
                             {grn.freight.invoiceReference && (
                               <div>
@@ -509,10 +523,10 @@ export default function GRNDetailPage() {
                               <Clock className="h-3.5 w-3.5 text-slate-500" />
                             </div>
                             <div>
-                              <p className="text-sm font-semibold text-slate-900 dark:text-white">{entry.action}</p>
+                              <p className="text-sm font-semibold text-slate-900 dark:text-white">{t(`grn.history.${entry.action}`)}</p>
                               <p className="text-xs text-slate-500 dark:text-slate-400">{formatDate(entry.timestamp)}</p>
-                              {entry.user && <p className="text-xs text-slate-500 dark:text-slate-400">By {entry.user}</p>}
-                              {entry.details && <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">{entry.details}</p>}
+                              {entry.user && <p className="text-xs text-slate-500 dark:text-slate-400">{t("grn.history.recordedBy", { name: entry.user })}</p>}
+                              <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">{t(`grn.history.${entry.details}`)}</p>
                             </div>
                           </div>
                         ))}
@@ -587,7 +601,7 @@ export default function GRNDetailPage() {
                         <div>
                           <p className="text-xs text-slate-500 dark:text-slate-400">{t("grn.confirmedAt", "Confirmed")}</p>
                           <p className="font-medium text-slate-900 dark:text-white">{formatDate(grn.confirmedAt)}</p>
-                          {grn.confirmedBy && <p className="text-xs text-slate-500 dark:text-slate-400">by {grn.confirmedBy.name}</p>}
+                          {grn.confirmedBy && <p className="text-xs text-slate-500 dark:text-slate-400">{t("grn.history.recordedBy", { name: grn.confirmedBy.name })}</p>}
                         </div>
                       </div>
                     )}

@@ -380,7 +380,7 @@ export default function GRNEditPage() {
           return;
         }
         if (line.isPharmacyMedicine && !line.expiryDate) {
-          alert(`An expiry date is required for Pharmacy batch ${line.batchNo}.`);
+          alert(t("grn.expiryDateRequired", { batchNo: line.batchNo }));
           setSaving(false);
           return;
         }
@@ -453,7 +453,7 @@ export default function GRNEditPage() {
   const handleDelete = async () => {
     if (!id) return;
     
-    if (!confirm('Are you sure you want to delete this GRN? This action cannot be undone.')) {
+    if (!confirm(t("grn.deleteConfirm"))) {
       return;
     }
 
@@ -492,8 +492,7 @@ export default function GRNEditPage() {
           <Card className="dark:bg-slate-800">
             <CardContent className="pt-6">
               <p className="text-muted-foreground dark:text-slate-400">
-                This GRN has already been confirmed and cannot be edited. 
-                Please go back to the list.
+                {t("grn.editConfirmedBlocked")}
               </p>
             </CardContent>
           </Card>
@@ -524,12 +523,12 @@ export default function GRNEditPage() {
               <CardContent>
                 <Select value={selectedPOId || undefined} onValueChange={handlePOSelect}>
                   <SelectTrigger className="bg-white dark:bg-slate-700 text-slate-900 dark:text-white border-slate-200 dark:border-slate-600">
-                    <SelectValue placeholder={purchaseOrders.length === 0 ? 'No approved POs available' : t('grn.selectPOPlaceholder', 'Select a purchase order...')} />
+                    <SelectValue placeholder={purchaseOrders.length === 0 ? t("grn.noPurchaseOrder") : t('grn.selectPOPlaceholder', 'Select a purchase order...')} />
                   </SelectTrigger>
                   <SelectContent className="bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700">
                     {purchaseOrders.map((po) => (
                       <SelectItem key={po._id} value={po._id} className="dark:text-slate-200">
-                        {po.referenceNo} - {po.supplier?.name || 'N/A'}
+                        {po.referenceNo} - {po.supplier?.name || t("grn.notProvided")}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -547,7 +546,42 @@ export default function GRNEditPage() {
                   <div className="space-y-3 xl:hidden">
                     {lines.map((line, index) => {
                       const remaining = line.qtyOrdered - line.qtyPreviouslyReceived;
-                      return <article key={index} className="rounded-lg border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900"><div><h3 className="text-sm font-semibold text-slate-900 dark:text-white">{line.productName}</h3><p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{line.productSku}</p></div><dl className="mt-3 grid grid-cols-2 gap-3 border-t border-slate-200 pt-3 text-xs dark:border-slate-700"><div><dt className="text-slate-500 dark:text-slate-400">{t('grn.qtyOrdered', 'Qty Ordered')}</dt><dd className="mt-0.5">{line.qtyOrdered}</dd></div><div><dt className="text-slate-500 dark:text-slate-400">{t('grn.remaining', 'Remaining')}</dt><dd className="mt-0.5">{remaining}</dd></div><div><Label className="text-xs">{t('grn.qtyReceived', 'Qty Received')}</Label><Input type="number" min="0" max={remaining} inputMode="numeric" value={line.qtyReceived} onChange={(e) => handleLineChange(index, 'qtyReceived', e.target.value)} className="mt-1 w-full border-slate-200 dark:border-slate-600 dark:bg-slate-700 dark:text-white" disabled={remaining <= 0} /></div><div><dt className="text-slate-500 dark:text-slate-400">{t('grn.unitCost', 'Unit Cost')}</dt><dd className="mt-0.5">{line.unitCost.toFixed(2)}</dd></div><div className="col-span-2"><dt className="text-slate-500 dark:text-slate-400">{t('grn.lineTotal', 'Total')}</dt><dd className="mt-0.5 font-semibold">{(line.qtyReceived * line.unitCost).toFixed(2)}</dd></div></dl>{line.trackingType === 'batch' && <div className="mt-3 grid gap-3 border-t border-slate-200 pt-3 dark:border-slate-700"><div><Label className="text-xs">{t('grn.batchNo', 'Batch No')}</Label><Input value={line.batchNo || ''} onChange={(e) => handleLineChange(index, 'batchNo', e.target.value)} className="mt-1 w-full border-slate-200 dark:border-slate-600 dark:bg-slate-700 dark:text-white" /></div><div><Label className="text-xs">{t('grn.manufactureDate', 'Mnf. Date')}</Label><Input type="date" value={line.manufactureDate || ''} onChange={(e) => handleLineChange(index, 'manufactureDate', e.target.value)} className="mt-1 w-full border-slate-200 dark:border-slate-600 dark:bg-slate-700 dark:text-white" /></div><div><Label className="text-xs">{t('grn.expiryDate', 'Exp. Date')}</Label><Input type="date" value={line.expiryDate || ''} onChange={(e) => handleLineChange(index, 'expiryDate', e.target.value)} className="mt-1 w-full border-slate-200 dark:border-slate-600 dark:bg-slate-700 dark:text-white" /></div></div>}{line.trackingType === 'serial' && <div className="mt-3 border-t border-slate-200 pt-3 dark:border-slate-700"><Label className="text-xs">{t('grn.serialNumbers', 'Serial Numbers')}</Label><Input value={line.serialNumbers?.join(', ') || ''} onChange={(e) => handleLineChange(index, 'serialNumbers', e.target.value)} placeholder="SN001,SN002 or SN001-SN030" className="mt-1 w-full border-slate-200 dark:border-slate-600 dark:bg-slate-700 dark:text-white" />{line.qtyReceived > 0 && <p className="mt-1 text-xs text-muted-foreground dark:text-slate-400">{line.serialNumbers?.length || 0} / {line.qtyReceived} entered</p>}</div>}</article>;
+                      return (
+                        <article key={index} className="rounded-lg border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900">
+                          <div>
+                            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{line.productName}</h3>
+                            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{line.productSku}</p>
+                          </div>
+                          <dl className="mt-3 grid grid-cols-2 gap-3 border-t border-slate-200 pt-3 text-xs dark:border-slate-700">
+                            <div><dt className="text-slate-500 dark:text-slate-400">{t('grn.qtyOrdered', 'Qty Ordered')}</dt><dd className="mt-0.5">{line.qtyOrdered}</dd></div>
+                            <div><dt className="text-slate-500 dark:text-slate-400">{t('grn.remaining', 'Remaining')}</dt><dd className="mt-0.5">{remaining}</dd></div>
+                            <div>
+                              <Label className="text-xs">{t('grn.qtyReceived', 'Qty Received')}</Label>
+                              <Input type="number" min="0" max={remaining} inputMode="numeric" value={line.qtyReceived} onChange={(e) => handleLineChange(index, 'qtyReceived', e.target.value)} className="mt-1 w-full border-slate-200 dark:border-slate-600 dark:bg-slate-700 dark:text-white" disabled={remaining <= 0} />
+                            </div>
+                            <div><dt className="text-slate-500 dark:text-slate-400">{t('grn.unitCost', 'Unit Cost')}</dt><dd className="mt-0.5">{line.unitCost.toFixed(2)}</dd></div>
+                            <div className="col-span-2"><dt className="text-slate-500 dark:text-slate-400">{t('grn.lineTotal', 'Total')}</dt><dd className="mt-0.5 font-semibold">{(line.qtyReceived * line.unitCost).toFixed(2)}</dd></div>
+                          </dl>
+                          {line.trackingType === 'batch' && (
+                            <div className="mt-3 grid gap-3 border-t border-slate-200 pt-3 dark:border-slate-700">
+                              <div><Label className="text-xs">{t('grn.batchNo', 'Batch No')}</Label><Input value={line.batchNo || ''} onChange={(e) => handleLineChange(index, 'batchNo', e.target.value)} className="mt-1 w-full border-slate-200 dark:border-slate-600 dark:bg-slate-700 dark:text-white" /></div>
+                              <div><Label className="text-xs">{t('grn.manufactureDate', 'Mnf. Date')}</Label><Input type="date" value={line.manufactureDate || ''} onChange={(e) => handleLineChange(index, 'manufactureDate', e.target.value)} className="mt-1 w-full border-slate-200 dark:border-slate-600 dark:bg-slate-700 dark:text-white" /></div>
+                              <div><Label className="text-xs">{t('grn.expiryDate', 'Exp. Date')}</Label><Input type="date" value={line.expiryDate || ''} onChange={(e) => handleLineChange(index, 'expiryDate', e.target.value)} className="mt-1 w-full border-slate-200 dark:border-slate-600 dark:bg-slate-700 dark:text-white" /></div>
+                            </div>
+                          )}
+                          {line.trackingType === 'serial' && (
+                            <div className="mt-3 border-t border-slate-200 pt-3 dark:border-slate-700">
+                              <Label className="text-xs">{t('grn.serialNumbers', 'Serial Numbers')}</Label>
+                              <Input value={line.serialNumbers?.join(', ') || ''} onChange={(e) => handleLineChange(index, 'serialNumbers', e.target.value)} placeholder={t('grn.serialNumbersPlaceholder')} className="mt-1 w-full border-slate-200 dark:border-slate-600 dark:bg-slate-700 dark:text-white" />
+                              {line.qtyReceived > 0 && (
+                                <p className="mt-1 text-xs text-muted-foreground dark:text-slate-400">
+                                  {t('grn.serialCountSummary', { entered: line.serialNumbers?.length || 0, expected: line.qtyReceived })}
+                                </p>
+                              )}
+                            </div>
+                          )}
+                        </article>
+                      );
                     })}
                   </div>
                   <div className="hidden overflow-x-auto xl:block">
@@ -601,7 +635,7 @@ export default function GRNEditPage() {
                                   type="text"
                                   value={line.batchNo || ''}
                                   onChange={(e) => handleLineChange(index, 'batchNo', e.target.value)}
-                                  placeholder="Batch No"
+                                  placeholder={t('grn.batchNo', 'Batch number')}
                                   className="w-24 bg-white dark:bg-slate-700 text-slate-900 dark:text-white border-slate-200 dark:border-slate-600"
                                 />
                               </TableCell>
@@ -631,12 +665,12 @@ export default function GRNEditPage() {
                                   type="text"
                                   value={line.serialNumbers?.join(', ') || ''}
                                   onChange={(e) => handleLineChange(index, 'serialNumbers', e.target.value)}
-                                  placeholder="SN001,SN002 or SN001-SN030"
+                                  placeholder={t('grn.serialNumbersPlaceholder')}
                                   className="w-36 bg-white dark:bg-slate-700 text-slate-900 dark:text-white border-slate-200 dark:border-slate-600"
                                 />
                                 {line.qtyReceived > 0 && (
                                   <span className="text-xs text-muted-foreground dark:text-slate-400">
-                                    {line.serialNumbers?.length || 0} / {line.qtyReceived} entered
+                                    {t('grn.serialCountSummary', { entered: line.serialNumbers?.length || 0, expected: line.qtyReceived })}
                                   </span>
                                 )}
                               </div>
