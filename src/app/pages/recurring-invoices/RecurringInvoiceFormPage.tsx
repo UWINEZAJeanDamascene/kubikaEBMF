@@ -96,11 +96,11 @@ interface RecurringInvoice {
 }
 
 const FREQUENCY_OPTIONS = [
-  { value: 'daily', label: 'Daily' },
-  { value: 'weekly', label: 'Weekly' },
-  { value: 'monthly', label: 'Monthly' },
-  { value: 'quarterly', label: 'Quarterly' },
-  { value: 'annually', label: 'Annually' },
+  { value: 'daily', translationKey: 'daily', fallback: 'Daily' },
+  { value: 'weekly', translationKey: 'weekly', fallback: 'Weekly' },
+  { value: 'monthly', translationKey: 'monthly', fallback: 'Monthly' },
+  { value: 'quarterly', translationKey: 'quarterly', fallback: 'Quarterly' },
+  { value: 'annually', translationKey: 'yearly', fallback: 'Annually' },
 ];
 
 // Helper to convert Decimal values
@@ -112,7 +112,7 @@ const toNumber = (val: any): number => {
 };
 
 export default function RecurringInvoiceFormPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const { id } = useParams();
   const isEdit = !!id;
@@ -209,11 +209,11 @@ export default function RecurringInvoiceFormPage() {
       }
     } catch (error) {
       console.error('Failed to fetch recurring invoice:', error);
-      toast.error('Failed to load recurring invoice');
+      toast.error(t('recurringInvoices.loadError', 'Could not load the recurring invoice.'));
     } finally {
       setLoading(false);
     }
-  }, [id]);
+  }, [id, t]);
 
   useEffect(() => {
     fetchData();
@@ -307,15 +307,15 @@ export default function RecurringInvoiceFormPage() {
 
   const handleSave = async () => {
     if (!selectedClient) {
-      toast.error('Please select a client');
+      toast.error(t('recurringInvoices.selectClientError', 'Please select a customer.'));
       return;
     }
     if (lines.length === 0) {
-      toast.error('Please add at least one line item');
+      toast.error(t('recurringInvoices.lineItemsRequiredError', 'Add at least one invoice item.'));
       return;
     }
     if (!startDate) {
-      toast.error('Please select a start date');
+      toast.error(t('recurringInvoices.startDateRequiredError', 'Select a start date.'));
       return;
     }
 
@@ -366,20 +366,30 @@ export default function RecurringInvoiceFormPage() {
       if (response.success && response.data) {
         const savedRI = response.data as RecurringInvoice;
         toast.success(hasTraceabilityTrackedProducts
-          ? `${isEdit ? 'Recurring invoice updated' : 'Recurring invoice created'}. Generated invoices will remain drafts until batch or serial traceability is assigned.`
-          : isEdit ? 'Recurring invoice updated' : 'Recurring invoice created');
+          ? t('recurringInvoices.savedWithTraceability', 'Schedule saved. Generated invoices will remain drafts until batch or serial tracking details are assigned.')
+          : isEdit
+            ? t('recurringInvoices.updatedSuccess', 'Recurring invoice schedule updated.')
+            : t('recurringInvoices.createdSuccess', 'Recurring invoice schedule created.'));
         navigate(`/recurring-invoices/${savedRI._id}`);
       }
     } catch (error: any) {
       console.error('Failed to save:', error);
-      toast.error(error?.message || 'Failed to save recurring invoice');
+      toast.error(error?.message || t('recurringInvoices.saveError', 'Could not save the recurring invoice schedule.'));
     } finally {
       setSaving(false);
     }
   };
 
   const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('en-US', { style: 'currency', currency: currencyCode }).format(amount);
+    return new Intl.NumberFormat(i18n.resolvedLanguage || i18n.language, { style: 'currency', currency: currencyCode }).format(amount);
+  };
+
+  const formatFrequency = (scheduleFrequency: string, scheduleInterval: number) => {
+    if (scheduleInterval > 1) {
+      return t(`recurringInvoices.intervalLabel.${scheduleFrequency}`, { interval: scheduleInterval });
+    }
+    const key = scheduleFrequency === 'annually' ? 'yearly' : scheduleFrequency;
+    return t(`recurringInvoices.${key}`, key);
   };
 
   const { subtotal, taxAmount, totalAmount } = calculateTotals();
@@ -412,6 +422,7 @@ export default function RecurringInvoiceFormPage() {
                   <Button
                     variant="outline"
                     size="icon"
+                    aria-label={t('recurringInvoices.backToList', 'Back to recurring invoice schedules')}
                     onClick={() => navigate('/recurring-invoices')}
                     className="h-9 w-9 flex-shrink-0 dark:border-slate-700 dark:text-slate-200"
                   >
@@ -422,7 +433,9 @@ export default function RecurringInvoiceFormPage() {
                       {isEdit ? t('recurringInvoices.editTitle', 'Edit Recurring Invoice') : t('recurringInvoices.createTitle', 'Create Recurring Invoice')}
                     </h1>
                     <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-                      {isEdit ? 'Update recurring invoice schedule and line items.' : 'Set up an automated recurring invoice template.'}
+                      {isEdit
+                        ? t('recurringInvoices.editDescription', 'Update the schedule and invoice items.')
+                        : t('recurringInvoices.createDescription', 'Set up an invoice schedule that generates invoices automatically.')}
                     </p>
                   </div>
                 </div>
@@ -488,7 +501,7 @@ export default function RecurringInvoiceFormPage() {
                         <SelectContent className="dark:bg-slate-900 dark:border-slate-700">
                           {FREQUENCY_OPTIONS.map((opt) => (
                             <SelectItem key={opt.value} value={opt.value} className="dark:text-white">
-                              {opt.label}
+                              {t(`recurringInvoices.${opt.translationKey}`, opt.fallback)}
                             </SelectItem>
                           ))}
                         </SelectContent>
@@ -535,7 +548,7 @@ export default function RecurringInvoiceFormPage() {
                           value={dayOfMonth || ''}
                           onChange={(e) => setDayOfMonth(e.target.value ? parseInt(e.target.value) : undefined)}
                           className="mt-1 bg-slate-50 ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-700 dark:text-white"
-                          placeholder="1-31"
+                          placeholder={t('recurringInvoices.dayOfMonthPlaceholder', '1-31')}
                         />
                       </div>
                     )}
@@ -631,7 +644,7 @@ export default function RecurringInvoiceFormPage() {
                   ) : (
                     <>
                     <div className="space-y-3 p-3 xl:hidden">
-                      {lines.map((line) => <article key={line.id} className="space-y-3 rounded-lg border border-slate-200 p-3 dark:border-slate-700 dark:bg-slate-900"><div className="flex items-start justify-between gap-2"><h3 className="font-medium text-slate-900 dark:text-white">{line.product?.name || t('recurringInvoices.selectProduct', 'Select product')}</h3><Button permission={isEdit ? "recurring_invoices:update" : "recurring_invoices:create"} variant="ghost" size="sm" className="h-8 w-8 p-0 text-red-600" onClick={() => handleRemoveLine(line.id)}><Trash2 className="h-4 w-4" /></Button></div><Select value={line.product?._id || ''} onValueChange={(value) => handleLineChange(line.id, 'product', value)}><SelectTrigger><SelectValue placeholder={t('recurringInvoices.selectProduct', 'Select Product')} /></SelectTrigger><SelectContent>{products.map((product) => <SelectItem key={product._id} value={product._id}>{product.name} ({product.code})</SelectItem>)}</SelectContent></Select><Select value={line.warehouse?._id || ''} onValueChange={(value) => handleLineChange(line.id, 'warehouse', value)}><SelectTrigger><SelectValue placeholder={t('recurringInvoices.selectWarehouse', 'Select warehouse')} /></SelectTrigger><SelectContent>{warehouses.map((warehouse) => <SelectItem key={warehouse._id} value={warehouse._id}>{warehouse.name}</SelectItem>)}</SelectContent></Select><div className="grid grid-cols-2 gap-3">{([['qty', 'Qty'], ['unitPrice', 'Unit price'], ['taxRate', 'Tax %'], ['discountPct', 'Discount %']] as const).map(([field, label]) => <label key={field} className="space-y-1 text-xs text-slate-500">{label}<Input type="number" min="0" value={line[field]} onChange={(e) => handleLineChange(line.id, field, e.target.value)} /></label>)}</div><p className="border-t border-slate-200 pt-2 text-right text-sm font-semibold dark:border-slate-700">{formatCurrency(line.lineTotal)}</p></article>)}
+                      {lines.map((line) =>                       <article key={line.id} className="space-y-3 rounded-lg border border-slate-200 p-3 dark:border-slate-700 dark:bg-slate-900"><div className="flex items-start justify-between gap-2"><h3 className="font-medium text-slate-900 dark:text-white">{line.product?.name || t('recurringInvoices.selectProduct', 'Select product')}</h3><Button permission={isEdit ? "recurring_invoices:update" : "recurring_invoices:create"} variant="ghost" size="sm" className="h-8 w-8 p-0 text-red-600" aria-label={t('recurringInvoices.removeLine', 'Remove invoice item')} onClick={() => handleRemoveLine(line.id)}><Trash2 className="h-4 w-4" /></Button></div><Select value={line.product?._id || ''} onValueChange={(value) => handleLineChange(line.id, 'product', value)}><SelectTrigger><SelectValue placeholder={t('recurringInvoices.selectProduct', 'Select Product')} /></SelectTrigger><SelectContent>{products.map((product) => <SelectItem key={product._id} value={product._id}>{product.name} ({product.code})</SelectItem>)}</SelectContent></Select><Select value={line.warehouse?._id || ''} onValueChange={(value) => handleLineChange(line.id, 'warehouse', value)}><SelectTrigger><SelectValue placeholder={t('recurringInvoices.selectWarehouse', 'Select warehouse')} /></SelectTrigger><SelectContent>{warehouses.map((warehouse) => <SelectItem key={warehouse._id} value={warehouse._id}>{warehouse.name}</SelectItem>)}</SelectContent></Select><div className="grid grid-cols-2 gap-3">{([['qty', t('recurringInvoices.qty', 'Quantity')], ['unitPrice', t('recurringInvoices.unitPrice', 'Unit price')], ['taxRate', t('recurringInvoices.taxRate', 'Tax rate')], ['discountPct', t('recurringInvoices.discount', 'Discount')]] as const).map(([field, label]) => <label key={field} className="space-y-1 text-xs text-slate-500">{label}<Input type="number" min="0" value={line[field]} onChange={(e) => handleLineChange(line.id, field, e.target.value)} /></label>)}</div><p className="border-t border-slate-200 pt-2 text-right text-sm font-semibold dark:border-slate-700">{formatCurrency(line.lineTotal)}</p></article>)}
                     </div>
                     <div className="hidden overflow-x-auto xl:block">
                       <Table>
@@ -733,6 +746,7 @@ export default function RecurringInvoiceFormPage() {
                                   variant="ghost"
                                   size="sm"
                                   onClick={() => handleRemoveLine(line.id)}
+                                  aria-label={t('recurringInvoices.removeLine', 'Remove invoice item')}
                                   className="h-8 w-8 p-0 text-red-600 dark:text-red-400 dark:hover:bg-slate-800"
                                 >
                                   <Trash2 className="h-4 w-4" />
@@ -792,23 +806,22 @@ export default function RecurringInvoiceFormPage() {
                 <CardHeader className="border-b border-slate-100 bg-slate-50/50 px-5 py-4 dark:border-slate-800 dark:bg-slate-900/50">
                   <CardTitle className="flex items-center gap-2 text-base font-semibold text-slate-900 dark:text-white">
                     <FileText className="h-5 w-5 text-orange-600 dark:text-orange-400" />
-                    Preview
+                    {t('recurringInvoices.preview', 'Preview')}
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3 p-5">
                   <div className="flex items-center justify-between text-sm">
-                    <span className="text-slate-500 dark:text-slate-400">Line Items</span>
+                    <span className="text-slate-500 dark:text-slate-400">{t('recurringInvoices.lineItems', 'Invoice items')}</span>
                     <span className="font-medium text-slate-900 dark:text-white">{lines.length}</span>
                   </div>
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-slate-500 dark:text-slate-400">{t('recurringInvoices.frequency', 'Invoice interval')}</span>
                     <span className="font-medium text-slate-900 dark:text-white">
-                      {interval > 1 ? `Every ${interval} ` : ''}
-                      {frequency.charAt(0).toUpperCase() + frequency.slice(1)}{interval > 1 ? 's' : ''}
+                      {formatFrequency(frequency, interval)}
                     </span>
                   </div>
                   <div className="flex items-center justify-between text-sm">
-                    <span className="text-slate-500 dark:text-slate-400">Currency</span>
+                    <span className="text-slate-500 dark:text-slate-400">{t('recurringInvoices.currency', 'Currency')}</span>
                     <span className="font-medium text-slate-900 dark:text-white">{currencyCode}</span>
                   </div>
                 </CardContent>

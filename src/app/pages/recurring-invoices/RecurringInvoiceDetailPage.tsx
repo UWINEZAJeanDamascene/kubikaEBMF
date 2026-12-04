@@ -111,7 +111,7 @@ const toNumber = (val: any): number => {
 };
 
 export default function RecurringInvoiceDetailPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const { id } = useParams();
 
@@ -129,15 +129,15 @@ export default function RecurringInvoiceDetailPage() {
       if (response.success && response.data) {
         setRecurringInvoice(response.data as RecurringInvoice);
       } else {
-        toast.error('Failed to load recurring invoice');
+        toast.error(t('recurringInvoices.loadError', 'Could not load the recurring invoice.'));
       }
     } catch (error) {
       console.error('Failed to fetch recurring invoice:', error);
-      toast.error('Failed to load recurring invoice');
+      toast.error(t('recurringInvoices.loadError', 'Could not load the recurring invoice.'));
     } finally {
       setLoading(false);
     }
-  }, [id]);
+  }, [id, t]);
 
   const fetchRuns = useCallback(async () => {
     if (!id) return;
@@ -163,12 +163,12 @@ export default function RecurringInvoiceDetailPage() {
     try {
       const response = await recurringInvoicesApi.pause(id);
       if (response.success) {
-        toast.success('Recurring invoice paused');
+        toast.success(t('recurringInvoices.pauseSuccess', 'Recurring invoice schedule paused.'));
         fetchRecurringInvoice();
       }
     } catch (error) {
       console.error('Failed to pause:', error);
-      toast.error('Failed to pause recurring invoice');
+      toast.error(t('recurringInvoices.pauseError', 'Could not pause the recurring invoice schedule.'));
     } finally {
       setProcessing(false);
     }
@@ -180,12 +180,12 @@ export default function RecurringInvoiceDetailPage() {
     try {
       const response = await recurringInvoicesApi.resume(id);
       if (response.success) {
-        toast.success('Recurring invoice resumed');
+        toast.success(t('recurringInvoices.resumeSuccess', 'Recurring invoice schedule resumed.'));
         fetchRecurringInvoice();
       }
     } catch (error) {
       console.error('Failed to resume:', error);
-      toast.error('Failed to resume recurring invoice');
+      toast.error(t('recurringInvoices.resumeError', 'Could not resume the recurring invoice schedule.'));
     } finally {
       setProcessing(false);
     }
@@ -200,12 +200,12 @@ export default function RecurringInvoiceDetailPage() {
     try {
       const response = await recurringInvoicesApi.cancel(id);
       if (response.success) {
-        toast.success('Recurring invoice cancelled');
+        toast.success(t('recurringInvoices.cancelSuccess', 'Recurring invoice schedule cancelled.'));
         fetchRecurringInvoice();
       }
     } catch (error) {
       console.error('Failed to cancel:', error);
-      toast.error('Failed to cancel recurring invoice');
+      toast.error(t('recurringInvoices.cancelError', 'Could not cancel the recurring invoice schedule.'));
     } finally {
       setProcessing(false);
     }
@@ -219,16 +219,16 @@ export default function RecurringInvoiceDetailPage() {
       if (response.success) {
         const data = response.data as any;
         if (data) {
-          toast.success('Invoice generated successfully');
+          toast.success(t('recurringInvoices.triggerSuccess', 'Invoice generated successfully.'));
         } else {
-          toast.info('Template already run today (idempotent)');
+          toast.info(t('recurringInvoices.triggerAlreadyRun', 'This schedule has already generated an invoice today.'));
         }
         fetchRecurringInvoice();
         fetchRuns();
       }
     } catch (error) {
       console.error('Failed to trigger:', error);
-      toast.error('Failed to generate invoice');
+      toast.error(t('recurringInvoices.triggerError', 'Could not generate the invoice.'));
     } finally {
       setProcessing(false);
       setShowTriggerDialog(false);
@@ -237,12 +237,12 @@ export default function RecurringInvoiceDetailPage() {
 
   const formatCurrency = (amount: number | any, currency: string = 'USD') => {
     const num = toNumber(amount);
-    return new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(num);
+    return new Intl.NumberFormat(i18n.resolvedLanguage || i18n.language, { style: 'currency', currency }).format(num);
   };
 
   const formatDate = (dateStr: string) => {
     if (!dateStr) return '-';
-    return new Date(dateStr).toLocaleDateString();
+    return new Date(dateStr).toLocaleDateString(i18n.resolvedLanguage || i18n.language);
   };
 
   const STATUS_COLORS: Record<string, string> = {
@@ -253,32 +253,19 @@ export default function RecurringInvoiceDetailPage() {
   };
 
   const getStatusBadge = (status: string) => {
-    const labels: Record<string, string> = {
-      active: 'Active',
-      paused: 'Paused',
-      completed: 'Completed',
-      cancelled: 'Cancelled',
-    };
     return (
       <Badge variant="outline" className={`${STATUS_COLORS[status] || STATUS_COLORS.completed} capitalize text-xs`}>
-        {labels[status] || status}
+        {t(`recurringInvoices.status.${status}`, status)}
       </Badge>
     );
   };
 
   const getFrequencyLabel = (schedule: RecurringInvoice['schedule']) => {
-    const labels: Record<string, string> = {
-      daily: 'Daily',
-      weekly: 'Weekly',
-      monthly: 'Monthly',
-      quarterly: 'Quarterly',
-      annually: 'Annually',
-    };
-    const freq = labels[schedule.frequency] || schedule.frequency;
     if (schedule.interval > 1) {
-      return `Every ${schedule.interval} ${freq}s`;
+      return t(`recurringInvoices.intervalLabel.${schedule.frequency}`, { interval: schedule.interval });
     }
-    return freq;
+    const key = schedule.frequency === 'annually' ? 'yearly' : schedule.frequency;
+    return t(`recurringInvoices.${key}`, key);
   };
 
   const { subtotal, taxAmount, totalAmount } = !recurringInvoice
@@ -316,10 +303,10 @@ export default function RecurringInvoiceDetailPage() {
           <div className="mx-auto max-w-[1600px] 2xl:max-w-[2200px]">
             <div className="flex min-h-[400px] flex-col items-center justify-center rounded-xl border border-slate-200 bg-white p-8 dark:border-slate-800 dark:bg-slate-900/50">
               <AlertTriangle className="mb-4 h-12 w-12 text-slate-400 dark:text-slate-500" />
-              <h3 className="text-lg font-semibold text-slate-900 dark:text-white">Recurring Invoice Not Found</h3>
-              <Button onClick={() => navigate('/recurring-invoices')} className="mt-4 gap-2 bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-600 dark:hover:bg-indigo-500">
+              <h3 className="text-lg font-semibold text-slate-900 dark:text-white">{t('recurringInvoices.notFound', 'Recurring invoice not found.')}</h3>
+              <Button aria-label={t('recurringInvoices.backToList', 'Back to recurring invoice schedules')} onClick={() => navigate('/recurring-invoices')} className="mt-4 gap-2 bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-600 dark:hover:bg-indigo-500">
                 <ArrowLeft className="h-4 w-4" />
-                Back to Recurring Invoices
+                {t('recurringInvoices.backToList', 'Back to recurring invoice schedules')}
               </Button>
             </div>
           </div>
@@ -340,6 +327,7 @@ export default function RecurringInvoiceDetailPage() {
                   <Button
                     variant="outline"
                     size="icon"
+                    aria-label={t('recurringInvoices.backToList', 'Back to recurring invoice schedules')}
                     onClick={() => navigate('/recurring-invoices')}
                     className="h-9 w-9 flex-shrink-0 dark:border-slate-700 dark:text-slate-200"
                   >
@@ -364,6 +352,7 @@ export default function RecurringInvoiceDetailPage() {
                     <Button
                       permission="recurring_invoices:update"
                       variant="outline"
+                      aria-label={t('common.edit', 'Edit')}
                       onClick={() => navigate(`/recurring-invoices/${id}/edit`)}
                       disabled={processing}
                       className="gap-2 dark:border-slate-700 dark:text-slate-200"
@@ -376,6 +365,7 @@ export default function RecurringInvoiceDetailPage() {
                     <Button
                       permission="recurring_invoices:update"
                       variant="outline"
+                      aria-label={t('recurringInvoices.pause', 'Pause schedule')}
                       onClick={handlePause}
                       disabled={processing}
                       className="gap-2 dark:border-slate-700 dark:text-slate-200"
@@ -388,6 +378,7 @@ export default function RecurringInvoiceDetailPage() {
                     <Button
                       permission="recurring_invoices:update"
                       variant="outline"
+                      aria-label={t('recurringInvoices.resume', 'Resume schedule')}
                       onClick={handleResume}
                       disabled={processing}
                       className="gap-2 dark:border-slate-700 dark:text-slate-200"
@@ -401,6 +392,7 @@ export default function RecurringInvoiceDetailPage() {
                       <Button
                         permission="sales_invoices:create"
                         variant="outline"
+                        aria-label={t('recurringInvoices.trigger', 'Generate invoice now')}
                         onClick={() => setShowTriggerDialog(true)}
                         disabled={processing}
                         className="gap-2 dark:border-slate-700 dark:text-slate-200"
@@ -411,6 +403,7 @@ export default function RecurringInvoiceDetailPage() {
                       <Button
                         permission="recurring_invoices:delete"
                         variant="destructive"
+                        aria-label={t('recurringInvoices.cancel', 'Cancel schedule')}
                         onClick={handleCancel}
                         disabled={processing}
                         className="gap-2"
@@ -429,11 +422,11 @@ export default function RecurringInvoiceDetailPage() {
           <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900/50">
             <div className="flex items-center justify-between">
               {[
-                { label: 'Created', icon: FileText, active: true },
-                { label: 'Active', icon: CheckCircle, active: recurringInvoice.status === 'active' },
-                { label: 'Paused', icon: Pause, active: recurringInvoice.status === 'paused' },
-                { label: 'Runs', icon: Repeat, active: (runs?.length || 0) > 0 },
-                { label: recurringInvoice.status === 'cancelled' ? 'Cancelled' : recurringInvoice.status === 'completed' ? 'Completed' : 'Next Run', icon: recurringInvoice.status === 'cancelled' ? XCircle : Calendar, active: true },
+                { label: t('recurringInvoices.workflow.created', 'Created'), icon: FileText, active: true },
+                { label: t('recurringInvoices.workflow.active', 'Active'), icon: CheckCircle, active: recurringInvoice.status === 'active' },
+                { label: t('recurringInvoices.workflow.paused', 'Paused'), icon: Pause, active: recurringInvoice.status === 'paused' },
+                { label: t('recurringInvoices.workflow.runs', 'Runs'), icon: Repeat, active: (runs?.length || 0) > 0 },
+                { label: recurringInvoice.status === 'cancelled' ? t('recurringInvoices.workflow.cancelled', 'Cancelled') : recurringInvoice.status === 'completed' ? t('recurringInvoices.workflow.completed', 'Completed') : t('recurringInvoices.workflow.nextRun', 'Next run'), icon: recurringInvoice.status === 'cancelled' ? XCircle : Calendar, active: true },
               ].map((step, index, arr) => (
                 <div key={step.label} className="flex flex-1 items-center">
                   <div className="flex flex-col items-center gap-2">
@@ -580,7 +573,7 @@ export default function RecurringInvoiceDetailPage() {
                   ) : (
                     <>
                     <div className="space-y-3 p-3 xl:hidden">
-                      {recurringInvoice.lines.map((line) => <article key={line._id} className="rounded-lg border border-slate-200 p-3 dark:border-slate-700 dark:bg-slate-900"><h3 className="font-medium text-slate-900 dark:text-white">{line.productName}</h3><p className="text-xs text-slate-500">{line.productCode}</p><dl className="mt-3 grid grid-cols-2 gap-2 border-t border-slate-200 pt-3 text-xs dark:border-slate-700"><div><dt className="text-slate-500">Qty</dt><dd>{toNumber(line.qty || line.quantity)}</dd></div><div><dt className="text-slate-500">Unit price</dt><dd>{formatCurrency(line.unitPrice, recurringInvoice.currencyCode)}</dd></div><div><dt className="text-slate-500">Tax</dt><dd>{toNumber(line.taxRate)}%</dd></div><div><dt className="text-slate-500">Total</dt><dd className="font-semibold">{formatCurrency(line.lineTotal || (line.qty || line.quantity) * line.unitPrice * (1 + line.taxRate / 100), recurringInvoice.currencyCode)}</dd></div></dl></article>)}
+                      {recurringInvoice.lines.map((line) => <article key={line._id} className="rounded-lg border border-slate-200 p-3 dark:border-slate-700 dark:bg-slate-900"><h3 className="font-medium text-slate-900 dark:text-white">{line.productName}</h3><p className="text-xs text-slate-500">{line.productCode}</p><dl className="mt-3 grid grid-cols-2 gap-2 border-t border-slate-200 pt-3 text-xs dark:border-slate-700"><div><dt className="text-slate-500">{t('recurringInvoices.qty', 'Quantity')}</dt><dd>{toNumber(line.qty || line.quantity)}</dd></div><div><dt className="text-slate-500">{t('recurringInvoices.unitPrice', 'Unit price')}</dt><dd>{formatCurrency(line.unitPrice, recurringInvoice.currencyCode)}</dd></div><div><dt className="text-slate-500">{t('recurringInvoices.tax', 'Tax')}</dt><dd>{toNumber(line.taxRate)}%</dd></div><div><dt className="text-slate-500">{t('recurringInvoices.total', 'Total')}</dt><dd className="font-semibold">{formatCurrency(line.lineTotal || (line.qty || line.quantity) * line.unitPrice * (1 + line.taxRate / 100), recurringInvoice.currencyCode)}</dd></div></dl></article>)}
                     </div>
                     <div className="hidden overflow-x-auto xl:block">
                       <Table>
@@ -637,7 +630,7 @@ export default function RecurringInvoiceDetailPage() {
                   ) : (
                     <>
                     <div className="space-y-3 p-3 xl:hidden">
-                      {runs.map((run) => <article key={run._id} className="rounded-lg border border-slate-200 p-3 dark:border-slate-700 dark:bg-slate-900"><div className="flex items-center justify-between gap-2"><p className="text-sm text-slate-600 dark:text-slate-300">{formatDate(run.runDate)}</p>{run.status === 'success' ? <Badge variant="outline" className="text-emerald-700">Success</Badge> : run.status === 'processing' ? <Badge variant="outline" className="text-blue-700">Processing</Badge> : <Badge variant="outline" className="text-red-700">Failed</Badge>}</div><div className="mt-2 flex items-center justify-between gap-2">{run.invoice ? <Button variant="link" className="h-auto p-0" onClick={() => navigate(`/invoices/${run.invoice?._id}`)}>{run.invoice.referenceNo}</Button> : <span className="text-xs text-slate-500">No invoice</span>}<strong>{run.invoice ? formatCurrency(run.invoice.totalAmount, recurringInvoice.currencyCode) : '-'}</strong></div>{run.errorMessage && <p className="mt-2 break-words text-xs text-red-600">{run.errorMessage}</p>}</article>)}
+                      {runs.map((run) => <article key={run._id} className="rounded-lg border border-slate-200 p-3 dark:border-slate-700 dark:bg-slate-900"><div className="flex items-center justify-between gap-2"><p className="text-sm text-slate-600 dark:text-slate-300">{formatDate(run.runDate)}</p>{run.status === 'success' ? <Badge variant="outline" className="text-emerald-700">{t('recurringInvoices.runStatus.success', 'Success')}</Badge> : run.status === 'processing' ? <Badge variant="outline" className="text-blue-700">{t('recurringInvoices.runStatus.processing', 'Processing')}</Badge> : <Badge variant="outline" className="text-red-700">{t('recurringInvoices.runStatus.failed', 'Failed')}</Badge>}</div><div className="mt-2 flex items-center justify-between gap-2">{run.invoice ? <Button variant="link" className="h-auto p-0" onClick={() => navigate(`/invoices/${run.invoice?._id}`)}>{run.invoice.referenceNo}</Button> : <span className="text-xs text-slate-500">{t('recurringInvoices.noGeneratedInvoice', 'No invoice generated')}</span>}<strong>{run.invoice ? formatCurrency(run.invoice.totalAmount, recurringInvoice.currencyCode) : '-'}</strong></div>{run.errorMessage && <p className="mt-2 break-words text-xs text-red-600">{run.errorMessage}</p>}</article>)}
                     </div>
                     <div className="hidden overflow-x-auto xl:block">
                       <Table>
@@ -658,14 +651,14 @@ export default function RecurringInvoiceDetailPage() {
                                 {run.status === 'success' ? (
                                   <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-400 dark:border-emerald-800 text-xs gap-1">
                                     <CheckCircle className="h-3 w-3" />
-                                    Success
+                                    {t('recurringInvoices.runStatus.success', 'Success')}
                                   </Badge>
                                 ) : run.status === 'processing' ? (
-                                  <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/30 dark:text-blue-400 dark:border-blue-800 text-xs gap-1">Processing</Badge>
+                                  <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/30 dark:text-blue-400 dark:border-blue-800 text-xs gap-1">{t('recurringInvoices.runStatus.processing', 'Processing')}</Badge>
                                 ) : (
                                   <Badge variant="outline" className="bg-red-50 text-red-700 border-red-200 dark:bg-red-950/30 dark:text-red-400 dark:border-red-800 text-xs gap-1">
                                     <X className="h-3 w-3" />
-                                    Failed
+                                    {t('recurringInvoices.runStatus.failed', 'Failed')}
                                   </Badge>
                                 )}
                               </TableCell>
@@ -675,7 +668,7 @@ export default function RecurringInvoiceDetailPage() {
                                     {run.invoice.referenceNo}
                                   </Button>
                                 ) : (
-                                  <span className="text-sm text-slate-500 dark:text-slate-400">-</span>
+                                  <span className="text-sm text-slate-500 dark:text-slate-400">{t('recurringInvoices.noGeneratedInvoice', 'No invoice generated')}</span>
                                 )}
                               </TableCell>
                               <TableCell className="text-sm text-slate-700 dark:text-slate-300">
@@ -709,7 +702,7 @@ export default function RecurringInvoiceDetailPage() {
                 <div className="rounded-lg bg-slate-50 p-4 dark:bg-slate-800">
                   <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400">
                     <Clock className="h-4 w-4" />
-                    <span>Next scheduled run: {formatDate(recurringInvoice.nextRunDate)}</span>
+                    <span>{t('recurringInvoices.nextScheduledRun', 'Next scheduled run: {{date}}', { date: formatDate(recurringInvoice.nextRunDate) })}</span>
                   </div>
                 </div>
               </div>

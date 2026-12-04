@@ -70,7 +70,7 @@ interface Client {
 }
 
 export default function RecurringInvoicesListPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
 
   const FREQUENCY_OPTIONS = [
@@ -188,15 +188,14 @@ export default function RecurringInvoicesListPage() {
 
   const formatDate = (dateStr: string) => {
     if (!dateStr) return '-';
-    return new Date(dateStr).toLocaleDateString();
+    return new Date(dateStr).toLocaleDateString(i18n.resolvedLanguage || i18n.language);
   };
 
   const formatFrequency = (schedule: RecurringInvoice['schedule']) => {
-    const freq = FREQUENCY_LABELS[schedule.frequency] || schedule.frequency;
     if (schedule.interval > 1) {
-      return t('recurringInvoices.everyIntervalFreq', 'Every {{interval}} {{freq}}s', { interval: schedule.interval, freq });
+      return t(`recurringInvoices.intervalLabel.${schedule.frequency}`, { interval: schedule.interval });
     }
-    return freq;
+    return FREQUENCY_LABELS[schedule.frequency] || schedule.frequency;
   };
 
   const clearFilters = () => {
@@ -325,10 +324,10 @@ export default function RecurringInvoicesListPage() {
           {/* Status Pipeline */}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-5">
             {[
-              { key: 'active', label: 'Active', color: 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-400' },
-              { key: 'paused', label: 'Paused', color: 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-400' },
-              { key: 'completed', label: 'Completed', color: 'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400' },
-              { key: 'cancelled', label: 'Cancelled', color: 'border-red-200 bg-red-50 text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-400' },
+              { key: 'active', label: t('recurringInvoices.status.active', 'Active'), color: 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-400' },
+              { key: 'paused', label: t('recurringInvoices.status.paused', 'Paused'), color: 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-400' },
+              { key: 'completed', label: t('recurringInvoices.status.completed', 'Completed'), color: 'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400' },
+              { key: 'cancelled', label: t('recurringInvoices.status.cancelled', 'Cancelled'), color: 'border-red-200 bg-red-50 text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-400' },
             ].map((status) => (
               <button
                 key={status.key}
