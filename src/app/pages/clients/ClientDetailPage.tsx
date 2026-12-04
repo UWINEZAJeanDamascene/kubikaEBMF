@@ -82,6 +82,7 @@ interface Client {
   createdAt: string;
   marketingConsent?: boolean;
   digitalReceiptConsent?: boolean;
+  currencyCode?: string;
 }
 
 interface Invoice {
@@ -640,8 +641,8 @@ export default function ClientDetailPage() {
                       { icon: Building2, label: t('clients.type'), value: t(`clients.${client.type}`) },
                       { icon: ShieldCheck, label: t('clients.tin'), value: client.taxId || '-' },
                       ...(ebmEnabled ? [{ icon: ShieldCheck, label: t('clients.rraTin'), value: client.ebmTinVerification?.status === 'valid'
-                        ? `${client.ebmTinVerification.taxpayerName || 'TIN matched'} · status: ${client.ebmTinVerification.taxpayerStatusLabel || `unknown (${client.ebmTinVerification.taxpayerStatusCode || 'missing'})`} · eligibility not evaluated${client.ebmTinVerification.mode === 'mock' ? ' · mock' : client.ebmTinVerification.mode === 'sandbox' ? ' · sandbox' : ''}`
-                        : 'Not verified' },
+                        ? `${client.ebmTinVerification.taxpayerName || t('clients.tinMatched')} · status: ${client.ebmTinVerification.taxpayerStatusLabel || `${t('clients.tinStatusUnknown')} (${client.ebmTinVerification.taxpayerStatusCode || '-'})`} · ${t('clients.eligibilityNotEvaluated')}${client.ebmTinVerification.mode === 'mock' ? ' · mock' : client.ebmTinVerification.mode === 'sandbox' ? ' · sandbox' : ''}`
+                        : t('clients.notVerified') },
                       { icon: ShieldCheck, label: t('clients.rraCustomer'), value: branchCustomerLabel }] : []),
                       { icon: CreditCard, label: t('clients.paymentTerms'), value: getPaymentTermsLabel(client.paymentTerms) },
                       { icon: CreditCard, label: t('clients.creditLimit'), value: formatCurrency(client.creditLimit || 0) },
@@ -690,7 +691,7 @@ export default function ClientDetailPage() {
                   {quotations.length === 0 ? <p className="py-8 text-center text-sm text-slate-500">{t('clients.noQuotations')}</p> : quotations.map((quotation) => (
                     <article key={quotation._id} onClick={() => navigate(`/client/quotations/${quotation._id}`)} className="cursor-pointer rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900/60">
                       <div className="flex items-start justify-between gap-3"><span className="break-all font-medium text-slate-900 dark:text-white">{quotation.referenceNo || '-'}</span>{getStatusBadge(quotation.status)}</div>
-                      <dl className="mt-3 grid grid-cols-2 gap-3 border-t border-slate-200 pt-3 text-sm dark:border-slate-700"><div><dt className="text-xs text-slate-500">Date</dt><dd className="mt-0.5 text-slate-700 dark:text-slate-200">{formatDate(quotation.quotationDate)}</dd></div><div><dt className="text-xs text-slate-500">Expiry</dt><dd className="mt-0.5 text-slate-700 dark:text-slate-200">{formatDate(quotation.expiryDate)}</dd></div><div className="col-span-2"><dt className="text-xs text-slate-500">Total</dt><dd className="mt-0.5 font-medium text-slate-900 dark:text-white">{formatCurrency(quotation.totalAmount)}</dd></div></dl>
+                      <dl className="mt-3 grid grid-cols-2 gap-3 border-t border-slate-200 pt-3 text-sm dark:border-slate-700"><div><dt className="text-xs text-slate-500">{t('clients.date')}</dt><dd className="mt-0.5 text-slate-700 dark:text-slate-200">{formatDate(quotation.quotationDate)}</dd></div><div><dt className="text-xs text-slate-500">{t('clients.expiryMobile')}</dt><dd className="mt-0.5 text-slate-700 dark:text-slate-200">{formatDate(quotation.expiryDate)}</dd></div><div className="col-span-2"><dt className="text-xs text-slate-500">{t('clients.total')}</dt><dd className="mt-0.5 font-medium text-slate-900 dark:text-white">{formatCurrency(quotation.totalAmount)}</dd></div></dl>
                     </article>
                   ))}
                 </div>
@@ -747,7 +748,7 @@ export default function ClientDetailPage() {
                   {invoices.length === 0 ? <p className="py-8 text-center text-sm text-slate-500">{t('clients.noInvoices')}</p> : invoices.map((invoice) => (
                     <article key={invoice._id} className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900/60">
                       <div className="flex items-start justify-between gap-3"><span className="break-all font-medium text-slate-900 dark:text-white">{invoice.referenceNo || '-'}</span>{getStatusBadge(invoice.status)}</div>
-                      <dl className="mt-3 grid grid-cols-2 gap-3 border-t border-slate-200 pt-3 text-sm dark:border-slate-700"><div><dt className="text-xs text-slate-500">Invoice date</dt><dd className="mt-0.5 text-slate-700 dark:text-slate-200">{formatDate(invoice.invoiceDate)}</dd></div><div><dt className="text-xs text-slate-500">Due</dt><dd className="mt-0.5 text-slate-700 dark:text-slate-200">{formatDate(invoice.dueDate)}</dd></div><div><dt className="text-xs text-slate-500">Total</dt><dd className="mt-0.5 font-medium text-slate-900 dark:text-white">{formatCurrency(invoice.grandTotal)}</dd></div><div><dt className="text-xs text-slate-500">Paid</dt><dd className="mt-0.5 text-slate-700 dark:text-slate-200">{formatCurrency(invoice.amountPaid)}</dd></div><div className="col-span-2"><dt className="text-xs text-slate-500">Balance</dt><dd className="mt-0.5 font-medium text-rose-600 dark:text-rose-400">{formatCurrency(invoice.balance)}</dd></div></dl>
+                      <dl className="mt-3 grid grid-cols-2 gap-3 border-t border-slate-200 pt-3 text-sm dark:border-slate-700"><div><dt className="text-xs text-slate-500">{t('clients.invoiceDateMobile')}</dt><dd className="mt-0.5 text-slate-700 dark:text-slate-200">{formatDate(invoice.invoiceDate)}</dd></div><div><dt className="text-xs text-slate-500">{t('clients.due')}</dt><dd className="mt-0.5 text-slate-700 dark:text-slate-200">{formatDate(invoice.dueDate)}</dd></div><div><dt className="text-xs text-slate-500">{t('clients.total')}</dt><dd className="mt-0.5 font-medium text-slate-900 dark:text-white">{formatCurrency(invoice.grandTotal)}</dd></div><div><dt className="text-xs text-slate-500">{t('clients.paid')}</dt><dd className="mt-0.5 text-slate-700 dark:text-slate-200">{formatCurrency(invoice.amountPaid)}</dd></div><div className="col-span-2"><dt className="text-xs text-slate-500">{t('clients.balance')}</dt><dd className="mt-0.5 font-medium text-rose-600 dark:text-rose-400">{formatCurrency(invoice.balance)}</dd></div></dl>
                     </article>
                   ))}
                 </div>
@@ -808,7 +809,7 @@ export default function ClientDetailPage() {
                   {receipts.length === 0 ? <p className="py-8 text-center text-sm text-slate-500">{t('clients.noReceipts')}</p> : receipts.map((receipt) => (
                     <article key={receipt._id} className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900/60">
                       <div className="flex items-start justify-between gap-3"><span className="break-all font-medium text-slate-900 dark:text-white">{receipt.referenceNo || '-'}</span>{getStatusBadge(receipt.status)}</div>
-                      <dl className="mt-3 grid grid-cols-2 gap-3 border-t border-slate-200 pt-3 text-sm dark:border-slate-700"><div><dt className="text-xs text-slate-500">Date</dt><dd className="mt-0.5 text-slate-700 dark:text-slate-200">{formatDate(receipt.receiptDate)}</dd></div><div><dt className="text-xs text-slate-500">Method</dt><dd className="mt-0.5 text-slate-700 dark:text-slate-200">{receipt.paymentMethod || '-'}</dd></div><div className="col-span-2"><dt className="text-xs text-slate-500">Amount</dt><dd className="mt-0.5 font-medium text-slate-900 dark:text-white">{formatCurrency(receipt.amount)}</dd></div></dl>
+                      <dl className="mt-3 grid grid-cols-2 gap-3 border-t border-slate-200 pt-3 text-sm dark:border-slate-700"><div><dt className="text-xs text-slate-500">{t('clients.date')}</dt><dd className="mt-0.5 text-slate-700 dark:text-slate-200">{formatDate(receipt.receiptDate)}</dd></div><div><dt className="text-xs text-slate-500">{t('clients.methodMobile')}</dt><dd className="mt-0.5 text-slate-700 dark:text-slate-200">{receipt.paymentMethod || '-'}</dd></div><div className="col-span-2"><dt className="text-xs text-slate-500">{t('clients.amount')}</dt><dd className="mt-0.5 font-medium text-slate-900 dark:text-white">{formatCurrency(receipt.amount)}</dd></div></dl>
                     </article>
                   ))}
                 </div>
@@ -865,7 +866,7 @@ export default function ClientDetailPage() {
                   {creditNotes.length === 0 ? <p className="py-8 text-center text-sm text-slate-500">{t('clients.noCreditNotes')}</p> : creditNotes.map((cn) => (
                     <article key={cn._id} className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900/60">
                       <div className="flex items-start justify-between gap-3"><span className="break-all font-medium text-slate-900 dark:text-white">{cn.referenceNo || '-'}</span>{getStatusBadge(cn.status)}</div>
-                      <dl className="mt-3 grid grid-cols-2 gap-3 border-t border-slate-200 pt-3 text-sm dark:border-slate-700"><div><dt className="text-xs text-slate-500">Date</dt><dd className="mt-0.5 text-slate-700 dark:text-slate-200">{formatDate(cn.creditNoteDate)}</dd></div><div><dt className="text-xs text-slate-500">Amount</dt><dd className="mt-0.5 font-medium text-slate-900 dark:text-white">{formatCurrency(cn.grandTotal)}</dd></div></dl>
+                      <dl className="mt-3 grid grid-cols-2 gap-3 border-t border-slate-200 pt-3 text-sm dark:border-slate-700"><div><dt className="text-xs text-slate-500">{t('clients.date')}</dt><dd className="mt-0.5 text-slate-700 dark:text-slate-200">{formatDate(cn.creditNoteDate)}</dd></div><div><dt className="text-xs text-slate-500">{t('clients.amount')}</dt><dd className="mt-0.5 font-medium text-slate-900 dark:text-white">{formatCurrency(cn.grandTotal)}</dd></div></dl>
                     </article>
                   ))}
                 </div>

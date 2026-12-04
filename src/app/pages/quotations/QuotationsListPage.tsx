@@ -65,6 +65,7 @@ interface Quotation {
   totalAmount: number;
   currency: string;
   convertedToInvoice?: string;
+  convertedToSalesOrder?: string;
 }
 
 interface Client {
@@ -128,7 +129,7 @@ export default function QuotationsListPage() {
       if (search) params.search = search;
 
       const response = await quotationsApi.getAll(params, signal);
-      if (!response.success) throw new Error('Failed to fetch quotations');
+      if (!response.success) throw new Error(t('quotation.fetchFailed'));
 
       const quotationData = Array.isArray(response.data)
         ? response.data

@@ -98,3 +98,40 @@ These are useful evidence for the eventual run, but they do **not** pass any che
 The Pharmacy Reports view again showed non-Pharmacy sales mixed into Pharmacy totals and a journal debit/credit difference of RWF 12,773. These remain high-priority defects already noted above. The synthetic prescription RX-UI-TEST-20261204-01 remained pending review; it was not approved or dispensed.
 
 **Next required input to complete Stage 1:** provide credentials for a pre-provisioned non-admin test user and a denied-access test user, or provide the test-only email addresses and intended roles for creating them. Creating or assigning accounts that can access patient or prescription data requires an action-time confirmation before those access changes or invitations are submitted.
+
+## Stage 1 continuation using the current account (2026-12-04; UI only)
+
+At the user's direction, I continued with the current test identity rather than creating another account. No new account was created, and no sale, dispense, return, stock/cash movement, claim settlement, configuration save, or fiscal action was made.
+
+| Check | Result | Observed UI evidence |
+|---|---|---|
+| Current identity suitability | **PARTIAL** | Tenant shell shows Jay code as Admin. Pharmacy Till session shows Jay as cashier; Pharmacy Setup lists Jay as a verified pharmacist. This combined identity can inspect the available Admin/pharmacist path but is not a clean ordinary-cashier or denied-role account. |
+| Pharmacy Reports navigation | **PASS for page access** | Opened Pharmacy Reports from the Pharmacy sidebar. The report rendered sales, product/category/cashier/payment breakdowns, shift reconciliation, journal and stock-ledger reconciliation, prescription status, expiry windows, batch safety, controlled-substance ledger, fiscal status, and exports. Export buttons were visible; no export file was downloaded or inspected in this continuation. |
+| Report data integrity | **FAIL / defect observed** | The Pharmacy report included non-Pharmacy items (including a Dell laptop and HDMI cable) in Pharmacy sales. It reported invoice total RWF 1,502,300 and COGS RWF 1,065,150 versus journal debits/credits RWF 2,580,223, with debit and credit differences of RWF 12,773. Stock quantity and stock-ledger quantity both showed 1,711. The figures were read from the test tenant UI and were not changed. |
+| Pharmacy Setup navigation | **PASS for page access** | Opened Setup from the Pharmacy sidebar. The page displayed test-only tenant and branch profiles, pharmacist rows, cold-storage configuration/history, and a UI-test insurer. No field was edited or saved. The UI states regulator verification is not performed by the system. |
+| Prescription desk route | **PARTIAL** | Earlier in this continuation, the synthetic prescription `RX-UI-TEST-20261204-01` was opened and closed without approval or dispensing. Its approval action was disabled while safety checks were unresolved. This does not prove pharmacist approval end to end. |
+| Pharmacy Checkout navigation | **PASS for page access** | Returned by sidebar navigation. Main warehouse (WH-001), Online status, and an open shift for Jay were shown; the medicine shelf loaded 27 items and the sale was empty. OTC add controls were enabled; prescription and restricted product controls were disabled. No item was added. |
+| Role denial, non-Pharmacy register, and branch denial | **BLOCKED** | The current Admin shell and registered-pharmacist cashier profile cannot establish what a non-pharmacist cashier or denied-role user is prevented from viewing/doing. No non-Pharmacy or inactive register was available. |
+| Stage 1 result | **BLOCKED, not certified complete** | The current account verifies the visible navigation and allowed-page path, but the checklist's denied-role and non-Pharmacy-register checks remain required. Existing session, lock, duplicate-tab, and direct-route observations are recorded above. No account creation or permission changes were performed. |
+
+**To finish Stage 1:** test with an already provisioned ordinary cashier and denied-access user, and provide a non-Pharmacy or inactive test register. If those accounts do not exist, specify a test-only email and intended least-privilege role for each account before creating or inviting them.
+
+### System Control access-test setup (2026-12-04; UI only)
+
+- User Management showed two active team members: Jay code (Administrator, no branch assigned) and Jay (Cashier, Main warehouse). Pharmacy Setup lists Jay as a verified pharmacist, so this is not a clean non-pharmacist cashier fixture.
+- Roles & Permissions showed 13 built-in system roles, 0 custom roles, and 118 permission grants. The built-in Cashier role displayed Point of Sale/Till, Products, and Customers permissions. No role or grant was changed.
+- The Add team member form states that invitations send a secure, one-time password setup link by email. It offers a role and branch assignment. I opened the form but did not enter an address or send an invitation; the destination and access would need to be confirmed before that security-sensitive action.
+- Selecting “Back to POS apps” from Pharmacy Checkout returned to the App Launcher and showed the cashier as signed out. The shift was not closed.
+
+The Stage 1 access check remains blocked pending a separate test identity without Pharmacy/pharmacist access. A Purchaser-role account with no branch is a candidate for the denied-route check, but it has not been created or invited.
+
+### Access-test invitations (2026-12-04; UI only)
+
+At the user's direction, two test-only invitations were sent through User Management. The form stated that the recipients receive one-time password setup links.
+
+| Test identity | Role / branch | Observed status |
+|---|---|---|
+| Pharmacy Route Test | Purchaser / no branch | Invitation pending; no password setup or sign-in observed. |
+| Pharmacy Route Test 2 | Purchaser / no branch | User Management showed “Invitation pending”; a success notice confirmed the invitation was sent. No password setup or sign-in observed. |
+
+The first pending invite was left unchanged when the second email address was requested. Stage 1 remains **BLOCKED** until an invitee completes password setup and the Pharmacy route denial is tested with that identity. No password was created or viewed by the tester.

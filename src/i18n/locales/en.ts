@@ -3033,6 +3033,20 @@ const en = {
     client: "Client",
     contact: "Contact",
     deleteFailed: "Failed to delete client",
+    loadFailed: "Failed to load clients",
+    statementDownloadFailed: "Failed to download statement",
+    updateSubtitle: "Update client details and settings",
+    createSubtitle: "Create a new client record",
+    activeStatusToggle: "Customer status",
+    verifying: "Verifying",
+    verify: "Verify",
+    notVerified: "Not verified",
+    tinMatched: "TIN matched",
+    tinStatusUnknown: "unknown",
+    eligibilityNotEvaluated: "eligibility not evaluated",
+    invoiceDateMobile: "Invoice date",
+    expiryMobile: "Expiry",
+    methodMobile: "Method",
     clientNotFound: "Client not found",
     clientNotFoundHint: "The client you're looking for doesn't exist or has been removed.",
     backToClients: "Back to Clients",
@@ -4336,7 +4350,10 @@ const en = {
     productsLoadFailed: "Failed to load products for line items",
     chargeProductMissing:
       "No charge/shipping product found; please select a product for this line.",
+    shippingCharge: "Shipping / Other charge",
     pendingApproval: "Quotation saved and submitted for approval",
+    fetchFailed: "Failed to fetch quotations",
+    expiresOn: "Expires {{date}}",
     emailFailed:
       "Quotation sent, but the email could not be delivered. Check the client email and mail settings.",
     sentSuccess: "Quotation saved & sent",
@@ -11108,6 +11125,16 @@ const en = {
     saveAdjustment: "Save adjustment",
     adjustmentFailed: "Could not adjust loyalty points.",
     adjustmentSaved: "Points adjustment recorded.",
+    ledgerLoadFailed: "Unable to load customer ledger",
+    purchasesLoadFailed: "Unable to load purchase history",
+    statementLoadFailed: "Unable to load customer statement",
+    marketingSendFailed: "Could not send the marketing message.",
+    pointsPlaceholder: "e.g. 25 or -10",
+    exportHeaders: {
+      date: "Date", ledger: "Ledger", entry: "Entry", amountPoints: "Amount / points", balanceAfter: "Balance after", reference: "Reference", reason: "Reason",
+      invoice: "Invoice", status: "Status", total: "Total", paid: "Paid", outstanding: "Outstanding",
+      description: "Description", debit: "Debit", credit: "Credit", balance: "Balance"
+    },
   },
 
   timesheets: {

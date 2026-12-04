@@ -291,7 +291,7 @@ export default function ClientFormPage() {
                       {isEditMode ? t('clients.editClient', 'Edit Client') : t('clients.addClient', 'Add Client')}
                     </h1>
                     <p className="text-sm text-slate-500 dark:text-slate-400">
-                      {isEditMode ? 'Update client details and settings' : 'Create a new client record'}
+                      {isEditMode ? t('clients.updateSubtitle') : t('clients.createSubtitle')}
                     </p>
                   </div>
                 </div>
@@ -305,7 +305,7 @@ export default function ClientFormPage() {
                     className={`gap-1.5 dark:border-slate-700 ${formData.isActive ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-300' : 'border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400'}`}
                   >
                     <ToggleLeft className="h-4 w-4" />
-                    {formData.isActive ? 'Active' : 'Inactive'}
+                    {formData.isActive ? t('common.active') : t('common.inactive')}
                   </Button>
                 )}
               </div>
@@ -385,7 +385,7 @@ export default function ClientFormPage() {
                           />
                           {canSubmitEbm && <Button permission="ebm:update" type="button" variant="outline" onClick={handleVerifyTin} disabled={verifyingTin || (formData.taxId || '').length !== 9} className="h-10 shrink-0 gap-1.5 dark:border-slate-700 dark:text-slate-200">
                             <ShieldCheck className="h-4 w-4" />
-                            {verifyingTin ? 'Verifying' : 'Verify'}
+                            {verifyingTin ? t('clients.verifying') : t('clients.verify')}
                           </Button>}
                         </div>
                         {ebmEnabled && formData.taxId && formData.taxId.length !== 9 && (

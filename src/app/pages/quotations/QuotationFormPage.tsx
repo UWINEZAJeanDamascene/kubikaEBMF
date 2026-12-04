@@ -322,7 +322,7 @@ export default function QuotationFormPage() {
         ...prev.lines,
         {
           ...emptyLine,
-          description: 'Shipping / Other charge',
+          description: t('quotation.shippingCharge'),
           product: chargeProduct?._id || '',
           productName: chargeProduct?.name || '',
           productSku: chargeProduct?.sku || '',
@@ -502,7 +502,7 @@ export default function QuotationFormPage() {
                   <div className="mt-3 flex items-center gap-2">
                     <Badge variant="outline" className="dark:border-slate-700 dark:text-slate-300">
                       <Clock className="mr-1 h-3 w-3" />
-                      {new Date(quotation.expiryDate) < new Date() ? 'Expired' : `Expires ${new Date(quotation.expiryDate).toLocaleDateString()}`}
+                      {new Date(quotation.expiryDate) < new Date() ? t('quotation.status.expired') : t('quotation.expiresOn', { date: new Date(quotation.expiryDate).toLocaleDateString() })}
                     </Badge>
                   </div>
                 )}

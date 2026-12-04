@@ -89,7 +89,7 @@ export default function ClientsListPage() {
     queryKey: ['clients', 'with-stats', { search: search || undefined, page }],
     queryFn: async ({ signal }) => {
       const response = await clientsApi.getWithStats({ search: search || undefined, page, limit: 20 }, signal);
-      if (!response.success) throw new Error('Failed to load clients');
+      if (!response.success) throw new Error(t('clients.loadFailed'));
       const meta = response as unknown as { pages?: string; currentPage?: string; total?: string };
       return {
         items: (response.data as Client[]) || [],
@@ -133,7 +133,7 @@ export default function ClientsListPage() {
       headers: { 'Authorization': `Bearer ${token}` },
     })
       .then(res => {
-        if (!res.ok) throw new Error('Failed to download statement');
+        if (!res.ok) throw new Error(t('clients.statementDownloadFailed'));
         return res.blob();
       })
       .then(blob => {

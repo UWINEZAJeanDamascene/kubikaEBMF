@@ -51,7 +51,7 @@ export default function CustomerAccountActivity({ customer, formatCurrency, onEd
     queryKey: ['customer-ledgers', customer.id],
     queryFn: async () => {
       const response = await clientsApi.getLedgers(customer.id, 100);
-      if (!response.success) throw new Error('Unable to load customer ledger');
+      if (!response.success) throw new Error(t('customerAccount.ledgerLoadFailed'));
       return response.data;
     },
   });
@@ -59,7 +59,7 @@ export default function CustomerAccountActivity({ customer, formatCurrency, onEd
     queryKey: ['customer-purchases', customer.id],
     queryFn: async () => {
       const response = await clientsApi.getPurchaseHistory(customer.id, { page: 1, limit: 100 });
-      if (!response.success) throw new Error('Unable to load purchase history');
+      if (!response.success) throw new Error(t('customerAccount.purchasesLoadFailed'));
       const body = response as any;
       return (Array.isArray(body.data) ? body.data : body.data?.data || []) as Array<Record<string, any>>;
     },
@@ -68,7 +68,7 @@ export default function CustomerAccountActivity({ customer, formatCurrency, onEd
     queryKey: ['customer-statement', customer.id],
     queryFn: async () => {
       const response = await arReconciliationApi.getClientStatementWithHistory(customer.id, { page: 1, limit: 100 });
-      if (!response.success) throw new Error('Unable to load customer statement');
+      if (!response.success) throw new Error(t('customerAccount.statementLoadFailed'));
       return response.data;
     },
   });
@@ -90,7 +90,7 @@ export default function CustomerAccountActivity({ customer, formatCurrency, onEd
         ...(marketingChannel === 'EMAIL' ? { subject: marketingSubject.trim() } : {}),
         message: marketingMessage.trim(),
       });
-      if (!response.success) throw Object.assign(new Error(response.message || 'Could not send the marketing message.'), { code: (response as any).code || 'CUSTOMER_MARKETING_DELIVERY_FAILED' });
+      if (!response.success) throw Object.assign(new Error(response.message || t('customerAccount.marketingSendFailed')), { code: (response as any).code || 'CUSTOMER_MARKETING_DELIVERY_FAILED' });
       return response;
     },
     onSuccess: () => { setMarketingSubject(''); setMarketingMessage(''); },
@@ -102,15 +102,15 @@ export default function CustomerAccountActivity({ customer, formatCurrency, onEd
   ].sort((a, b) => new Date(b.when).getTime() - new Date(a.when).getTime()), [ledgers.data]);
 
   const exportLedger = () => downloadCsv(`customer-ledger-${customer.code || customer.id}.csv`, [
-    ['Date', 'Ledger', 'Entry', 'Amount / points', 'Balance after', 'Reference', 'Reason'],
+    [t('customerAccount.exportHeaders.date'), t('customerAccount.exportHeaders.ledger'), t('customerAccount.exportHeaders.entry'), t('customerAccount.exportHeaders.amountPoints'), t('customerAccount.exportHeaders.balanceAfter'), t('customerAccount.exportHeaders.reference'), t('customerAccount.exportHeaders.reason')],
     ...ledgerRows.map((entry) => [entry.when, entry.ledger, entry.label, entry.value, entry.balanceAfter, entry.invoiceId || entry.receiptId || '', entry.reason || '']),
   ]);
   const exportPurchases = () => downloadCsv(`customer-purchases-${customer.code || customer.id}.csv`, [
-    ['Date', 'Invoice', 'Status', 'Total', 'Paid', 'Outstanding'],
+    [t('customerAccount.exportHeaders.date'), t('customerAccount.exportHeaders.invoice'), t('customerAccount.exportHeaders.status'), t('customerAccount.exportHeaders.total'), t('customerAccount.exportHeaders.paid'), t('customerAccount.exportHeaders.outstanding')],
     ...(purchases.data || []).map((invoice) => [invoice.invoiceDate, invoice.referenceNo || invoice.invoiceNumber, invoice.status, invoice.grandTotal || invoice.totalAmount, invoice.amountPaid, invoice.amountOutstanding ?? invoice.balance]),
   ]);
   const exportStatement = () => downloadCsv(`customer-statement-${customer.code || customer.id}.csv`, [
-    ['Date', 'Reference', 'Description', 'Debit', 'Credit', 'Balance'],
+    [t('customerAccount.exportHeaders.date'), t('customerAccount.exportHeaders.reference'), t('customerAccount.exportHeaders.description'), t('customerAccount.exportHeaders.debit'), t('customerAccount.exportHeaders.credit'), t('customerAccount.exportHeaders.balance')],
     ...statementRows.map((row: any) => [row.transactionDate, row.referenceNo || row.sourceReference, row.description, row.direction === 'increase' ? row.amount : '', row.direction === 'decrease' ? row.amount : '', row.clientBalanceAfter]),
   ]);
   const openStatementHtml = () => {
@@ -218,7 +218,7 @@ export default function CustomerAccountActivity({ customer, formatCurrency, onEd
         <TabsContent value="loyalty">
           <div className="space-y-4">
             {canManageLoyalty && <Card className="border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950"><CardHeader className="pb-3"><CardTitle className="text-base">{t('customerAccount.adjustPoints', 'Adjust loyalty points')}</CardTitle></CardHeader><CardContent><form className="grid gap-3 sm:grid-cols-[10rem_1fr_auto] sm:items-end" onSubmit={(event) => { event.preventDefault(); adjustment.mutate(); }}>
-              <div className="space-y-2"><Label htmlFor="customer-loyalty-points">{t('customerAccount.pointsChange', 'Points change')}</Label><Input id="customer-loyalty-points" type="number" step="1" value={adjustmentPoints} onChange={(event) => setAdjustmentPoints(event.target.value)} placeholder="e.g. 25 or -10" /></div>
+              <div className="space-y-2"><Label htmlFor="customer-loyalty-points">{t('customerAccount.pointsChange', 'Points change')}</Label><Input id="customer-loyalty-points" type="number" step="1" value={adjustmentPoints} onChange={(event) => setAdjustmentPoints(event.target.value)} placeholder={t('customerAccount.pointsPlaceholder')} /></div>
               <div className="space-y-2"><Label htmlFor="customer-loyalty-reason">{t('customerAccount.adjustmentReason', 'Reason (required)')}</Label><Input id="customer-loyalty-reason" value={adjustmentReason} onChange={(event) => setAdjustmentReason(event.target.value)} maxLength={500} /></div>
               <Button type="submit" disabled={adjustment.isPending || !Number.isSafeInteger(Number(adjustmentPoints)) || Number(adjustmentPoints) === 0 || adjustmentReason.trim().length < 3}>{t('customerAccount.saveAdjustment', 'Save adjustment')}</Button>
             </form>{adjustment.isError && <p role="alert" className="mt-2 text-sm text-rose-600">{(adjustment.error as Error).message || t('customerAccount.adjustmentFailed', 'Could not adjust loyalty points.')}</p>}{adjustment.isSuccess && <p role="status" className="mt-2 text-sm text-emerald-700">{t('customerAccount.adjustmentSaved', 'Points adjustment recorded.')}</p>}</CardContent></Card>}

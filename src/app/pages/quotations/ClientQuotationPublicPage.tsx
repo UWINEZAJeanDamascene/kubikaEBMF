@@ -71,7 +71,7 @@ export default function ClientQuotationPublicPage() {
                 <FileText className="h-4 w-4" />
                 <span>{t('quotation.public.responseHeading')}</span>
                 <Badge variant="outline" className="ml-auto capitalize dark:border-slate-700 dark:text-slate-300">
-                  {normalizedAction}
+                  {t(`quotation.public.status.${normalizedAction}`)}
                 </Badge>
               </div>
               <div className="mt-2 text-xs text-slate-500 dark:text-slate-400">
