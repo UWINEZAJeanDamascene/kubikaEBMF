@@ -11,14 +11,15 @@ vi.mock("@/contexts/CapabilityContext", () => ({
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
-    t: (key: string) => {
+    t: (key: string, options?: { document?: string }) => {
       const translations: Record<string, string> = {
       "invoice.invoiceDocumentLabel": "Invoice",
+      "invoice.fiscalReceipt.ariaLabel": "{{document}} fiscal receipt details",
       "invoice.previewFiscalStatusNotice": "Invoice preview - fiscal status shown below",
       "invoice.previewFiscalAcceptanceNotice": "Fiscal acceptance is shown separately from the local invoice status.",
       "invoice.previewPaymentFiscalNotice": "Payment and fiscal receipt details are shown below when available",
       };
-      return translations[key] || key;
+      return (translations[key] || key).replace("{{document}}", options?.document || "");
     },
   }),
 }));

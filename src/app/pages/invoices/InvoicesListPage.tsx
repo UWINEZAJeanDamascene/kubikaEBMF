@@ -337,7 +337,7 @@ export default function InvoicesListPage() {
                     <Wallet className="h-5 w-5" />
                   </div>
                   <div>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">{t('invoice.paid', 'Paid')}</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{t('invoice.paid')}</p>
                     <p className="text-lg font-bold text-slate-900 dark:text-white">{formatCurrency(totalPaid)}</p>
                   </div>
                 </CardContent>
@@ -391,7 +391,7 @@ export default function InvoicesListPage() {
                 </Select>}
                 <Select value={clientFilter} onValueChange={handleClientFilter}>
                   <SelectTrigger className="h-10 bg-white dark:border-slate-800 dark:bg-slate-900 dark:text-white">
-                    <SelectValue placeholder={t('invoice.filterClient', 'Client')} />
+                    <SelectValue placeholder={t('invoice.filterClient')} />
                   </SelectTrigger>
                   <SelectContent className="dark:border-slate-800 dark:bg-slate-950">
                     <SelectItem value="all" className="dark:text-slate-200">{t('invoice.allClients', 'All Clients')}</SelectItem>
@@ -512,7 +512,7 @@ export default function InvoicesListPage() {
                                   </Button>
                                 )}
                                 {invoice.status === 'draft' && (
-                                <Button permission="sales_invoices:approve" variant="ghost" size="sm" className="h-8 w-8 p-0 hover:bg-emerald-50 dark:hover:bg-emerald-950/30" onClick={async () => { try { await invoicesApi.confirm(invoice._id); await queryClient.invalidateQueries({ queryKey: ['invoices'] }); } catch (e) { console.error(e); } }} title={t('invoice.confirm', 'Confirm')}>
+                                <Button permission="sales_invoices:approve" variant="ghost" size="sm" className="h-8 w-8 p-0 hover:bg-emerald-50 dark:hover:bg-emerald-950/30" onClick={async () => { try { await invoicesApi.confirm(invoice._id); await queryClient.invalidateQueries({ queryKey: ['invoices'] }); } catch (e) { console.error(e); } }} title={t('invoice.confirm')}>
                                     <CheckCircle className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                                   </Button>
                                 )}

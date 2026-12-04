@@ -70,7 +70,7 @@ export default function InvoicePreview({ data }: InvoicePreviewProps) {
       <div className="flex items-center gap-2 border-b border-slate-700/60 bg-slate-800/50 px-3 py-2">
         <FileText className="h-4 w-4 text-emerald-400" />
         <span className="text-xs font-semibold text-slate-200">{t('invoice.previewTitle')}</span>
-        <span className="ml-auto text-[10px] text-slate-500">{style.replace(/-/g, ' ')}</span>
+        <span className="ml-auto text-[10px] text-slate-500">{t(`invoice.previewStyles.${style}`, style.replace(/-/g, ' '))}</span>
         <button
           onClick={handleDownload}
           disabled={downloading}

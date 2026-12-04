@@ -369,7 +369,7 @@ export default function InvoiceFormPage() {
     // Validate all lines have products
     const hasInvalidLines = formData.lines.some(line => !line.product);
     if (hasInvalidLines) {
-      alert(t('invoice.selectProducts', 'Please select products for all lines'));
+      alert(t('invoice.selectProducts'));
       return;
     }
 

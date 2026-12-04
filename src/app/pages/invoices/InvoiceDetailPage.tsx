@@ -522,7 +522,7 @@ export default function InvoiceDetailPage() {
 
   const handleCancel = async () => {
     if (!id) return;
-    if (!confirm(t('invoice.cancelConfirm', 'Are you sure you want to cancel this invoice?'))) {
+    if (!confirm(t('invoice.cancelConfirm'))) {
       return;
     }
     setActionLoading(true);

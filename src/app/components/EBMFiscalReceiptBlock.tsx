@@ -88,7 +88,10 @@ export default function EBMFiscalReceiptBlock({
   ].filter(([, value]) => value !== "-" || !compact);
 
   return (
-    <section aria-label={`${receiptDocumentLabel} fiscal receipt details`} className={`rounded-lg border border-emerald-200 bg-white p-4 text-slate-900 shadow-sm print:border-slate-900 print:shadow-none ${className}`}>
+    <section
+      aria-label={t("invoice.fiscalReceipt.ariaLabel", { document: receiptDocumentLabel })}
+      className={`rounded-lg border border-emerald-200 bg-white p-4 text-slate-900 shadow-sm print:border-slate-900 print:shadow-none ${className}`}
+    >
       <div className="mb-3 flex items-start justify-between gap-3 border-b border-emerald-100 pb-3 print:border-slate-300">
         <div>
           <div className="flex items-center gap-2">
