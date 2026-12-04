@@ -231,7 +231,7 @@ export default function StockMovementsPage() {
       toNum(item.quantity),
       toNum(item.unitCost),
       toNum(item.totalCost),
-      item.sourceType || item.referenceType || '',
+      getSourceLabel(item.sourceType || item.referenceType),
       item.referenceNumber || item.reference || ''
     ]);
     
@@ -294,6 +294,12 @@ export default function StockMovementsPage() {
     if (v == null) return 0;
     const n = typeof v === 'number' ? v : parseFloat(v);
     return isNaN(n) ? 0 : n;
+  };
+
+  const getSourceLabel = (source: string | undefined): string => {
+    if (!source) return t('stockMovements.manual');
+    const normalized = source.toLowerCase().replaceAll('-', '_').replaceAll(' ', '_');
+    return t(`stockMovements.sourceTypes.${normalized}`, { defaultValue: source });
   };
 
   const formatCurrency = useFormatCurrency();
@@ -588,7 +594,7 @@ export default function StockMovementsPage() {
                   {movements.map((item) => {
                     const isOut = item.type === 'out';
                     const movementDate = item.movementDate || item.date ? new Date(item.movementDate || item.date!).toLocaleDateString() : '-';
-                    const source = item.sourceType || item.referenceType || t('stockMovements.manual');
+                    const source = getSourceLabel(item.sourceType || item.referenceType);
                     const reference = item.referenceNumber || item.reference || t('stockMovements.noReference');
                     return (
                       <div
@@ -698,7 +704,7 @@ export default function StockMovementsPage() {
               onRowsPerPageChange={handleRowsPerPageChange}
               rowsPerPageOptions={[10, 25, 50, 100]}
               labelRowsPerPage={t('stockMovements.rowsPerPage')}
-              labelDisplayedRows={({ from, to, count }) => t('stockMovements.displayedRows', { from, to, count: count === -1 ? t('stockMovements.moreThan', { count: to }) : count })}
+              labelDisplayedRows={({ from, to, count }) => t('stockMovements.displayedRows', { from, to, count: typeof count === 'number' ? count : Number(count) })}
               getItemAriaLabel={(type) => t(`stockMovements.pagination.${type}`)}
               sx={{
                 backgroundColor: dark ? '#0f172a' : '#f1f5f9',

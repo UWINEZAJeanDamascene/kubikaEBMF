@@ -453,7 +453,7 @@ export default function SerialNumbersPage() {
               onPageChange={handlePageChange}
               onRowsPerPageChange={handleLimitChange}
               labelRowsPerPage={t('serialNumbers.rowsPerPage')}
-              labelDisplayedRows={({ from, to, count }) => t('serialNumbers.displayedRows', { from, to, count: count === -1 ? t('serialNumbers.moreThan', { count: to }) : count })}
+              labelDisplayedRows={({ from, to, count }) => t('serialNumbers.displayedRows', { from, to, count: typeof count === 'number' ? count : Number(count) })}
               getItemAriaLabel={(type) => t(`serialNumbers.pagination.${type}`)}
               sx={{
                 backgroundColor: dark ? '#0f172a' : '#f8fafc',

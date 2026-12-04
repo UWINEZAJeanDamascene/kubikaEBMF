@@ -575,7 +575,7 @@ export default function StockLevelsPage() {
                 <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-3 border-t border-slate-200 pt-3 text-xs dark:border-slate-700 sm:grid-cols-3">
                   <div><dt className="text-slate-500 dark:text-slate-400">{t('stockLevels.qtyOnHand', 'On hand')}</dt><dd className="mt-0.5 font-semibold text-slate-900 dark:text-white">{item.currentStock.toLocaleString()} {item.unit}</dd></div>
                   <div><dt className="text-slate-500 dark:text-slate-400">{t('stockLevels.qtyReserved', 'Reserved')}</dt><dd className="mt-0.5 font-semibold text-slate-900 dark:text-white">{item.reservedQuantity.toLocaleString()}</dd></div>
-                  {(item.quarantinedQuantity || 0) > 0 && <div><dt className="text-slate-500 dark:text-slate-400">{t('stockLevels.quarantined')}</dt><dd className="mt-0.5 font-semibold text-amber-600 dark:text-amber-400">{t('stockLevels.quarantinedWithCount', { count: item.quarantinedQuantity.toLocaleString() })} · {t('stockLevels.unavailable')}</dd></div>}
+                  {(item.quarantinedQuantity || 0) > 0 && <div><dt className="text-slate-500 dark:text-slate-400">{t('stockLevels.quarantined')}</dt><dd className="mt-0.5 font-semibold text-amber-600 dark:text-amber-400">{t('stockLevels.quarantinedWithCount', { count: item.quarantinedQuantity || 0 })} · {t('stockLevels.unavailable')}</dd></div>}
                   <div><dt className="text-slate-500 dark:text-slate-400">{t('stockLevels.qtyAvailable', 'Available')}</dt><dd className={`mt-0.5 font-semibold ${availableTone}`}>{item.availableQuantity.toLocaleString()}</dd></div>
                   <div><dt className="text-slate-500 dark:text-slate-400">{t('stockLevels.avgCost', 'Average cost')}</dt><dd className="mt-0.5 font-medium text-slate-900 dark:text-white">{formatCurrency(item.averageCost)}</dd></div>
                   <div><dt className="text-slate-500 dark:text-slate-400">{t('stockLevels.totalValue', 'Total value')}</dt><dd className="mt-0.5 font-semibold text-slate-900 dark:text-white">{formatCurrency(item.totalValue)}</dd></div>
@@ -594,7 +594,7 @@ export default function StockLevelsPage() {
           onRowsPerPageChange={handleRowsPerPageChange}
           rowsPerPageOptions={[10, 25, 50, 100]}
           labelRowsPerPage={t('stockLevels.rowsPerPage')}
-          labelDisplayedRows={({ from, to, count }) => t('stockLevels.displayedRows', { from, to, count: count === -1 ? t('stockLevels.moreThan', { count: to }) : count })}
+          labelDisplayedRows={({ from, to, count }) => t('stockLevels.displayedRows', { from, to, count: typeof count === 'number' ? count : Number(count) })}
           getItemAriaLabel={(type) => t(`stockLevels.pagination.${type}`)}
           sx={{
             borderTop: `1px solid ${dark ? '#334155' : '#cbd5e1'}`,

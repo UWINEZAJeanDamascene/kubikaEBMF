@@ -222,7 +222,7 @@ export default function BatchesPage() {
     if (!recallDraft) return;
     const reason = recallReason.trim();
     if (reason.length < 3) {
-      toast.error('Enter a reason of at least 3 characters.');
+      toast.error(t('common.batches.reasonRequired'));
       return;
     }
     const { batch, status } = recallDraft;
@@ -232,8 +232,8 @@ export default function BatchesPage() {
       const response = await stockBatchApi.setRecall(batchId, status, reason);
       if (response.success) {
         toast.success(status === 'recalled'
-          ? 'Batch recalled and quarantined from sale.'
-          : 'Recall status cleared. The batch remains quarantined until it is separately reviewed.');
+          ? t('common.batches.recalledAndQuarantined')
+          : t('common.batches.recallCleared'));
         setRecallDraft(null);
         setRecallReason('');
         void fetchBatches();
@@ -241,7 +241,7 @@ export default function BatchesPage() {
       }
     } catch (error) {
       console.error('Failed to update batch recall:', error);
-      toast.error(error instanceof Error ? error.message : 'Could not update the batch recall status.');
+      toast.error(error instanceof Error ? error.message : t('common.batches.recallUpdateFailed'));
     } finally {
       setUpdating(null);
     }
@@ -263,11 +263,11 @@ export default function BatchesPage() {
     setTraceError('');
     try {
       const response = await stockBatchApi.getGenealogy(batch._id, { page, limit: 100 });
-      if (!response.success) throw new Error('Could not load the batch sales trace.');
+      if (!response.success) throw new Error(t('common.batches.traceLoadFailed'));
       setTraceData(response.data);
       setTracePage(response.data.genealogy.soldToCustomersPagination?.page || page);
     } catch (error) {
-      setTraceError(error instanceof Error ? error.message : 'Could not load the batch sales trace.');
+      setTraceError(error instanceof Error ? error.message : t('common.batches.traceLoadFailed'));
     } finally {
       setTraceLoading(false);
     }
@@ -323,22 +323,22 @@ export default function BatchesPage() {
     if (!priceCeilingDraft) return;
     const value = priceCeilingDraft.value.trim() ? Number(priceCeilingDraft.value) : null;
     if (value != null && (!Number.isFinite(value) || value <= 0 || value > 1_000_000_000)) {
-      toast.error('Enter a positive maximum RWF amount per base unit, or leave it blank.');
+      toast.error(t('common.batches.ceilingPositiveRequired'));
       return;
     }
     setUpdating(priceCeilingDraft.batch._id);
     try {
       const response = await stockBatchApi.update(priceCeilingDraft.batch._id, { pharmacyPriceCeiling: value });
-      if (!response.success) throw new Error('Could not save the batch price ceiling.');
+      if (!response.success) throw new Error(t('common.batches.ceilingSaveFailed'));
       setBatches((current) => current.map((batch) => batch._id === response.data._id
         ? { ...batch, pharmacyPriceCeiling: response.data.pharmacyPriceCeiling } : batch));
       setRiskBatches((current) => current.map((batch) => batch._id === response.data._id
         ? { ...batch, pharmacyPriceCeiling: response.data.pharmacyPriceCeiling } : batch));
       setPriceCeilingDraft(null);
-      toast.success('Pharmacy batch price ceiling saved. Checkout will enforce it.');
+      toast.success(t('common.batches.ceilingSaved'));
       await queryClient.invalidateQueries({ queryKey: ['pos', 'products'] });
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Could not save the batch price ceiling.');
+      toast.error(error instanceof Error ? error.message : t('common.batches.ceilingSaveFailed'));
     } finally {
       setUpdating(null);
     }
@@ -402,11 +402,11 @@ export default function BatchesPage() {
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <Typography variant="h5" component="h1" sx={{ color: dark ? '#f8fafc' : '#0f172a', fontWeight: 850 }}>
-                  {pharmacyMode ? 'Medicine batches' : t('common.batches.title', 'Batches')}
+                  {pharmacyMode ? t('common.batches.medicineBatches') : t('common.batches.title', 'Batches')}
                 </Typography>
                 <Typography variant="body2" sx={{ color: dark ? '#94a3b8' : '#64748b' }}>
                   {pharmacyMode
-                    ? 'FEFO safety, expiry, quarantine, recall and batch traceability'
+                    ? t('common.batches.medicineSubtitle')
                     : t('common.batches.subtitle')}
                 </Typography>
               </div>
@@ -449,7 +449,7 @@ export default function BatchesPage() {
                       <Typography variant="caption" display="block" noWrap sx={{ color: dark ? '#cbd5e1' : '#475569' }}>{t('common.batches.batchLabel')} {batch.batchNo} · {warehouseName} · {t('common.batches.expires')} {formatDate(batch.expiryDate)}</Typography>
                       <Chip size="small" color={batch.isQuarantined ? 'default' : expired ? 'error' : 'warning'} label={batch.isQuarantined ? t('common.batches.quarantinedUnavailable') : expired ? t('common.batches.expiredReviewNow') : t('common.batches.expiringSoon')} sx={{ mt: 0.75, height: 22 }} />
                     </div>
-                    <Button size="small" variant={batch.isQuarantined ? 'outlined' : 'contained'} disabled={!hasPermission('stock:update') || updating === batch._id || (batch.quarantineReason === 'temperature_excursion' && batch.isQuarantined)} title={batch.quarantineReason === 'temperature_excursion' ? 'Review the excursion from Pharmacy cold storage setup before releasing stock.' : undefined} onClick={() => void handleToggleQuarantine(batch._id)}>
+                    <Button size="small" variant={batch.isQuarantined ? 'outlined' : 'contained'} disabled={!hasPermission('stock:update') || updating === batch._id || (batch.quarantineReason === 'temperature_excursion' && batch.isQuarantined)}                     title={batch.quarantineReason === 'temperature_excursion' ? t('common.batches.reviewTemperatureExcursion') : undefined} onClick={() => void handleToggleQuarantine(batch._id)}>
                       {batch.isQuarantined ? t('common.batches.unquarantine') : t('common.batches.quarantine')}
                     </Button>
                   </div>;
@@ -517,7 +517,7 @@ export default function BatchesPage() {
                 >
                   <MenuItem value="" className="dark:text-white">{t('common.all', 'All')}</MenuItem>
                   {productFilter && !products.some((product) => product._id === productFilter) && (
-                    <MenuItem value={productFilter} disabled className="dark:text-white">Selected medicine from checkout</MenuItem>
+                    <MenuItem value={productFilter} disabled className="dark:text-white">{t('common.batches.selectedMedicineCheckout')}</MenuItem>
                   )}
                   {products.map((p) => (
                     <MenuItem key={p._id} value={p._id} className="dark:text-white">
@@ -543,7 +543,7 @@ export default function BatchesPage() {
                 >
                   <MenuItem value="" className="dark:text-white">{t('common.all', 'All')}</MenuItem>
                   {warehouseFilter && !warehouses.some((warehouse) => warehouse._id === warehouseFilter) && (
-                    <MenuItem value={warehouseFilter} disabled className="dark:text-white">Selected warehouse from checkout</MenuItem>
+                    <MenuItem value={warehouseFilter} disabled className="dark:text-white">{t('common.batches.selectedWarehouseCheckout')}</MenuItem>
                   )}
                   {warehouses.map((w) => (
                     <MenuItem key={w._id} value={w._id} className="dark:text-white">
@@ -626,9 +626,9 @@ export default function BatchesPage() {
                           <div className="flex flex-wrap items-center gap-2">
                             <span className="rounded-md bg-slate-100 px-2 py-1 font-mono text-xs font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-200">{batch.batchNo}</span>
                             {batch.isQuarantined && <Chip icon={<QuarantineIcon size={14} />} label={t('common.batches.quarantinedUnavailable')} color="error" size="small" />}
-                            {pharmacyMode && batch.quarantineReason === 'temperature_excursion' && <Chip label="Cold-chain review required" color="warning" size="small" />}
-                            {pharmacyMode && batch.recallStatus === 'recalled' && <Chip label="Recalled - not for sale" color="error" size="small" />}
-                            {pharmacyMode && batch.lotNumber && <Chip label={`Lot ${batch.lotNumber}`} variant="outlined" size="small" />}
+                            {pharmacyMode && batch.quarantineReason === 'temperature_excursion' && <Chip label={t('common.batches.coldChainReview')} color="warning" size="small" />}
+                            {pharmacyMode && batch.recallStatus === 'recalled' && <Chip label={t('common.batches.recalledNotForSale')} color="error" size="small" />}
+                            {pharmacyMode && batch.lotNumber && <Chip label={`${t('common.batches.lotLabel')} ${batch.lotNumber}`} variant="outlined" size="small" />}
                           </div>
                           <p className="mt-2 truncate text-sm font-bold text-slate-950 dark:text-white">{batch.product?.name || '-'}</p>
                           <p className="text-xs text-slate-500 dark:text-slate-400">{batch.product?.sku || '-'}</p>
@@ -642,7 +642,7 @@ export default function BatchesPage() {
                           <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t('common.batches.qtyOnHand')}</p>
                           <p className={`mt-1 text-xl font-black ${batch.isQuarantined ? 'text-red-700 dark:text-red-300' : 'text-slate-950 dark:text-white'}`}>{qtyOnHand.toLocaleString(undefined, { maximumFractionDigits: 2 })}</p>
                           {batch.isQuarantined && <p className="mt-1 text-xs font-semibold text-red-700 dark:text-red-300">{t('common.batches.excludedFromAvailable')}</p>}
-                          {!batch.isQuarantined && <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">{availableQuantity.toLocaleString(undefined, { maximumFractionDigits: 2 })} unreserved{reservedQuantity > 0 ? ` · ${reservedQuantity.toLocaleString(undefined, { maximumFractionDigits: 2 })} reserved` : ''}</p>}
+                          {!batch.isQuarantined && <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">{availableQuantity.toLocaleString(undefined, { maximumFractionDigits: 2 })} {t('common.batches.unreserved')}{reservedQuantity > 0 ? ` · ${reservedQuantity.toLocaleString(undefined, { maximumFractionDigits: 2 })} ${t('common.batches.reserved')}` : ''}</p>}
                           <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">{formatCurrency(toNum(batch.unitCost), baseCurrency)} {t('common.batches.unitCost')}</p>
                         </div>
                         <div>
@@ -665,7 +665,7 @@ export default function BatchesPage() {
                             onClick={() => handleToggleQuarantine(batch._id)}
                             disabled={!hasPermission('stock:update') || updating === batch._id || (batch.quarantineReason === 'temperature_excursion' && batch.isQuarantined)}
                             aria-label={batch.isQuarantined ? t('common.batches.removeQuarantineAria') : t('common.batches.quarantineAria')}
-                            title={batch.quarantineReason === 'temperature_excursion' ? 'Review the excursion from Pharmacy cold storage setup before releasing stock.' : batch.isQuarantined ? t('common.batches.unquarantine', 'Remove Quarantine') : t('common.batches.quarantine', 'Quarantine')}
+                            title={batch.quarantineReason === 'temperature_excursion' ? t('common.batches.reviewTemperatureExcursion') : batch.isQuarantined ? t('common.batches.unquarantine', 'Remove Quarantine') : t('common.batches.quarantine', 'Quarantine')}
                             sx={{ border: `1px solid ${dark ? '#334155' : '#cbd5e1'}`, color: dark ? '#e2e8f0' : '#334155' }}
                           >
                             {updating === batch._id ? <CircularProgress size={18} /> : batch.isQuarantined ? <UnquarantineIcon size={18} /> : <QuarantineIcon size={18} />}
@@ -677,11 +677,11 @@ export default function BatchesPage() {
                                   batch,
                                   value: batch.pharmacyPriceCeiling == null ? '' : String(batch.pharmacyPriceCeiling),
                                 })}>
-                                  {batch.pharmacyPriceCeiling == null ? 'Set price ceiling' : 'Edit price ceiling'}
+                                  {batch.pharmacyPriceCeiling == null ? t('common.batches.setPriceCeiling') : t('common.batches.editPriceCeiling')}
                                 </Button>
                               )}
                               <Button size="small" variant="outlined" disabled={!hasPermission('stock:read') || traceLoading} onClick={() => void openRecallTrace(batch)}>
-                                Recall trace
+                                {t('common.batches.recallTrace')}
                               </Button>
                               <Button
                                 size="small"
@@ -690,7 +690,7 @@ export default function BatchesPage() {
                                 disabled={!hasPermission('stock:update') || updating === batch._id}
                                 onClick={() => openRecallDialog(batch._id)}
                               >
-                                {batch.recallStatus === 'recalled' ? 'Clear recall' : 'Mark recalled'}
+                                {batch.recallStatus === 'recalled' ? t('common.batches.clearRecall') : t('common.batches.markRecalled')}
                               </Button>
                             </div>
                           )}
@@ -710,7 +710,7 @@ export default function BatchesPage() {
               onPageChange={handleChangePage}
               onRowsPerPageChange={handleChangeRowsPerPage}
               labelRowsPerPage={t('common.batches.rowsPerPage')}
-              labelDisplayedRows={({ from, to, count }) => `${from}–${to} of ${count === -1 ? `more than ${to}` : count}`}
+              labelDisplayedRows={({ from, to, count }) => t('common.batches.displayedRows', { from, to, count: typeof count === 'number' ? count : Number(count) })}
               getItemAriaLabel={(type) => t(`common.batches.pagination.${type}`)}
               sx={{
                 backgroundColor: dark ? '#0f172a' : '#f8fafc',
@@ -722,13 +722,13 @@ export default function BatchesPage() {
           <Dialog open={priceCeilingDraft !== null} onOpenChange={(open) => { if (!open && !updating) setPriceCeilingDraft(null); }}>
             <DialogContent>
               <DialogHeader>
-                <DialogTitle>Regulated price ceiling per batch</DialogTitle>
+                <DialogTitle>{t('common.batches.ceilingDialogTitle')}</DialogTitle>
                 <DialogDescription>
-                  {priceCeilingDraft?.batch.product.name} · Batch {priceCeilingDraft?.batch.batchNo}. This is the maximum sale price per base unit for this batch. The product ceiling also applies; the lower limit wins.
+                  {t('common.batches.ceilingDialogDescription', { product: priceCeilingDraft?.batch.product.name || '', batch: priceCeilingDraft?.batch.batchNo || '' })}
                 </DialogDescription>
               </DialogHeader>
               <label className="space-y-2 text-sm font-medium">
-                Maximum price (RWF per base unit)
+                {t('common.batches.maxPrice')}
                 <TextField
                   fullWidth
                   size="small"
@@ -736,13 +736,13 @@ export default function BatchesPage() {
                   inputProps={{ min: 0.01, step: 0.01 }}
                   value={priceCeilingDraft?.value || ''}
                   onChange={(event) => setPriceCeilingDraft((current) => current ? { ...current, value: event.target.value } : current)}
-                  placeholder="Leave blank for no batch-specific limit"
+                  placeholder={t('common.batches.ceilingPlaceholder')}
                 />
               </label>
               <DialogFooter>
-                <Button variant="outlined" onClick={() => setPriceCeilingDraft(null)} disabled={updating !== null}>Cancel</Button>
+                <Button variant="outlined" onClick={() => setPriceCeilingDraft(null)} disabled={updating !== null}>{t('common.batches.cancel')}</Button>
                 <Button variant="contained" onClick={() => void handleSavePharmacyPriceCeiling()} disabled={!hasPermission('stock:update') || !priceCeilingDraft || updating === priceCeilingDraft.batch._id}>
-                  {updating ? 'Saving…' : 'Save ceiling'}
+                  {updating ? t('common.batches.saving') : t('common.batches.saveCeiling')}
                 </Button>
               </DialogFooter>
             </DialogContent>
@@ -755,31 +755,31 @@ export default function BatchesPage() {
           }}>
             <DialogContent>
               <DialogHeader>
-                <DialogTitle>{recallDraft?.status === 'recalled' ? 'Recall medicine batch' : 'Clear batch recall'}</DialogTitle>
+                <DialogTitle>{recallDraft?.status === 'recalled' ? t('common.batches.recallDialogTitle') : t('common.batches.clearRecallDialogTitle')}</DialogTitle>
                 <DialogDescription>
-                  {recallDraft?.batch.product.name} · Batch {recallDraft?.batch.batchNo}. A recalled batch is quarantined immediately and cannot be sold.
+                  {t('common.batches.recallDialogDescription', { product: recallDraft?.batch.product.name || '', batch: recallDraft?.batch.batchNo || '' })}
                 </DialogDescription>
               </DialogHeader>
               <label className="space-y-2 text-sm font-medium">
-                Reason
+                {t('common.batches.reason')}
                 <textarea
                   autoFocus
                   maxLength={500}
                   value={recallReason}
                   onChange={(event) => setRecallReason(event.target.value)}
                   className="min-h-24 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
-                  placeholder="For example: manufacturer recall notice and reference"
+                  placeholder={t('common.batches.recallReasonPlaceholder')}
                 />
               </label>
               <DialogFooter>
-                <Button variant="outlined" onClick={() => setRecallDraft(null)} disabled={updating !== null}>Cancel</Button>
+                <Button variant="outlined" onClick={() => setRecallDraft(null)} disabled={updating !== null}>{t('common.batches.cancel')}</Button>
                 <Button
                   variant="contained"
                   color={recallDraft?.status === 'recalled' ? 'error' : 'success'}
                   onClick={() => void handleRecall()}
                   disabled={!hasPermission('stock:update') || !recallDraft || updating === recallDraft.batch._id || recallReason.trim().length < 3}
                 >
-                  {updating ? 'Saving…' : recallDraft?.status === 'recalled' ? 'Recall and quarantine' : 'Clear recall'}
+                  {updating ? t('common.batches.saving') : recallDraft?.status === 'recalled' ? t('common.batches.recallAndQuarantine') : t('common.batches.clearRecall')}
                 </Button>
               </DialogFooter>
             </DialogContent>
@@ -787,20 +787,20 @@ export default function BatchesPage() {
           <Dialog open={traceBatch !== null} onOpenChange={(open) => { if (!open) { setTraceBatch(null); setTraceData(null); setTraceError(''); setTracePage(1); } }}>
             <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-4xl">
               <DialogHeader>
-                <DialogTitle>Batch customer recall trace</DialogTitle>
+                <DialogTitle>{t('common.batches.recallTraceTitle')}</DialogTitle>
                 <DialogDescription>
-                  {traceBatch?.product?.name} · Batch {traceBatch?.batchNo}. Invoice allocations show the recorded quantities sold from this exact batch.
+                  {t('common.batches.recallTraceDescription', { product: traceBatch?.product?.name || '', batch: traceBatch?.batchNo || '' })}
                 </DialogDescription>
               </DialogHeader>
-              {traceLoading ? <div className="py-8 text-center text-sm text-muted-foreground">Loading invoice trace…</div>
+              {traceLoading ? <div className="py-8 text-center text-sm text-muted-foreground">{t('common.batches.loadingInvoiceTrace')}</div>
                 : traceError ? <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{traceError}</p>
                   : <>
-                    {Boolean(traceData?.genealogy.unlinkedInvoiceSales?.length) && <div className="space-y-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-100"><p className="font-bold">Older movement records need manual reconciliation.</p><p>These invoice references contain batch text but do not have a reliable invoice-line allocation, so the system cannot safely identify which customer received this batch.</p><ul className="list-disc pl-5">{traceData?.genealogy.unlinkedInvoiceSales?.map((sale, index) => <li key={`${sale.invoiceId}-${index}`}>{sale.invoiceNumber || sale.invoiceId} · {formatDate(sale.movementDate)} · {sale.batchNumberText}</li>)}</ul></div>}
-                    {traceData?.genealogy.soldToCustomers?.length ? <div className="overflow-x-auto rounded-lg border border-border"><table className="w-full min-w-[720px] text-left text-sm"><thead className="bg-muted text-xs uppercase"><tr><th className="p-3">Invoice / date</th><th className="p-3">Customer</th><th className="p-3">Product</th><th className="p-3">Batch quantity sold</th><th className="p-3">Invoice line quantity</th><th className="p-3">Status</th></tr></thead><tbody>{traceData.genealogy.soldToCustomers.map((sale, index) => <tr key={`${sale.invoiceId}-${index}`} className="border-t border-border"><td className="p-3 font-semibold">{sale.invoiceNumber}<span className="block text-xs font-normal text-muted-foreground">{formatDate(sale.invoiceDate)}</span></td><td className="p-3">{sale.customerName}{sale.customerPhone && <span className="block text-xs text-muted-foreground">{sale.customerPhone}</span>}</td><td className="p-3">{sale.productName}</td><td className="p-3 font-mono font-bold">{sale.batchQuantity} ({sale.batchNo})</td><td className="p-3">{sale.invoiceLineQuantity}</td><td className="p-3">{sale.invoiceStatus}</td></tr>)}</tbody></table></div> : !traceLoading && !traceData?.genealogy.unlinkedInvoiceSales?.length && <p className="rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted-foreground">No sales are linked to this batch yet.</p>}
+                    {Boolean(traceData?.genealogy.unlinkedInvoiceSales?.length) && <div className="space-y-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-100"><p className="font-bold">{t('common.batches.reconcileOlder')}</p><p>{t('common.batches.reconcileOlderDescription')}</p><ul className="list-disc pl-5">{traceData?.genealogy.unlinkedInvoiceSales?.map((sale, index) => <li key={`${sale.invoiceId}-${index}`}>{sale.invoiceNumber || sale.invoiceId} · {formatDate(sale.movementDate)} · {sale.batchNumberText}</li>)}</ul></div>}
+                    {traceData?.genealogy.soldToCustomers?.length ? <div className="overflow-x-auto rounded-lg border border-border"><table className="w-full min-w-[720px] text-left text-sm"><thead className="bg-muted text-xs uppercase"><tr><th className="p-3">{t('common.batches.invoiceDate')}</th><th className="p-3">{t('common.batches.customer')}</th><th className="p-3">{t('pages.priceLists.product')}</th><th className="p-3">{t('common.batches.batchQuantitySold')}</th><th className="p-3">{t('common.batches.invoiceLineQuantity')}</th><th className="p-3">{t('common.status')}</th></tr></thead><tbody>{traceData.genealogy.soldToCustomers.map((sale, index) => <tr key={`${sale.invoiceId}-${index}`} className="border-t border-border"><td className="p-3 font-semibold">{sale.invoiceNumber}<span className="block text-xs font-normal text-muted-foreground">{formatDate(sale.invoiceDate)}</span></td><td className="p-3">{sale.customerName}{sale.customerPhone && <span className="block text-xs text-muted-foreground">{sale.customerPhone}</span>}</td><td className="p-3">{sale.productName}</td><td className="p-3 font-mono font-bold">{sale.batchQuantity} ({sale.batchNo})</td><td className="p-3">{sale.invoiceLineQuantity}</td><td className="p-3">{sale.invoiceStatus}</td></tr>)}</tbody></table></div> : !traceLoading && !traceData?.genealogy.unlinkedInvoiceSales?.length && <p className="rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted-foreground">{t('common.batches.noLinkedSales')}</p>}
                     {tracePagination && tracePagination.totalPages > 1 && (
                       <div className="flex flex-col gap-2 rounded-lg border border-border p-3 text-sm sm:flex-row sm:items-center sm:justify-between">
                         <span className="text-muted-foreground">
-                          Showing {((tracePage - 1) * tracePagination.limit) + 1}–{Math.min(tracePage * tracePagination.limit, tracePagination.total)} of {tracePagination.total} customer sales
+                          {t('common.batches.showingRiskCount', { shown: ((tracePage - 1) * tracePagination.limit) + 1, count: tracePagination.total })} {t('common.batches.customerSales')}
                         </span>
                         <div className="flex gap-2">
                           <Button
@@ -809,7 +809,7 @@ export default function BatchesPage() {
                             disabled={traceLoading || tracePage <= 1}
                             onClick={() => traceBatch && void loadRecallTracePage(traceBatch, tracePage - 1)}
                           >
-                            Previous
+                            {t('common.previous')}
                           </Button>
                           <Button
                             size="small"
@@ -817,14 +817,14 @@ export default function BatchesPage() {
                             disabled={traceLoading || tracePage >= tracePagination.totalPages}
                             onClick={() => traceBatch && void loadRecallTracePage(traceBatch, tracePage + 1)}
                           >
-                            Next
+                            {t('common.next')}
                           </Button>
                         </div>
                       </div>
                     )}
-                    <p className="text-xs text-muted-foreground">This trace is tenant-scoped and sourced from invoice line to batch allocation records.</p>
+                    <p className="text-xs text-muted-foreground">{t('common.batches.traceTenantNote')}</p>
                   </>}
-              <DialogFooter><Button variant="outlined" onClick={() => setTraceBatch(null)}>Close</Button></DialogFooter>
+              <DialogFooter><Button variant="outlined" onClick={() => setTraceBatch(null)}>{t('common.batches.close')}</Button></DialogFooter>
             </DialogContent>
           </Dialog>
         </Box>

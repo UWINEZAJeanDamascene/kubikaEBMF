@@ -19,7 +19,23 @@ vi.mock("@/lib/api", () => ({
   warehousesApi: { getAll: api.getWarehouses },
 }));
 vi.mock("@tanstack/react-query", () => ({ useQueryClient: () => ({ invalidateQueries: vi.fn() }) }));
-vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string, fallback?: unknown) => typeof fallback === "string" ? fallback : key }) }));
+vi.mock("react-i18next", () => ({
+  useTranslation: () => ({
+    t: (key: string, options?: Record<string, unknown> | unknown) => {
+      const fallback = typeof options === "string" ? options : undefined;
+      const translations: Record<string, string> = {
+        "common.batches.recallTrace": "Recall trace",
+        "common.batches.recallTraceTitle": "Batch customer recall trace",
+        "common.batches.loadingInvoiceTrace": "Loading invoice trace...",
+        "common.next": "Next",
+        "common.previous": "Previous",
+        "common.batches.unreserved": "unreserved",
+        "common.batches.reserved": "reserved",
+      };
+      return translations[key] || fallback || key;
+    },
+  }),
+}));
 vi.mock("@/contexts/CurrencyContext", () => ({ useCurrency: () => ({ baseCurrency: "RWF", formatCurrency: (value: number) => String(value) }) }));
 vi.mock("../layout/Layout", () => ({ Layout: ({ children }: { children: React.ReactNode }) => <>{children}</> }));
 vi.mock("@/app/components/EmptyState", () => ({ EmptyState: ({ title }: { title: string }) => <div>{title}</div> }));
