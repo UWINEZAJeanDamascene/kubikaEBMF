@@ -99,7 +99,7 @@ interface CreditNote {
   creditNoteNumber?: string;
   creditDate: string;
   type: 'goods_return' | 'price_adjustment' | 'cancelled_order';
-  status: 'draft' | 'confirmed' | 'cancelled' | 'issued' | 'applied' | 'refunded';
+  status: 'draft' | 'confirmed' | 'cancelled' | 'issued' | 'applied' | 'refunded' | 'partially_refunded';
   postingStatus?: 'pending' | 'posted' | 'failed' | null;
   posOrigin?: boolean;
   currencyCode: string;
@@ -396,12 +396,12 @@ export default function CreditNoteDetailPage() {
   const formatCurrency = (amount: number | any, currency?: string) => {
     const num = toNumber(amount);
     const curr = currency || companyCurrency || 'RWF';
-    return new Intl.NumberFormat('en-US', { style: 'currency', currency: curr }).format(num);
+    return new Intl.NumberFormat(i18n.resolvedLanguage || i18n.language, { style: 'currency', currency: curr }).format(num);
   };
 
   const formatDate = (dateStr: string) => {
     if (!dateStr) return '-';
-    return new Date(dateStr).toLocaleDateString(i18n.language);
+    return new Date(dateStr).toLocaleDateString(i18n.resolvedLanguage || i18n.language);
   };
 
   const getStatusStyle = (status: string) => {
@@ -410,6 +410,7 @@ export default function CreditNoteDetailPage() {
       confirmed: 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-900/60',
       issued: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-900/60',
       applied: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-900/60',
+      partially_refunded: 'bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-950/40 dark:text-violet-300 dark:border-violet-900/60',
       refunded: 'bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-950/40 dark:text-violet-300 dark:border-violet-900/60',
       cancelled: 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-900/60',
     };
@@ -495,7 +496,7 @@ export default function CreditNoteDetailPage() {
             <div className="p-5">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div className="flex items-start gap-3">
-                  <Button variant="ghost" size="sm" onClick={() => navigate('/credit-notes')} className="h-8 w-8 p-0 dark:text-slate-300">
+                  <Button aria-label={t('creditNotes.backToList')} variant="ghost" size="sm" onClick={() => navigate('/credit-notes')} className="h-8 w-8 p-0 dark:text-slate-300">
                     <ArrowLeft className="h-4 w-4" />
                   </Button>
                   <div>
@@ -520,24 +521,24 @@ export default function CreditNoteDetailPage() {
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <Button variant="outline" size="sm" onClick={handlePrint} className="gap-1.5 dark:border-slate-700 dark:text-slate-200">
-                    <Printer className="h-4 w-4" /> Print
+                    <Printer className="h-4 w-4" /> {t('creditNotes.print')}
                   </Button>
                   {creditNote.status === 'draft' && (
                     <>
                       <Button permission="credit_notes:update" variant="outline" size="sm" onClick={() => navigate(`/credit-notes/${id}/edit`)} className="gap-1.5 dark:border-slate-700 dark:text-slate-200">
-                        <Edit className="h-4 w-4" /> Edit
+                        <Edit className="h-4 w-4" /> {t('creditNotes.editTitle')}
                       </Button>
                       <Button permission="credit_notes:delete" variant="destructive" size="sm" onClick={() => setCancelDialogOpen(true)} className="gap-1.5">
-                        <Ban className="h-4 w-4" /> Delete
+                        <Ban className="h-4 w-4" /> {t('creditNotes.delete')}
                       </Button>
                       <Button permission="credit_notes:approve" size="sm" onClick={openConfirmDialog} disabled={capabilitiesLoading} className="gap-1.5 bg-emerald-600 hover:bg-emerald-700">
-                        <CheckCircle className="h-4 w-4" /> Confirm
+                        <CheckCircle className="h-4 w-4" /> {t('creditNotes.confirm')}
                       </Button>
                     </>
                   )}
                   {!creditNote.posOrigin && ['confirmed', 'issued', 'applied', 'partially_refunded'].includes(creditNote.status) && toNumber(creditNote.totalAmount || creditNote.grandTotal) > toNumber(creditNote.amountRefunded) && (
                     <Button permission="credit_notes:approve" size="sm" onClick={() => setRefundDialogOpen(true)} className="gap-1.5 bg-emerald-600 hover:bg-emerald-700">
-                      <Wallet className="h-4 w-4" /> Record Refund
+                      <Wallet className="h-4 w-4" /> {t('creditNotes.recordRefund')}
                     </Button>
                   )}
                 </div>
@@ -926,7 +927,7 @@ export default function CreditNoteDetailPage() {
             </div>
             <DialogFooter>
               <Button variant="outline" onClick={() => setRefundDialogOpen(false)} disabled={processing}>{t('creditNotes.cancel')}</Button>
-              <Button permission="credit_notes:approve" onClick={handleRefund} disabled={processing} className="bg-emerald-600 hover:bg-emerald-700">{processing ? 'Posting…' : 'Post refund'}</Button>
+              <Button permission="credit_notes:approve" onClick={handleRefund} disabled={processing} className="bg-emerald-600 hover:bg-emerald-700">{processing ? t('creditNotes.processing') : t('creditNotes.postRefund')}</Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
@@ -953,7 +954,7 @@ export default function CreditNoteDetailPage() {
               {creditNote.type === 'goods_return' && (
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-slate-500 dark:text-slate-400">{t('creditNotes.stockToReturn')}</span>
-                  <span className="text-slate-700 dark:text-slate-300">{creditNote.lines.reduce((sum, l) => sum + toNumber(l.quantity), 0)} items</span>
+                  <span className="text-slate-700 dark:text-slate-300">{creditNote.lines.reduce((sum, l) => sum + toNumber(l.quantity), 0)} {t('creditNotes.items')}</span>
                 </div>
               )}
               {ebmEnabledForDocument && (
@@ -983,7 +984,7 @@ export default function CreditNoteDetailPage() {
                 </div>
                 <div className="flex items-center gap-2">
                   <Button variant="outline" size="sm" onClick={() => setConfirmDialogOpen(false)} disabled={processing} className="dark:border-slate-700 dark:text-slate-200">
-                    <X className="mr-1.5 h-4 w-4" /> Cancel
+                    <X className="mr-1.5 h-4 w-4" /> {t('creditNotes.cancel')}
                   </Button>
                   <Button permission="credit_notes:approve" size="sm" onClick={handleConfirm} disabled={processing || capabilitiesLoading || (ebmEnabledForDocument && !selectedRefundReason)} className="bg-emerald-600 hover:bg-emerald-700">
                     {processing ? t('creditNotes.processing') : t('creditNotes.confirm')}
@@ -1024,7 +1025,7 @@ export default function CreditNoteDetailPage() {
               <Button variant="outline" onClick={() => setSubmitEbmDialogOpen(false)} disabled={processing}>{t('creditNotes.cancel')}</Button>
               <Button permission="credit_notes:approve" onClick={handleSubmitEbm} disabled={processing || capabilitiesLoading || !selectedRefundReason} className="gap-1.5 bg-emerald-600 hover:bg-emerald-700">
                 {processing ? <Loader2 className="h-4 w-4 animate-spin" /> : <ReceiptText className="h-4 w-4" />}
-                {processing ? 'Submitting…' : ebmStatus === 'failed' ? 'Retry submission' : 'Submit'}
+                {processing ? t('creditNotes.submitting') : ebmStatus === 'failed' ? t('creditNotes.retrySubmission') : t('creditNotes.submit')}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -1048,7 +1049,7 @@ export default function CreditNoteDetailPage() {
             </DialogHeader>
             <DialogFooter>
               <Button variant="outline" size="sm" onClick={() => setCancelDialogOpen(false)} disabled={processing} className="dark:border-slate-700 dark:text-slate-200">
-                <X className="mr-1.5 h-4 w-4" /> Cancel
+                <X className="mr-1.5 h-4 w-4" /> {t('creditNotes.cancel')}
               </Button>
               <Button permission="credit_notes:delete" variant="destructive" size="sm" onClick={handleCancel} disabled={processing}>
                 {processing ? t('creditNotes.processing') : creditNote.status === 'draft' ? t('creditNotes.delete') : t('creditNotes.cancel')}

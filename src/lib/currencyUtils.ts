@@ -68,17 +68,18 @@ export function formatCurrency(
 export function formatDocumentCurrency(
   amount: number | any,
   documentCurrencyCode?: string,
-  overrideCurrency?: string
+  overrideCurrency?: string,
+  locale = 'en-US'
 ): string {
   const num = typeof amount === 'number' ? amount : Number(amount) || 0;
   const currency = overrideCurrency || documentCurrencyCode || 'RWF';
   if (currency === 'RWF' || currency === 'FRW') {
-    return `RWF ${new Intl.NumberFormat('en-US', {
+    return `RWF ${new Intl.NumberFormat(locale, {
       minimumFractionDigits: 0,
       maximumFractionDigits: 0,
     }).format(num)}`;
   }
-  return new Intl.NumberFormat('en-US', { 
+  return new Intl.NumberFormat(locale, {
     style: 'currency', 
     currency 
   }).format(num);

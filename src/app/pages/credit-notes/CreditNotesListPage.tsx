@@ -57,7 +57,7 @@ interface CreditNote {
   creditNoteNumber?: string;
   creditDate: string;
   type: 'goods_return' | 'price_adjustment' | 'cancelled_order';
-  status: 'draft' | 'confirmed' | 'cancelled' | 'issued' | 'applied' | 'refunded';
+  status: 'draft' | 'confirmed' | 'cancelled' | 'issued' | 'applied' | 'refunded' | 'partially_refunded';
   postingStatus?: 'pending' | 'posted' | 'failed' | null;
   posOrigin?: boolean;
   currencyCode: string;
@@ -100,7 +100,7 @@ interface Invoice {
 }
 
 export default function CreditNotesListPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const { currency: companyCurrency } = useCompany();
   const { data: capabilities } = useEffectiveCapabilities();
@@ -119,6 +119,7 @@ export default function CreditNotesListPage() {
     { value: 'confirmed', label: t('creditNotes.statusList.confirmed', 'Confirmed') },
     { value: 'issued', label: t('creditNotes.statusList.issued', 'Issued') },
     { value: 'applied', label: t('creditNotes.statusList.applied', 'Applied') },
+    { value: 'partially_refunded', label: t('creditNotes.statusList.partially_refunded') },
     { value: 'refunded', label: t('creditNotes.statusList.refunded', 'Refunded') },
     { value: 'cancelled', label: t('creditNotes.statusList.cancelled', 'Cancelled') },
   ];
@@ -164,11 +165,11 @@ export default function CreditNotesListPage() {
 
       const response = await creditNotesApi.getAll(params, signal);
       if (!response.success || !response.data) {
-        throw new Error((response as any).message || 'The credit-notes service returned no data.');
+        throw new Error((response as any).message || t('creditNotes.loadHelp'));
       }
       const data = response.data as any;
-      const notesData = Array.isArray(data) ? data : (data.data || []);
-      if (!Array.isArray(notesData)) throw new Error('The credit-notes response has an unexpected format.');
+      const notesData = Array.isArray(data) ? data : Array.isArray(data?.data) ? data.data : null;
+      if (!notesData) throw new Error(t('creditNotes.loadHelp'));
       return notesData as CreditNote[];
     },
     staleTime: 0,
@@ -245,12 +246,12 @@ export default function CreditNotesListPage() {
 
   const formatCurrency = (amount: number, currency?: string) => {
     const curr = currency || companyCurrency || 'FRW';
-    return formatDocumentCurrency(amount || 0, curr);
+    return formatDocumentCurrency(amount || 0, curr, undefined, i18n.resolvedLanguage || i18n.language);
   };
 
   const formatDate = (dateStr: string) => {
     if (!dateStr) return '-';
-    return new Date(dateStr).toLocaleDateString();
+    return new Date(dateStr).toLocaleDateString(i18n.resolvedLanguage || i18n.language);
   };
 
   const clearFilters = () => {
@@ -268,6 +269,7 @@ export default function CreditNotesListPage() {
       confirmed: 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-900/60',
       issued: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-900/60',
       applied: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-900/60',
+      partially_refunded: 'bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-950/40 dark:text-violet-300 dark:border-violet-900/60',
       refunded: 'bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-950/40 dark:text-violet-300 dark:border-violet-900/60',
       cancelled: 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-900/60',
     };
@@ -549,8 +551,8 @@ export default function CreditNotesListPage() {
                   ))}
                 </SelectContent>
               </Select>
-              <Input type="date" value={dateFrom} onChange={(e) => handleDateFromChange(e.target.value)} className="w-full bg-white dark:border-slate-800 dark:bg-slate-900 dark:text-white" />
-              <Input type="date" value={dateTo} onChange={(e) => handleDateToChange(e.target.value)} className="w-full bg-white dark:border-slate-800 dark:bg-slate-900 dark:text-white" />
+              <Input aria-label={t('creditNotes.dateFrom')} type="date" value={dateFrom} onChange={(e) => handleDateFromChange(e.target.value)} className="w-full bg-white dark:border-slate-800 dark:bg-slate-900 dark:text-white" />
+              <Input aria-label={t('creditNotes.dateTo')} type="date" value={dateTo} onChange={(e) => handleDateToChange(e.target.value)} className="w-full bg-white dark:border-slate-800 dark:bg-slate-900 dark:text-white" />
               {(search || statusFilter !== 'all' || clientFilter !== 'all' || typeFilter !== 'all' || dateFrom || dateTo) && (
                 <Button variant="ghost" size="sm" onClick={clearFilters} className="gap-1.5 text-slate-500 dark:text-slate-400">
                   <RotateCcw className="h-3.5 w-3.5" />
@@ -578,7 +580,7 @@ export default function CreditNotesListPage() {
                   </p>
                 </div>
                 <Button variant="outline" onClick={() => void fetchCreditNotes()} className="gap-2">
-                  <RefreshCw className="h-4 w-4" /> Retry
+                  <RefreshCw className="h-4 w-4" /> {t('creditNotes.retry')}
                 </Button>
               </CardContent>
             </Card>
@@ -623,7 +625,7 @@ export default function CreditNotesListPage() {
                                 <FileText className="h-4 w-4" />
                               </div>
                               <div>
-                                <p className="text-sm font-semibold text-slate-900 dark:text-white">{cn.referenceNo || cn.creditNoteNumber || 'N/A'}</p>
+                                <p className="text-sm font-semibold text-slate-900 dark:text-white">{cn.referenceNo || cn.creditNoteNumber || t('creditNotes.notAvailable')}</p>
                               </div>
                             </div>
                           </TableCell>
@@ -644,7 +646,7 @@ export default function CreditNotesListPage() {
                                       ? 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300'
                                       : 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300'
                                 }`}>
-                                  {cn.postingStatus === 'posted' ? 'Accounting posted' : cn.postingStatus === 'failed' ? 'Accounting failed' : 'Accounting pending'}
+                                  {cn.postingStatus === 'posted' ? t('creditNotes.accountingPosted') : cn.postingStatus === 'failed' ? t('creditNotes.accountingFailed') : t('creditNotes.accountingPending')}
                                 </span>
                               )}
                             </div>
@@ -653,20 +655,20 @@ export default function CreditNotesListPage() {
                           <TableCell className="text-right text-sm font-semibold text-slate-900 dark:text-white">{formatCurrency(cn.grandTotal || cn.totalAmount, cn.currencyCode)}</TableCell>
                           <TableCell>
                             <div className="flex items-center justify-end gap-1">
-                              <Button variant="ghost" size="sm" onClick={() => navigate(`/credit-notes/${cn._id}`)} className="h-8 w-8 p-0 dark:text-slate-300">
+                              <Button aria-label={t('creditNotes.viewCreditNote')} variant="ghost" size="sm" onClick={() => navigate(`/credit-notes/${cn._id}`)} className="h-8 w-8 p-0 dark:text-slate-300">
                                 <Eye className="h-4 w-4" />
                               </Button>
                               {(cn.status === 'draft' || cn.status === 'issued') && (
-                                <Button permission="credit_notes:update" variant="ghost" size="sm" onClick={() => navigate(`/credit-notes/${cn._id}/edit`)} className="h-8 w-8 p-0 dark:text-slate-300">
+                                <Button aria-label={t('creditNotes.editTitle')} permission="credit_notes:update" variant="ghost" size="sm" onClick={() => navigate(`/credit-notes/${cn._id}/edit`)} className="h-8 w-8 p-0 dark:text-slate-300">
                                   <Edit className="h-4 w-4" />
                                 </Button>
                               )}
                               {cn.status === 'draft' && (
                                 <>
-                                  <Button permission="credit_notes:approve" variant="ghost" size="sm" onClick={() => openConfirmDialog(cn)} className="h-8 w-8 p-0">
+                                  <Button aria-label={t('creditNotes.confirm')} permission="credit_notes:approve" variant="ghost" size="sm" onClick={() => openConfirmDialog(cn)} className="h-8 w-8 p-0">
                                     <CheckCircle className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                                   </Button>
-                                  <Button permission="credit_notes:delete" variant="ghost" size="sm" onClick={() => openDeleteDialog(cn)} className="h-8 w-8 p-0">
+                                  <Button aria-label={t('creditNotes.delete')} permission="credit_notes:delete" variant="ghost" size="sm" onClick={() => openDeleteDialog(cn)} className="h-8 w-8 p-0">
                                     <Trash2 className="h-4 w-4 text-rose-600 dark:text-rose-400" />
                                   </Button>
                                 </>
@@ -691,7 +693,7 @@ export default function CreditNotesListPage() {
                             <FileText className="h-4 w-4" />
                           </div>
                           <div>
-                            <p className="text-sm font-semibold text-slate-900 dark:text-white">{cn.referenceNo || cn.creditNoteNumber || 'N/A'}</p>
+                            <p className="text-sm font-semibold text-slate-900 dark:text-white">{cn.referenceNo || cn.creditNoteNumber || t('creditNotes.notAvailable')}</p>
                             <p className="text-xs text-slate-500 dark:text-slate-400">{cn.client?.name || '-'} &middot; {formatDate(cn.creditDate)}</p>
                           </div>
                         </div>
@@ -705,7 +707,7 @@ export default function CreditNotesListPage() {
                                   ? 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300'
                                   : 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300'
                             }`}>
-                              {cn.postingStatus === 'posted' ? 'Accounting posted' : cn.postingStatus === 'failed' ? 'Accounting failed' : 'Accounting pending'}
+                              {cn.postingStatus === 'posted' ? t('creditNotes.accountingPosted') : cn.postingStatus === 'failed' ? t('creditNotes.accountingFailed') : t('creditNotes.accountingPending')}
                             </span>
                           )}
                         </div>
@@ -718,20 +720,20 @@ export default function CreditNotesListPage() {
                         <p className="text-base font-bold text-slate-900 dark:text-white">{formatCurrency(cn.grandTotal || cn.totalAmount, cn.currencyCode)}</p>
                       </div>
                       <div className="mt-3 flex items-center justify-end gap-1">
-                        <Button variant="ghost" size="sm" onClick={() => navigate(`/credit-notes/${cn._id}`)} className="h-8 w-8 p-0 dark:text-slate-300">
+                        <Button aria-label={t('creditNotes.viewCreditNote')} variant="ghost" size="sm" onClick={() => navigate(`/credit-notes/${cn._id}`)} className="h-8 w-8 p-0 dark:text-slate-300">
                           <Eye className="h-4 w-4" />
                         </Button>
                         {(cn.status === 'draft' || cn.status === 'issued') && (
-                          <Button permission="credit_notes:update" variant="ghost" size="sm" onClick={() => navigate(`/credit-notes/${cn._id}/edit`)} className="h-8 w-8 p-0 dark:text-slate-300">
+                          <Button aria-label={t('creditNotes.editTitle')} permission="credit_notes:update" variant="ghost" size="sm" onClick={() => navigate(`/credit-notes/${cn._id}/edit`)} className="h-8 w-8 p-0 dark:text-slate-300">
                             <Edit className="h-4 w-4" />
                           </Button>
                         )}
                         {cn.status === 'draft' && (
                           <>
-                            <Button permission="credit_notes:approve" variant="ghost" size="sm" onClick={() => openConfirmDialog(cn)} className="h-8 w-8 p-0">
+                            <Button aria-label={t('creditNotes.confirm')} permission="credit_notes:approve" variant="ghost" size="sm" onClick={() => openConfirmDialog(cn)} className="h-8 w-8 p-0">
                               <CheckCircle className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                             </Button>
-                            <Button permission="credit_notes:delete" variant="ghost" size="sm" onClick={() => openDeleteDialog(cn)} className="h-8 w-8 p-0">
+                            <Button aria-label={t('creditNotes.delete')} permission="credit_notes:delete" variant="ghost" size="sm" onClick={() => openDeleteDialog(cn)} className="h-8 w-8 p-0">
                               <Trash2 className="h-4 w-4 text-rose-600 dark:text-rose-400" />
                             </Button>
                           </>
@@ -756,7 +758,7 @@ export default function CreditNotesListPage() {
               <div className="rounded-lg bg-violet-50 p-1.5 text-violet-600 dark:bg-violet-950/40 dark:text-violet-300">
                 <Receipt className="h-4 w-4" />
               </div>
-              Create New Credit Note
+              {t('creditNotes.createNew')}
             </DialogTitle>
             <DialogDescription className="text-slate-500 dark:text-slate-400">{t('creditNotes.selectInvoiceForCreate')}</DialogDescription>
           </DialogHeader>
@@ -794,10 +796,10 @@ export default function CreditNotesListPage() {
           </div>
           <DialogFooter>
             <Button variant="outline" size="sm" onClick={() => { setShowCreateModal(false); setCreateReason(''); setSelectedInvoice(''); }} className="dark:border-slate-700 dark:text-slate-200">
-              <X className="mr-1.5 h-4 w-4" /> Cancel
+              <X className="mr-1.5 h-4 w-4" /> {t('creditNotes.cancel')}
             </Button>
             <Button permission="credit_notes:create" size="sm" onClick={handleCreateCreditNote} disabled={!selectedInvoice || !createReason.trim()} className="bg-violet-600 hover:bg-violet-700">
-              Create
+              {t('creditNotes.create')}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -811,7 +813,7 @@ export default function CreditNotesListPage() {
               <div className="rounded-lg bg-emerald-50 p-1.5 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-300">
                 <CheckCircle className="h-4 w-4" />
               </div>
-              Confirm Credit Note
+              {t('creditNotes.confirmCreditNote')}
             </DialogTitle>
             <DialogDescription className="text-slate-500 dark:text-slate-400">
               {t('creditNotes.confirmDescription')}
@@ -852,10 +854,10 @@ export default function CreditNotesListPage() {
           </div>
           <DialogFooter>
             <Button variant="outline" size="sm" onClick={() => setShowConfirmDialog(false)} disabled={!!confirmingId} className="dark:border-slate-700 dark:text-slate-200">
-              <X className="mr-1.5 h-4 w-4" /> Cancel
+              <X className="mr-1.5 h-4 w-4" /> {t('creditNotes.cancel')}
             </Button>
             <Button permission="credit_notes:approve" size="sm" onClick={handleConfirm} disabled={!!confirmingId || (ebmEnabled && !selectedRefundReason)} className="bg-emerald-600 hover:bg-emerald-700">
-              <CheckCircle className="mr-1.5 h-4 w-4" /> Confirm
+              <CheckCircle className="mr-1.5 h-4 w-4" /> {t('creditNotes.confirm')}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -869,7 +871,7 @@ export default function CreditNotesListPage() {
               <div className="rounded-lg bg-rose-50 p-1.5 text-rose-600 dark:bg-rose-950/40 dark:text-rose-300">
                 <Ban className="h-4 w-4" />
               </div>
-              Delete Credit Note
+              {t('creditNotes.deleteTitle')}
             </DialogTitle>
             <DialogDescription className="text-slate-500 dark:text-slate-400">{t('creditNotes.deleteConfirm')}</DialogDescription>
           </DialogHeader>
@@ -885,10 +887,10 @@ export default function CreditNotesListPage() {
           </div>
           <DialogFooter>
             <Button variant="outline" size="sm" onClick={() => setShowDeleteDialog(false)} disabled={!!deletingId} className="dark:border-slate-700 dark:text-slate-200">
-              <X className="mr-1.5 h-4 w-4" /> Cancel
+              <X className="mr-1.5 h-4 w-4" /> {t('creditNotes.cancel')}
             </Button>
             <Button permission="credit_notes:delete" variant="destructive" size="sm" onClick={handleDelete} disabled={!!deletingId}>
-              <Trash2 className="mr-1.5 h-4 w-4" /> Delete
+              <Trash2 className="mr-1.5 h-4 w-4" /> {t('creditNotes.delete')}
             </Button>
           </DialogFooter>
         </DialogContent>

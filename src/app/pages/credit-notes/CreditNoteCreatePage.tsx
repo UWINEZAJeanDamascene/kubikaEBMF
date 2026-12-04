@@ -143,7 +143,7 @@ function CreditNoteSerialSelector({
     setLoadError(false);
     serialNumberApi.getDispatchedForReturn(productId)
       .then((response) => {
-        if (!response.success) throw new Error('Could not load dispatched serial numbers.');
+        if (!response.success) throw new Error(t('creditNotes.serialsLoadError'));
         if (active) {
           setSerials(response.data.map((serial) => ({
             _id: serial._id,
@@ -161,7 +161,7 @@ function CreditNoteSerialSelector({
       });
 
     return () => { active = false; };
-  }, [productId]);
+  }, [productId, t]);
 
   const selectedSerialLabels = selectedSerials.map((serialId) =>
     serials.find((serial) => serial._id === serialId)?.serialNo || serialId,
@@ -205,7 +205,7 @@ function CreditNoteSerialSelector({
         ].slice(0, quantity))}
         disabled={loading || quantity <= 0}
         className="w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-sm text-slate-900 disabled:opacity-50 dark:border-slate-600 dark:bg-slate-800 dark:text-white"
-        aria-label={`Select ${quantity} returned serial number(s)`}
+        aria-label={t('creditNotes.serialSelectionAriaLabel', { quantity })}
       >
         {selectableSerials.map((serial) => (
           <option key={serial._id} value={serial._id} disabled={serial.status !== 'sold' && serial.status !== 'dispatched'}>
@@ -238,7 +238,7 @@ function CreditNoteSerialSelector({
 }
 
 export default function CreditNoteCreatePage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const { id } = useParams();
   const [searchParams] = useSearchParams();
@@ -272,7 +272,7 @@ export default function CreditNoteCreatePage() {
         page: 1,
         limit: 100,
       });
-      if (!response.success) throw new Error('Could not load eligible invoices.');
+      if (!response.success) throw new Error(t('creditNotes.eligibleInvoicesLoadFailed'));
 
       const data = response.data as any;
       const invoiceData = Array.isArray(data)
@@ -284,14 +284,14 @@ export default function CreditNoteCreatePage() {
             : Array.isArray(data?.results)
               ? data.results
               : null;
-      if (!invoiceData) throw new Error('Invoice list response was invalid.');
+      if (!invoiceData) throw new Error(t('creditNotes.invoiceListInvalid'));
       setInvoices(invoiceData as Invoice[]);
     } catch (error) {
       console.error('[CreditNoteCreate] Error fetching invoices:', error);
-      setInvoiceLoadError(error instanceof Error ? error.message : 'Could not load eligible invoices.');
+      setInvoiceLoadError(error instanceof Error ? error.message : t('creditNotes.eligibleInvoicesLoadFailed'));
       setInvoices([]);
     }
-  }, []);
+  }, [t]);
 
   const fetchWarehouses = useCallback(async () => {
     try {
@@ -406,7 +406,7 @@ export default function CreditNoteCreatePage() {
         const response = await invoicesApi.getById(invoiceId, { refresh: true });
         const fetchedInvoice = response.data as Invoice | undefined;
         if (!response.success || !fetchedInvoice || !Array.isArray(fetchedInvoice.lines)) {
-          throw new Error('The selected invoice could not be loaded with its line items.');
+          throw new Error(t('creditNotes.invoiceLinesLoadError'));
         }
         invoice = fetchedInvoice;
       }
@@ -425,7 +425,7 @@ export default function CreditNoteCreatePage() {
 
       const deliveryNotesResponse = await deliveryNotesApi.getForInvoice(invoiceId);
       if (!deliveryNotesResponse.success) {
-        throw new Error('Could not load the delivery history for the selected invoice.');
+        throw new Error(t('creditNotes.deliveryHistoryLoadError'));
       }
 
       const serialIdsByInvoiceLine = new Map<string, string[]>();
@@ -443,7 +443,7 @@ export default function CreditNoteCreatePage() {
       const dispatchedByProduct = new Map<string, Map<string, string>>();
       await Promise.all(serialProductIds.map(async (productId) => {
         const response = await serialNumberApi.getDispatchedForReturn(productId);
-        if (!response.success) throw new Error(`Could not load dispatched serials for product ${productId}.`);
+        if (!response.success) throw new Error(t('creditNotes.dispatchedSerialsLoadError'));
         const serialIdsByReference = new Map<string, string>();
         for (const serial of response.data) {
           serialIdsByReference.set(serial._id.toLowerCase(), serial._id);
@@ -475,7 +475,7 @@ export default function CreditNoteCreatePage() {
       else setLines([]);
       toast.error(error instanceof Error ? error.message : t('creditNotes.deliveryHistoryLoadError'));
     }
-  }, [invoices]);
+  }, [invoices, t]);
 
   useEffect(() => {
     if (isEdit || !preselectedInvoiceId) return;
@@ -528,12 +528,12 @@ export default function CreditNoteCreatePage() {
 
   const formatCurrency = (amount: number, currency?: string) => {
     const curr = currency || companyCurrency || 'RWF';
-    return new Intl.NumberFormat('en-US', { style: 'currency', currency: curr }).format(amount || 0);
+    return new Intl.NumberFormat(i18n.resolvedLanguage || i18n.language, { style: 'currency', currency: curr }).format(amount || 0);
   };
 
   const handleSave = async () => {
     if (!reason) {
-      alert(t('creditNotes.reasonRequired', 'Reason is required'));
+      alert(t('creditNotes.reasonRequired'));
       return;
     }
     const creditLines = lines.filter((line) => toNumber(line.quantity) > 0);
@@ -623,7 +623,7 @@ export default function CreditNoteCreatePage() {
   const handleConfirm = async () => {
     if (!id) return;
     if (!reason) {
-      alert(t('creditNotes.reasonRequired', 'Reason is required'));
+      alert(t('creditNotes.reasonRequired'));
       return;
     }
     const missingSerials = type === 'goods_return' && lines.find((line) =>
@@ -854,7 +854,7 @@ export default function CreditNoteCreatePage() {
 
                             <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
                               <div className="min-w-0 space-y-1.5">
-                                <Label className="text-xs text-slate-600 dark:text-slate-300">{t('creditNotes.returnedGoods')}</Label>
+                                <Label className="text-xs text-slate-600 dark:text-slate-300">{t('creditNotes.disposition')}</Label>
                                 {line.product?.isStockable === false ? (
                                   <p className="rounded-md border border-slate-200 px-3 py-2 text-sm text-slate-500 dark:border-slate-700">{t('creditNotes.notStockTracked')}</p>
                                 ) : (
@@ -996,7 +996,7 @@ export default function CreditNoteCreatePage() {
                   {isEdit && creditNote?.status === 'draft' && (
                     <Button permission="credit_notes:approve" onClick={handleConfirm} disabled={confirming || !reason || lines.every(l => l.quantity === 0)} className="w-full gap-1.5 bg-emerald-600 hover:bg-emerald-700">
                       <CheckCircle className="h-4 w-4" />
-                      {confirming ? 'Confirming...' : 'Confirm & Post'}
+                      {confirming ? t('creditNotes.confirming') : t('creditNotes.confirmAndPost')}
                     </Button>
                   )}
                 </CardContent>
