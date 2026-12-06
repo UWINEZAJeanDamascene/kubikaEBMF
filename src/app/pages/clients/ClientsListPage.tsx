@@ -381,7 +381,7 @@ export default function ClientsListPage() {
                               title={t('clients.noClients', 'No clients yet')}
                               description={t('clients.noClientsHint', 'Add your first client to start issuing invoices and tracking receivables.')}
                               action={
-                                <Button onClick={() => navigate('/clients/new')} permission="clients:create" disabled={!canCreateClient} className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-white shadow-md shadow-cyan-500/30 hover:brightness-110">
+                                <Button onClick={() => navigate('/clients/new')} permission="clients:create" disabled={!canCreateClient}>
                                   <Plus className="h-4 w-4 mr-2" />
                                   {t('clients.addFirst', 'Add your first client')}
                                 </Button>
@@ -487,7 +487,7 @@ export default function ClientsListPage() {
                 title={t('clients.noClients', 'No clients yet')}
                 description={t('clients.noClientsHint', 'Add your first client to start issuing invoices and tracking receivables.')}
                 action={
-                  <Button onClick={() => navigate('/clients/new')} permission="clients:create" disabled={!canCreateClient} className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-white shadow-md shadow-cyan-500/30 hover:brightness-110">
+                  <Button onClick={() => navigate('/clients/new')} permission="clients:create" disabled={!canCreateClient}>
                     <Plus className="h-4 w-4 mr-2" />
                     {t('clients.addFirst', 'Add your first client')}
                   </Button>

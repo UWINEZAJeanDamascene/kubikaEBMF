@@ -686,7 +686,7 @@ export default function PurchaseOrdersListPage() {
                 title={t('purchase.orders.noOrders', 'No purchase orders yet')}
                 description={t('purchase.orders.noOrdersHint', 'Create a purchase order to start the procurement process with your suppliers.')}
                 action={
-                  <Button permission="purchase_orders:create" onClick={() => navigate('/purchase-orders/new')} className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-white shadow-md shadow-cyan-500/30 hover:brightness-110">
+                  <Button permission="purchase_orders:create" onClick={() => navigate('/purchase-orders/new')}>
                     <Plus className="h-4 w-4 mr-2" />
                     {t('purchase.orders.new', 'New Purchase Order')}
                   </Button>

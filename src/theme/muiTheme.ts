@@ -9,10 +9,10 @@ export function createMuiTheme(mode: MuiThemeMode = 'dark') {
     palette: {
       mode,
       primary: {
-        main: isDark ? '#D97743' : '#A84F24',
-        light: isDark ? '#E49A70' : '#D97743',
+        main: '#D97743',
+        light: '#E49A70',
         dark: '#843B1B',
-        contrastText: isDark ? '#18191A' : '#F3F2EE',
+        contrastText: '#1C1C1A',
       },
       secondary: {
         main: isDark ? '#A3A39B' : '#6E6D68',
@@ -63,6 +63,25 @@ export function createMuiTheme(mode: MuiThemeMode = 'dark') {
     },
     shape: {
       borderRadius: 2,
+    },
+    components: {
+      MuiButton: {
+        styleOverrides: {
+          root: {
+            borderRadius: 4,
+            boxShadow: 'none',
+            fontFamily: '"JetBrains Mono", monospace',
+            fontWeight: 700,
+            letterSpacing: '0.04em',
+            textTransform: 'uppercase',
+            '&:hover': { boxShadow: 'none' },
+          },
+          containedPrimary: {
+            color: '#1C1C1A',
+            '&:hover': { backgroundColor: '#C46535' },
+          },
+        },
+      },
     },
   });
 }

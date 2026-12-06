@@ -10,7 +10,7 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground shadow-sm hover:bg-primary/90",
+        default: "bg-(--button-brand) text-(--button-brand-foreground) shadow-sm hover:bg-(--button-brand-hover)",
         destructive:
           "bg-destructive text-white hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/60",
         outline:
@@ -55,6 +55,7 @@ const Button = React.forwardRef<HTMLElement, React.ComponentProps<"button"> &
         ref={ref}
         data-slot="button"
         data-variant={variant ?? "default"}
+        data-size={size ?? "default"}
         className={cn(buttonVariants({ variant, size, className }), !permitted && "pointer-events-none opacity-50")}
         disabled={disabled || !permitted}
         aria-disabled={!permitted || undefined}

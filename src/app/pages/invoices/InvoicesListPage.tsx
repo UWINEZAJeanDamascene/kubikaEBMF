@@ -439,7 +439,7 @@ export default function InvoicesListPage() {
                   title={t('invoice.noInvoices', 'No invoices yet')}
                   description={t('invoice.noInvoicesDescription', 'Create your first invoice to bill clients and start tracking receivables.')}
                   action={
-                    <Button onClick={() => navigate('/invoices/new')} className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-white shadow-md shadow-cyan-500/30 hover:brightness-110">
+                    <Button onClick={() => navigate('/invoices/new')}>
                       <Plus className="h-4 w-4 mr-2" />
                       {t('invoice.newInvoice', 'New invoice')}
                     </Button>

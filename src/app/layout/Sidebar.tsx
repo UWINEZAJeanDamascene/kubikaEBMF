@@ -1468,8 +1468,8 @@ export function Sidebar({
       compact ? "min-h-12 px-3 py-2.5" : "min-h-10 px-3 py-2.5",
       collapsed && "mx-auto h-10 w-10 justify-center px-0 py-0",
       active
-        ? "border-(--sidebar-command-active)/70 bg-(--dashboard-rail-surface) text-white"
-        : "border-transparent text-slate-500 hover:border-white/10 hover:bg-white/[0.06] hover:text-slate-100",
+        ? "border-(--sidebar-command-active)/70 bg-(--dashboard-rail-surface) text-(--sidebar-foreground)"
+        : "border-transparent text-(--sidebar-muted) hover:border-white/10 hover:bg-white/[0.06] hover:text-(--sidebar-foreground)",
     );
 
     if (disabled) {
@@ -1500,12 +1500,12 @@ export function Sidebar({
           className={cn(
             "h-4 w-4 shrink-0",
             collapsed && "h-[18px] w-[18px]",
-            active ? "text-(--sidebar-command-active)" : "text-slate-500 group-hover:text-slate-200",
+            active ? "text-(--sidebar-command-active)" : "text-(--sidebar-muted) group-hover:text-(--sidebar-foreground)",
           )}
           aria-hidden="true"
         />
         {!collapsed && <span className="truncate">{label}</span>}
-        {!collapsed && compact && <ArrowRight className="ml-auto h-3 w-3 shrink-0 text-slate-600 group-hover:text-amber-300" aria-hidden="true" />}
+        {!collapsed && compact && <ArrowRight className="ml-auto h-3 w-3 shrink-0 text-(--sidebar-muted) group-hover:text-(--sidebar-command-active)" aria-hidden="true" />}
       </Link>
     );
   };
@@ -1537,12 +1537,12 @@ export function Sidebar({
           aria-expanded={isOpen}
           className="group flex min-h-12 w-full items-center gap-2 rounded-md px-2.5 py-2.5 text-left transition-colors hover:bg-white/[0.05]"
         >
-          <SectionIcon className="h-[18px] w-[18px] shrink-0 text-slate-500 group-hover:text-amber-300" aria-hidden="true" />
-          <span id={`${section.labelKey}-heading`} className="min-w-0 flex-1 truncate text-[13px] font-semibold uppercase tracking-[0.13em] text-slate-200">
+          <SectionIcon className="h-[18px] w-[18px] shrink-0 text-(--sidebar-muted) group-hover:text-(--sidebar-command-active)" aria-hidden="true" />
+          <span id={`${section.labelKey}-heading`} className="min-w-0 flex-1 truncate text-[13px] font-semibold uppercase tracking-[0.13em] text-(--sidebar-foreground)">
             {t(section.labelKey)}
           </span>
-          <span className="font-mono text-[10px] text-slate-500">{visible.length}</span>
-          <ChevronDown className={cn("h-3.5 w-3.5 text-slate-600 transition-transform", isOpen && "rotate-180 text-(--sidebar-command-active)")} aria-hidden="true" />
+          <span className="font-mono text-[10px] text-(--sidebar-muted)">{visible.length}</span>
+          <ChevronDown className={cn("h-3.5 w-3.5 text-(--sidebar-muted) transition-transform", isOpen && "rotate-180 text-(--sidebar-command-active)")} aria-hidden="true" />
         </button>
         <div className={cn("grid transition-[grid-template-rows,opacity] duration-200", isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0")}>
           <ul className="min-h-0 overflow-hidden space-y-0.5 px-1 pb-1">
@@ -1562,7 +1562,7 @@ export function Sidebar({
   return (
     <div
       className={cn(
-        "app-sidebar-shell relative flex h-full flex-col overflow-hidden border-r border-white/10 bg-(--dashboard-rail) font-sans",
+        "app-sidebar-shell relative flex h-full flex-col overflow-hidden border-r border-(--sidebar-border) bg-(--dashboard-rail) font-sans",
         collapsed && "app-sidebar-shell--collapsed",
         launcherMode && "app-sidebar-shell--launcher",
       )}
@@ -1699,7 +1699,7 @@ export function Sidebar({
       {/* ── Logo / header ── */}
       <div
         className={cn(
-          "sidebar-header relative z-10 flex min-h-20 items-center justify-between gap-2 border-b border-white/10 bg-(--dashboard-rail) flex-shrink-0",
+          "sidebar-header relative z-10 flex min-h-20 items-center justify-between gap-2 border-b border-(--sidebar-border) bg-(--dashboard-rail) flex-shrink-0",
           collapsed ? "px-2 justify-center flex-col py-3" : "px-3 py-2.5",
         )}
       >
@@ -1734,10 +1734,10 @@ export function Sidebar({
                   </AvatarFallback>
                 </Avatar>
                 <div className="flex-1 min-w-0 overflow-hidden">
-                  <p className="truncate text-sm font-bold text-white tracking-tight">
+                  <p className="truncate text-sm font-bold text-(--sidebar-foreground) tracking-tight">
                     {company?.name || t("nav.myCompany")}
                   </p>
-                  <p className="mt-0.5 truncate text-[10px] font-semibold uppercase tracking-[0.18em] text-cyan-300">
+                  <p className="mt-0.5 truncate text-[10px] font-semibold uppercase tracking-[0.18em] text-(--sidebar-command-active)">
                     {companies.length > 1
                       ? t("nav.companiesCount", { count: companies.length })
                       : activeRole || t("nav.operatingWorkspace")}
@@ -1953,8 +1953,8 @@ export function Sidebar({
             collapsed &&
               "mx-auto h-11 w-11 justify-center rounded-2xl px-0 py-0",
             location.pathname === "/onboarding"
-              ? "text-cyan-300 border-cyan-500/30 bg-cyan-500/10"
-              : "text-slate-400 hover:text-cyan-300",
+              ? "text-(--sidebar-command-active) border-(--sidebar-command-active)/30 bg-(--dashboard-rail-surface)"
+              : "text-(--sidebar-muted) hover:text-(--sidebar-command-active)",
           )}
           title={collapsed ? t("nav.gettingStarted") : undefined}
         >
@@ -1973,7 +1973,7 @@ export function Sidebar({
       {/* ── Language selector ── */}
       <div
         className={cn(
-          "border-t border-white/10 flex-shrink-0 bg-white/[0.025]",
+          "sidebar-language-block border-t border-white/10 flex-shrink-0 bg-white/[0.025]",
           collapsed ? "px-2 py-2" : "px-3 py-2",
         )}
       >
@@ -2020,7 +2020,7 @@ export function Sidebar({
               <AlertDialog>
                 <AlertDialogTrigger asChild>
                   <button
-                    className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/8 p-1.5 text-slate-300 hover:bg-red-600 hover:text-white transition-colors"
+                    className="flex h-8 w-8 items-center justify-center rounded-xl bg-(--dashboard-rail-surface) p-1.5 text-(--sidebar-muted) hover:bg-red-600 hover:text-white transition-colors"
                     title={t("nav.logout")}
                   >
                     <LogOut className="h-3.5 w-3.5" />
@@ -2082,10 +2082,10 @@ export function Sidebar({
                 </AvatarFallback>
               </Avatar>
               <div className="flex-1 min-w-0">
-                <p className="truncate text-sm font-semibold text-white">
+                <p className="truncate text-sm font-semibold text-(--sidebar-foreground)">
                   {user?.name || t("nav.userFallback")}
                 </p>
-                <p className="truncate text-xs text-slate-400">
+                <p className="truncate text-xs text-(--sidebar-muted)">
                   {user?.email || ""}
                 </p>
               </div>
@@ -2096,7 +2096,7 @@ export function Sidebar({
                 <Link
                   to="/company-settings"
                   onClick={handleNavigate}
-                  className="flex flex-1 items-center justify-center gap-1 md:gap-2 rounded-lg bg-slate-800 px-2 py-2 text-xs md:text-sm font-medium text-slate-300 hover:bg-slate-700 hover:text-white transition-colors"
+                  className="flex flex-1 items-center justify-center gap-1 md:gap-2 rounded-lg bg-(--dashboard-rail-surface) px-2 py-2 text-xs md:text-sm font-medium text-(--sidebar-muted) hover:bg-(--dashboard-rail) hover:text-(--sidebar-foreground) transition-colors"
                 >
                   <Settings className="h-4 w-4" />
                   <span className="hidden sm:inline">{t("nav.settings")}</span>
@@ -2106,7 +2106,7 @@ export function Sidebar({
               <AlertDialog>
                 <AlertDialogTrigger asChild>
                   <button
-                    className="flex items-center justify-center rounded-lg bg-slate-800 p-2 text-slate-300 hover:bg-red-600 hover:text-white transition-colors"
+                    className="flex items-center justify-center rounded-lg bg-(--dashboard-rail-surface) p-2 text-(--sidebar-muted) hover:bg-red-600 hover:text-white transition-colors"
                     title={t("nav.logout")}
                   >
                     <LogOut className="h-4 w-4" />

@@ -473,7 +473,7 @@ export default function RecurringInvoicesListPage() {
                   title={t('recurringInvoices.noRecurring', 'No recurring invoices yet')}
                   description={t('recurringInvoices.noRecurringDescription', 'Set up a recurring invoice to automatically bill customers on a regular schedule.')}
                   action={
-                    <Button permission="recurring_invoices:create" onClick={() => navigate('/recurring-invoices/new')} className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-white shadow-md shadow-cyan-500/30 hover:brightness-110">
+                    <Button permission="recurring_invoices:create" onClick={() => navigate('/recurring-invoices/new')}>
                       <Plus className="h-4 w-4 mr-2" />
                       {t('recurringInvoices.newRecurring', 'New Recurring Invoice')}
                     </Button>

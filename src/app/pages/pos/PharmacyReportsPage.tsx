@@ -329,21 +329,21 @@ export default function PharmacyReportsPage() {
   return (
     <main className="min-h-0 flex-1 overflow-y-auto bg-muted/30">
       <div className="mx-auto flex w-full max-w-[2200px] flex-col gap-5 p-3 sm:gap-6 sm:p-5 lg:p-8 2xl:p-10">
-        <header className="relative isolate overflow-hidden rounded-3xl border border-cyan-900/10 bg-gradient-to-br from-slate-950 via-cyan-950 to-slate-900 p-5 text-white shadow-sm sm:p-7 lg:p-8">
+        <header className="app-theme-banner relative isolate overflow-hidden rounded-3xl border border-cyan-200 bg-gradient-to-br from-white via-cyan-50 to-slate-50 p-5 text-slate-950 shadow-sm sm:p-7 lg:p-8 dark:border-cyan-900/10 dark:from-slate-950 dark:via-cyan-950 dark:to-slate-900 dark:text-white">
           <div aria-hidden="true" className="absolute -right-12 -top-20 -z-10 h-64 w-64 rounded-full bg-cyan-400/10 blur-3xl" />
           <div aria-hidden="true" className="absolute -bottom-28 right-1/4 -z-10 h-56 w-56 rounded-full bg-blue-400/10 blur-3xl" />
           <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
             <div className="flex min-w-0 items-start gap-4">
-              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-cyan-400/15 text-cyan-200 ring-1 ring-cyan-300/20 sm:h-14 sm:w-14">
+              <span className="app-theme-banner-icon grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-cyan-100 text-cyan-700 ring-1 ring-cyan-200 sm:h-14 sm:w-14 dark:bg-cyan-400/15 dark:text-cyan-200 dark:ring-cyan-300/20">
                 <BarChart3 className="h-6 w-6 sm:h-7 sm:w-7" aria-hidden="true" />
               </span>
               <div className="min-w-0">
-                <p className="text-xs font-bold uppercase tracking-[0.16em] text-cyan-200">Pharmacy operations</p>
+                <p className="app-theme-banner-eyebrow text-xs font-bold uppercase tracking-[0.16em] text-cyan-800 dark:text-cyan-200">Pharmacy operations</p>
                 <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">Reports and daily overview</h1>
-                <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-300">
+                <p className="app-theme-banner-description mt-2 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-300">
                   Monitor sales, dispensing activity, stock, and financial controls in one place.
                 </p>
-                <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs text-cyan-100 ring-1 ring-white/10">
+                <p className="app-theme-banner-note mt-3 inline-flex items-center gap-2 rounded-full bg-cyan-100 px-3 py-1 text-xs text-cyan-900 ring-1 ring-cyan-200 dark:bg-white/10 dark:text-cyan-100 dark:ring-white/10">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
                   Patient and prescription details require registered pharmacist access
                 </p>
@@ -352,7 +352,7 @@ export default function PharmacyReportsPage() {
             <Button
               type="button"
               variant="outline"
-              className="w-full border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white md:w-auto"
+              className="w-full border-slate-300 bg-white text-slate-800 hover:bg-slate-100 hover:text-slate-950 dark:border-white/25 dark:bg-white/10 dark:text-white dark:hover:bg-white/20 dark:hover:text-white md:w-auto"
               onClick={() => navigate("/pos/pharmacy/checkout")}
             >
               <ArrowLeft className="mr-2 h-4 w-4" aria-hidden="true" />

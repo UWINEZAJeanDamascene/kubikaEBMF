@@ -590,7 +590,7 @@ export default function CreditNotesListPage() {
               title={t('creditNotes.noCreditNotes', 'No credit notes found')}
               description={t('creditNotes.noCreditNotesDescription', 'Create your first credit note to get started')}
               action={
-                <Button onClick={() => setShowCreateModal(true)} className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-white shadow-md shadow-cyan-500/30 hover:brightness-110">
+                <Button onClick={() => setShowCreateModal(true)}>
                   <Plus className="h-4 w-4 mr-2" />
                   {t('creditNotes.newCreditNote', 'New Credit Note')}
                 </Button>

@@ -33,23 +33,24 @@
   --font-weight-medium: 500;
   --font-weight-normal: 400;
   --ring: #14b8a6;
-  --button-brand: #0f766e;
-  --button-brand-hover: #115e59;
-  --button-brand-foreground: #ffffff;
+  --button-brand: #D97743;
+  --button-brand-hover: #C46535;
+  --button-brand-foreground: #1C1C1A;
   --chart-1: #0f766e;
   --chart-2: #2563eb;
   --chart-3: #d97706;
   --chart-4: #7c3aed;
   --chart-5: #dc2626;
   --radius: 0.5rem;
-  --sidebar: #0f172a;
-  --sidebar-foreground: #f8fafc;
-  --sidebar-primary: #14b8a6;
-  --sidebar-primary-foreground: #042f2e;
-  --sidebar-accent: #1e293b;
-  --sidebar-accent-foreground: #f8fafc;
-  --sidebar-border: rgba(255, 255, 255, 0.1);
-  --sidebar-ring: #2dd4bf;
+  --sidebar: var(--button-brand-hover);
+  --sidebar-foreground: #ffffff;
+  --sidebar-muted: #ffffff;
+  --sidebar-primary: #ffffff;
+  --sidebar-primary-foreground: var(--button-brand);
+  --sidebar-accent: #b8572f;
+  --sidebar-accent-foreground: var(--button-brand-foreground);
+  --sidebar-border: rgba(28, 28, 26, 0.18);
+  --sidebar-ring: #ffffff;
 }
 
 @media (min-width: 1024px) and (pointer: fine) {
@@ -89,6 +90,9 @@
   --input: #1e293b;
   --input-background: #1e293b;
   --ring: #2dd4bf;
+  --button-brand: #0f766e;
+  --button-brand-hover: #115e59;
+  --button-brand-foreground: #ffffff;
   --font-weight-medium: 500;
   --font-weight-normal: 400;
   --chart-1: #2dd4bf;
@@ -98,6 +102,7 @@
   --chart-5: #f87171;
   --sidebar: #0f172a;
   --sidebar-foreground: #f8fafc;
+  --sidebar-muted: #94a3b8;
   --sidebar-primary: #2dd4bf;
   --sidebar-primary-foreground: #042f2e;
   --sidebar-accent: #1e293b;
@@ -106,17 +111,41 @@
   --sidebar-ring: #2dd4bf;
 }
 
-[data-slot="button"][data-variant="default"] {
+/* Give every labeled light-mode action the same button treatment. */
+:root:not(.dark) :is([data-slot="button"]:not([data-size="icon"]):not([data-variant="ghost"]), .MuiButton-root, button.bg-primary) {
+  border: 1px solid var(--button-brand) !important;
+  background-color: var(--button-brand) !important;
+  background-image: none !important;
+  color: var(--button-brand-foreground) !important;
+  box-shadow: none !important;
+  border-radius: 4px !important;
+  font-family: "JetBrains Mono", ui-monospace, monospace !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.04em !important;
+  text-transform: uppercase !important;
+}
+
+:root:not(.dark) :is([data-slot="button"]:not([data-size="icon"]):not([data-variant="ghost"]), .MuiButton-root, button.bg-primary):hover:not(:disabled):not(.Mui-disabled) {
+  border-color: var(--button-brand-hover) !important;
+  background-color: var(--button-brand-hover) !important;
+  color: var(--button-brand-foreground) !important;
+}
+
+:root:not(.dark) .company-settings-tabs button[aria-pressed="true"] {
+  background-color: var(--button-brand) !important;
+  color: var(--button-brand-foreground) !important;
+}
+
+.dark [data-slot="button"][data-variant="default"] {
   border-color: var(--button-brand) !important;
   background-color: var(--button-brand) !important;
   background-image: none !important;
   color: var(--button-brand-foreground) !important;
 }
 
-[data-slot="button"][data-variant="default"]:hover:not(:disabled) {
+.dark [data-slot="button"][data-variant="default"]:hover:not(:disabled) {
   border-color: var(--button-brand-hover) !important;
   background-color: var(--button-brand-hover) !important;
-  background-image: none !important;
   color: var(--button-brand-foreground) !important;
 }
 
@@ -1469,8 +1498,8 @@
   --dashboard-surface-soft: #f8fafc;
   --dashboard-control-track: #e2e8f0;
   --dashboard-ink: #0f172a;
-  --dashboard-rail: #0b1324;
-  --dashboard-rail-surface: #121e32;
+  --dashboard-rail: var(--button-brand-hover);
+  --dashboard-rail-surface: #b8572f;
   --dashboard-rule: #d9e2ec;
   --dashboard-rule-strong: #b8c6d5;
   --dashboard-blue: #1e3a8a;
@@ -1485,8 +1514,8 @@
   --dashboard-muted: #64748b;
   --sidebar-rail-width: 260px;
   --sidebar-rail-collapsed-width: 72px;
-  --sidebar-command-rule: rgba(255, 255, 255, 0.1);
-  --sidebar-command-active: #f0b900;
+  --sidebar-command-rule: rgba(28, 28, 26, 0.16);
+  --sidebar-command-active: #ffffff;
 }
 
 .dark {
@@ -1496,6 +1525,8 @@
   --dashboard-surface-soft: #1e293b;
   --dashboard-control-track: #263548;
   --dashboard-ink: #f8fafc;
+  --dashboard-rail: #0b1324;
+  --dashboard-rail-surface: #121e32;
   --dashboard-rule: #334155;
   --dashboard-rule-strong: #3a4a61;
   --dashboard-blue: #5b8cff;
@@ -1510,6 +1541,110 @@
   --dashboard-muted: #9fb0c4;
   --sidebar-command-rule: rgba(255, 255, 255, 0.12);
   --sidebar-command-active: #f0b900;
+}
+
+:root:not(.dark) .app-sidebar-shell :is(.text-slate-300, .text-slate-400, .text-slate-500, .text-slate-600) {
+  color: var(--sidebar-muted) !important;
+}
+
+:root:not(.dark) .app-sidebar-shell .sidebar-nav :is(.text-white, .text-slate-100, .text-slate-200),
+:root:not(.dark) .app-sidebar-shell .sidebar-header p.text-white,
+:root:not(.dark) .app-sidebar-shell .sidebar-user-block p.text-white {
+  color: var(--sidebar-foreground) !important;
+}
+
+:root:not(.dark) .app-sidebar-shell :is(.text-cyan-300, .text-amber-300) {
+  color: var(--sidebar-command-active) !important;
+}
+
+:root:not(.dark) .app-sidebar-shell .sidebar-user-block a:hover {
+  color: var(--sidebar-foreground) !important;
+}
+
+:root:not(.dark) .app-sidebar-shell:not(.app-sidebar-shell--launcher) .sidebar-nav a,
+:root:not(.dark) .app-sidebar-shell:not(.app-sidebar-shell--launcher) .sidebar-nav button,
+:root:not(.dark) .app-sidebar-shell:not(.app-sidebar-shell--launcher) .sidebar-header .sidebar-company-trigger,
+:root:not(.dark) .app-sidebar-shell:not(.app-sidebar-shell--launcher) .sidebar-language-block button,
+:root:not(.dark) .app-sidebar-shell:not(.app-sidebar-shell--launcher) .sidebar-user-block button,
+:root:not(.dark) .app-sidebar-shell:not(.app-sidebar-shell--launcher) .sidebar-user-block a {
+  font-weight: 600 !important;
+}
+
+/* The launcher sits over its own wallpaper, so its light-mode rail stays glassy
+   and keeps the dark-wallpaper contrast instead of using the regular copper rail. */
+:root:not(.dark) .app-launcher-shell .app-sidebar-shell--launcher,
+:root:not(.dark) .app-launcher-navigation-drawer .app-sidebar-shell--launcher {
+  --sidebar-foreground: #f8fafc;
+  --sidebar-muted: rgba(248, 250, 252, 0.84);
+  --sidebar-command-active: #67e8f9;
+  --dashboard-rail: transparent;
+  --dashboard-rail-surface: rgba(7, 11, 28, 0.56);
+  background-color: transparent !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+}
+
+:root:not(.dark) .app-launcher-shell .app-sidebar-shell--launcher .sidebar-header,
+:root:not(.dark) .app-launcher-shell .app-sidebar-shell--launcher .sidebar-language-block,
+:root:not(.dark) .app-launcher-shell .app-sidebar-shell--launcher .sidebar-user-block,
+:root:not(.dark) .app-launcher-navigation-drawer .app-sidebar-shell--launcher .sidebar-header,
+:root:not(.dark) .app-launcher-navigation-drawer .app-sidebar-shell--launcher .sidebar-language-block,
+:root:not(.dark) .app-launcher-navigation-drawer .app-sidebar-shell--launcher .sidebar-user-block {
+  background-color: transparent !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+}
+
+:root:not(.dark) .app-launcher-shell .app-sidebar-shell--launcher .sidebar-launcher-link > span,
+:root:not(.dark) .app-launcher-navigation-drawer .app-sidebar-shell--launcher .sidebar-launcher-link > span {
+  color: rgba(248, 250, 252, 0.98) !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.72);
+}
+
+:root:not(.dark) .app-launcher-navigation-drawer {
+  --dashboard-rail: transparent;
+  --dashboard-rail-surface: rgba(7, 11, 28, 0.56);
+  background-color: rgba(7, 11, 28, 0.08) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+:root:not(.dark) .app-theme-banner {
+  border-color: #cbdde8 !important;
+  background: linear-gradient(120deg, #ffffff 0%, #f0fdfa 56%, #eff6ff 100%) !important;
+  color: #0f172a !important;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08) !important;
+}
+
+:root:not(.dark) .app-theme-banner h1 {
+  color: #0f172a !important;
+}
+
+:root:not(.dark) .app-theme-banner p {
+  color: #475569 !important;
+}
+
+:root:not(.dark) .app-theme-banner .app-theme-banner-eyebrow,
+:root:not(.dark) .app-theme-banner p.text-cyan-300,
+:root:not(.dark) .app-theme-banner p.text-cyan-200 {
+  color: #0e7490 !important;
+}
+
+:root:not(.dark) .app-theme-banner .app-theme-banner-description,
+:root:not(.dark) .app-theme-banner p.text-slate-300 {
+  color: #475569 !important;
+}
+
+:root:not(.dark) .app-theme-banner .app-theme-banner-icon,
+:root:not(.dark) .app-theme-banner .rounded-xl.text-cyan-300 {
+  border-color: #a5f3fc !important;
+  background-color: #ecfeff !important;
+  color: #0e7490 !important;
+}
+
+:root:not(.dark) .app-theme-banner .app-theme-banner-note {
+  border-color: #a5f3fc !important;
+  background-color: #ecfeff !important;
+  color: #155e75 !important;
 }
 
 @layer components {

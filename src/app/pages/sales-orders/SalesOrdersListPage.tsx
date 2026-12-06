@@ -546,7 +546,7 @@ export default function SalesOrdersListPage() {
                             title={t('salesOrders.noOrders', 'No sales orders yet')}
                             description={t('salesOrders.noOrdersDescription', 'Create a sales order to start managing customer orders and fulfilment.')}
                             action={
-                              <Button onClick={() => navigate('/sales-orders/new')} className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-white shadow-md shadow-cyan-500/30 hover:brightness-110">
+                              <Button onClick={() => navigate('/sales-orders/new')}>
                                 <Plus className="h-4 w-4 mr-2" />
                                 {t('salesOrders.newSalesOrder', 'New Sales Order')}
                               </Button>

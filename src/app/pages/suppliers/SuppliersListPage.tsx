@@ -352,7 +352,7 @@ export default function SuppliersListPage() {
                 title={t('suppliers.noSuppliers', 'No suppliers yet')}
                 description={t('suppliers.noSuppliersHint', 'Add your first supplier to start creating purchase orders and tracking payables.')}
                 action={
-                  <Button onClick={() => navigate('/suppliers/new')} className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-white shadow-md shadow-cyan-500/30 hover:brightness-110">
+                  <Button onClick={() => navigate('/suppliers/new')}>
                     <Plus className="h-4 w-4 mr-2" />
                     {t('suppliers.addFirst', 'Add your first supplier')}
                   </Button>

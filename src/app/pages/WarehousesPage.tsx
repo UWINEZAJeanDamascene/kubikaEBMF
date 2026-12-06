@@ -771,7 +771,7 @@ export default function WarehousesPage() {
                 title={t('pages.warehouses.noWarehouses')}
                 description={t('pages.warehouses.noWarehousesHint')}
                 action={
-                  <Button onClick={() => handleOpenDialog()} permission="warehouses:create" className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-white shadow-md shadow-cyan-500/30 hover:brightness-110">
+                  <Button onClick={() => handleOpenDialog()} permission="warehouses:create">
                     <Plus className="h-4 w-4 mr-2" />
                     {t('pages.warehouses.addWarehouse')}
                   </Button>

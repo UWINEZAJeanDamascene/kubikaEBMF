@@ -663,7 +663,7 @@ export default function DeliveryNotesListPage() {
                   title={t('deliveryNote.noDeliveryNotesYet', 'No delivery notes yet')}
                   description={t('deliveryNote.noDeliveryNotesYetDescription', 'Create a delivery note to record and track shipments sent to customers.')}
                   action={
-                    <Button permission="delivery_notes:create" onClick={() => navigate('/delivery-notes/new')} className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-white shadow-md shadow-cyan-500/30 hover:brightness-110">
+                    <Button permission="delivery_notes:create" onClick={() => navigate('/delivery-notes/new')}>
                       <Plus className="h-4 w-4 mr-2" />
                       {t('deliveryNote.newDeliveryNote', 'New Delivery Note')}
                     </Button>

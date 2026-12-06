@@ -564,7 +564,7 @@ export default function QuotationsListPage() {
                             title={t('quotation.noQuotations', 'No quotations yet')}
                             description={t('quotation.noQuotationsHint', 'Create your first quotation to send to a client and convert it into an invoice when accepted.')}
                             action={
-                              <Button permission="quotations:create" onClick={() => navigate('/quotations/new')} className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-white shadow-md shadow-cyan-500/30 hover:brightness-110">
+                              <Button permission="quotations:create" onClick={() => navigate('/quotations/new')}>
                                 <Plus className="h-4 w-4 mr-2" />
                                 {t('quotation.newQuotation', 'New quotation')}
                               </Button>

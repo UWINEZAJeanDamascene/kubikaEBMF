@@ -397,7 +397,7 @@ export default function GRNListPage() {
                 title={t("grn.noGRNs", "No GRNs yet")}
                 description={t("grn.noGRNsHint", "Goods receipt notes will appear here once stock is received against a purchase order.")}
                 action={
-                  <Button onClick={() => navigate("/grn/new")} className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-white shadow-md shadow-cyan-500/30 hover:brightness-110">
+                  <Button onClick={() => navigate("/grn/new")}>
                     <Plus className="h-4 w-4 mr-2" />
                     {t("grn.new", "New GRN")}
                   </Button>

@@ -343,7 +343,7 @@ export default function CategoriesPage() {
           title={t('pages.categories.noCategories', 'No categories yet')}
           description={t('pages.categories.noCategoriesHint', 'Create categories to organize your products into a structured catalog.')}
           action={
-            <Button onClick={() => handleAdd()} permission="categories:create" className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-white shadow-md shadow-cyan-500/30 hover:brightness-110">
+            <Button onClick={() => handleAdd()} permission="categories:create">
               <Plus className="h-4 w-4 mr-2" />
               {t('pages.categories.addCategory', 'Add category')}
             </Button>

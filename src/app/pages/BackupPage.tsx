@@ -403,7 +403,7 @@ export default function BackupPage() {
                   <Button
                     variant="outline"
                     size="sm"
-                    className="border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 hover:text-slate-950 dark:border-white/15 dark:bg-white/5 dark:text-white dark:hover:bg-white/10 dark:hover:text-white"
+                    className="dark:border-white/15 dark:bg-white/5 dark:text-white dark:hover:bg-white/10 dark:hover:text-white"
                     onClick={() => setShowSettings(true)}
                     permission="settings:update"
                   >
@@ -412,7 +412,7 @@ export default function BackupPage() {
                   </Button>
                   <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
                     <DialogTrigger asChild>
-                      <Button size="sm" permission="settings:update" className="bg-violet-600 text-white hover:bg-violet-700">
+                      <Button size="sm" permission="settings:update">
                         <Database className="h-4 w-4" />
                         <span className="ml-1.5 hidden sm:inline">Create Backup</span>
                       </Button>
@@ -467,7 +467,7 @@ export default function BackupPage() {
                         <Button variant="outline" onClick={() => setShowCreateDialog(false)} className="border-slate-200 text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800">
                           Cancel
                         </Button>
-                        <Button onClick={handleCreateBackup} permission="settings:update" disabled={creating} className="bg-violet-600 text-white hover:bg-violet-700">
+                        <Button onClick={handleCreateBackup} permission="settings:update" disabled={creating}>
                           {creating ? (
                             <>
                               <RefreshCw className="mr-2 h-4 w-4 animate-spin" /> Creating...
@@ -1140,7 +1140,7 @@ export default function BackupPage() {
             <Button variant="outline" onClick={() => setShowSettings(false)} className="border-slate-200 text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800">
               Cancel
             </Button>
-            <Button onClick={handleSaveSettings} permission="settings:update" disabled={savingSettings} className="bg-indigo-600 text-white hover:bg-indigo-700">
+            <Button onClick={handleSaveSettings} permission="settings:update" disabled={savingSettings}>
               {savingSettings ? (
                 <>
                   <RefreshCw className="mr-2 h-4 w-4 animate-spin" /> Saving...

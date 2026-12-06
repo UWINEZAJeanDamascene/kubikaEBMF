@@ -34,8 +34,8 @@ export function LanguageSelector({
   const triggerClass =
     variant === 'sidebar'
       ? collapsed
-        ? 'flex h-10 w-full items-center justify-center rounded-2xl text-slate-400 hover:bg-white/10 hover:text-white transition-colors'
-        : 'flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs md:text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white transition-colors'
+        ? 'flex h-10 w-full items-center justify-center rounded-2xl text-(--sidebar-muted) hover:bg-white/10 hover:text-(--sidebar-foreground) transition-colors'
+        : 'flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs md:text-sm font-medium text-(--sidebar-muted) hover:bg-white/10 hover:text-(--sidebar-foreground) transition-colors'
       : variant === 'landing'
         ? 'h-9 gap-1.5 text-(--public-ink-muted) hover:bg-(--public-surface) hover:text-(--public-ink) font-medium inline-flex items-center justify-center px-3 text-sm'
         : 'inline-flex items-center gap-1.5 rounded-md px-2 py-1.5 text-sm';
