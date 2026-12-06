@@ -142,17 +142,9 @@ interface PurchaseFormData {
   items: PurchaseLine[];
 }
 
-const PAYMENT_TERMS = [
-  { value: 'cash', label: 'Cash' },
-  { value: 'credit_7', label: 'Credit 7 Days' },
-  { value: 'credit_15', label: 'Credit 15 Days' },
-  { value: 'credit_30', label: 'Credit 30 Days' },
-  { value: 'credit_45', label: 'Credit 45 Days' },
-  { value: 'credit_60', label: 'Credit 60 Days' },
-];
-
 export default function PurchaseFormPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = i18n.resolvedLanguage || i18n.language;
   const { baseCurrency } = useCurrency();
   const navigate = useNavigate();
   const { id } = useParams();
@@ -166,6 +158,14 @@ export default function PurchaseFormPage() {
   const [warehouses, setWarehouses] = useState<Warehouse[]>([]);
   const [budgets, setBudgets] = useState<Budget[]>([]);
   const [selectedBudgetLines, setSelectedBudgetLines] = useState<BudgetLine[]>([]);
+  const paymentTerms = [
+    { value: 'cash', label: t('purchases.paymentTerms.cash', 'Cash') },
+    { value: 'credit_7', label: t('purchases.paymentTerms.credit7', 'Credit 7 days') },
+    { value: 'credit_15', label: t('purchases.paymentTerms.credit15', 'Credit 15 days') },
+    { value: 'credit_30', label: t('purchases.paymentTerms.credit30', 'Credit 30 days') },
+    { value: 'credit_45', label: t('purchases.paymentTerms.credit45', 'Credit 45 days') },
+    { value: 'credit_60', label: t('purchases.paymentTerms.credit60', 'Credit 60 days') },
+  ];
 
   const [formData, setFormData] = useState<PurchaseFormData>({
     supplier: '',
@@ -511,7 +511,7 @@ export default function PurchaseFormPage() {
       return;
     }
     if (!formData.warehouse) {
-      alert('Select the warehouse that will receive this direct purchase.');
+      alert(t('purchases.detail.selectWarehouse', 'Select a warehouse'));
       return;
     }
 
@@ -573,7 +573,7 @@ export default function PurchaseFormPage() {
 
   const summary = calculateSummary();
   const formatCurrency = (amount: number) => {
-    return formatDocumentCurrency(parseCurrencyValue(amount), formData.currency || 'RWF');
+    return formatDocumentCurrency(parseCurrencyValue(amount), formData.currency || 'RWF', undefined, locale);
   };
 
   if (loading) {
@@ -678,7 +678,7 @@ export default function PurchaseFormPage() {
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          {PAYMENT_TERMS.map((term) => (
+                          {paymentTerms.map((term) => (
                             <SelectItem key={term.value} value={term.value}>{term.label}</SelectItem>
                           ))}
                         </SelectContent>
@@ -730,7 +730,7 @@ export default function PurchaseFormPage() {
                         <SelectContent>
                           <SelectItem value="none">{t('purchase.form.noBudget', 'No budget')}</SelectItem>
                           {budgets.map((budget) => (
-                            <SelectItem key={budget._id} value={budget._id}>{budget.name} (${(budget.remaining || 0).toLocaleString()} left)</SelectItem>
+                            <SelectItem key={budget._id} value={budget._id}>{budget.name} ({formatDocumentCurrency(parseCurrencyValue(budget.remaining || 0), formData.currency || 'RWF', undefined, locale)} {t('purchase.form.remaining', 'remaining')})</SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
@@ -756,7 +756,7 @@ export default function PurchaseFormPage() {
                               const project = typeof line.project_id === 'object'
                                 ? line.project_id.wbs_code || line.project_id.project_code || line.project_id.name
                                 : line.wbs_code;
-                              return <SelectItem key={line._id} value={line._id}>{accountName || 'Unnamed'}{project ? ` · ${project}` : ''} (${(line.remaining || 0).toLocaleString()} left)</SelectItem>;
+                              return <SelectItem key={line._id} value={line._id}>{accountName || t('purchase.form.unnamedAccount', 'Unnamed account')}{project ? ` · ${project}` : ''} ({formatDocumentCurrency(parseCurrencyValue(line.remaining || 0), formData.currency || 'RWF', undefined, locale)} {t('purchase.form.remaining', 'remaining')})</SelectItem>;
                             })}
                           </SelectContent>
                         </Select>
@@ -788,9 +788,9 @@ export default function PurchaseFormPage() {
                     <>
                     <div className="space-y-3 xl:hidden">
                       {formData.items.map((line, index) => <article key={index} className="space-y-3 rounded-lg border border-slate-200 p-3 dark:border-slate-700 dark:bg-slate-900">
-                        <div className="flex items-center justify-between gap-2"><div className="flex min-w-0 items-center gap-2"><ProductImage src={products.find((product) => product._id === line.product)?.imageUrl} alt={line.productName || 'Product'} className="h-10 w-10 shrink-0 rounded-md" /><h3 className="truncate text-sm font-semibold text-slate-900 dark:text-white">{products.find((product) => product._id === line.product)?.name || t('purchase.form.selectProduct', 'Select product')}</h3></div><Button permission={isEdit ? "purchase_orders:update" : "purchase_orders:create"} variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={() => removeLine(index)}><Trash2 className="h-4 w-4 text-red-500" /></Button></div>
+                        <div className="flex items-center justify-between gap-2">                        <div className="flex min-w-0 items-center gap-2"><ProductImage src={products.find((product) => product._id === line.product)?.imageUrl} alt={line.productName || t('purchase.form.product', 'Product')} className="h-10 w-10 shrink-0 rounded-md" /><h3 className="truncate text-sm font-semibold text-slate-900 dark:text-white">{products.find((product) => product._id === line.product)?.name || t('purchase.form.selectProduct', 'Select product')}</h3></div><Button permission={isEdit ? "purchase_orders:update" : "purchase_orders:create"} variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={() => removeLine(index)}><Trash2 className="h-4 w-4 text-red-500" /></Button></div>
                         <Select value={line.product} onValueChange={(value) => handleProductSelect(index, value)}><SelectTrigger className="h-9 text-sm"><SelectValue placeholder={t('purchase.form.selectProduct', 'Select product...')} /></SelectTrigger><SelectContent>{products.map((product) => <SelectItem key={product._id} value={product._id}><span className="flex items-center gap-2"><ProductImage src={product.imageUrl} alt="" className="h-7 w-7 shrink-0 rounded" /><span>{product.name} ({product.sku})</span></span></SelectItem>)}</SelectContent></Select>
-                        {line.product && <div><Label className="text-xs">{t('purchase.form.purchaseUnit', 'Purchase unit')}</Label><Select value={getLinePurchaseUnit(line).code} onValueChange={(value) => handlePurchaseUnitChange(index, value)}><SelectTrigger className="mt-1 w-full"><SelectValue /></SelectTrigger><SelectContent>{getPurchaseUnitOptions(products.find((product) => product._id === line.product), line.purchaseUnitSnapshot).map((unit) => <SelectItem key={unit.code} value={unit.code}>{unit.label} · {unit.baseQuantity} {line.productUnit || 'unit'}{unit.baseQuantity === 1 ? '' : 's'}</SelectItem>)}</SelectContent></Select><p className="mt-1 text-xs text-slate-500">{t('purchase.form.stockUnitQuantity', '{{count}} {{unit}} in stock units', { count: line.quantity * getLinePurchaseUnit(line).baseQuantity, unit: line.productUnit || t('purchase.form.baseUnit', 'base units') })}</p></div>}
+                        {line.product && <div><Label className="text-xs">{t('purchase.form.purchaseUnit', 'Purchase unit')}</Label><Select value={getLinePurchaseUnit(line).code} onValueChange={(value) => handlePurchaseUnitChange(index, value)}><SelectTrigger className="mt-1 w-full"><SelectValue /></SelectTrigger><SelectContent>                        {getPurchaseUnitOptions(products.find((product) => product._id === line.product), line.purchaseUnitSnapshot).map((unit) => <SelectItem key={unit.code} value={unit.code}>{unit.label} · {t('purchase.form.purchaseUnitContents', '{{count}} {{unit}} per purchase unit', { count: unit.baseQuantity, unit: line.productUnit || t('purchase.form.baseUnit', 'base units') })}</SelectItem>)}</SelectContent></Select><p className="mt-1 text-xs text-slate-500">{t('purchase.form.stockUnitQuantity', '{{count}} {{unit}} in stock units', { count: line.quantity * getLinePurchaseUnit(line).baseQuantity, unit: line.productUnit || t('purchase.form.baseUnit', 'base units') })}</p></div>}
                         <div className="grid grid-cols-2 gap-3"><label className="space-y-1 text-xs text-slate-500">{t('purchase.form.qty', 'Quantity')}<Input type="number" min="0.0001" step="any" value={line.quantity} onChange={(e) => handleLineChange(index, 'quantity', parseFloat(e.target.value) || 0)} /></label><label className="space-y-1 text-xs text-slate-500">{t('purchase.form.unitCost', 'Unit cost')} ({formData.currency})<Input type="number" min="0" step="0.01" value={line.unitCost} onChange={(e) => handleLineChange(index, 'unitCost', parseFloat(e.target.value) || 0)} /></label><label className="space-y-1 text-xs text-slate-500">{t('purchase.form.discount', 'Discount')}<Input type="number" min="0" step="0.01" value={line.discount} onChange={(e) => handleLineChange(index, 'discount', parseFloat(e.target.value) || 0)} /></label><label className="space-y-1 text-xs text-slate-500">{t('purchase.form.taxRate', 'Tax %')}<Input type="number" min="0" max="100" value={line.taxRate} onChange={(e) => handleLineChange(index, 'taxRate', parseFloat(e.target.value) || 0)} /></label></div>
                         <div className="flex justify-between border-t border-slate-200 pt-3 text-sm dark:border-slate-700"><span className="text-slate-500">{t('purchase.form.tax', 'Tax')}: {formatCurrency(line.taxAmount)}</span><strong className="text-slate-900 dark:text-white">{formatCurrency(line.totalWithTax)}</strong></div>
                         {line.trackingType === 'batch' && <div className="space-y-3 rounded-md border border-slate-200 p-3 dark:border-slate-700"><p className="text-xs font-semibold">{t('purchase.form.batchDetailsRequired', 'Batch details (required before stock is received)')}</p><Input aria-label={t('purchase.form.batchNumber', 'Batch number')} placeholder={t('purchase.form.batchNumber', 'Batch number')} value={line.batchNo || ''} onChange={(e) => handleLineChange(index, 'batchNo', e.target.value)} /><Input aria-label={t('purchase.form.lotNumber', 'Lot number')} placeholder={t('purchase.form.optionalLotNumber', 'Optional lot number')} value={line.lotNo || ''} onChange={(e) => handleLineChange(index, 'lotNo', e.target.value)} /><div className="grid grid-cols-2 gap-3"><Input aria-label={t('purchase.form.manufactureDate', 'Manufacture date')} type="date" value={line.manufactureDate || ''} onChange={(e) => handleLineChange(index, 'manufactureDate', e.target.value)} /><Input aria-label={t('purchase.form.expiryDate', 'Expiry date')} type="date" value={line.expiryDate || ''} onChange={(e) => handleLineChange(index, 'expiryDate', e.target.value)} /></div></div>}
@@ -816,7 +816,7 @@ export default function PurchaseFormPage() {
                             <Fragment key={index}><TableRow className="transition-colors hover:bg-slate-50/60 dark:hover:bg-slate-900/40">
                               <TableCell>
                                 <div className="flex items-center gap-2">
-                                <ProductImage src={products.find((product) => product._id === line.product)?.imageUrl} alt={line.productName || 'Product'} className="h-10 w-10 shrink-0 rounded-md" />
+                                <ProductImage src={products.find((product) => product._id === line.product)?.imageUrl} alt={line.productName || t('purchase.form.product', 'Product')} className="h-10 w-10 shrink-0 rounded-md" />
                                 <Select value={line.product} onValueChange={(value) => handleProductSelect(index, value)}>
                                   <SelectTrigger className="h-9 w-52 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white">
                                     <SelectValue placeholder={t('purchase.form.selectProduct', 'Select product...')} />
@@ -828,7 +828,7 @@ export default function PurchaseFormPage() {
                                   </SelectContent>
                                 </Select>
                                 </div>
-                                {line.product && <div className="mt-2"><Label className="text-xs">{t('purchase.form.purchaseUnit', 'Purchase unit')}</Label><Select value={getLinePurchaseUnit(line).code} onValueChange={(value) => handlePurchaseUnitChange(index, value)}><SelectTrigger className="mt-1 w-full"><SelectValue /></SelectTrigger><SelectContent>{getPurchaseUnitOptions(products.find((product) => product._id === line.product), line.purchaseUnitSnapshot).map((unit) => <SelectItem key={unit.code} value={unit.code}>{unit.label} · {unit.baseQuantity} {line.productUnit || 'unit'}{unit.baseQuantity === 1 ? '' : 's'}</SelectItem>)}</SelectContent></Select><p className="mt-1 text-xs text-slate-500">{t('purchase.form.stockUnitQuantity', '{{count}} {{unit}} in stock units', { count: line.quantity * getLinePurchaseUnit(line).baseQuantity, unit: line.productUnit || t('purchase.form.baseUnit', 'base units') })}</p></div>}
+                                {line.product && <div className="mt-2"><Label className="text-xs">{t('purchase.form.purchaseUnit', 'Purchase unit')}</Label><Select value={getLinePurchaseUnit(line).code} onValueChange={(value) => handlePurchaseUnitChange(index, value)}><SelectTrigger className="mt-1 w-full"><SelectValue /></SelectTrigger><SelectContent>{getPurchaseUnitOptions(products.find((product) => product._id === line.product), line.purchaseUnitSnapshot).map((unit) => <SelectItem key={unit.code} value={unit.code}>{unit.label} · {t('purchase.form.purchaseUnitContents', '{{count}} {{unit}} per purchase unit', { count: unit.baseQuantity, unit: line.productUnit || t('purchase.form.baseUnit', 'base units') })}</SelectItem>)}</SelectContent></Select><p className="mt-1 text-xs text-slate-500">{t('purchase.form.stockUnitQuantity', '{{count}} {{unit}} in stock units', { count: line.quantity * getLinePurchaseUnit(line).baseQuantity, unit: line.productUnit || t('purchase.form.baseUnit', 'base units') })}</p></div>}
                               </TableCell>
                               <TableCell>
                                 <Input type="number" min="0.0001" step="any" className="h-9 w-20 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white" value={line.quantity} onChange={(e) => handleLineChange(index, 'quantity', parseFloat(e.target.value) || 0)} />
@@ -901,7 +901,7 @@ export default function PurchaseFormPage() {
                   <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
                     <input type="checkbox" id="sendEmailPurchase" checked={sendEmail} onChange={(e) => setSendEmail(e.target.checked)} className="h-4 w-4 rounded border-slate-300" />
                     <Mail className="h-4 w-4 text-slate-400" />
-                    Send email to supplier
+                    {t('purchase.form.sendEmailSupplier', 'Send email to supplier')}
                   </label>
                   <Button permission={isEdit ? "purchase_orders:update" : "purchase_orders:create"} className="h-10 w-full gap-1.5 bg-slate-900 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200" onClick={handleSave} disabled={saving}>
                     {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}

@@ -4262,6 +4262,9 @@ const en = {
       loadingSuppliers: "Loading suppliers...",
       loadingWarehouses: "Loading warehouses...",
       traceabilityOnReceipt: "A purchase order records planned quantities. Add actual batch or serial numbers when goods arrive, on the linked goods received note.",
+      remaining: "remaining",
+      unnamedAccount: "Unnamed account",
+      sendEmailSupplier: "Send email to supplier",
 
       batchDetailsRequired: "Batch details (required before stock is received)",
       selectBudgetLine: "Select a budget line",
@@ -4384,6 +4387,15 @@ const en = {
     receive: "Receive stock",
     notFound: "Direct purchase not found",
     confirmCancel: "Are you sure you want to cancel this direct purchase?",
+    notAvailable: "N/A",
+    paymentTerms: {
+      cash: "Cash",
+      credit7: "Credit 7 days",
+      credit15: "Credit 15 days",
+      credit30: "Credit 30 days",
+      credit45: "Credit 45 days",
+      credit60: "Credit 60 days",
+    },
     status: {
       draft: "Draft",
       ordered: "Ordered",
@@ -4465,6 +4477,13 @@ const en = {
       serialNumbersPlaceholder: "Enter serial numbers separated by commas or new lines",
       serialCountRequired: "{{entered}} entered of {{required}} required",
       noTracking: "No batch or serial tracking is configured for this product.",
+      noSupplier: "No supplier",
+      recordedRate: "Recorded rate: 1 {{currency}} = {{amount}}",
+      exchangeRateUnavailable: "Exchange rate unavailable",
+      sendEmailSupplier: "Send email notification to supplier",
+      batchNumberRequired: "Enter a batch number for {{product}}.",
+      serialCountRequiredReceive: "Enter exactly {{quantity}} unique serial numbers for {{product}}.",
+      receiveFailed: "Could not receive this direct purchase. Check the required batch or serial details and the warehouse.",
     },
     payment: {
       amount: "Amount",
@@ -4476,6 +4495,7 @@ const en = {
       notes: "Payment notes",
       submit: "Record payment",
       amountPlaceholder: "Enter amount",
+      bankAccountPlaceholder: "Select bank account",
 
     },
     paymentMethods: {

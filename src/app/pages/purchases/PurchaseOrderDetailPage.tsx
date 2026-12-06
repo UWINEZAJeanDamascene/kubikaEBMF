@@ -1102,7 +1102,7 @@ export default function PurchaseOrderDetailPage() {
                   ) : (
                     <>
                     <div className="space-y-3 xl:hidden">
-                      {(purchaseOrder.payments || []).map((payment: any, idx: number) => <article key={idx} className="rounded-lg border border-slate-200 p-3 dark:border-slate-700 dark:bg-slate-900"><div className="flex items-center justify-between gap-2"><span className="text-sm text-slate-500">{new Date(payment.paidDate || payment.date).toLocaleDateString(locale)}</span><Badge variant="outline">{t(`purchase.detail.paymentMethods.${payment.paymentMethod}`, payment.paymentMethod)}</Badge></div><p className="mt-2 text-lg font-semibold">{formatCurrency(payment.amount, purchaseOrder.currencyCode)}</p>{payment.notes && <p className="mt-1 text-sm text-slate-500">{payment.notes}</p>}</article>)}
+                      {(purchaseOrder.payments || []).map((payment: any, idx: number) => <article key={idx} className="rounded-lg border border-slate-200 p-3 dark:border-slate-700 dark:bg-slate-900"><div className="flex items-center justify-between gap-2"><span className="text-sm text-slate-500">{new Date(payment.paidDate || payment.date).toLocaleDateString(locale)}</span><Badge variant="outline">{String(t(`purchase.detail.paymentMethods.${payment.paymentMethod}`, payment.paymentMethod))}</Badge></div><p className="mt-2 text-lg font-semibold">{formatCurrency(payment.amount, purchaseOrder.currencyCode)}</p>{payment.notes && <p className="mt-1 text-sm text-slate-500">{payment.notes}</p>}</article>)}
                     </div>
                     <div className="hidden overflow-x-auto xl:block">
                       <Table>
@@ -1120,7 +1120,7 @@ export default function PurchaseOrderDetailPage() {
                               <TableCell className="text-sm text-slate-600 dark:text-slate-300">{new Date(payment.paidDate || payment.date).toLocaleDateString(locale)}</TableCell>
                               <TableCell>
                                 <Badge variant="outline" className="text-xs dark:border-slate-700 dark:text-slate-300">
-                                  {t(`purchase.detail.paymentMethods.${payment.paymentMethod}`, payment.paymentMethod)}
+                                  {String(t(`purchase.detail.paymentMethods.${payment.paymentMethod}`, payment.paymentMethod))}
                                 </Badge>
                               </TableCell>
                               <TableCell className="text-right font-mono font-medium text-sm text-slate-950 dark:text-white">{formatCurrency(payment.amount, purchaseOrder.currencyCode)}</TableCell>

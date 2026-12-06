@@ -3878,6 +3878,9 @@ const rw = {
       loadingSuppliers: "Abatanga ibicuruzwa barimo gushakishwa...",
       loadingWarehouses: "Ububiko burimo gushakishwa...",
       traceabilityOnReceipt: "Komande igaragaza umubare uteganyijwe kugurwa. Nomero z'ibyiciro cyangwa ziranga ibicuruzwa byakiriwe zandike mu nyandiko y'ibyakiriwe ifitanye isano na komande.",
+      remaining: "bisigaye",
+      unnamedAccount: "Konti idafite izina",
+      sendEmailSupplier: "Ohereza imeyili ku mutanga ibicuruzwa",
 
       batchDetailsRequired: "Amakuru y'icyiciro (agomba kubanza kwandikwa mbere yo kongera ibicuruzwa mu bubiko)",
       selectBudgetLine: "Hitamo umurongo w'ingengo y'imari",
@@ -4000,6 +4003,15 @@ const rw = {
     receive: "Akira ibicuruzwa mu bubiko",
     notFound: "Inyandiko y'ibyaguzwe ntiyabonetse",
     confirmCancel: "Urashaka koko guhagarika iyi nyandiko y'ibyaguzwe?",
+    notAvailable: "Ntibihari",
+    paymentTerms: {
+      cash: "Amafaranga akoreshwa ako kanya",
+      credit7: "Kwishyura mu minsi 7",
+      credit15: "Kwishyura mu minsi 15",
+      credit30: "Kwishyura mu minsi 30",
+      credit45: "Kwishyura mu minsi 45",
+      credit60: "Kwishyura mu minsi 60",
+    },
     status: {
       draft: "Itaremezwa",
       ordered: "Byatumijwe",
@@ -4081,6 +4093,13 @@ const rw = {
       serialNumbersPlaceholder: "Andika nomero uzitandukanye n'utwatuzo cyangwa uzandike kuri buri murongo",
       serialCountRequired: "Handitswe {{entered}} muri {{required}} zisabwa",
       noTracking: "Nta makuru y'icyiciro cyangwa nomero iranga iki gicuruzwa akurikiranwa.",
+      noSupplier: "Nta mutanga ibicuruzwa",
+      recordedRate: "Igiciro cy'ivunjisha cyanditswe: 1 {{currency}} = {{amount}}",
+      exchangeRateUnavailable: "Igiciro cy'ivunjisha ntikibonetse",
+      sendEmailSupplier: "Ohereza ubutumwa kuri imeyili y'utanga ibicuruzwa",
+      batchNumberRequired: "Andika nomero y'icyiciro cya {{product}}.",
+      serialCountRequiredReceive: "Andika neza nomero {{quantity}} ziranga {{product}}, nta nomero zisubirwamo.",
+      receiveFailed: "Ntibyashobotse kwakira ibi byaguzwe bitanyuze kuri komande. Reba icyiciro cyangwa nomero z'ibicuruzwa zisabwa n'ububiko.",
     },
     payment: {
       amount: "Amafaranga",
@@ -4092,6 +4111,7 @@ const rw = {
       notes: "Ibisobanuro by'ubwishyu",
       submit: "Andika ubwishyu",
       amountPlaceholder: "Andika amafaranga",
+      bankAccountPlaceholder: "Hitamo konti ya banki",
 
     },
     paymentMethods: {

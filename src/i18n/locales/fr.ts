@@ -3886,6 +3886,9 @@ const fr = {
       loadingSuppliers: "Chargement des fournisseurs...",
       loadingWarehouses: "Chargement des entrepôts...",
       traceabilityOnReceipt: "Une commande d'achat indique les quantités prévues. Saisissez les numéros de lot ou de série réels lors de la réception des marchandises, dans le bon de réception associé.",
+      remaining: "restant",
+      unnamedAccount: "Compte sans nom",
+      sendEmailSupplier: "Envoyer un e-mail au fournisseur",
 
       batchDetailsRequired: "Détails du lot (obligatoires avant la réception en stock)",
       selectBudgetLine: "Sélectionner une ligne budgétaire",
@@ -4008,6 +4011,15 @@ const fr = {
     receive: "Recevoir le stock",
     notFound: "Achat direct introuvable",
     confirmCancel: "Voulez-vous vraiment annuler cet achat direct ?",
+    notAvailable: "N/A",
+    paymentTerms: {
+      cash: "Espèces",
+      credit7: "Crédit à 7 jours",
+      credit15: "Crédit à 15 jours",
+      credit30: "Crédit à 30 jours",
+      credit45: "Crédit à 45 jours",
+      credit60: "Crédit à 60 jours",
+    },
     status: {
       draft: "Brouillon",
       ordered: "Commande",
@@ -4089,6 +4101,13 @@ const fr = {
       serialNumbersPlaceholder: "Saisir les numeros separes par des virgules ou des retours a la ligne",
       serialCountRequired: "{{entered}} saisis sur {{required}} requis",
       noTracking: "Aucun suivi par lot ou numero de serie n'est configure pour ce produit.",
+      noSupplier: "Aucun fournisseur",
+      recordedRate: "Taux enregistré : 1 {{currency}} = {{amount}}",
+      exchangeRateUnavailable: "Taux de change indisponible",
+      sendEmailSupplier: "Envoyer une notification par e-mail au fournisseur",
+      batchNumberRequired: "Saisissez un numéro de lot pour {{product}}.",
+      serialCountRequiredReceive: "Saisissez exactement {{quantity}} numéros de série uniques pour {{product}}.",
+      receiveFailed: "Impossible d'enregistrer la réception de cet achat direct. Vérifiez les lot ou numéros de série requis ainsi que l'entrepôt.",
     },
     payment: {
       amount: "Montant",
@@ -4100,6 +4119,7 @@ const fr = {
       notes: "Notes de paiement",
       submit: "Enregistrer le paiement",
       amountPlaceholder: "Saisir le montant",
+      bankAccountPlaceholder: "Sélectionner un compte bancaire",
 
     },
     paymentMethods: {

@@ -168,7 +168,8 @@ interface Purchase {
 }
 
 export default function PurchaseDetailPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = i18n.resolvedLanguage || i18n.language;
   const { baseCurrency, displayCurrency, rates, formatCurrency: formatDisplayCurrency } = useCurrency();
   const navigate = useNavigate();
   const { id } = useParams();
@@ -274,7 +275,7 @@ export default function PurchaseDetailPage() {
 
   const handleReceive = async () => {
     if (!id) return;
-    if (!receiveWarehouseId) return toast.error('Select the warehouse receiving this purchase.');
+    if (!receiveWarehouseId) return toast.error(t('purchases.detail.selectWarehouse', 'Select a warehouse'));
     for (const [index, item] of (purchase?.items || []).entries()) {
       const product = item.product;
       const trackingType = product?.trackingType === 'serial' || product?.trackSerialNumbers || item.trackingType === 'serial'
@@ -282,9 +283,9 @@ export default function PurchaseDetailPage() {
         : product?.trackingType === 'batch' || product?.trackBatch || item.trackingType === 'batch' ? 'batch' : 'none';
       const entered = receiveTracking[index];
       const quantity = Number(item.quantity ?? item.qty) || 0;
-      if (trackingType === 'batch' && !entered?.batchNo.trim()) return toast.error(`Enter a batch number for ${product?.name || `line ${index + 1}`}.`);
+      if (trackingType === 'batch' && !entered?.batchNo.trim()) return toast.error(t('purchases.detail.batchNumberRequired', 'Enter a batch number for {{product}}.', { product: product?.name || t('purchases.detail.purchaseItem', 'this purchase item') }));
       if (trackingType === 'serial' && (!entered || !Number.isInteger(quantity) || entered.serialNumbers.length !== quantity || new Set(entered.serialNumbers).size !== quantity)) {
-        return toast.error(`Enter exactly ${quantity} unique serial numbers for ${product?.name || `line ${index + 1}`}.`);
+        return toast.error(t('purchases.detail.serialCountRequiredReceive', 'Enter exactly {{quantity}} unique serial numbers for {{product}}.', { quantity, product: product?.name || t('purchases.detail.purchaseItem', 'this purchase item') }));
       }
     }
     setActionLoading(true);
@@ -298,7 +299,7 @@ export default function PurchaseDetailPage() {
       fetchPurchase();
     } catch (error) {
       console.error('Failed to receive purchase:', error);
-      toast.error(error instanceof Error ? error.message : 'Could not receive direct purchase. Check required batch or serial details and the warehouse.');
+      toast.error(error instanceof Error ? error.message : t('purchases.detail.receiveFailed', 'Could not receive this direct purchase. Check the required batch or serial details and the warehouse.'));
     } finally {
       setActionLoading(false);
     }
@@ -383,15 +384,22 @@ export default function PurchaseDetailPage() {
     if (amount === undefined || amount === null || amount === '') return '-';
     const num = parseCurrencyValue(amount);
     if (!Number.isFinite(num)) return '-';
-    return formatDisplayCurrency(num, purchase?.currency || baseCurrency);
+    return formatDisplayCurrency(num, purchase?.currency || baseCurrency, locale);
   };
 
   const formatDate = (dateStr: string | undefined) => {
     if (!dateStr) return '-';
-    return new Date(dateStr).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+    return new Date(dateStr).toLocaleDateString(locale, { year: 'numeric', month: 'short', day: 'numeric' });
   };
 
-  const formatPaymentMethod = (method?: string) => (method || 'other').replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+  const formatPaymentMethod = (method?: string) => {
+    if (!method) return String(t('purchases.detail.paymentMethods.credit', 'Credit'));
+    if (method.startsWith('credit_')) {
+      const days = method.replace('credit_', '');
+      return String(t(`purchases.paymentTerms.credit${days}`, `Credit ${days} days`));
+    }
+    return String(t(`purchases.detail.paymentMethods.${method}`, method.replace(/_/g, ' ')));
+  };
 
   const needsBankAccount = paymentMethod === 'bank_transfer' || paymentMethod === 'cheque' || paymentMethod === 'mobile_money';
   const totalPaid = purchase?.payments?.reduce((sum, p) => sum + parseCurrencyValue(p.amount ?? p.amountPaid), 0) || 0;
@@ -441,11 +449,11 @@ export default function PurchaseDetailPage() {
                   <div className="rounded-lg bg-slate-100 p-2 text-slate-600 ring-1 ring-slate-200 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-800">
                     <Receipt className="h-5 w-5" />
                   </div>
-                  <h1 className="text-2xl font-bold tracking-tight text-slate-950 dark:text-white">{purchase.purchaseNumber || 'N/A'}</h1>
+                  <h1 className="text-2xl font-bold tracking-tight text-slate-950 dark:text-white">{purchase.purchaseNumber || t('purchases.notAvailable', 'N/A')}</h1>
                   <StatusBadge status={purchase.status} />
                 </div>
                 <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                  {typeof purchase.supplier?.name === 'string' ? purchase.supplier.name : purchase.supplierName || 'No supplier'}
+                  {typeof purchase.supplier?.name === 'string' ? purchase.supplier.name : purchase.supplierName || t('purchases.detail.noSupplier', 'No supplier')}
                 </p>
               </div>
             </div>
@@ -493,7 +501,7 @@ export default function PurchaseDetailPage() {
                 <div>
                   <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">{purchaseReturnTotal > 0 ? t('purchases.detail.netAfterReturns', 'Net after returns') : t('purchases.detail.total', 'Grand Total')}</p>
                   <p className="text-sm font-semibold text-slate-900 dark:text-white">{formatCurrency(netPurchaseAmount)}</p>
-                  {purchaseReturnTotal > 0 && <p className="mt-1 text-xs text-slate-500">Original: {formatCurrency(purchase.grandTotal)} · Returns: -{formatCurrency(purchaseReturnTotal)}</p>}
+                  {purchaseReturnTotal > 0 && <p className="mt-1 text-xs text-slate-500">{t('purchases.detail.originalAmount', 'Original amount')}: {formatCurrency(purchase.grandTotal)} · {t('purchases.detail.purchaseReturns', 'Purchase returns')}: -{formatCurrency(purchaseReturnTotal)}</p>}
                 </div>
               </CardContent>
             </Card>
@@ -541,8 +549,8 @@ export default function PurchaseDetailPage() {
                         const storedRate = purchase.exchangeRate == null ? null : Number(purchase.exchangeRate);
                         const rate = storedRate && storedRate > 0 ? storedRate : rates?.[purchase.currency];
                         return rate
-                          ? `Recorded rate: 1 ${purchase.currency} = ${formatDisplayCurrency(rate, baseCurrency)}`
-                          : 'Exchange rate unavailable';
+                          ? t('purchases.detail.recordedRate', 'Recorded rate: 1 {{currency}} = {{amount}}', { currency: purchase.currency, amount: formatDisplayCurrency(rate, baseCurrency, locale) })
+                          : t('purchases.detail.exchangeRateUnavailable', 'Exchange rate unavailable');
                       })()}
                     </p>
                   )}
@@ -562,7 +570,7 @@ export default function PurchaseDetailPage() {
             <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
               <input type="checkbox" id="sendEmailPurchase" checked={sendEmail} onChange={(e) => setSendEmail(e.target.checked)} className="h-4 w-4 rounded border-slate-300" />
               <Mail className="h-4 w-4 text-slate-400" />
-              Send email notification to supplier
+              {t('purchases.detail.sendEmailSupplier', 'Send email notification to supplier')}
             </label>
             <div className="flex flex-wrap gap-2">
               {purchase.status === 'draft' && (
@@ -622,7 +630,7 @@ export default function PurchaseDetailPage() {
                       <Label className="text-xs font-medium text-slate-600 dark:text-slate-400">{t('purchases.payment.bankAccount', 'Bank Account')}</Label>
                       <Select value={bankAccountId} onValueChange={setBankAccountId}>
                         <SelectTrigger className="h-9 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white">
-                          <SelectValue placeholder="Select bank account" />
+                          <SelectValue placeholder={t('purchases.payment.bankAccountPlaceholder', 'Select bank account')} />
                         </SelectTrigger>
                         <SelectContent>
                           {bankAccounts.map((acc) => (
@@ -644,7 +652,7 @@ export default function PurchaseDetailPage() {
                 </div>
                 <div className="space-y-1.5">
                   <Label className="text-xs font-medium text-slate-600 dark:text-slate-400">{t('purchases.payment.notes', 'Notes')}</Label>
-                  <Textarea value={paymentNotes} onChange={(e) => setPaymentNotes(e.target.value)} placeholder="Payment notes" rows={2} className="text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white" />
+                  <Textarea value={paymentNotes} onChange={(e) => setPaymentNotes(e.target.value)} placeholder={t('purchases.payment.notes', 'Payment notes')} rows={2} className="text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white" />
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <Button permission="ap_payments:create" size="sm" onClick={handleRecordPayment} disabled={paymentLoading || !paymentAmount} className="h-9 gap-1.5 bg-emerald-600 text-white hover:bg-emerald-700">
@@ -700,7 +708,7 @@ export default function PurchaseDetailPage() {
                       const quantity = Number(item.quantity ?? item.qty) || 0;
                       const total = Number(item.totalWithTax ?? item.lineTotal) || 0;
                       const tax = Number(item.taxAmount ?? (total - quantity * (Number(item.unitCost) || 0))) || 0;
-                      return <article key={idx} className="rounded-lg border border-slate-200 p-3 dark:border-slate-700 dark:bg-slate-900"><h3 className="font-medium text-slate-900 dark:text-white">{typeof item.product?.name === 'string' ? item.product.name : '-'}</h3><p className="text-xs text-slate-500 dark:text-slate-400">{typeof item.product?.sku === 'string' ? item.product.sku : ''}</p><dl className="mt-3 grid grid-cols-2 gap-3 border-t border-slate-200 pt-3 text-xs dark:border-slate-700"><div><dt className="text-slate-500">{t('purchases.detail.qty', 'Qty')}</dt><dd>{quantity}</dd></div><div><dt className="text-slate-500">{t('purchases.detail.unitCost', 'Unit cost')}</dt><dd>{formatCurrency(item.unitCost)}</dd></div><div><dt className="text-slate-500">{t('purchases.detail.tax', 'Tax')}</dt><dd>{formatCurrency(tax)}</dd></div><div><dt className="text-slate-500">{t('purchases.detail.total', 'Total')}</dt><dd className="font-semibold text-slate-900 dark:text-white">{formatCurrency(total)}</dd></div></dl>{(item.projectCode || item.projectName) && <p className="mt-2 text-xs font-medium text-indigo-600 dark:text-indigo-300">Project: {item.projectCode || item.projectName}</p>}</article>;
+                      return <article key={idx} className="rounded-lg border border-slate-200 p-3 dark:border-slate-700 dark:bg-slate-900"><h3 className="font-medium text-slate-900 dark:text-white">{typeof item.product?.name === 'string' ? item.product.name : '-'}</h3><p className="text-xs text-slate-500 dark:text-slate-400">{typeof item.product?.sku === 'string' ? item.product.sku : ''}</p><dl className="mt-3 grid grid-cols-2 gap-3 border-t border-slate-200 pt-3 text-xs dark:border-slate-700"><div><dt className="text-slate-500">{t('purchases.detail.qty', 'Qty')}</dt><dd>{quantity}</dd></div><div><dt className="text-slate-500">{t('purchases.detail.unitCost', 'Unit cost')}</dt><dd>{formatCurrency(item.unitCost)}</dd></div><div><dt className="text-slate-500">{t('purchases.detail.tax', 'Tax')}</dt><dd>{formatCurrency(tax)}</dd></div><div><dt className="text-slate-500">{t('purchases.detail.total', 'Total')}</dt><dd className="font-semibold text-slate-900 dark:text-white">{formatCurrency(total)}</dd></div></dl>{(item.projectCode || item.projectName) && <p className="mt-2 text-xs font-medium text-indigo-600 dark:text-indigo-300">{t('purchases.detail.project', 'Project')}: {item.projectCode || item.projectName}</p>}</article>;
                     })}
                   </div>
                   <div className="hidden overflow-x-auto xl:block">
