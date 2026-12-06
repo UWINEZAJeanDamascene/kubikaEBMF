@@ -43,17 +43,17 @@ interface APPaymentDetail {
   currencyCode: string;
   exchangeRate: string;
   reference?: string;
-  status: "draft" | "posted" | "reversed";
+  status: "draft" | "posting" | "posted" | "reversing" | "reversed";
   notes?: string;
-  postedAt?: string;
+  postedAt?: string | null;
   postedBy?: {
     name: string;
   };
-  reversedAt?: string;
+  reversedAt?: string | null;
   reversedBy?: {
     name: string;
   };
-  reversalReason?: string;
+  reversalReason?: string | null;
   bankAccount?: {
     name: string;
     accountNumber: string;
@@ -73,10 +73,12 @@ interface APPaymentDetail {
     };
     amountAllocated: string;
   }>;
+  createdAt?: string;
 }
 
 export default function APPaymentDetailPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = i18n.resolvedLanguage || i18n.language;
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const { toast } = useToast();
@@ -102,7 +104,7 @@ export default function APPaymentDetailPage() {
             []) as APPaymentDetail["allocations"],
           unallocatedAmount: (response.data as any).unallocatedAmount || "0",
         };
-        setPayment(paymentData);
+        setPayment(paymentData as APPaymentDetail);
       }
     } catch (error) {
       console.error("Failed to fetch payment:", error);
@@ -187,12 +189,12 @@ export default function APPaymentDetailPage() {
     const num =
       typeof amount === "string" ? parseFloat(amount) : Number(amount);
     if (isNaN(num)) return `${currency} 0.00`;
-    return `${currency} ${num.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    return `${currency} ${num.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   };
 
   const formatDate = (dateStr?: string) => {
     if (!dateStr) return "-";
-    return new Date(dateStr).toLocaleDateString();
+    return new Date(dateStr).toLocaleDateString(locale);
   };
 
   const getStatusBadge = (status: string) => {

@@ -75,16 +75,16 @@ interface APPaymentFormData {
   notes: string;
 }
 
-const PAYMENT_METHODS = [
-  { value: "bank_transfer", label: "Bank Transfer" },
-  { value: "cash", label: "Cash" },
-  { value: "cheque", label: "Cheque" },
-  { value: "card", label: "Card" },
-  { value: "other", label: "Other" },
-];
-
 export default function APPaymentCreatePage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = i18n.resolvedLanguage || i18n.language;
+  const PAYMENT_METHODS = [
+    { value: "bank_transfer", label: t("apPayment.paymentMethods.bankTransfer", "Bank Transfer") },
+    { value: "cash", label: t("apPayment.paymentMethods.cash", "Cash") },
+    { value: "cheque", label: t("apPayment.paymentMethods.cheque", "Cheque") },
+    { value: "card", label: t("apPayment.paymentMethods.card", "Card") },
+    { value: "other", label: t("apPayment.paymentMethods.other", "Other") },
+  ];
   const navigate = useNavigate();
   const { id } = useParams();
   const isEdit = !!id;
@@ -95,6 +95,10 @@ export default function APPaymentCreatePage() {
   const [bankAccounts, setBankAccounts] = useState<any[]>([]);
   const [grns, setGRNs] = useState<GRN[]>([]);
   const [allocations, setAllocations] = useState<Allocation[]>([]);
+  const formatAmount = (amount: number) => new Intl.NumberFormat(locale, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(amount);
 
   const [formData, setFormData] = useState<APPaymentFormData>({
     supplierId: "",
@@ -166,7 +170,7 @@ export default function APPaymentCreatePage() {
             bankAccountId: payment.bankAccount?._id || "",
             amountPaid: parseFloat(payment.amountPaid) || 0,
             currencyCode: payment.currencyCode || "RWF",
-            exchangeRate: Number(payment.exchangeRate) || 1,
+            exchangeRate: Number((payment as any).exchangeRate) || 1,
             reference: payment.reference || "",
             notes: payment.notes || "",
           });
@@ -509,8 +513,8 @@ export default function APPaymentCreatePage() {
                     <div className="space-y-3 xl:hidden">
                       {allocations.map((allocation, index) => (
                         <article key={index} className="space-y-3 rounded-xl border p-3">
-                          <div><Label>{t("apPayment.grn", "GRN")}</Label><Select value={allocation.grn} onValueChange={(value) => handleAllocationChange(index, "grn", value)}><SelectTrigger className="mt-1 min-h-11"><SelectValue placeholder={t("apPayment.selectGRN", "Select GRN")} /></SelectTrigger><SelectContent>{grns.map((grn) => <SelectItem key={grn._id} value={grn._id}>{grn.referenceNo} - {parseFloat(grn.balance || grn.totalAmount).toFixed(2)}</SelectItem>)}</SelectContent></Select></div>
-                          <div className="grid grid-cols-[1fr_auto] items-end gap-3"><div className="grid grid-cols-2 gap-3"><div><Label className="text-xs">{t("apPayment.balance", "Balance")}</Label><p className="mt-2 text-sm font-medium">{allocation.grn ? getGRNBalance(allocation.grn).toFixed(2) : "-"}</p></div><div><Label>{t("apPayment.allocatedAmount", "Allocated Amount")}</Label><Input className="mt-1 min-h-11" type="number" step="0.01" min="0" max={allocation.grn ? getGRNBalance(allocation.grn) : undefined} value={allocation.amount} onChange={(e) => handleAllocationChange(index, "amount", parseFloat(e.target.value) || 0)} /></div></div><Button type="button" variant="outline" size="icon" className="min-h-11 min-w-11" onClick={() => handleRemoveAllocation(index)} aria-label={t("apPayment.removeAllocation", "Remove allocation")} permission="ap_payments:delete"><Trash2 className="h-4 w-4 text-red-500" /></Button></div>
+                          <div><Label>{t("apPayment.grn", "GRN")}</Label><Select value={allocation.grn} onValueChange={(value) => handleAllocationChange(index, "grn", value)}><SelectTrigger className="mt-1 min-h-11"><SelectValue placeholder={t("apPayment.selectGRN", "Select GRN")} /></SelectTrigger><SelectContent>{grns.map((grn) => <SelectItem key={grn._id} value={grn._id}>{grn.referenceNo} - {formatAmount(parseFloat(grn.balance || grn.totalAmount))}</SelectItem>)}</SelectContent></Select></div>
+                          <div className="grid grid-cols-[1fr_auto] items-end gap-3"><div className="grid grid-cols-2 gap-3"><div><Label className="text-xs">{t("apPayment.balance", "Balance")}</Label><p className="mt-2 text-sm font-medium">{allocation.grn ? formatAmount(getGRNBalance(allocation.grn)) : "-"}</p></div><div><Label>{t("apPayment.allocatedAmount", "Allocated Amount")}</Label><Input className="mt-1 min-h-11" type="number" step="0.01" min="0" max={allocation.grn ? getGRNBalance(allocation.grn) : undefined} value={allocation.amount} onChange={(e) => handleAllocationChange(index, "amount", parseFloat(e.target.value) || 0)} /></div></div><Button type="button" variant="outline" size="icon" className="min-h-11 min-w-11" onClick={() => handleRemoveAllocation(index)} aria-label={t("apPayment.removeAllocation", "Remove allocation")} permission="ap_payments:delete"><Trash2 className="h-4 w-4 text-red-500" /></Button></div>
                         </article>
                       ))}
                     </div>
@@ -559,7 +563,7 @@ export default function APPaymentCreatePage() {
                             </TableCell>
                             <TableCell>
                               {allocation.grn
-                                ? getGRNBalance(allocation.grn).toFixed(2)
+                                ? formatAmount(getGRNBalance(allocation.grn))
                                 : "-"}
                             </TableCell>
                             <TableCell>
@@ -614,7 +618,7 @@ export default function APPaymentCreatePage() {
                       {t("apPayment.paymentAmount", "Payment Amount")}
                     </span>
                     <span className="font-medium">
-                      {formData.amountPaid.toFixed(2)}
+                      {formatAmount(formData.amountPaid)}
                     </span>
                   </div>
                   <div className="flex justify-between">
@@ -622,7 +626,7 @@ export default function APPaymentCreatePage() {
                       {t("apPayment.totalAllocated", "Total Allocated")}
                     </span>
                     <span className="font-medium">
-                      {getTotalAllocated().toFixed(2)}
+                      {formatAmount(getTotalAllocated())}
                     </span>
                   </div>
                   <div className="flex justify-between">
@@ -632,7 +636,7 @@ export default function APPaymentCreatePage() {
                     <span
                       className={`font-medium ${formData.amountPaid - getTotalAllocated() < 0 ? "text-red-500" : ""}`}
                     >
-                      {(formData.amountPaid - getTotalAllocated()).toFixed(2)}
+                      {formatAmount(formData.amountPaid - getTotalAllocated())}
                     </span>
                   </div>
 

@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useMemo} from 'react';
 import { apReconciliationApi, apPaymentsApi, suppliersApi } from '@/lib/api';
 import { useLiveRefresh } from '@/lib/hooks/useLiveRefresh';
+import { useTranslation } from 'react-i18next';
 import { Layout } from '../../layout/Layout';
 import {
   FileText,
@@ -79,6 +80,8 @@ interface APTransaction {
 
 export default function APDashboardPage() {
   const { toast } = useToast();
+  const { t, i18n } = useTranslation();
+  const locale = i18n.resolvedLanguage || i18n.language;
 
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('overview');
@@ -195,7 +198,7 @@ export default function APDashboardPage() {
       setSupplierStatement(res?.data || null);
     } catch (e) {
       console.error('Failed to load supplier statement', e);
-      toast({ title: 'Error', description: 'Failed to load supplier statement', variant: 'destructive' });
+      toast({ title: t('common.error', 'Error'), description: t('apReconciliation.statementLoadFailed', 'Failed to load supplier statement'), variant: 'destructive' });
     } finally {
       setLoadingStatement(false);
     }
@@ -224,7 +227,7 @@ export default function APDashboardPage() {
 
   useLiveRefresh(refreshDashboard);
 
-  const formatMoney = useFormatCurrency();
+  const formatMoney = useFormatCurrency(locale);
 
   const getStatusStyle = (status: string) => {
     const map: Record<string, string> = {
@@ -238,7 +241,7 @@ export default function APDashboardPage() {
 
   const getStatusLabel = (status: string) => {
     const map: Record<string, string> = {
-      confirmed: 'Confirmed', partially_paid: 'Partially Paid', fully_paid: 'Paid', cancelled: 'Cancelled',
+      confirmed: t('apReconciliation.grnStatus.confirmed', 'Confirmed'), partially_paid: t('apReconciliation.grnStatus.partially_paid', 'Partially paid'), fully_paid: t('apReconciliation.grnStatus.paid', 'Paid'), cancelled: t('apReconciliation.grnStatus.cancelled', 'Cancelled'),
     };
     return map[status] || status;
   };
@@ -255,7 +258,7 @@ export default function APDashboardPage() {
 
   const getTransactionLabel = (type: string) => {
     const map: Record<string, string> = {
-      grn_received: 'GRN', payment_posted: 'Payment', payment_allocation: 'Allocation', write_off: 'Write-off',
+      grn_received: t('apReconciliation.types.grnReceived', 'Goods receipt'), payment_posted: t('apReconciliation.types.paymentPosted', 'Payment'), payment_allocation: t('apReconciliation.types.paymentAllocation', 'Allocation'), write_off: t('apReconciliation.types.writeOff', 'Write-off'),
     };
     return map[type] || type;
   };
@@ -284,12 +287,12 @@ export default function APDashboardPage() {
                     <Landmark className="h-5 w-5" />
                   </div>
                   <div>
-                    <h1 className="text-xl font-bold tracking-tight text-slate-950 dark:text-white sm:text-2xl">Accounts Payable</h1>
-                    <p className="text-sm text-slate-500 dark:text-slate-400">Supplier balances, overdue bills, and payments</p>
+                    <h1 className="text-xl font-bold tracking-tight text-slate-950 dark:text-white sm:text-2xl">{t('apAging.title', 'Accounts payable')}</h1>
+                    <p className="text-sm text-slate-500 dark:text-slate-400">{t('apReconciliation.subtitle', 'Supplier balances, overdue bills, and payments')}</p>
                   </div>
                 </div>
                 <Button variant="outline" size="sm" onClick={() => { loadAging(); loadOutstandingPayables(1); loadTransactions(1); }} className="gap-1.5 dark:border-slate-700 dark:text-slate-200">
-                  <RotateCcw className="h-4 w-4" /> Refresh
+                  <RotateCcw className="h-4 w-4" /> {t('common.refresh', 'Refresh')}
                 </Button>
               </div>
             </div>
@@ -308,10 +311,10 @@ export default function APDashboardPage() {
           ) : (
             <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
               <TabsList className="grid w-full grid-cols-2 bg-white p-1 shadow-sm dark:border dark:border-slate-800 dark:bg-slate-950 sm:grid-cols-4">
-                <TabsTrigger value="overview" className="gap-1.5 data-[state=active]:bg-indigo-50 data-[state=active]:text-indigo-700 dark:data-[state=active]:bg-indigo-950/40 dark:data-[state=active]:text-indigo-300">Overview</TabsTrigger>
-                <TabsTrigger value="aging" className="gap-1.5 data-[state=active]:bg-indigo-50 data-[state=active]:text-indigo-700 dark:data-[state=active]:bg-indigo-950/40 dark:data-[state=active]:text-indigo-300">Aging Report</TabsTrigger>
-                <TabsTrigger value="outstanding" className="gap-1.5 data-[state=active]:bg-indigo-50 data-[state=active]:text-indigo-700 dark:data-[state=active]:bg-indigo-950/40 dark:data-[state=active]:text-indigo-300">Outstanding</TabsTrigger>
-                <TabsTrigger value="ledger" className="gap-1.5 data-[state=active]:bg-indigo-50 data-[state=active]:text-indigo-700 dark:data-[state=active]:bg-indigo-950/40 dark:data-[state=active]:text-indigo-300">Supplier Ledger</TabsTrigger>
+                <TabsTrigger value="overview" className="gap-1.5 data-[state=active]:bg-indigo-50 data-[state=active]:text-indigo-700 dark:data-[state=active]:bg-indigo-950/40 dark:data-[state=active]:text-indigo-300">{t('apReconciliation.overview', 'Overview')}</TabsTrigger>
+                <TabsTrigger value="aging" className="gap-1.5 data-[state=active]:bg-indigo-50 data-[state=active]:text-indigo-700 dark:data-[state=active]:bg-indigo-950/40 dark:data-[state=active]:text-indigo-300">{t('apAging.title', 'Aging report')}</TabsTrigger>
+                <TabsTrigger value="outstanding" className="gap-1.5 data-[state=active]:bg-indigo-50 data-[state=active]:text-indigo-700 dark:data-[state=active]:bg-indigo-950/40 dark:data-[state=active]:text-indigo-300">{t('apReconciliation.outstanding', 'Outstanding')}</TabsTrigger>
+                <TabsTrigger value="ledger" className="gap-1.5 data-[state=active]:bg-indigo-50 data-[state=active]:text-indigo-700 dark:data-[state=active]:bg-indigo-950/40 dark:data-[state=active]:text-indigo-300">{t('apReconciliation.supplierLedger', 'Supplier ledger')}</TabsTrigger>
               </TabsList>
 
               {/* Overview Tab */}
@@ -324,11 +327,11 @@ export default function APDashboardPage() {
                           <Wallet className="h-4 w-4" />
                         </div>
                         <div>
-                          <p className="text-xs text-slate-500 dark:text-slate-400">Total Outstanding</p>
+                          <p className="text-xs text-slate-500 dark:text-slate-400">{t('apAging.totalOutstanding', 'Total outstanding')}</p>
                           <p className="text-lg font-bold text-slate-900 dark:text-white">{formatMoney(agingSummary.total)}</p>
                         </div>
                       </div>
-                      <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Across all suppliers</p>
+                      <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">{t('apReconciliation.acrossSuppliers', 'Across all suppliers')}</p>
                     </CardContent>
                   </Card>
                   <Card className="overflow-hidden border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
@@ -338,11 +341,11 @@ export default function APDashboardPage() {
                           <CheckCircle className="h-4 w-4" />
                         </div>
                         <div>
-                          <p className="text-xs text-slate-500 dark:text-slate-400">Current (Not Due)</p>
+                          <p className="text-xs text-slate-500 dark:text-slate-400">{t('apAging.notYetDue', 'Not yet due')}</p>
                           <p className="text-lg font-bold text-emerald-700 dark:text-emerald-300">{formatMoney(agingSummary.current)}</p>
                         </div>
                       </div>
-                      <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Within terms</p>
+                      <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">{t('apReconciliation.withinTerms', 'Within payment terms')}</p>
                     </CardContent>
                   </Card>
                   <Card className="overflow-hidden border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
@@ -352,11 +355,11 @@ export default function APDashboardPage() {
                           <Clock className="h-4 w-4" />
                         </div>
                         <div>
-                          <p className="text-xs text-slate-500 dark:text-slate-400">Overdue · 1–30 days</p>
+                          <p className="text-xs text-slate-500 dark:text-slate-400">{t('apReconciliation.overdue1to30', 'Overdue · 1–30 days')}</p>
                           <p className="text-lg font-bold text-amber-700 dark:text-amber-300">{formatMoney(agingSummary['1-30'])}</p>
                         </div>
                       </div>
-                      <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Past due</p>
+                      <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">{t('apReconciliation.pastDue', 'Past due')}</p>
                     </CardContent>
                   </Card>
                   <Card className="overflow-hidden border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
@@ -366,11 +369,11 @@ export default function APDashboardPage() {
                           <AlertTriangle className="h-4 w-4" />
                         </div>
                         <div>
-                          <p className="text-xs text-slate-500 dark:text-slate-400">Overdue · 31+ days</p>
+                          <p className="text-xs text-slate-500 dark:text-slate-400">{t('apReconciliation.overdue31Plus', 'Overdue · 31+ days')}</p>
                           <p className="text-lg font-bold text-rose-700 dark:text-rose-300">{formatMoney((agingSummary['31-60'] || 0) + (agingSummary['61-90'] || 0) + (agingSummary['90+'] || 0))}</p>
                         </div>
                       </div>
-                      <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Requires attention</p>
+                      <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">{t('apReconciliation.requiresAttention', 'Requires attention')}</p>
                     </CardContent>
                   </Card>
                 </div>
@@ -383,16 +386,16 @@ export default function APDashboardPage() {
                     <div className="flex flex-wrap items-center gap-2">
                       <Select value={agingSupplierFilter} onValueChange={setAgingSupplierFilter}>
                         <SelectTrigger className="w-[200px] bg-white dark:border-slate-800 dark:bg-slate-900 dark:text-white">
-                          <SelectValue placeholder="All Suppliers" />
+                          <SelectValue placeholder={t('apAging.allSuppliers', 'All suppliers')} />
                         </SelectTrigger>
                         <SelectContent className="dark:border-slate-800 dark:bg-slate-950">
-                          <SelectItem value="all" className="dark:text-slate-200">All Suppliers</SelectItem>
+                          <SelectItem value="all" className="dark:text-slate-200">{t('apAging.allSuppliers', 'All suppliers')}</SelectItem>
                           {supplierOptions}
                         </SelectContent>
                       </Select>
                       <Input type="date" value={agingAsOfDate} onChange={(e) => setAgingAsOfDate(e.target.value)} className="w-[160px] bg-white dark:border-slate-800 dark:bg-slate-900 dark:text-white" />
                     </div>
-                    {loadingAging && <span className="text-sm text-slate-500 dark:text-slate-400">Loading...</span>}
+                    {loadingAging && <span className="text-sm text-slate-500 dark:text-slate-400">{t('common.loading', 'Loading...')}</span>}
                   </div>
                 </div>
 
@@ -403,21 +406,21 @@ export default function APDashboardPage() {
                         <Scale className="h-4 w-4" />
                       </div>
                       <div>
-                        <CardTitle className="text-base text-slate-900 dark:text-white">AP Aging Report</CardTitle>
-                        <CardDescription className="text-xs dark:text-slate-400">Outstanding balances grouped by age</CardDescription>
+                        <CardTitle className="text-base text-slate-900 dark:text-white">{t('apAging.title', 'AP aging report')}</CardTitle>
+                        <CardDescription className="text-xs dark:text-slate-400">{t('apAging.description', 'Outstanding balances grouped by age')}</CardDescription>
                       </div>
                     </div>
                   </CardHeader>
                   <CardContent className="p-0">
                     <div className="space-y-3 p-3 xl:hidden">
-                      {agingData.map((bucket) => <article key={bucket.supplier?._id || bucket.supplier?.name} className="rounded-xl border border-slate-200 p-3 dark:border-slate-800"><div className="flex items-center justify-between gap-2"><p className="break-words text-sm font-semibold text-slate-900 dark:text-white">{bucket.supplier?.name || 'Unknown'}</p><Button variant="outline" size="sm" className="min-h-10 shrink-0" onClick={() => openSupplierStatement(bucket.supplier)}><FileText className="mr-1.5 h-4 w-4"/>Statement</Button></div><div className="mt-3 grid grid-cols-2 gap-2 border-t pt-3 text-xs sm:grid-cols-3"><span className="text-muted-foreground">Current<b className="mt-1 block text-sm text-foreground">{formatMoney(bucket.current)}</b></span><span className="text-muted-foreground">1–30 days<b className="mt-1 block text-sm text-foreground">{formatMoney(bucket['1-30'])}</b></span><span className="text-muted-foreground">31–60 days<b className="mt-1 block text-sm text-foreground">{formatMoney(bucket['31-60'])}</b></span><span className="text-muted-foreground">61–90 days<b className="mt-1 block text-sm text-foreground">{formatMoney(bucket['61-90'])}</b></span><span className="text-muted-foreground">90+ days<b className="mt-1 block text-sm text-rose-600">{formatMoney(bucket['90+'])}</b></span><span className="text-muted-foreground">Total<b className="mt-1 block text-sm font-semibold text-foreground">{formatMoney(bucket.totalBalance)}</b></span></div></article>)}
-                      {agingData.length === 0 && <p className="py-6 text-center text-sm text-muted-foreground">No outstanding payables</p>}
+                      {agingData.map((bucket) => <article key={bucket.supplier?._id || bucket.supplier?.name} className="rounded-xl border border-slate-200 p-3 dark:border-slate-800"><div className="flex items-center justify-between gap-2"><p className="break-words text-sm font-semibold text-slate-900 dark:text-white">{bucket.supplier?.name || t('apReconciliation.unknownSupplier', 'Unknown supplier')}</p><Button variant="outline" size="sm" className="min-h-10 shrink-0" onClick={() => openSupplierStatement(bucket.supplier)}><FileText className="mr-1.5 h-4 w-4"/>{t('apAging.statement', 'Statement')}</Button></div><div className="mt-3 grid grid-cols-2 gap-2 border-t pt-3 text-xs sm:grid-cols-3"><span className="text-muted-foreground">{t('apAging.notYetDue', 'Not yet due')}<b className="mt-1 block text-sm text-foreground">{formatMoney(bucket.current)}</b></span><span className="text-muted-foreground">{t('apAging.days1_30', '1–30 days')}<b className="mt-1 block text-sm text-foreground">{formatMoney(bucket['1-30'])}</b></span><span className="text-muted-foreground">{t('apAging.days31_60', '31–60 days')}<b className="mt-1 block text-sm text-foreground">{formatMoney(bucket['31-60'])}</b></span><span className="text-muted-foreground">{t('apAging.days61_90', '61–90 days')}<b className="mt-1 block text-sm text-foreground">{formatMoney(bucket['61-90'])}</b></span><span className="text-muted-foreground">{t('apAging.days90Plus', '90+ days')}<b className="mt-1 block text-sm text-rose-600">{formatMoney(bucket['90+'])}</b></span><span className="text-muted-foreground">{t('apAging.total', 'Total')}<b className="mt-1 block text-sm font-semibold text-foreground">{formatMoney(bucket.totalBalance)}</b></span></div></article>)}
+                      {agingData.length === 0 && <p className="py-6 text-center text-sm text-muted-foreground">{t('apReconciliation.noOutstandingPayables', 'No outstanding payables')}</p>}
                     </div>
                     <div className="hidden overflow-x-auto xl:block">
                       <Table>
                         <TableHeader>
                           <TableRow className="border-b-slate-200 hover:bg-transparent dark:border-b-slate-800">
-                            <TableHead className="text-xs font-semibold text-slate-500 dark:text-slate-400">Supplier</TableHead>
+                            <TableHead className="text-xs font-semibold text-slate-500 dark:text-slate-400">{t('apAging.supplier', 'Supplier')}</TableHead>
                             <TableHead className="text-right text-xs font-semibold text-slate-500 dark:text-slate-400">Current</TableHead>
                             <TableHead className="text-right text-xs font-semibold text-slate-500 dark:text-slate-400">1-30 Days</TableHead>
                             <TableHead className="text-right text-xs font-semibold text-slate-500 dark:text-slate-400">31-60 Days</TableHead>
@@ -433,7 +436,7 @@ export default function APDashboardPage() {
                               <TableCell colSpan={8} className="py-8 text-center text-sm text-slate-500 dark:text-slate-400">
                                 <div className="flex flex-col items-center">
                                   <Scale className="mb-2 h-8 w-8 opacity-40" />
-                                  No outstanding payables
+                                  {t('apReconciliation.noOutstandingPayables', 'No outstanding payables')}
                                 </div>
                               </TableCell>
                             </TableRow>
@@ -478,8 +481,8 @@ export default function APDashboardPage() {
                         <Receipt className="h-4 w-4" />
                       </div>
                       <div>
-                        <CardTitle className="text-base text-slate-900 dark:text-white">Outstanding Payables</CardTitle>
-                        <CardDescription className="text-xs dark:text-slate-400">Unpaid and partially paid GRNs / purchase invoices</CardDescription>
+                        <CardTitle className="text-base text-slate-900 dark:text-white">{t('apReconciliation.outstandingPayables', 'Outstanding payables')}</CardTitle>
+                        <CardDescription className="text-xs dark:text-slate-400">{t('apReconciliation.outstandingDescription', 'Unpaid and partially paid goods receipts / supplier invoices')}</CardDescription>
                       </div>
                     </div>
                   </CardHeader>
@@ -494,12 +497,12 @@ export default function APDashboardPage() {
                     ) : outstandingPayables.length === 0 ? (
                       <div className="flex flex-col items-center justify-center py-10 text-slate-500 dark:text-slate-400">
                         <Receipt className="mb-2 h-8 w-8 opacity-40" />
-                        <p className="text-sm">No outstanding payables</p>
+                        <p className="text-sm">{t('apReconciliation.noOutstandingPayables', 'No outstanding payables')}</p>
                       </div>
                     ) : (
                       <>
                         <div className="space-y-3 p-3 xl:hidden">
-                          {outstandingPayables.map((grn: any) => <article key={grn._id} className="rounded-xl border border-slate-200 p-3 dark:border-slate-800"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="break-all text-sm font-semibold text-slate-900 dark:text-white">{grn.reference || grn.referenceNo || grn.grnNumber}</p><p className="mt-1 break-words text-sm text-slate-600 dark:text-slate-300">{grn.supplier?.name || 'Unknown'}</p></div><span className={`shrink-0 rounded-full border px-2 py-1 text-xs ${getStatusStyle(grn.paymentStatus || grn.status)}`}>{getStatusLabel(grn.paymentStatus || grn.status)}</span></div><div className="mt-3 grid grid-cols-2 gap-2 border-t pt-3 text-xs"><span className="text-muted-foreground">Received<b className="mt-1 block text-sm text-foreground">{grn.receivedDate ? new Date(grn.receivedDate).toLocaleDateString() : '-'}</b></span><span className="text-muted-foreground">Total<b className="mt-1 block text-sm text-foreground">{formatMoney(grn.totalAmount)}</b></span><span className="text-muted-foreground">Paid<b className="mt-1 block text-sm text-foreground">{formatMoney(grn.amountPaid)}</b></span><span className="text-muted-foreground">Balance<b className="mt-1 block text-sm font-semibold text-foreground">{formatMoney(grn.balance)}</b></span></div></article>)}
+                          {outstandingPayables.map((grn: any) => <article key={grn._id} className="rounded-xl border border-slate-200 p-3 dark:border-slate-800"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="break-all text-sm font-semibold text-slate-900 dark:text-white">{grn.reference || grn.referenceNo || grn.grnNumber}</p><p className="mt-1 break-words text-sm text-slate-600 dark:text-slate-300">{grn.supplier?.name || 'Unknown'}</p></div><span className={`shrink-0 rounded-full border px-2 py-1 text-xs ${getStatusStyle(grn.paymentStatus || grn.status)}`}>{getStatusLabel(grn.paymentStatus || grn.status)}</span></div><div className="mt-3 grid grid-cols-2 gap-2 border-t pt-3 text-xs"><span className="text-muted-foreground">Received<b className="mt-1 block text-sm text-foreground">{grn.receivedDate ? new Date(grn.receivedDate).toLocaleDateString(locale) : '-'}</b></span><span className="text-muted-foreground">Total<b className="mt-1 block text-sm text-foreground">{formatMoney(grn.totalAmount)}</b></span><span className="text-muted-foreground">Paid<b className="mt-1 block text-sm text-foreground">{formatMoney(grn.amountPaid)}</b></span><span className="text-muted-foreground">Balance<b className="mt-1 block text-sm font-semibold text-foreground">{formatMoney(grn.balance)}</b></span></div></article>)}
                         </div>
                         <div className="hidden overflow-x-auto xl:block">
                           <Table>
@@ -519,7 +522,7 @@ export default function APDashboardPage() {
                                 <TableRow key={grn._id} className="border-b-slate-100 transition-colors hover:bg-slate-50 dark:border-b-slate-800/60 dark:hover:bg-slate-800/50">
                                   <TableCell className="text-sm font-medium text-slate-900 dark:text-white">{grn.reference || grn.referenceNo || grn.grnNumber}</TableCell>
                                   <TableCell className="text-sm text-slate-600 dark:text-slate-300">{grn.supplier?.name || 'Unknown'}</TableCell>
-                                  <TableCell className="text-sm text-slate-600 dark:text-slate-300">{grn.receivedDate ? new Date(grn.receivedDate).toLocaleDateString() : '-'}</TableCell>
+                                  <TableCell className="text-sm text-slate-600 dark:text-slate-300">{grn.receivedDate ? new Date(grn.receivedDate).toLocaleDateString(locale) : '-'}</TableCell>
                                   <TableCell className="text-right text-sm text-slate-900 dark:text-white">{formatMoney(grn.totalAmount)}</TableCell>
                                   <TableCell className="text-right text-sm text-slate-900 dark:text-white">{formatMoney(grn.amountPaid)}</TableCell>
                                   <TableCell className="text-right text-sm font-semibold text-slate-900 dark:text-white">{formatMoney(grn.balance)}</TableCell>
@@ -563,7 +566,7 @@ export default function APDashboardPage() {
                         <PiggyBank className="h-4 w-4" />
                       </div>
                       <div>
-                        <CardTitle className="text-base text-slate-900 dark:text-white">Supplier Ledger</CardTitle>
+                        <CardTitle className="text-base text-slate-900 dark:text-white">{t('apReconciliation.supplierLedger', 'Supplier ledger')}</CardTitle>
                         <CardDescription className="text-xs dark:text-slate-400">Transaction history for all suppliers</CardDescription>
                       </div>
                     </div>
@@ -584,7 +587,7 @@ export default function APDashboardPage() {
                     ) : (
                       <>
                         <div className="space-y-3 p-3 xl:hidden">
-                          {transactions.map((tx) => <article key={tx._id} className="rounded-xl border border-slate-200 p-3 dark:border-slate-800"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="text-sm font-semibold text-slate-900 dark:text-white">{tx.supplier?.name || 'Unknown'}</p><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{tx.transactionDate ? new Date(tx.transactionDate).toLocaleDateString() : '-'} · {getTransactionLabel(tx.transactionType)}</p></div><span className="shrink-0 text-sm font-semibold">{formatMoney(tx.amount)}</span></div><div className="mt-3 border-t pt-3 text-xs"><p className="break-words text-slate-600 dark:text-slate-300">{tx.description || '-'}</p><div className="mt-2 flex flex-wrap items-center justify-between gap-2"><span className="break-all text-muted-foreground">{tx.referenceNo || '-'}</span><span className="inline-flex items-center gap-1 rounded-full border px-2 py-1">{tx.direction === 'increase' ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}{tx.direction === 'increase' ? 'Increases AP' : 'Reduces AP'}</span></div></div></article>)}
+                          {transactions.map((tx) => <article key={tx._id} className="rounded-xl border border-slate-200 p-3 dark:border-slate-800"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="text-sm font-semibold text-slate-900 dark:text-white">{tx.supplier?.name || t('apReconciliation.unknownSupplier', 'Unknown supplier')}</p><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{tx.transactionDate ? new Date(tx.transactionDate).toLocaleDateString(locale) : '-'} · {getTransactionLabel(tx.transactionType)}</p></div><span className="shrink-0 text-sm font-semibold">{formatMoney(tx.amount)}</span></div><div className="mt-3 border-t pt-3 text-xs"><p className="break-words text-slate-600 dark:text-slate-300">{tx.description || '-'}</p><div className="mt-2 flex flex-wrap items-center justify-between gap-2"><span className="break-all text-muted-foreground">{tx.referenceNo || '-'}</span><span className="inline-flex items-center gap-1 rounded-full border px-2 py-1">{tx.direction === 'increase' ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}{tx.direction === 'increase' ? t('apReconciliation.increasesPayables', 'Increases payables') : t('apReconciliation.reducesPayables', 'Reduces payables')}</span></div></div></article>)}
                         </div>
                         <div className="hidden overflow-x-auto xl:block">
                           <Table>
@@ -602,7 +605,7 @@ export default function APDashboardPage() {
                             <TableBody>
                               {transactions.map((tx) => (
                                 <TableRow key={tx._id} className="border-b-slate-100 transition-colors hover:bg-slate-50 dark:border-b-slate-800/60 dark:hover:bg-slate-800/50">
-                                  <TableCell className="text-sm text-slate-600 dark:text-slate-300">{tx.transactionDate ? new Date(tx.transactionDate).toLocaleDateString() : '-'}</TableCell>
+                                  <TableCell className="text-sm text-slate-600 dark:text-slate-300">{tx.transactionDate ? new Date(tx.transactionDate).toLocaleDateString(locale) : '-'}</TableCell>
                                   <TableCell className="text-sm font-medium text-slate-900 dark:text-white">{tx.supplier?.name || 'Unknown'}</TableCell>
                                   <TableCell>
                                     <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium ${getTransactionStyle(tx.transactionType)}`}>{getTransactionLabel(tx.transactionType)}</span>
@@ -689,7 +692,7 @@ export default function APDashboardPage() {
                     </Card>
                   </div>
                   <div className="space-y-3 xl:hidden">
-                    {(supplierStatement.grns || []).map((grn: any, idx: number) => <article key={idx} className="rounded-xl border p-3"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="break-all text-sm font-semibold">{grn.reference || '-'}</p><p className="mt-1 text-xs text-muted-foreground">{grn.date ? new Date(grn.date).toLocaleDateString() : '-'}</p></div><b className="shrink-0 text-sm">{formatMoney(grn.balance || 0)}</b></div><div className="mt-3 grid grid-cols-2 gap-2 border-t pt-3 text-xs"><span>Total<b className="mt-1 block text-sm">{formatMoney(grn.total || 0)}</b></span><span>Paid<b className="mt-1 block text-sm text-emerald-600">{formatMoney(grn.paid || 0)}</b></span></div></article>)}
+                    {(supplierStatement.grns || []).map((grn: any, idx: number) => <article key={idx} className="rounded-xl border p-3"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="break-all text-sm font-semibold">{grn.reference || '-'}</p><p className="mt-1 text-xs text-muted-foreground">{grn.date ? new Date(grn.date).toLocaleDateString(locale) : '-'}</p></div><b className="shrink-0 text-sm">{formatMoney(grn.balance || 0)}</b></div><div className="mt-3 grid grid-cols-2 gap-2 border-t pt-3 text-xs"><span>Total<b className="mt-1 block text-sm">{formatMoney(grn.total || 0)}</b></span><span>Paid<b className="mt-1 block text-sm text-emerald-600">{formatMoney(grn.paid || 0)}</b></span></div></article>)}
                   </div>
                   <div className="hidden overflow-x-auto xl:block">
                     <Table>
@@ -705,7 +708,7 @@ export default function APDashboardPage() {
                       <TableBody>
                         {(supplierStatement.grns || []).map((grn: any, idx: number) => (
                           <TableRow key={idx} className="border-b-slate-100 transition-colors hover:bg-slate-50 dark:border-b-slate-800/60 dark:hover:bg-slate-800/50">
-                            <TableCell className="text-sm text-slate-600 dark:text-slate-300">{grn.date ? new Date(grn.date).toLocaleDateString() : '-'}</TableCell>
+                            <TableCell className="text-sm text-slate-600 dark:text-slate-300">{grn.date ? new Date(grn.date).toLocaleDateString(locale) : '-'}</TableCell>
                             <TableCell className="text-sm text-slate-600 dark:text-slate-300">{grn.reference || '-'}</TableCell>
                             <TableCell className="text-right text-sm text-slate-900 dark:text-white">{formatMoney(grn.total)}</TableCell>
                             <TableCell className="text-right text-sm text-slate-900 dark:text-white">{formatMoney(grn.paid)}</TableCell>

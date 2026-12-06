@@ -112,7 +112,8 @@ interface DashboardStats {
 }
 
 export default function APPaymentsListPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = i18n.resolvedLanguage || i18n.language;
   const navigate = useNavigate();
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState('payments');
@@ -317,7 +318,7 @@ export default function APPaymentsListPage() {
   };
 
   const handleReverse = async (id: string) => {
-    const reason = window.prompt('Enter reversal reason:');
+    const reason = window.prompt(t('apPayment.enterReversalReason', 'Enter reversal reason:'));
     if (!reason) return;
     try {
       await apPaymentsApi.reverse(id, reason);
@@ -404,20 +405,20 @@ export default function APPaymentsListPage() {
     }
     const num = typeof amount === 'string' ? parseFloat(amount) : Number(amount);
     if (isNaN(num)) return `${currency} 0.00`;
-    return `${currency} ${num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    return `${currency} ${num.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   };
 
   const formatDate = (dateStr: string) => {
     if (!dateStr) return '-';
-    return new Date(dateStr).toLocaleDateString();
+    return new Date(dateStr).toLocaleDateString(locale);
   };
 
   const getTransactionTypeBadge = (type: string) => {
     const config: Record<string, { variant: any; label: string }> = {
       grn_received: { variant: 'default', label: 'GRN' },
-      payment_posted: { variant: 'secondary', label: 'Payment' },
-      payment_allocation: { variant: 'outline', label: 'Allocation' },
-      payment_reversed: { variant: 'destructive', label: 'Reversed' },
+      payment_posted: { variant: 'secondary', label: t('apReconciliation.types.paymentPosted', 'Payment') },
+      payment_allocation: { variant: 'outline', label: t('apReconciliation.types.paymentAllocation', 'Allocation') },
+      payment_reversed: { variant: 'destructive', label: t('apReconciliation.types.paymentReversed', 'Reversed') },
       adjustment: { variant: 'secondary', label: 'Adjustment' }
     };
     const c = config[type] || config.adjustment;
@@ -570,7 +571,7 @@ export default function APPaymentsListPage() {
             </div>
           ) : (
             <>
-            <div className="space-y-3 p-3 xl:hidden">{paymentList.length === 0 ? <div className="py-6"><EmptyState compact icon={Wallet} title={t('apPayment.noPayments', 'No payments yet')} description={t('apPayment.noPaymentsHint', 'Supplier payment records will appear here once payments are made against purchase orders.')}/></div> : paymentList.map((payment) => <article key={payment._id} className="rounded-xl border border-slate-200 p-3 dark:border-slate-700"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="break-all font-mono text-sm font-semibold">{payment.referenceNo || 'N/A'}</p><p className="mt-1 break-words text-sm">{payment.supplier?.name || '-'}</p></div>{getStatusBadge(payment.status)}</div><div className="mt-3 grid grid-cols-2 gap-3 border-t pt-3 text-xs dark:border-slate-700"><div className="text-muted-foreground">Date<p className="mt-1 text-sm text-foreground">{formatDate(payment.paymentDate)}</p></div><div className="text-muted-foreground">Method<p className="mt-1 text-sm text-foreground">{getPaymentMethodLabel(payment.paymentMethod)}</p></div><div className="col-span-2 text-muted-foreground">Amount<p className="mt-1 text-base font-semibold text-foreground">{formatCurrency(payment.amountPaid, payment.currencyCode)}</p></div></div><div className="mt-3 flex flex-wrap gap-2 border-t pt-3 dark:border-slate-700"><Button size="sm" variant="outline" onClick={() => navigate(`/ap-payments/${payment._id}`)}><Eye className="mr-1.5 h-4 w-4"/>View</Button>{payment.status === 'draft' && <><Button size="sm" variant="outline" onClick={() => navigate(`/ap-payments/${payment._id}/edit`)} permission="ap_payments:update"><Send className="mr-1.5 h-4 w-4"/>Edit</Button><Button size="sm" onClick={() => handlePost(payment._id)} permission="ap_payments:create"><Send className="mr-1.5 h-4 w-4"/>Post</Button></>}{payment.status === 'posted' && <Button size="sm" variant="outline" onClick={() => handleReverse(payment._id)} permission="ap_payments:update"><Undo2 className="mr-1.5 h-4 w-4"/>Reverse</Button>}</div></article>)}</div>
+            <div className="space-y-3 p-3 xl:hidden">{paymentList.length === 0 ? <div className="py-6"><EmptyState compact icon={Wallet} title={t('apPayment.noPayments', 'No payments yet')} description={t('apPayment.noPaymentsHint', 'Supplier payment records will appear here once payments are made against suppliers.')}/></div> : paymentList.map((payment) => <article key={payment._id} className="rounded-xl border border-slate-200 p-3 dark:border-slate-700"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="break-all font-mono text-sm font-semibold">{payment.referenceNo || t('apPayment.notAvailable', 'N/A')}</p><p className="mt-1 break-words text-sm">{payment.supplier?.name || '-'}</p></div>{getStatusBadge(payment.status)}</div><div className="mt-3 grid grid-cols-2 gap-3 border-t pt-3 text-xs dark:border-slate-700"><div className="text-muted-foreground">{t('apPayment.paymentDate', 'Date')}<p className="mt-1 text-sm text-foreground">{formatDate(payment.paymentDate)}</p></div><div className="text-muted-foreground">{t('apPayment.paymentMethod', 'Method')}<p className="mt-1 text-sm text-foreground">{getPaymentMethodLabel(payment.paymentMethod)}</p></div><div className="col-span-2 text-muted-foreground">{t('apPayment.amount', 'Amount')}<p className="mt-1 text-base font-semibold text-foreground">{formatCurrency(payment.amountPaid, payment.currencyCode)}</p></div></div><div className="mt-3 flex flex-wrap gap-2 border-t pt-3 dark:border-slate-700"><Button size="sm" variant="outline" onClick={() => navigate(`/ap-payments/${payment._id}`)}><Eye className="mr-1.5 h-4 w-4"/>{t('common.view', 'View')}</Button>{payment.status === 'draft' && <><Button size="sm" variant="outline" onClick={() => navigate(`/ap-payments/${payment._id}/edit`)} permission="ap_payments:update"><Send className="mr-1.5 h-4 w-4"/>{t('common.edit', 'Edit')}</Button><Button size="sm" onClick={() => handlePost(payment._id)} permission="ap_payments:create"><Send className="mr-1.5 h-4 w-4"/>{t('apPayment.post', 'Record')}</Button></>}{payment.status === 'posted' && <Button size="sm" variant="outline" onClick={() => handleReverse(payment._id)} permission="ap_payments:update"><Undo2 className="mr-1.5 h-4 w-4"/>{t('apPayment.reverse', 'Reverse')}</Button>}</div></article>)}</div>
             <div className="hidden overflow-x-auto xl:block"><Table>
               <TableHeader>
                 <TableRow className="dark:bg-slate-700/50">
@@ -600,7 +601,7 @@ export default function APPaymentsListPage() {
                     <TableRow key={payment._id} className="dark:hover:bg-slate-700/30">
                       <TableCell className="font-medium dark:text-slate-200">
                         <FileText className="inline-block mr-2 h-4 w-4" />
-                        {payment.referenceNo || 'N/A'}
+                        {payment.referenceNo || t('apPayment.notAvailable', 'N/A')}
                       </TableCell>
                       <TableCell className="dark:text-slate-300">{payment.supplier?.name || '-'}</TableCell>
                       <TableCell className="dark:text-slate-300">{formatDate(payment.paymentDate)}</TableCell>

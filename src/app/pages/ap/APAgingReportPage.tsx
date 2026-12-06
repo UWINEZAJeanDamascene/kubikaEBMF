@@ -42,6 +42,7 @@ import {
 import { Input } from "@/app/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "react-i18next";
+import { useCurrency } from "@/contexts/CurrencyContext";
 
 interface AgingData {
   supplier_id: string;
@@ -55,7 +56,9 @@ interface AgingData {
 }
 
 export default function APAgingReportPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = i18n.resolvedLanguage || i18n.language;
+  const { formatCurrency: formatDisplayCurrency } = useCurrency();
   const navigate = useNavigate();
   const { toast } = useToast();
   const [loading, setLoading] = useState(true);
@@ -122,10 +125,7 @@ export default function APAgingReportPage() {
 
   const formatCurrency = (amount: string | number) => {
     const num = typeof amount === "string" ? parseFloat(amount) : amount;
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: "USD",
-    }).format(num || 0);
+    return formatDisplayCurrency(num || 0, undefined, locale);
   };
 
   const calculateTotals = () => {
@@ -401,7 +401,7 @@ export default function APAgingReportPage() {
               </div>
             ) : (
               <>
-              <div className="space-y-3 p-3 xl:hidden">{agingData.map((row) => <article key={row.supplier_id} className="rounded-xl border p-3"><div className="flex items-start justify-between gap-3"><div className="flex min-w-0 items-start gap-2"><Building2 className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground"/><span className="break-words text-sm font-semibold">{row.supplier_name}</span></div><Button variant="outline" size="sm" className="min-h-10 shrink-0" onClick={() => navigate(`/ap-reconciliation/suppliers/${row.supplier_id}/statement`)}>Statement<ChevronRight className="ml-1 h-4 w-4"/></Button></div><div className="mt-3 grid grid-cols-2 gap-2 border-t pt-3 text-xs sm:grid-cols-3"><span className="text-muted-foreground">Not yet due<b className="mt-1 block text-sm text-foreground">{formatCurrency(parseFloat(row.not_yet_due))}</b></span><span className="text-muted-foreground">1–30 days<b className="mt-1 block text-sm text-foreground">{formatCurrency(parseFloat(row.days_1_30))}</b></span><span className="text-muted-foreground">31–60 days<b className="mt-1 block text-sm text-foreground">{formatCurrency(parseFloat(row.days_31_60))}</b></span><span className="text-muted-foreground">61–90 days<b className="mt-1 block text-sm text-foreground">{formatCurrency(parseFloat(row.days_61_90))}</b></span><span className="text-muted-foreground">90+ days<b className="mt-1 block text-sm text-red-600">{formatCurrency(parseFloat(row.days_90_plus))}</b></span><span className="text-muted-foreground">Total outstanding<b className="mt-1 block text-sm font-semibold text-foreground">{formatCurrency(row.total_outstanding)}</b></span></div></article>)}<article className="rounded-xl bg-muted/40 p-3"><p className="text-sm font-semibold">{t("apAging.total", "Total")}</p><div className="mt-2 grid grid-cols-2 gap-2 text-xs sm:grid-cols-3"><span>Not yet due<b className="mt-1 block">{formatCurrency(totals.notYetDue)}</b></span><span>1–30 days<b className="mt-1 block">{formatCurrency(totals.days1_30)}</b></span><span>31–60 days<b className="mt-1 block">{formatCurrency(totals.days31_60)}</b></span><span>61–90 days<b className="mt-1 block">{formatCurrency(totals.days61_90)}</b></span><span>90+ days<b className="mt-1 block">{formatCurrency(totals.days90Plus)}</b></span><span>Total<b className="mt-1 block">{formatCurrency(totals.total)}</b></span></div></article></div>
+              <div className="space-y-3 p-3 xl:hidden">{agingData.map((row) => <article key={row.supplier_id} className="rounded-xl border p-3"><div className="flex items-start justify-between gap-3"><div className="flex min-w-0 items-start gap-2"><Building2 className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground"/><span className="break-words text-sm font-semibold">{row.supplier_name}</span></div><Button variant="outline" size="sm" className="min-h-10 shrink-0" onClick={() => navigate(`/ap-reconciliation/suppliers/${row.supplier_id}/statement`)}>{t("apAging.statement", "Statement")}<ChevronRight className="ml-1 h-4 w-4"/></Button></div><div className="mt-3 grid grid-cols-2 gap-2 border-t pt-3 text-xs sm:grid-cols-3"><span className="text-muted-foreground">{t("apAging.notYetDue", "Not Yet Due")}<b className="mt-1 block text-sm text-foreground">{formatCurrency(parseFloat(row.not_yet_due))}</b></span><span className="text-muted-foreground">{t("apAging.days1_30", "1-30 Days")}<b className="mt-1 block text-sm text-foreground">{formatCurrency(parseFloat(row.days_1_30))}</b></span><span className="text-muted-foreground">{t("apAging.days31_60", "31-60 Days")}<b className="mt-1 block text-sm text-foreground">{formatCurrency(parseFloat(row.days_31_60))}</b></span><span className="text-muted-foreground">{t("apAging.days61_90", "61-90 Days")}<b className="mt-1 block text-sm text-foreground">{formatCurrency(parseFloat(row.days_61_90))}</b></span><span className="text-muted-foreground">{t("apAging.days90Plus", "90+ Days")}<b className="mt-1 block text-sm text-red-600">{formatCurrency(parseFloat(row.days_90_plus))}</b></span><span className="text-muted-foreground">{t("apAging.totalOutstanding", "Total Outstanding")}<b className="mt-1 block text-sm font-semibold text-foreground">{formatCurrency(row.total_outstanding)}</b></span></div></article>)}<article className="rounded-xl bg-muted/40 p-3"><p className="text-sm font-semibold">{t("apAging.total", "Total")}</p><div className="mt-2 grid grid-cols-2 gap-2 text-xs sm:grid-cols-3"><span>{t("apAging.notYetDue", "Not Yet Due")}<b className="mt-1 block">{formatCurrency(totals.notYetDue)}</b></span><span>{t("apAging.days1_30", "1-30 Days")}<b className="mt-1 block">{formatCurrency(totals.days1_30)}</b></span><span>{t("apAging.days31_60", "31-60 Days")}<b className="mt-1 block">{formatCurrency(totals.days31_60)}</b></span><span>{t("apAging.days61_90", "61-90 Days")}<b className="mt-1 block">{formatCurrency(totals.days61_90)}</b></span><span>{t("apAging.days90Plus", "90+ Days")}<b className="mt-1 block">{formatCurrency(totals.days90Plus)}</b></span><span>{t("apAging.total", "Total")}<b className="mt-1 block">{formatCurrency(totals.total)}</b></span></div></article></div>
               <div className="hidden overflow-x-auto xl:block">
                 <Table>
                   <TableHeader>

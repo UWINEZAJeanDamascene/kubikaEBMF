@@ -21,11 +21,11 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/app/components/ui/ta
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/app/components/ui/table';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/app/components/ui/select';
 import { Input } from '@/app/components/ui/input';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/app/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/app/components/ui/dialog';
 import { Alert, AlertDescription, AlertTitle } from '@/app/components/ui/alert';
 import { useToast } from '@/hooks/use-toast';
 import { useTranslation } from 'react-i18next';
-import { formatCurrency } from '@/lib/currencyUtils';
+import { useCurrency } from '@/contexts/CurrencyContext';
 
 interface APTransaction {
   _id: string;
@@ -61,7 +61,10 @@ interface DashboardStats {
 }
 
 export default function APReconciliationPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = i18n.resolvedLanguage || i18n.language;
+  const { formatCurrency: formatDisplayCurrency } = useCurrency();
+  const formatCurrency = (amount: number | string) => formatDisplayCurrency(Number(amount) || 0, undefined, locale);
   const navigate = useNavigate();
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState('dashboard');
@@ -94,8 +97,6 @@ export default function APReconciliationPage() {
   const [pagination, setPagination] = useState({ total: 0, pages: 1, currentPage: 1 });
   const [verificationResult, setVerificationResult] = useState<any>(null);
   const [isVerifyDialogOpen, setIsVerifyDialogOpen] = useState(false);
-  const [selectedTransaction, setSelectedTransaction] = useState<APTransaction | null>(null);
-  const [isDetailOpen, setIsDetailOpen] = useState(false);
   
   // Aging Report State
   const [agingData, setAgingData] = useState<AgingData[]>([]);
@@ -268,12 +269,12 @@ export default function APReconciliationPage() {
 
   const formatDate = (dateStr: string) => {
     if (!dateStr) return '-';
-    return new Date(dateStr).toLocaleDateString();
+    return new Date(dateStr).toLocaleDateString(locale);
   };
 
   const getTransactionTypeBadge = (type: string) => {
     const config: Record<string, { variant: any; label: string }> = {
-      grn_received: { variant: 'default', label: 'GRN' },
+      grn_received: { variant: 'default', label: t('apReconciliation.types.grnReceived', 'Goods receipt') },
       payment_posted: { variant: 'secondary', label: 'Payment' },
       payment_allocation: { variant: 'outline', label: 'Allocation' },
       payment_reversed: { variant: 'destructive', label: 'Reversed' },
@@ -322,7 +323,7 @@ export default function APReconciliationPage() {
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-bold">{t('apReconciliation.title', 'AP Reconciliation')}</h1>
-            <p className="text-muted-foreground">{t('apReconciliation.description', 'Verify and reconcile Accounts Payable data')}</p>
+            <p className="text-muted-foreground">{t('apReconciliation.description', 'Verify and reconcile accounts payable data')}</p>
           </div>
           <div className="flex gap-2">
             <Button onClick={handleVerify} disabled={loading.verify} variant="outline">
@@ -396,7 +397,7 @@ export default function APReconciliationPage() {
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-3 xl:hidden">
-                      {dashboardData.recentActivity?.slice(0, 5).map((tx: APTransaction) => <button key={tx._id} type="button" className="w-full rounded-xl border p-3 text-left" onClick={() => { setSelectedTransaction(tx); setIsDetailOpen(true); }}><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="break-words text-sm font-semibold">{tx.supplier?.name || '-'}</p><p className="mt-1 text-xs text-muted-foreground">{formatDate(tx.transactionDate)} · {tx.transactionType}</p></div><span className={`shrink-0 text-sm font-semibold ${tx.direction === 'increase' ? 'text-red-600' : 'text-green-600'}`}>{tx.direction === 'increase' ? '+' : '-'}{formatCurrency(tx.amount)}</span></div><div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t pt-3"><span className="min-w-0 break-words text-xs text-muted-foreground">{tx.description || '-'}</span>{getReconciliationStatusBadge(tx.reconciliationStatus)}</div></button>)}
+                      {dashboardData.recentActivity?.slice(0, 5).map((tx: APTransaction) => <button key={tx._id} type="button" className="w-full rounded-xl border p-3 text-left"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="break-words text-sm font-semibold">{tx.supplier?.name || '-'}</p><p className="mt-1 text-xs text-muted-foreground">{formatDate(tx.transactionDate)} · {tx.transactionType}</p></div><span className={`shrink-0 text-sm font-semibold ${tx.direction === 'increase' ? 'text-red-600' : 'text-green-600'}`}>{tx.direction === 'increase' ? '+' : '-'}{formatCurrency(tx.amount)}</span></div><div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t pt-3"><span className="min-w-0 break-words text-xs text-muted-foreground">{tx.description || '-'}</span>{getReconciliationStatusBadge(tx.reconciliationStatus)}</div></button>)}
                     </div>
                     <div className="hidden overflow-x-auto xl:block"><Table>
                       <TableHeader>
@@ -411,7 +412,7 @@ export default function APReconciliationPage() {
                       </TableHeader>
                       <TableBody>
                         {dashboardData.recentActivity?.slice(0, 5).map((tx: APTransaction) => (
-                          <TableRow key={tx._id} className="cursor-pointer hover:bg-muted/50" onClick={() => { setSelectedTransaction(tx); setIsDetailOpen(true); }}>
+                          <TableRow key={tx._id} className="cursor-pointer hover:bg-muted/50">
                             <TableCell>{formatDate(tx.transactionDate)}</TableCell>
                             <TableCell>{getTransactionTypeBadge(tx.transactionType)}</TableCell>
                             <TableCell>{tx.supplier?.name || '-'}</TableCell>
@@ -619,7 +620,7 @@ export default function APReconciliationPage() {
                 ) : (
                   <>
                   <div className="space-y-3 xl:hidden">
-                    {agingData.map((row) => <article key={row.supplier._id} className="rounded-xl border p-3"><div className="flex items-center justify-between gap-2"><span className="break-words font-semibold">{row.supplier.name}</span><Button variant="outline" size="sm" className="min-h-10 shrink-0" onClick={() => navigate(`/ap-reconciliation/suppliers/${row.supplier._id}/statement`)}>Statement<ChevronRight className="ml-1 h-4 w-4" /></Button></div><div className="mt-3 grid grid-cols-2 gap-2 border-t pt-3 text-xs sm:grid-cols-3"><span className="text-muted-foreground">{t('apAging.notYetDue', 'Not Yet Due')}<b className="mt-1 block text-sm text-foreground">{formatCurrency(parseFloat(row.current || '0'))}</b></span><span className="text-muted-foreground">{t('apAging.days1_30', '1-30 Days')}<b className="mt-1 block text-sm text-foreground">{formatCurrency(parseFloat(row['1-30'] || '0'))}</b></span><span className="text-muted-foreground">{t('apAging.days31_60', '31-60 Days')}<b className="mt-1 block text-sm text-foreground">{formatCurrency(parseFloat(row['31-60'] || '0'))}</b></span><span className="text-muted-foreground">{t('apAging.days61_90', '61-90 Days')}<b className="mt-1 block text-sm text-foreground">{formatCurrency(parseFloat(row['61-90'] || '0'))}</b></span><span className="text-muted-foreground">{t('apAging.days90Plus', '90+ Days')}<b className="mt-1 block text-sm text-red-600">{formatCurrency(parseFloat(row['90+'] || '0'))}</b></span><span className="text-muted-foreground">{t('apAging.total', 'Total')}<b className="mt-1 block text-sm font-semibold text-foreground">{formatCurrency(row.totalBalance)}</b></span></div></article>)}
+                    {agingData.map((row) => <article key={row.supplier._id} className="rounded-xl border p-3"><div className="flex items-center justify-between gap-2"><span className="break-words font-semibold">{row.supplier.name}</span><Button variant="outline" size="sm" className="min-h-10 shrink-0" onClick={() => navigate(`/ap-reconciliation/suppliers/${row.supplier._id}/statement`)}>{t('apAging.statement', 'Statement')}<ChevronRight className="ml-1 h-4 w-4" /></Button></div><div className="mt-3 grid grid-cols-2 gap-2 border-t pt-3 text-xs sm:grid-cols-3"><span className="text-muted-foreground">{t('apAging.notYetDue', 'Not Yet Due')}<b className="mt-1 block text-sm text-foreground">{formatCurrency(parseFloat(row.current || '0'))}</b></span><span className="text-muted-foreground">{t('apAging.days1_30', '1-30 Days')}<b className="mt-1 block text-sm text-foreground">{formatCurrency(parseFloat(row['1-30'] || '0'))}</b></span><span className="text-muted-foreground">{t('apAging.days31_60', '31-60 Days')}<b className="mt-1 block text-sm text-foreground">{formatCurrency(parseFloat(row['31-60'] || '0'))}</b></span><span className="text-muted-foreground">{t('apAging.days61_90', '61-90 Days')}<b className="mt-1 block text-sm text-foreground">{formatCurrency(parseFloat(row['61-90'] || '0'))}</b></span><span className="text-muted-foreground">{t('apAging.days90Plus', '90+ Days')}<b className="mt-1 block text-sm text-red-600">{formatCurrency(parseFloat(row['90+'] || '0'))}</b></span><span className="text-muted-foreground">{t('apAging.total', 'Total')}<b className="mt-1 block text-sm font-semibold text-foreground">{formatCurrency(row.totalBalance)}</b></span></div></article>)}
                     {(() => { const totals = calculateAgingTotals(); return <article className="rounded-xl bg-muted/40 p-3"><b>{t('apAging.total', 'Total')}</b><div className="mt-2 grid grid-cols-2 gap-2 text-xs sm:grid-cols-3"><span>Not yet due<b className="mt-1 block">{formatCurrency(totals.notYetDue)}</b></span><span>1-30 days<b className="mt-1 block">{formatCurrency(totals.days1_30)}</b></span><span>31-60 days<b className="mt-1 block">{formatCurrency(totals.days31_60)}</b></span><span>61-90 days<b className="mt-1 block">{formatCurrency(totals.days61_90)}</b></span><span>90+ days<b className="mt-1 block">{formatCurrency(totals.days90Plus)}</b></span><span>Total<b className="mt-1 block">{formatCurrency(totals.total)}</b></span></div></article>; })()}
                   </div>
                   <div className="hidden overflow-x-auto xl:block">
@@ -719,7 +720,7 @@ export default function APReconciliationPage() {
                 ) : (
                   <>
                     <div className="space-y-3 xl:hidden">
-                      {transactions.map((tx) => <button key={tx._id} type="button" className="w-full rounded-xl border p-3 text-left" onClick={() => { setSelectedTransaction(tx); setIsDetailOpen(true); }}><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="break-words text-sm font-semibold">{tx.supplier?.name || '-'}</p><p className="mt-1 text-xs text-muted-foreground">{formatDate(tx.transactionDate)} · {tx.transactionType}</p></div><span className={`shrink-0 text-sm font-semibold ${tx.direction === 'increase' ? 'text-red-600' : 'text-green-600'}`}>{tx.direction === 'increase' ? '+' : '-'}{formatCurrency(tx.amount)}</span></div><div className="mt-3 grid grid-cols-2 gap-2 border-t pt-3 text-xs"><span className="text-muted-foreground">Reference<b className="mt-1 block break-all text-sm text-foreground">{tx.referenceNo || '-'}</b></span><span className="text-muted-foreground">Balance<b className="mt-1 block text-sm text-foreground">{formatCurrency(tx.supplierBalanceAfter)}</b></span><span className="col-span-2">{getReconciliationStatusBadge(tx.reconciliationStatus)}</span></div></button>)}
+                      {transactions.map((tx) => <button key={tx._id} type="button" className="w-full rounded-xl border p-3 text-left"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="break-words text-sm font-semibold">{tx.supplier?.name || '-'}</p><p className="mt-1 text-xs text-muted-foreground">{formatDate(tx.transactionDate)} · {tx.transactionType}</p></div><span className={`shrink-0 text-sm font-semibold ${tx.direction === 'increase' ? 'text-red-600' : 'text-green-600'}`}>{tx.direction === 'increase' ? '+' : '-'}{formatCurrency(tx.amount)}</span></div><div className="mt-3 grid grid-cols-2 gap-2 border-t pt-3 text-xs"><span className="text-muted-foreground">Reference<b className="mt-1 block break-all text-sm text-foreground">{tx.referenceNo || '-'}</b></span><span className="text-muted-foreground">Balance<b className="mt-1 block text-sm text-foreground">{formatCurrency(tx.supplierBalanceAfter)}</b></span><span className="col-span-2">{getReconciliationStatusBadge(tx.reconciliationStatus)}</span></div></button>)}
                       {transactions.length === 0 && <p className="py-6 text-center text-sm text-muted-foreground">{t('apReconciliation.noTransactions', 'No transactions found')}</p>}
                     </div>
                     <div className="hidden overflow-x-auto xl:block"><Table>
@@ -739,7 +740,7 @@ export default function APReconciliationPage() {
                           <TableRow><TableCell colSpan={7} className="text-center py-8">{t('apReconciliation.noTransactions', 'No transactions found')}</TableCell></TableRow>
                         ) : (
                           transactions.map((tx) => (
-                            <TableRow key={tx._id} className="cursor-pointer hover:bg-muted/50" onClick={() => { setSelectedTransaction(tx); setIsDetailOpen(true); }}>
+                            <TableRow key={tx._id} className="cursor-pointer hover:bg-muted/50">
                               <TableCell>{formatDate(tx.transactionDate)}</TableCell>
                               <TableCell>{getTransactionTypeBadge(tx.transactionType)}</TableCell>
                               <TableCell>{tx.referenceNo || '-'}</TableCell>
