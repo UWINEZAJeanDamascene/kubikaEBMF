@@ -119,7 +119,8 @@ interface PurchaseOrderFormData {
 }
 
 export default function PurchaseOrderFormPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = i18n.resolvedLanguage || i18n.language;
   const { baseCurrency } = useCurrency();
   const { hasPermission } = useAuth();
   const navigate = useNavigate();
@@ -378,7 +379,7 @@ export default function PurchaseOrderFormPage() {
       Number(line.encumbered_amount || 0) -
       Number(line.actual_amount || 0);
 
-    return `${account?.code || ''} - ${account?.name || 'Budget line'}${project ? ` - ${project}` : ''} (${formatCurrency(available)})`;
+    return `${account?.code || ''} - ${account?.name || t('purchase.form.budgetLine', 'Budget line (account)')}${project ? ` - ${project}` : ''} (${formatCurrency(available)})`;
   };
 
   const handleLineBudgetChange = (index: number, budgetId: string) => {
@@ -497,7 +498,7 @@ export default function PurchaseOrderFormPage() {
       return;
     }
     if (validLines.some((line) => line.budgetId && !line.budget_line_id)) {
-      alert('Please select a budget line for each line that uses a budget');
+      alert(t('purchase.form.budgetLineRequired', 'Select a budget line for each item assigned to a budget.'));
       return;
     }
 
@@ -588,7 +589,7 @@ export default function PurchaseOrderFormPage() {
 
   const summary = calculateSummary();
   const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('en-US', {
+    return new Intl.NumberFormat(locale, {
       style: 'currency',
       currency: formData.currencyCode,
     }).format(amount);
@@ -722,7 +723,7 @@ export default function PurchaseOrderFormPage() {
                           </SelectContent>
                         </Select>
                       ) : (
-                        <Input disabled placeholder="Loading suppliers..." className="border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900" />
+                        <Input disabled placeholder={t('purchase.form.loadingSuppliers', 'Loading suppliers...')} className="border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900" />
                       )}
                     </div>
                     <div>
@@ -746,7 +747,7 @@ export default function PurchaseOrderFormPage() {
                           </SelectContent>
                         </Select>
                       ) : (
-                        <Input disabled placeholder="Loading warehouses..." className="border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900" />
+                        <Input disabled placeholder={t('purchase.form.loadingWarehouses', 'Loading warehouses...')} className="border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900" />
                       )}
                     </div>
                     <div>
@@ -823,7 +824,7 @@ export default function PurchaseOrderFormPage() {
                 </CardHeader>
                 <CardContent className="p-0">
                   <p className="border-b border-slate-200 bg-blue-50/70 px-4 py-3 text-sm text-blue-900 dark:border-slate-800 dark:bg-blue-950/30 dark:text-blue-200">
-                    A purchase order records planned quantities. Add actual batch or serial numbers when goods arrive, on the linked GRN (Goods Received Note).
+                    {t('purchase.form.traceabilityOnReceipt', 'A purchase order records planned quantities. Add actual batch or serial numbers when goods arrive, on the linked goods received note.')}
                   </p>
                   {formData.lines.length === 0 ? (
                     <div className="flex min-h-[160px] flex-col items-center justify-center text-slate-500 dark:text-slate-400">
@@ -835,10 +836,10 @@ export default function PurchaseOrderFormPage() {
                     <div className="space-y-3 p-3 xl:hidden">
                       {formData.lines.map((line, index) => (
                         <article key={index} className="rounded-lg border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900">
-                          <div className="flex items-center justify-between gap-3"><div className="flex min-w-0 items-center gap-2"><ProductImage src={products.find((product) => product._id === line.product)?.imageUrl} alt={products.find((product) => product._id === line.product)?.name || 'Product'} className="h-10 w-10 shrink-0 rounded-md" /><span className="truncate text-xs font-semibold text-slate-500 dark:text-slate-400">{t('purchase.form.product', 'Product')} {index + 1}</span></div><Button permission={isEdit ? "purchase_orders:update" : "purchase_orders:create"} variant="ghost" size="icon" onClick={() => removeLine(index)} title={t('common.remove', 'Remove')} aria-label={`${t('common.remove', 'Remove')} line ${index + 1}`}><Trash2 className="h-4 w-4 text-red-600 dark:text-red-400" /></Button></div>
-                          <div className="mt-2"><Select value={line.product || 'none'} onValueChange={(value) => value !== 'none' && handleProductSelect(index, value)}><SelectTrigger className="w-full border-slate-200 bg-white text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white"><SelectValue placeholder={t('purchase.form.selectProduct', 'Select product...')} /></SelectTrigger><SelectContent className="border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900"><SelectItem value="none">{t('purchase.form.selectProduct', 'Select product...')}</SelectItem>{products.map((product) => <SelectItem key={product._id} value={product._id}><span className="flex items-center gap-2"><ProductImage src={product.imageUrl} alt="" className="h-7 w-7 shrink-0 rounded" /><span className="flex flex-col"><span className="font-medium">{product.name}</span><span className="text-xs text-muted-foreground">{product.sku}</span></span></span></SelectItem>)}</SelectContent></Select>{line.product && <div className="mt-2"><Label className="text-xs">Purchase unit</Label><Select value={getLinePurchaseUnit(line).code} onValueChange={(value) => handlePurchaseUnitChange(index, value)}><SelectTrigger className="mt-1 w-full"><SelectValue /></SelectTrigger><SelectContent>{getPurchaseUnitOptions(products.find((product) => product._id === line.product), line.purchaseUnitSnapshot).map((unit) => <SelectItem key={unit.code} value={unit.code}>{unit.label} · {unit.baseQuantity} {line.productUnit || 'unit'}{unit.baseQuantity === 1 ? '' : 's'}</SelectItem>)}</SelectContent></Select><p className="mt-1 text-xs text-slate-500">{line.qtyOrdered * getLinePurchaseUnit(line).baseQuantity} {line.productUnit || 'base units'} in stock units</p></div>}</div>
+                          <div className="flex items-center justify-between gap-3"><div className="flex min-w-0 items-center gap-2"><ProductImage src={products.find((product) => product._id === line.product)?.imageUrl} alt={products.find((product) => product._id === line.product)?.name || t('purchase.form.product', 'Product')} className="h-10 w-10 shrink-0 rounded-md" /><span className="truncate text-xs font-semibold text-slate-500 dark:text-slate-400">{t('purchase.form.product', 'Product')} {index + 1}</span></div><Button permission={isEdit ? "purchase_orders:update" : "purchase_orders:create"} variant="ghost" size="icon" onClick={() => removeLine(index)} title={t('common.remove', 'Remove')} aria-label={`${t('common.remove', 'Remove')} line ${index + 1}`}><Trash2 className="h-4 w-4 text-red-600 dark:text-red-400" /></Button></div>
+                          <div className="mt-2"><Select value={line.product || 'none'} onValueChange={(value) => value !== 'none' && handleProductSelect(index, value)}><SelectTrigger className="w-full border-slate-200 bg-white text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white"><SelectValue placeholder={t('purchase.form.selectProduct', 'Select product...')} /></SelectTrigger><SelectContent className="border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900"><SelectItem value="none">{t('purchase.form.selectProduct', 'Select product...')}</SelectItem>{products.map((product) => <SelectItem key={product._id} value={product._id}><span className="flex items-center gap-2"><ProductImage src={product.imageUrl} alt="" className="h-7 w-7 shrink-0 rounded" /><span className="flex flex-col"><span className="font-medium">{product.name}</span><span className="text-xs text-muted-foreground">{product.sku}</span></span></span></SelectItem>)}</SelectContent></Select>{line.product && <div className="mt-2"><Label className="text-xs">{t('purchase.form.purchaseUnit', 'Purchase unit')}</Label><Select value={getLinePurchaseUnit(line).code} onValueChange={(value) => handlePurchaseUnitChange(index, value)}><SelectTrigger className="mt-1 w-full"><SelectValue /></SelectTrigger><SelectContent>{getPurchaseUnitOptions(products.find((product) => product._id === line.product), line.purchaseUnitSnapshot).map((unit) => <SelectItem key={unit.code} value={unit.code}>{unit.label} · {t('purchase.form.purchaseUnitContents', '{{count}} {{unit}} per purchase unit', { count: unit.baseQuantity, unit: line.productUnit || t('purchase.form.baseUnit', 'base units') })}</SelectItem>)}</SelectContent></Select><p className="mt-1 text-xs text-slate-500">{t('purchase.form.stockUnitQuantity', '{{count}} {{unit}} in stock units', { count: line.qtyOrdered * getLinePurchaseUnit(line).baseQuantity, unit: line.productUnit || t('purchase.form.baseUnit', 'base units') })}</p></div>}</div>
                           <div className="mt-3 grid grid-cols-2 gap-3"><div><Label className="text-xs">{t('purchase.form.qty', 'Qty')}</Label><Input type="number" min="0.0001" step="any" className="mt-1 w-full border-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-white" value={line.qtyOrdered} onChange={(e) => handleLineChange(index, 'qtyOrdered', parseFloat(e.target.value) || 0)} /></div><div><Label className="text-xs">{t('purchase.form.unitCost', 'Unit Cost')}</Label><Input type="number" className="mt-1 w-full border-slate-200 bg-slate-50/50 dark:border-slate-700 dark:bg-slate-900/50 dark:text-slate-300" value={line.unitCost} readOnly title={t('purchase.form.autoFilled', 'Auto-filled from product')} /></div><div><Label className="text-xs">{t('purchase.form.taxRate', 'Tax %')}</Label><Input type="number" className="mt-1 w-full border-slate-200 bg-slate-50/50 dark:border-slate-700 dark:bg-slate-900/50 dark:text-slate-300" value={line.taxRate} readOnly title={t('purchase.form.autoFilled', 'Auto-filled from product')} /></div><div><Label className="text-xs">{t('purchase.form.tax', 'Tax')}</Label><p className="mt-2 font-mono text-sm">{formatCurrency(line.taxAmount)}</p></div></div>
-                          <div className="mt-3 grid grid-cols-1 gap-3"><div><Label className="text-xs">{t('purchase.form.budget', 'Budget')}</Label><Select value={line.budgetId || 'none'} onValueChange={(value) => handleLineBudgetChange(index, value === 'none' ? '' : value)}><SelectTrigger className="mt-1 w-full border-slate-200 bg-white text-xs dark:border-slate-700 dark:bg-slate-900 dark:text-white"><SelectValue placeholder={t('purchase.form.selectBudget', 'Select budget...')} /></SelectTrigger><SelectContent className="border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900"><SelectItem value="none">{t('common.none', 'None')}</SelectItem>{budgets.map((budget) => <SelectItem key={budget._id} value={budget._id}>{budget.name} · {budget.fiscalYear}</SelectItem>)}</SelectContent></Select></div><div><Label className="text-xs">{t('purchase.form.account', 'Account')}</Label>{line.budgetId ? <Select value={line.budget_line_id || 'none'} onValueChange={(value) => handleLineBudgetLineChange(index, value === 'none' ? '' : value)}><SelectTrigger className="mt-1 w-full border-slate-200 bg-white text-xs dark:border-slate-700 dark:bg-slate-900 dark:text-white"><SelectValue placeholder="Select budget line..." /></SelectTrigger><SelectContent className="max-h-[240px] border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900"><SelectItem value="none">{t('common.none', 'None')}</SelectItem>{(budgetLinesByBudget[line.budgetId] || []).map((budgetLine) => <SelectItem key={budgetLine._id} value={budgetLine._id}>{getBudgetLineLabel(budgetLine)}</SelectItem>)}</SelectContent></Select> : <Select value={line.accountId || 'none'} onValueChange={(value) => handleLineChange(index, 'accountId', value === 'none' ? '' : value)}><SelectTrigger className="mt-1 w-full border-slate-200 bg-white text-xs dark:border-slate-700 dark:bg-slate-900 dark:text-white"><SelectValue placeholder={t('purchase.form.selectAccount', 'Select account...')} /></SelectTrigger><SelectContent className="max-h-[200px] border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900"><SelectItem value="none">{t('common.none', 'None')}</SelectItem>{expenseAccounts.map((account) => <SelectItem key={account._id} value={account._id}>{account.code} - {account.name}</SelectItem>)}</SelectContent></Select>}</div></div>
+                          <div className="mt-3 grid grid-cols-1 gap-3"><div><Label className="text-xs">{t('purchase.form.budget', 'Budget')}</Label><Select value={line.budgetId || 'none'} onValueChange={(value) => handleLineBudgetChange(index, value === 'none' ? '' : value)}><SelectTrigger className="mt-1 w-full border-slate-200 bg-white text-xs dark:border-slate-700 dark:bg-slate-900 dark:text-white"><SelectValue placeholder={t('purchase.form.selectBudget', 'Select budget...')} /></SelectTrigger><SelectContent className="border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900"><SelectItem value="none">{t('common.none', 'None')}</SelectItem>{budgets.map((budget) => <SelectItem key={budget._id} value={budget._id}>{budget.name} · {budget.fiscalYear}</SelectItem>)}</SelectContent></Select></div><div><Label className="text-xs">{t('purchase.form.account', 'Account')}</Label>{line.budgetId ? <Select value={line.budget_line_id || 'none'} onValueChange={(value) => handleLineBudgetLineChange(index, value === 'none' ? '' : value)}><SelectTrigger className="mt-1 w-full border-slate-200 bg-white text-xs dark:border-slate-700 dark:bg-slate-900 dark:text-white"><SelectValue placeholder={t('purchase.form.selectBudgetLine', 'Select a budget line')} /></SelectTrigger><SelectContent className="max-h-[240px] border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900"><SelectItem value="none">{t('common.none', 'None')}</SelectItem>{(budgetLinesByBudget[line.budgetId] || []).map((budgetLine) => <SelectItem key={budgetLine._id} value={budgetLine._id}>{getBudgetLineLabel(budgetLine)}</SelectItem>)}</SelectContent></Select> : <Select value={line.accountId || 'none'} onValueChange={(value) => handleLineChange(index, 'accountId', value === 'none' ? '' : value)}><SelectTrigger className="mt-1 w-full border-slate-200 bg-white text-xs dark:border-slate-700 dark:bg-slate-900 dark:text-white"><SelectValue placeholder={t('purchase.form.selectAccount', 'Select account...')} /></SelectTrigger><SelectContent className="max-h-[200px] border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900"><SelectItem value="none">{t('common.none', 'None')}</SelectItem>{expenseAccounts.map((account) => <SelectItem key={account._id} value={account._id}>{account.code} - {account.name}</SelectItem>)}</SelectContent></Select>}</div></div>
                           <div className="mt-3 flex justify-between border-t border-slate-200 pt-3 text-sm dark:border-slate-700"><span className="text-slate-500 dark:text-slate-400">{t('purchase.form.total', 'Total')}</span><strong className="font-mono">{formatCurrency(line.lineTotal)}</strong></div>
                         </article>
                       ))}
@@ -906,7 +907,7 @@ export default function PurchaseOrderFormPage() {
                                   </SelectContent>
                                 </Select>
                                 </div>
-                                {line.product && <div className="mt-2"><Label className="text-xs">Purchase unit</Label><Select value={getLinePurchaseUnit(line).code} onValueChange={(value) => handlePurchaseUnitChange(index, value)}><SelectTrigger className="mt-1 w-full"><SelectValue /></SelectTrigger><SelectContent>{getPurchaseUnitOptions(products.find((product) => product._id === line.product), line.purchaseUnitSnapshot).map((unit) => <SelectItem key={unit.code} value={unit.code}>{unit.label} · {unit.baseQuantity} {line.productUnit || 'unit'}{unit.baseQuantity === 1 ? '' : 's'}</SelectItem>)}</SelectContent></Select><p className="mt-1 text-xs text-slate-500">{line.qtyOrdered * getLinePurchaseUnit(line).baseQuantity} {line.productUnit || 'base units'} in stock units</p></div>}
+                                {line.product && <div className="mt-2"><Label className="text-xs">{t('purchase.form.purchaseUnit', 'Purchase unit')}</Label><Select value={getLinePurchaseUnit(line).code} onValueChange={(value) => handlePurchaseUnitChange(index, value)}><SelectTrigger className="mt-1 w-full"><SelectValue /></SelectTrigger><SelectContent>{getPurchaseUnitOptions(products.find((product) => product._id === line.product), line.purchaseUnitSnapshot).map((unit) => <SelectItem key={unit.code} value={unit.code}>{unit.label} · {t('purchase.form.purchaseUnitContents', '{{count}} {{unit}} per purchase unit', { count: unit.baseQuantity, unit: line.productUnit || t('purchase.form.baseUnit', 'base units') })}</SelectItem>)}</SelectContent></Select><p className="mt-1 text-xs text-slate-500">{t('purchase.form.stockUnitQuantity', '{{count}} {{unit}} in stock units', { count: line.qtyOrdered * getLinePurchaseUnit(line).baseQuantity, unit: line.productUnit || t('purchase.form.baseUnit', 'base units') })}</p></div>}
                               </TableCell>
                               <TableCell>
                                 <Input
@@ -979,7 +980,7 @@ export default function PurchaseOrderFormPage() {
                                     onValueChange={(value) => handleLineBudgetLineChange(index, value === 'none' ? '' : value)}
                                   >
                                     <SelectTrigger className="w-full border-slate-200 bg-white text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white">
-                                      <SelectValue placeholder="Select budget line..." />
+                                      <SelectValue placeholder={t('purchase.form.selectBudgetLine', 'Select a budget line')} />
                                     </SelectTrigger>
                                     <SelectContent className="max-h-[240px] border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
                                       <SelectItem value="none" className="dark:text-slate-200">{t('common.none', 'None')}</SelectItem>

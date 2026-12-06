@@ -358,7 +358,9 @@ export default function DeliveryNoteDetailPage() {
     </Badge>
   );
 
-  const { formatCurrency } = useCurrency();
+  const locale = i18n.resolvedLanguage || i18n.language;
+  const { formatCurrency: formatDisplayCurrency } = useCurrency();
+  const formatCurrency = (amount: number, from?: string) => formatDisplayCurrency(amount, from, locale);
   const noteLines = deliveryNote?.lines || [];
   const subtotal = noteLines.reduce((sum, line) => sum + getLineSubtotal(line), 0);
   const taxAmount = noteLines.reduce((sum, line) => sum + getLineTax(line), 0);
@@ -369,7 +371,7 @@ export default function DeliveryNoteDetailPage() {
 
   const formatDate = (dateStr: string) => {
     if (!dateStr) return '-';
-    return new Date(dateStr).toLocaleDateString(i18n.language, {
+    return new Date(dateStr).toLocaleDateString(locale, {
       year: 'numeric',
       month: 'long',
       day: 'numeric'
@@ -651,7 +653,7 @@ export default function DeliveryNoteDetailPage() {
                 <CardHeader className="border-b border-slate-100 bg-slate-50/50 px-5 py-4 dark:border-slate-800 dark:bg-slate-900/50">
                   <CardTitle className="flex items-center gap-2 text-base font-semibold text-slate-900 dark:text-white">
                     <User className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-                    Client
+                    {t('deliveryNote.client', 'Client')}
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3 p-5">
@@ -692,7 +694,7 @@ export default function DeliveryNoteDetailPage() {
                 <CardHeader className="border-b border-slate-100 bg-slate-50/50 px-5 py-4 dark:border-slate-800 dark:bg-slate-900/50">
                   <CardTitle className="flex items-center gap-2 text-base font-semibold text-slate-900 dark:text-white">
                     <Truck className="h-5 w-5 text-amber-600 dark:text-amber-400" />
-                    Delivery Details
+                    {t('deliveryNote.deliveryDetails', 'Delivery details')}
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3 p-5">
@@ -735,7 +737,7 @@ export default function DeliveryNoteDetailPage() {
                       <div className="text-sm text-slate-600 dark:text-slate-300">
                         <div className="mb-1 flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
                           <MapPin className="h-3 w-3" />
-                          Delivery Address
+                          {t('deliveryNote.deliveryAddress', 'Delivery address')}
                         </div>
                         <p className="leading-relaxed text-slate-800 dark:text-slate-200">{deliveryNote.deliveryAddress}</p>
                       </div>
@@ -749,7 +751,7 @@ export default function DeliveryNoteDetailPage() {
                 <CardHeader className="border-b border-slate-100 bg-slate-50/50 px-5 py-4 dark:border-slate-800 dark:bg-slate-900/50">
                   <CardTitle className="flex items-center gap-2 text-base font-semibold text-slate-900 dark:text-white">
                     <BarChart3 className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
-                    Summary
+                    {t('deliveryNote.summary', 'Summary')}
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3 p-5">

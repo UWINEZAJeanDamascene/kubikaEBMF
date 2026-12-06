@@ -188,7 +188,7 @@ function SerialNumberSelector({
         onChange={(event) => onChange(Array.from(event.currentTarget.selectedOptions, (option) => option.value))}
         disabled={disabled || loading || !warehouseId}
         className="w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-sm text-slate-900 disabled:opacity-50 dark:border-slate-600 dark:bg-slate-800 dark:text-white"
-        aria-label={`Select ${expectedCount} serial number(s)`}
+        aria-label={t('deliveryNote.selectSerialNumbers', 'Select {{count}} serial numbers', { count: expectedCount })}
       >
         {serials.map((serial) => (
           <option key={serial._id} value={serial._id}>{serial.serialNo}</option>
@@ -316,7 +316,7 @@ function BatchAutocomplete({ productId, warehouseId, value, onChange, disabled }
               >
                 <div className="font-medium">{batch.batchNo}</div>
                 <div className="text-xs text-gray-500 dark:text-gray-400">
-                  Qty: {batch.qtyOnHand}
+                  {t('deliveryNote.availableBatchQty', 'Available quantity: {{qty}}', { qty: batch.qtyOnHand })}
                 </div>
               </button>
             ))
@@ -328,7 +328,8 @@ function BatchAutocomplete({ productId, warehouseId, value, onChange, disabled }
 }
 
 function DeliveryNoteCreatePageContent() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = i18n.resolvedLanguage || i18n.language;
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const [searchParams] = useSearchParams();
@@ -691,7 +692,8 @@ function DeliveryNoteCreatePageContent() {
     }
   };
 
-  const { formatCurrency } = useCurrency();
+  const { formatCurrency: formatDisplayCurrency } = useCurrency();
+  const formatCurrency = (amount: number, from?: string) => formatDisplayCurrency(amount, from, locale);
 
   if (loading) {
     return (

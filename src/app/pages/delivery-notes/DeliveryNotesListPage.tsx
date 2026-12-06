@@ -94,7 +94,8 @@ interface Client {
 }
 
 export default function DeliveryNotesListPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = i18n.resolvedLanguage || i18n.language;
   const STATUS_OPTIONS = [
     { value: 'all', label: t('common.allStatus', 'All Status') },
     { value: 'draft', label: t('deliveryNote.status.draft', 'Draft') },
@@ -209,7 +210,8 @@ export default function DeliveryNotesListPage() {
     </Badge>
   );
 
-  const { formatCurrency } = useCurrency();
+  const { formatCurrency: formatDisplayCurrency } = useCurrency();
+  const formatCurrency = (amount: number, from?: string) => formatDisplayCurrency(amount, from, locale);
 
   const toNumber = (val: any): number => {
     if (typeof val === 'number') return val;
@@ -219,7 +221,7 @@ export default function DeliveryNotesListPage() {
 
   const formatDate = (dateStr: string) => {
     if (!dateStr) return '-';
-    return new Date(dateStr).toLocaleDateString();
+    return new Date(dateStr).toLocaleDateString(locale);
   };
 
   const clearFilters = () => {

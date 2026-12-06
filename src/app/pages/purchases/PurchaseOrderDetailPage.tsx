@@ -154,15 +154,11 @@ interface PurchaseReturn {
   lines?: Array<{ qtyReturned: number | string }>;
 }
 
-const STATUS_FLOW = [
-  { status: 'draft', label: 'Draft' },
-  { status: 'approved', label: 'Approved' },
-  { status: 'partially_received', label: 'Partially Received' },
-  { status: 'fully_received', label: 'Fully Received' },
-];
+const STATUS_FLOW = ['draft', 'approved', 'partially_received', 'fully_received'] as const;
 
 export default function PurchaseOrderDetailPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = i18n.resolvedLanguage || i18n.language;
   const { baseCurrency, displayCurrency, convertAmount, formatCurrency: formatDisplayCurrency } = useCurrency();
   const navigate = useNavigate();
   const { id } = useParams();
@@ -428,7 +424,7 @@ export default function PurchaseOrderDetailPage() {
   }
 
   const getStatusStep = (status: string) => {
-    const stepIndex = STATUS_FLOW.findIndex(s => s.status === status);
+    const stepIndex = STATUS_FLOW.findIndex((step) => step === status);
     if (status === 'cancelled') return -1;
     return stepIndex;
   };
@@ -447,7 +443,7 @@ export default function PurchaseOrderDetailPage() {
       } else {
         num = amount;
       }
-      return formatDisplayCurrency(num, currency || purchaseOrder?.currencyCode || baseCurrency);
+      return formatDisplayCurrency(num, currency || purchaseOrder?.currencyCode || baseCurrency, locale);
     } catch {
       return '0.00';
     }
@@ -455,7 +451,7 @@ export default function PurchaseOrderDetailPage() {
 
   const formatDate = (dateStr: string) => {
     if (!dateStr) return '-';
-    return new Date(dateStr).toLocaleDateString();
+    return new Date(dateStr).toLocaleDateString(locale);
   };
 
   if (loading) {
@@ -528,7 +524,7 @@ export default function PurchaseOrderDetailPage() {
                 <div className="mt-4 flex flex-wrap items-center gap-2">
                   {getStatusBadge(purchaseOrder.status)}
                   <Badge variant="outline" className="dark:border-slate-700 dark:text-slate-400">
-                    Display: {displayCurrency} · Order: {purchaseOrder.currencyCode}
+                    {t('purchase.detail.displayCurrency', 'Display currency:')} {displayCurrency} · {t('purchase.detail.orderCurrency', 'Order currency:')} {purchaseOrder.currencyCode}
                   </Badge>
                   <Badge variant="outline" className="gap-1 dark:border-slate-700 dark:text-slate-400">
                     <CalendarDays className="h-3 w-3" />
@@ -569,7 +565,7 @@ export default function PurchaseOrderDetailPage() {
               </p>
               <div className="flex items-center gap-1 overflow-x-auto pb-2 sm:gap-2">
                 {STATUS_FLOW.map((step, index) => (
-                  <div key={step.status} className="flex items-center flex-shrink-0">
+                  <div key={step} className="flex items-center flex-shrink-0">
                     <div
                       className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium sm:gap-2 sm:px-4 sm:py-2 sm:text-sm ${
                         index <= currentStatusStep
@@ -584,7 +580,7 @@ export default function PurchaseOrderDetailPage() {
                       ) : (
                         <div className="h-3.5 w-3.5 flex-shrink-0 sm:h-4 sm:w-4" />
                       )}
-                      <span className="whitespace-nowrap">{step.label}</span>
+                      <span className="whitespace-nowrap">{t(`purchase.status.${step}`, step.replace('_', ' '))}</span>
                     </div>
                     {index < STATUS_FLOW.length - 1 && (
                       <div
@@ -695,7 +691,7 @@ export default function PurchaseOrderDetailPage() {
           {/* Metric Tiles */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <MetricTile
-              title={purchaseReturnTotal > 0 ? 'Net after returns' : t('purchase.detail.total', 'Total Amount')}
+              title={purchaseReturnTotal > 0 ? t('purchase.detail.netAfterReturns', 'Net amount after purchase returns') : t('purchase.detail.total', 'Total Amount')}
               value={formatCurrency(netPurchaseAmount, purchaseOrder.currencyCode)}
               icon={<Banknote className="h-5 w-5" />}
               tone="blue"
@@ -745,7 +741,7 @@ export default function PurchaseOrderDetailPage() {
                 className="flex-shrink-0 data-[state=active]:bg-slate-100 data-[state=active]:text-slate-900 dark:data-[state=active]:bg-slate-800 dark:data-[state=active]:text-white"
               >
                 <ArrowLeftRight className="mr-1.5 h-4 w-4" />
-                Purchase Returns
+                {t('purchase.detail.returns', 'Purchase returns')}
                 {purchaseReturns.length > 0 && (
                   <Badge variant="secondary" className="ml-2 bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
                     {purchaseReturns.length}
@@ -894,17 +890,17 @@ export default function PurchaseOrderDetailPage() {
                         </div>
                       )}
                       <div className="text-right">
-                        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Original total</p>
+                        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t('purchase.detail.originalTotal', 'Original total')}</p>
                         <p className="mt-1 text-sm font-medium text-slate-950 dark:text-white">{formatCurrency(purchaseOrder.totalAmount, purchaseOrder.currencyCode)}</p>
                       </div>
                       {purchaseReturnTotal > 0 && (
                         <>
                           <div className="text-right">
-                            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Purchase return deduction</p>
+                            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t('purchase.detail.returnDeduction', 'Purchase return deduction')}</p>
                             <p className="mt-1 text-sm font-medium text-rose-600 dark:text-rose-400">-{formatCurrency(purchaseReturnTotal, purchaseOrder.currencyCode)}</p>
                           </div>
                           <div className="text-right">
-                            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Net after returns</p>
+                            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t('purchase.detail.netAfterReturns', 'Net amount after purchase returns')}</p>
                             <p className="mt-1 text-lg font-bold text-slate-950 dark:text-white">{formatCurrency(netPurchaseAmount, purchaseOrder.currencyCode)}</p>
                           </div>
                         </>
@@ -996,33 +992,33 @@ export default function PurchaseOrderDetailPage() {
             <TabsContent value="returns" className="mt-4">
               <Card className="overflow-hidden border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
                 <CardHeader className="border-b border-slate-100 bg-slate-50/50 dark:border-slate-800 dark:bg-slate-900/30">
-                  <PanelTitle icon={<ArrowLeftRight className="h-4 w-4" />} title="Purchase Returns" />
+                  <PanelTitle icon={<ArrowLeftRight className="h-4 w-4" />} title={t('purchase.detail.returns', 'Purchase returns')} />
                 </CardHeader>
                 <CardContent className="p-5">
                   {purchaseReturnsLoading ? (
                     <div className="flex min-h-[140px] items-center justify-center gap-2 text-sm text-slate-500">
-                      <Loader2 className="h-4 w-4 animate-spin" /> Loading purchase returns...
+                      <Loader2 className="h-4 w-4 animate-spin" /> {t('purchase.detail.loadingReturns', 'Loading purchase returns...')}
                     </div>
                   ) : purchaseReturnsError ? (
                     <p role="alert" className="py-8 text-center text-sm text-rose-600 dark:text-rose-400">{purchaseReturnsError}</p>
                   ) : purchaseReturns.length === 0 ? (
                     <div className="flex min-h-[140px] flex-col items-center justify-center text-slate-500 dark:text-slate-400">
                       <ArrowLeftRight className="mb-2 h-8 w-8 text-slate-300 dark:text-slate-600" />
-                      <p className="text-sm">No purchase returns recorded for this order.</p>
+                      <p className="text-sm">{t('purchase.detail.noReturns', 'No purchase returns have been recorded for this order.')}</p>
                     </div>
                   ) : (
                     <>
                       <div className="mb-5 flex flex-wrap justify-end gap-6 border-b border-slate-100 pb-4 dark:border-slate-800">
                         <div className="text-right">
-                          <p className="text-xs uppercase tracking-wide text-slate-500">Original amount</p>
+                          <p className="text-xs uppercase tracking-wide text-slate-500">{t('purchase.detail.originalAmount', 'Original amount')}</p>
                           <p className="font-medium">{formatCurrency(purchaseOrder.totalAmount, purchaseOrder.currencyCode)}</p>
                         </div>
                         <div className="text-right">
-                          <p className="text-xs uppercase tracking-wide text-slate-500">Confirmed returns</p>
+                          <p className="text-xs uppercase tracking-wide text-slate-500">{t('purchase.detail.confirmedReturns', 'Confirmed returns')}</p>
                           <p className="font-medium text-rose-600 dark:text-rose-400">-{formatCurrency(purchaseReturnTotal, purchaseOrder.currencyCode)}</p>
                         </div>
                         <div className="text-right">
-                          <p className="text-xs uppercase tracking-wide text-slate-500">Net after returns</p>
+                          <p className="text-xs uppercase tracking-wide text-slate-500">{t('purchase.detail.netAfterReturns', 'Net amount after purchase returns')}</p>
                           <p className="font-bold">{formatCurrency(netPurchaseAmount, purchaseOrder.currencyCode)}</p>
                         </div>
                       </div>
@@ -1030,11 +1026,11 @@ export default function PurchaseOrderDetailPage() {
                         <Table>
                           <TableHeader>
                             <TableRow>
-                              <TableHead>Return reference</TableHead>
-                              <TableHead>Date</TableHead>
-                              <TableHead>GRN</TableHead>
-                              <TableHead>Status</TableHead>
-                              <TableHead className="text-right">Amount</TableHead>
+                              <TableHead>{t('purchase.detail.returnReference', 'Return reference')}</TableHead>
+                              <TableHead>{t('purchase.detail.date', 'Date')}</TableHead>
+                              <TableHead>{t('purchase.detail.grnRef', 'Goods receipt reference')}</TableHead>
+                              <TableHead>{t('purchase.detail.status', 'Status')}</TableHead>
+                              <TableHead className="text-right">{t('purchase.detail.amount', 'Amount')}</TableHead>
                             </TableRow>
                           </TableHeader>
                           <TableBody>
@@ -1045,7 +1041,7 @@ export default function PurchaseOrderDetailPage() {
                                   <TableCell className="font-medium">{purchaseReturn.referenceNo}</TableCell>
                                   <TableCell>{formatDate(purchaseReturn.returnDate)}</TableCell>
                                   <TableCell>{sourceGrn}</TableCell>
-                                  <TableCell><Badge variant="outline" className="capitalize">{purchaseReturn.status}</Badge></TableCell>
+                                  <TableCell><Badge variant="outline" className="capitalize">{t(`purchaseReturns.status.${purchaseReturn.status}`, purchaseReturn.status)}</Badge></TableCell>
                                   <TableCell className="text-right font-medium">{formatCurrency(Number(purchaseReturn.totalAmount) || 0, purchaseOrder.currencyCode)}</TableCell>
                                 </TableRow>
                               );
@@ -1078,7 +1074,7 @@ export default function PurchaseOrderDetailPage() {
                   {/* Payment Summary Tiles */}
                   <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
                     <MetricTile
-                      title={purchaseReturnTotal > 0 ? 'Net after returns' : t('purchase.detail.totalAmount', 'Total Amount')}
+                      title={purchaseReturnTotal > 0 ? t('purchase.detail.netAfterReturns', 'Net amount after purchase returns') : t('purchase.detail.totalAmount', 'Total Amount')}
                       value={formatCurrency(netPurchaseAmount, purchaseOrder.currencyCode)}
                       icon={<Banknote className="h-5 w-5" />}
                       tone="blue"
@@ -1106,7 +1102,7 @@ export default function PurchaseOrderDetailPage() {
                   ) : (
                     <>
                     <div className="space-y-3 xl:hidden">
-                      {(purchaseOrder.payments || []).map((payment: any, idx: number) => <article key={idx} className="rounded-lg border border-slate-200 p-3 dark:border-slate-700 dark:bg-slate-900"><div className="flex items-center justify-between gap-2"><span className="text-sm text-slate-500">{new Date(payment.paidDate || payment.date).toLocaleDateString()}</span><Badge variant="outline">{payment.paymentMethod}</Badge></div><p className="mt-2 text-lg font-semibold">{formatCurrency(payment.amount, purchaseOrder.currencyCode)}</p>{payment.notes && <p className="mt-1 text-sm text-slate-500">{payment.notes}</p>}</article>)}
+                      {(purchaseOrder.payments || []).map((payment: any, idx: number) => <article key={idx} className="rounded-lg border border-slate-200 p-3 dark:border-slate-700 dark:bg-slate-900"><div className="flex items-center justify-between gap-2"><span className="text-sm text-slate-500">{new Date(payment.paidDate || payment.date).toLocaleDateString(locale)}</span><Badge variant="outline">{t(`purchase.detail.paymentMethods.${payment.paymentMethod}`, payment.paymentMethod)}</Badge></div><p className="mt-2 text-lg font-semibold">{formatCurrency(payment.amount, purchaseOrder.currencyCode)}</p>{payment.notes && <p className="mt-1 text-sm text-slate-500">{payment.notes}</p>}</article>)}
                     </div>
                     <div className="hidden overflow-x-auto xl:block">
                       <Table>
@@ -1121,10 +1117,10 @@ export default function PurchaseOrderDetailPage() {
                         <TableBody>
                           {(purchaseOrder.payments || []).map((payment: any, idx: number) => (
                             <TableRow key={idx} className="border-b-slate-100 dark:border-b-slate-800/50">
-                              <TableCell className="text-sm text-slate-600 dark:text-slate-300">{new Date(payment.paidDate || payment.date).toLocaleDateString()}</TableCell>
+                              <TableCell className="text-sm text-slate-600 dark:text-slate-300">{new Date(payment.paidDate || payment.date).toLocaleDateString(locale)}</TableCell>
                               <TableCell>
                                 <Badge variant="outline" className="text-xs dark:border-slate-700 dark:text-slate-300">
-                                  {payment.paymentMethod}
+                                  {t(`purchase.detail.paymentMethods.${payment.paymentMethod}`, payment.paymentMethod)}
                                 </Badge>
                               </TableCell>
                               <TableCell className="text-right font-mono font-medium text-sm text-slate-950 dark:text-white">{formatCurrency(payment.amount, purchaseOrder.currencyCode)}</TableCell>
@@ -1218,7 +1214,7 @@ export default function PurchaseOrderDetailPage() {
                       ))}
                       className="mt-1 border-slate-200 bg-white text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
                     />
-                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Entered in {displayCurrency}; applied to the {purchaseOrder.currencyCode} order balance and converted for the selected bank account.</p>
+                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{t('purchase.detail.paymentCurrencyHint', 'Entered in {{displayCurrency}}; applied to the {{orderCurrency}} order balance and converted for the selected bank account.', { displayCurrency, orderCurrency: purchaseOrder.currencyCode })}</p>
                   </div>
                   <div>
                     <Label className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t('purchase.detail.paymentMethod', 'Payment Method')}</Label>
@@ -1245,7 +1241,7 @@ export default function PurchaseOrderDetailPage() {
                       <Label className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t('purchase.detail.bankAccount', 'Bank Account')}</Label>
                       <Select value={bankAccountId} onValueChange={setBankAccountId}>
                         <SelectTrigger className="mt-1 border-slate-200 bg-white text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white">
-                          <SelectValue placeholder="Select bank account" />
+                          <SelectValue placeholder={t('purchase.detail.selectBankAccount', 'Select a bank account')} />
                         </SelectTrigger>
                         <SelectContent className="border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
                           {bankAccounts.map((acc) => (
