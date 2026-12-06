@@ -37,6 +37,7 @@ import { Label } from "@/app/components/ui/label";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import type { ProductUnitOption } from "@/lib/productUnits";
+import { useCurrency } from "@/contexts/CurrencyContext";
 
 /* ═══════════════════════════════════════════════════════════════
    TYPES
@@ -111,7 +112,10 @@ interface ReturnLine {
    COMPONENT
    ═══════════════════════════════════════════════════════════════ */
 export default function PurchaseReturnCreatePage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = i18n.resolvedLanguage || i18n.language;
+  const { formatCurrency: formatDisplayCurrency } = useCurrency();
+  const formatCurrency = (amount: number) => formatDisplayCurrency(amount, undefined, locale);
   const navigate = useNavigate();
 
   const [loading, setLoading] = useState(false);
@@ -165,18 +169,18 @@ export default function PurchaseReturnCreatePage() {
           setGrnFetchError(purchaseError instanceof Error ? purchaseError.message : t("purchaseReturn.loadDirectPurchasesFailed", "Could not load received direct purchases."));
         }
         if (list.length === 0 && purchaseRows.length === 0 && !purchaseLoadFailed) {
-          setGrnFetchError("No confirmed GRNs or received direct purchases are available for return.");
+          setGrnFetchError(t("purchaseReturn.noSourcesAvailable", "No confirmed goods received notes or received direct purchases are available for return."));
         }
       } else {
         setGrns([]);
         setPurchases([]);
-        setGrnFetchError("Could not load confirmed GRNs.");
+        setGrnFetchError(t("purchaseReturn.loadSourcesFailed", "Could not load confirmed goods received notes."));
       }
     } catch (error: any) {
       console.error("[PurchaseReturnCreatePage] Failed to fetch GRNs:", error);
       setGrns([]);
       setPurchases([]);
-      setGrnFetchError(error?.message || "Failed to fetch confirmed GRNs");
+      setGrnFetchError(error?.message || t("purchaseReturn.loadSourcesFailed", "Could not load confirmed goods received notes."));
     } finally {
       setLoadingGrns(false);
     }
@@ -449,12 +453,12 @@ export default function PurchaseReturnCreatePage() {
                   {loadingGrns ? (
                     <div className="flex items-center gap-2 py-2 text-sm text-slate-500">
                       <Loader2 className="h-4 w-4 animate-spin" />
-                      Loading return sources...
+                      {t("purchaseReturn.loadingSources", "Loading return sources...")}
                     </div>
                   ) : loading ? (
                     <div className="flex items-center gap-2 py-2 text-sm text-slate-500">
                       <Loader2 className="h-4 w-4 animate-spin" />
-                      Loading source details...
+                      {t("purchaseReturn.loadingDetails", "Loading source details...")}
                     </div>
                   ) : sourceType === "grn" ? (
                     <Select value={selectedGRNId || undefined} onValueChange={handleGRNSelect}>
@@ -509,21 +513,21 @@ export default function PurchaseReturnCreatePage() {
                   <CardContent>
                     {sourceType === "purchase" && lines.some((line) => line.trackingType !== "none") && (
                       <p className="mb-4 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-300">
-                        Tracked products must be returned against their confirmed GRN so their batch or serial numbers can be validated.
+                        {t("purchaseReturn.trackedGRNRequired", "Tracked products must be returned against their confirmed goods received note so batch or serial numbers can be validated.") }
                       </p>
                     )}
                     <div className="space-y-3 xl:hidden">
                       {lines.map((line, index) => {
                         const availableQty = line.qtyReceived - line.qtyPreviouslyReturned;
-                        const purchaseUnit = line.purchaseUnitSnapshot?.label || line.productUnit || "unit";
+                        const purchaseUnit = line.purchaseUnitSnapshot?.label || line.productUnit || t("purchaseReturn.unit", "unit");
                         return <article key={index} className="rounded-lg border border-slate-200 p-3 dark:border-slate-700 dark:bg-slate-900">
                           <div className="font-medium text-slate-900 dark:text-white">{line.productName}</div>
-                          <div className="text-xs text-slate-500 dark:text-slate-400">{line.productSku} · {purchaseUnit} (×{line.purchaseUnitSnapshot?.baseQuantity || 1} {line.productUnit || "base units"})</div>
+                            <div className="text-xs text-slate-500 dark:text-slate-400">{line.productSku} · {purchaseUnit} (×{line.purchaseUnitSnapshot?.baseQuantity || 1} {line.productUnit || t("purchaseReturn.baseUnits", "base units")})</div>
                           <dl className="mt-3 grid grid-cols-2 gap-3 border-t border-slate-200 pt-3 text-xs dark:border-slate-700">
                             <div><dt className="text-slate-500">{t("purchaseReturn.qtyReceived", "Received")}</dt><dd>{line.qtyReceived} {purchaseUnit}</dd></div>
                             <div><dt className="text-slate-500">{t("purchaseReturn.alreadyReturned", "Already returned")}</dt><dd>{line.qtyPreviouslyReturned} {purchaseUnit}</dd></div>
                             <div><dt className="text-slate-500">{t("purchaseReturn.available", "Available")}</dt><dd>{availableQty} {purchaseUnit}</dd></div>
-                            <div><dt className="text-slate-500">{t("purchaseReturn.unitCost", "Unit cost")}</dt><dd>{line.unitCost.toFixed(2)}</dd></div>
+                            <div><dt className="text-slate-500">{t("purchaseReturn.unitCost", "Unit cost")}</dt><dd>{formatCurrency(line.unitCost)}</dd></div>
                           </dl>
                           <div className="mt-3 flex items-center justify-between gap-3 border-t border-slate-200 pt-3 dark:border-slate-700">
                             <label className="text-xs text-slate-500">{t("purchaseReturn.qtyToReturn", "Quantity to return")}</label>
@@ -532,8 +536,8 @@ export default function PurchaseReturnCreatePage() {
                               : <Input type="number" min={0} max={availableQty} step="any" value={line.qtyToReturn} onChange={(e) => handleLineChange(index, parseFloat(e.target.value) || 0)} className="h-9 w-28 text-right" disabled={availableQty <= 0} />}
                           </div>
                           {renderSerialSelector(line, index)}
-                          <p className="mt-1 text-right text-xs text-slate-500">{line.qtyToReturn * (line.purchaseUnitSnapshot?.baseQuantity || 1)} base units</p>
-                          <p className="mt-2 text-right text-sm font-semibold">{(line.qtyToReturn * line.unitCost).toFixed(2)}</p>
+                          <p className="mt-1 text-right text-xs text-slate-500">{t("purchaseReturn.baseUnitQuantity", "{{count}} base units", { count: line.qtyToReturn * (line.purchaseUnitSnapshot?.baseQuantity || 1) })}</p>
+                          <p className="mt-2 text-right text-sm font-semibold">{formatCurrency(line.qtyToReturn * line.unitCost)}</p>
                         </article>;
                       })}
                     </div>
@@ -553,12 +557,12 @@ export default function PurchaseReturnCreatePage() {
                         <TableBody>
                           {lines.map((line, index) => {
                             const availableQty = line.qtyReceived - line.qtyPreviouslyReturned;
-                            const purchaseUnit = line.purchaseUnitSnapshot?.label || line.productUnit || "unit";
+                            const purchaseUnit = line.purchaseUnitSnapshot?.label || line.productUnit || t("purchaseReturn.unit", "unit");
                             return (
                               <TableRow key={index} className="transition-colors hover:bg-slate-50/60 dark:hover:bg-slate-900/40">
                                 <TableCell>
                                   <div className="font-medium text-slate-900 dark:text-white">{line.productName}</div>
-                                  <div className="text-xs text-slate-500 dark:text-slate-400">{line.productSku} · {purchaseUnit} (×{line.purchaseUnitSnapshot?.baseQuantity || 1} {line.productUnit || "base units"})</div>
+                                  <div className="text-xs text-slate-500 dark:text-slate-400">{line.productSku} · {purchaseUnit} (×{line.purchaseUnitSnapshot?.baseQuantity || 1} {line.productUnit || t("purchaseReturn.baseUnits", "base units")})</div>
                                 </TableCell>
                                 <TableCell className="text-right text-slate-600 dark:text-slate-300">{line.qtyReceived}</TableCell>
                                 <TableCell className="text-right text-slate-600 dark:text-slate-300">{line.qtyPreviouslyReturned}</TableCell>
@@ -577,8 +581,8 @@ export default function PurchaseReturnCreatePage() {
                                       disabled={availableQty <= 0}
                                     />}
                                 </TableCell>
-                                <TableCell className="text-right font-mono text-slate-600 dark:text-slate-300">{line.unitCost.toFixed(2)}</TableCell>
-                                <TableCell className="text-right font-medium text-slate-900 dark:text-white">{(line.qtyToReturn * line.unitCost).toFixed(2)}</TableCell>
+                                <TableCell className="text-right font-mono text-slate-600 dark:text-slate-300">{formatCurrency(line.unitCost)}</TableCell>
+                                <TableCell className="text-right font-medium text-slate-900 dark:text-white">{formatCurrency(line.qtyToReturn * line.unitCost)}</TableCell>
                               </TableRow>
                             );
                           })}
@@ -618,7 +622,7 @@ export default function PurchaseReturnCreatePage() {
                     <p className="rounded-md border border-slate-200 px-3 py-2 text-sm text-slate-700 dark:border-slate-700 dark:text-slate-200">
                       {selectedGRN?.warehouse?.name
                         || (typeof selectedPurchase?.warehouse === "object" ? selectedPurchase.warehouse.name : "")
-                        || "Select a confirmed GRN or received direct purchase"}
+                        || t("purchaseReturn.warehousePlaceholder", "Select a confirmed goods received note or received direct purchase")}
                     </p>
                   </div>
                   <div className="space-y-1.5">
@@ -644,15 +648,15 @@ export default function PurchaseReturnCreatePage() {
                   <div className="space-y-2 text-sm">
                     <div className="flex justify-between text-slate-600 dark:text-slate-300">
                       <span>{t("purchaseReturn.subtotal", "Subtotal")}</span>
-                      <span className="font-medium text-slate-900 dark:text-white">${calculateSubtotal().toFixed(2)}</span>
+                      <span className="font-medium text-slate-900 dark:text-white">{formatCurrency(calculateSubtotal())}</span>
                     </div>
                     <div className="flex justify-between text-slate-600 dark:text-slate-300">
                       <span>{t("purchaseReturn.tax", "Tax reversal")}</span>
-                      <span className="font-medium text-slate-900 dark:text-white">${calculateTax().toFixed(2)}</span>
+                      <span className="font-medium text-slate-900 dark:text-white">{formatCurrency(calculateTax())}</span>
                     </div>
                     <div className="flex justify-between border-t border-slate-200 pt-2 text-base font-bold text-slate-900 dark:border-slate-700 dark:text-white">
                       <span>{t("purchaseReturn.total", "Total")}</span>
-                      <span>${calculateTotal().toFixed(2)}</span>
+                      <span>{formatCurrency(calculateTotal())}</span>
                     </div>
                   </div>
                 </CardContent>
@@ -664,11 +668,11 @@ export default function PurchaseReturnCreatePage() {
                   <input type="checkbox" id="sendEmailPRCreate" checked={sendEmail} onChange={(e) => setSendEmail(e.target.checked)} className="h-4 w-4 rounded border-slate-300" />
                   {t("purchaseReturn.sendEmail", "Send email notification to supplier")}
                 </label>
-                <Button onClick={() => handleSave(false)} disabled={saving || !selectedGRNId || validLinesCount === 0 || !reason.trim()} className="h-10 gap-1.5 bg-slate-900 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100">
+                <Button onClick={() => handleSave(false)} disabled={saving || (!selectedGRNId && !selectedPurchaseId) || validLinesCount === 0 || !reason.trim()} className="h-10 gap-1.5 bg-slate-900 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100">
                   {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
                   {t("purchaseReturn.saveAsDraft", "Save as Draft")}
                 </Button>
-                <Button onClick={() => handleSave(true)} disabled={saving || !selectedGRNId || validLinesCount === 0 || !reason.trim()} className="h-10 gap-1.5 bg-emerald-600 text-white hover:bg-emerald-700">
+                <Button onClick={() => handleSave(true)} disabled={saving || (!selectedGRNId && !selectedPurchaseId) || validLinesCount === 0 || !reason.trim()} className="h-10 gap-1.5 bg-emerald-600 text-white hover:bg-emerald-700">
                   {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle className="h-4 w-4" />}
                   {t("purchaseReturn.saveAndConfirm", "Save & Confirm")}
                 </Button>

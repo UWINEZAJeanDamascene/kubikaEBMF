@@ -85,8 +85,10 @@ interface PaginationInfo {
    COMPONENT
    ═══════════════════════════════════════════════════════════════ */
 export default function PurchaseReturnsListPage() {
-  const { t } = useTranslation();
-  const { formatCurrency } = useCurrency();
+  const { t, i18n } = useTranslation();
+  const locale = i18n.resolvedLanguage || i18n.language;
+  const { formatCurrency: formatDisplayCurrency } = useCurrency();
+  const formatCurrency = (amount: number) => formatDisplayCurrency(amount, undefined, locale);
   const navigate = useNavigate();
 
   const [loading, setLoading] = useState(true);
@@ -174,7 +176,7 @@ export default function PurchaseReturnsListPage() {
 
   const formatDate = (dateStr: string) => {
     if (!dateStr) return "-";
-    return new Date(dateStr).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+    return new Date(dateStr).toLocaleDateString(locale, { year: "numeric", month: "short", day: "numeric" });
   };
 
   /* ════════════════════════════════
@@ -259,7 +261,7 @@ export default function PurchaseReturnsListPage() {
                   {t("purchaseReturn.filters", "Filters")}
                 </CardTitle>
                 <Button variant="ghost" size="sm" onClick={() => setShowFilters(!showFilters)} className="text-xs text-slate-500">
-                  {showFilters ? "Hide" : "Show"}
+                  {showFilters ? t("purchaseReturn.hideFilters", "Hide filters") : t("purchaseReturn.showFilters", "Show filters")}
                 </Button>
               </div>
             </CardHeader>
@@ -321,7 +323,7 @@ export default function PurchaseReturnsListPage() {
                 <div className="space-y-3 p-3 xl:hidden">
                   {returnList.map((pr) => (
                     <article key={pr._id} className="rounded-lg border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-                      <div className="flex items-start justify-between gap-3"><div className="min-w-0"><h2 className="break-all text-sm font-semibold text-slate-900 dark:text-white">{pr.referenceNo || 'N/A'}</h2><p className="mt-1 truncate text-xs text-slate-500 dark:text-slate-400">{pr.supplier?.name || '-'}</p></div><StatusBadge status={pr.status} /></div>
+                      <div className="flex items-start justify-between gap-3"><div className="min-w-0"><h2 className="break-all text-sm font-semibold text-slate-900 dark:text-white">{pr.referenceNo || t("purchaseReturn.notAvailable", "N/A")}</h2><p className="mt-1 truncate text-xs text-slate-500 dark:text-slate-400">{pr.supplier?.name || '-'}</p></div><StatusBadge status={pr.status} /></div>
                       <dl className="mt-3 grid grid-cols-2 gap-3 border-t border-slate-200 pt-3 text-xs dark:border-slate-700"><div><dt className="text-slate-500 dark:text-slate-400">{t("purchaseReturn.source", "Source")}</dt><dd className="mt-0.5 break-all">{pr.grn?.referenceNo || pr.purchase?.purchaseNumber || t('purchaseReturn.directPurchase', 'Direct purchase')}</dd></div><div><dt className="text-slate-500 dark:text-slate-400">{t('purchaseReturn.returnDate', 'Return Date')}</dt><dd className="mt-0.5">{formatDate(pr.returnDate)}</dd></div><div className="col-span-2"><dt className="text-slate-500 dark:text-slate-400">{t('purchaseReturn.totalAmount', 'Total')}</dt><dd className="mt-0.5 font-semibold text-slate-900 dark:text-white">{formatCurrency(numericAmount(pr.totalAmount))}</dd></div></dl>
                       <div className="mt-3 flex justify-end border-t border-slate-200 pt-2 dark:border-slate-700"><Button variant="ghost" size="icon" onClick={() => navigate(`/purchase-returns/${pr._id}`)} title={t('common.view', 'View')} aria-label={`${t('common.view', 'View')} ${pr.referenceNo}`}><Eye className="h-4 w-4 text-slate-500" /></Button></div>
                     </article>
@@ -358,10 +360,10 @@ export default function PurchaseReturnsListPage() {
                             <TableCell>
                               <div className="flex items-center gap-2 font-medium text-slate-900 dark:text-white">
                                 <FileText className="h-4 w-4 text-slate-400" />
-                                {pr.referenceNo || "N/A"}
+                                {pr.referenceNo || t("purchaseReturn.notAvailable", "N/A")}
                               </div>
                             </TableCell>
-                            <TableCell className="text-sm text-slate-600 dark:text-slate-300">{pr.grn?.referenceNo || pr.purchase?.purchaseNumber || "Direct purchase"}</TableCell>
+                            <TableCell className="text-sm text-slate-600 dark:text-slate-300">{pr.grn?.referenceNo || pr.purchase?.purchaseNumber || t("purchaseReturn.directPurchase", "Direct purchase")}</TableCell>
                             <TableCell className="text-sm text-slate-600 dark:text-slate-300">{pr.supplier?.name || "-"}</TableCell>
                             <TableCell className="text-sm text-slate-600 dark:text-slate-300">{formatDate(pr.returnDate)}</TableCell>
                             <TableCell><StatusBadge status={pr.status} /></TableCell>

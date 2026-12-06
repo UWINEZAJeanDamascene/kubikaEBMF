@@ -16,10 +16,8 @@ import {
   ArrowLeftRight,
   Printer,
   Mail,
-  Clock,
   Package,
   DollarSign,
-  Hash,
   MapPin,
   Receipt,
   Trash2,
@@ -120,8 +118,10 @@ interface PurchaseReturnDetail {
    COMPONENT
    ═══════════════════════════════════════════════════════════════ */
 export default function PurchaseReturnDetailPage() {
-  const { t } = useTranslation();
-  const { formatCurrency } = useCurrency();
+  const { t, i18n } = useTranslation();
+  const locale = i18n.resolvedLanguage || i18n.language;
+  const { formatCurrency: formatDisplayCurrency } = useCurrency();
+  const formatCurrency = (amount: number | string) => formatDisplayCurrency(Number(amount) || 0, undefined, locale);
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
 
@@ -216,7 +216,7 @@ export default function PurchaseReturnDetailPage() {
       setShowRefundDialog(false);
       fetchPurchaseReturn();
     } catch (err: any) {
-      setError(err.message || "Failed to process refund");
+      setError(err.message || t("purchaseReturns.refundFailed", "Failed to process supplier refund."));
     } finally {
       setProcessingRefund(false);
     }
@@ -235,12 +235,12 @@ export default function PurchaseReturnDetailPage() {
   /* ── Helpers ── */
   const formatDate = (dateStr: string) => {
     if (!dateStr) return "-";
-    return new Date(dateStr).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+    return new Date(dateStr).toLocaleDateString(locale, { year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
   };
 
   const formatDateShort = (dateStr: string) => {
     if (!dateStr) return "-";
-    return new Date(dateStr).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+    return new Date(dateStr).toLocaleDateString(locale, { year: "numeric", month: "short", day: "numeric" });
   };
 
   function StatusBadge({ status }: { status: string }) {
@@ -310,10 +310,10 @@ export default function PurchaseReturnDetailPage() {
                 </div>
                 <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                   {purchaseReturn.grn?.referenceNo
-                    ? `Linked to GRN ${purchaseReturn.grn.referenceNo}`
+                    ? t("purchaseReturns.linkedToGRN", "Linked to goods received note {{reference}}", { reference: purchaseReturn.grn.referenceNo })
                     : purchaseReturn.purchase?.purchaseNumber
-                      ? `Linked to direct purchase ${purchaseReturn.purchase.purchaseNumber}`
-                      : "No purchase source linked"}
+                      ? t("purchaseReturns.linkedToPurchase", "Linked to direct purchase {{reference}}", { reference: purchaseReturn.purchase.purchaseNumber })
+                      : t("purchaseReturns.noSourceLinked", "No purchase source linked")}
                 </p>
               </div>
             </div>
@@ -343,7 +343,7 @@ export default function PurchaseReturnDetailPage() {
                 </div>
                 <div>
                   <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">{t("purchaseReturns.supplier", "Supplier")}</p>
-                  <p className="text-sm font-semibold text-slate-900 dark:text-white">{purchaseReturn.supplier?.name || "N/A"}</p>
+                  <p className="text-sm font-semibold text-slate-900 dark:text-white">{purchaseReturn.supplier?.name || t("purchaseReturns.notAvailable", "N/A")}</p>
                   {purchaseReturn.supplier?.code && <p className="text-xs text-slate-500 dark:text-slate-400">{purchaseReturn.supplier.code}</p>}
                 </div>
               </CardContent>
@@ -356,7 +356,7 @@ export default function PurchaseReturnDetailPage() {
                 </div>
                 <div>
                   <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">{t("purchaseReturns.warehouse", "Warehouse")}</p>
-                  <p className="text-sm font-semibold text-slate-900 dark:text-white">{purchaseReturn.warehouse?.name || "N/A"}</p>
+                  <p className="text-sm font-semibold text-slate-900 dark:text-white">{purchaseReturn.warehouse?.name || t("purchaseReturns.notAvailable", "N/A")}</p>
                   {purchaseReturn.warehouse?.code && <p className="text-xs text-slate-500 dark:text-slate-400">{purchaseReturn.warehouse.code}</p>}
                 </div>
               </CardContent>
@@ -402,17 +402,17 @@ export default function PurchaseReturnDetailPage() {
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div className="space-y-2">
                       <p className="text-xs font-medium uppercase text-slate-500 dark:text-slate-400">{t("purchaseReturns.supplier", "Supplier")}</p>
-                      <p className="text-sm text-slate-900 dark:text-white">{purchaseReturn.supplier?.name || "N/A"}</p>
+                      <p className="text-sm text-slate-900 dark:text-white">{purchaseReturn.supplier?.name || t("purchaseReturns.notAvailable", "N/A")}</p>
                       {purchaseReturn.supplier?.code && <p className="text-xs text-slate-500 dark:text-slate-400">{purchaseReturn.supplier.code}</p>}
                     </div>
                     <div className="space-y-2">
                       <p className="text-xs font-medium uppercase text-slate-500 dark:text-slate-400">{t("purchaseReturns.warehouse", "Warehouse")}</p>
-                      <p className="text-sm text-slate-900 dark:text-white">{purchaseReturn.warehouse?.name || "N/A"}</p>
+                      <p className="text-sm text-slate-900 dark:text-white">{purchaseReturn.warehouse?.name || t("purchaseReturns.notAvailable", "N/A")}</p>
                       {purchaseReturn.warehouse?.code && <p className="text-xs text-slate-500 dark:text-slate-400">{purchaseReturn.warehouse.code}</p>}
                     </div>
                     <div className="space-y-2">
                       <p className="text-xs font-medium uppercase text-slate-500 dark:text-slate-400">{t("purchaseReturns.source", "Source")}</p>
-                      <p className="text-sm text-slate-900 dark:text-white">{purchaseReturn.grn?.referenceNo || purchaseReturn.purchase?.purchaseNumber || "Direct purchase"}</p>
+                      <p className="text-sm text-slate-900 dark:text-white">{purchaseReturn.grn?.referenceNo || purchaseReturn.purchase?.purchaseNumber || t("purchaseReturns.directPurchase", "Direct purchase")}</p>
                     </div>
                     <div className="space-y-2">
                       <p className="text-xs font-medium uppercase text-slate-500 dark:text-slate-400">{t("purchaseReturns.reason", "Reason")}</p>
@@ -527,7 +527,7 @@ export default function PurchaseReturnDetailPage() {
                         <div>
                           <p className="text-xs text-slate-500 dark:text-slate-400">{t("purchaseReturns.confirmedAt", "Confirmed")}</p>
                           <p className="font-medium text-slate-900 dark:text-white">{formatDate(purchaseReturn.confirmedAt)}</p>
-                          {purchaseReturn.confirmedBy && <p className="text-xs text-slate-500 dark:text-slate-400">by {purchaseReturn.confirmedBy.name}</p>}
+                          {purchaseReturn.confirmedBy && <p className="text-xs text-slate-500 dark:text-slate-400">{t("purchaseReturns.confirmedBy", "Confirmed by")} {purchaseReturn.confirmedBy.name}</p>}
                         </div>
                       </div>
                     )}
