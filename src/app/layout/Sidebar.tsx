@@ -1476,11 +1476,11 @@ export function Sidebar({
       return (
         <div
           aria-disabled="true"
-          title={collapsed ? label : undefined}
+          title={label}
           className={cn(sharedClassName, "cursor-not-allowed opacity-35")}
         >
           <item.icon className="h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
-          {!collapsed && <span className="truncate">{label}</span>}
+          {!collapsed && <span className="min-w-0 flex-1 truncate">{label}</span>}
         </div>
       );
     }
@@ -1489,7 +1489,8 @@ export function Sidebar({
       <Link
         to={item.href}
         onClick={handleNavigate}
-        title={collapsed ? label : undefined}
+        title={label}
+        aria-label={label}
         aria-current={active ? "page" : undefined}
         className={sharedClassName}
       >
@@ -1504,7 +1505,7 @@ export function Sidebar({
           )}
           aria-hidden="true"
         />
-        {!collapsed && <span className="truncate">{label}</span>}
+        {!collapsed && <span className="min-w-0 flex-1 truncate">{label}</span>}
         {!collapsed && compact && <ArrowRight className="ml-auto h-3 w-3 shrink-0 text-(--sidebar-muted) group-hover:text-(--sidebar-command-active)" aria-hidden="true" />}
       </Link>
     );
@@ -2011,7 +2012,7 @@ export function Sidebar({
                 <Link
                   to="/company-settings"
                   onClick={handleNavigate}
-                  className="flex h-8 w-8 items-center justify-center rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
+                  className="sidebar-action-primary flex h-8 w-8 items-center justify-center rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
                   title={t("nav.settings")}
                 >
                   <Settings className="h-3.5 w-3.5" />
@@ -2020,7 +2021,7 @@ export function Sidebar({
               <AlertDialog>
                 <AlertDialogTrigger asChild>
                   <button
-                    className="flex h-8 w-8 items-center justify-center rounded-xl bg-(--dashboard-rail-surface) p-1.5 text-(--sidebar-muted) hover:bg-red-600 hover:text-white transition-colors"
+                    className="sidebar-action-primary flex h-8 w-8 items-center justify-center rounded-xl bg-(--dashboard-rail-surface) p-1.5 text-(--sidebar-muted) hover:bg-red-600 hover:text-white transition-colors"
                     title={t("nav.logout")}
                   >
                     <LogOut className="h-3.5 w-3.5" />
@@ -2096,7 +2097,7 @@ export function Sidebar({
                 <Link
                   to="/company-settings"
                   onClick={handleNavigate}
-                  className="flex flex-1 items-center justify-center gap-1 md:gap-2 rounded-lg bg-(--dashboard-rail-surface) px-2 py-2 text-xs md:text-sm font-medium text-(--sidebar-muted) hover:bg-(--dashboard-rail) hover:text-(--sidebar-foreground) transition-colors"
+                  className="sidebar-action-primary flex flex-1 items-center justify-center gap-1 md:gap-2 rounded-lg bg-(--dashboard-rail-surface) px-2 py-2 text-xs md:text-sm font-medium text-(--sidebar-muted) hover:bg-(--dashboard-rail) hover:text-(--sidebar-foreground) transition-colors"
                 >
                   <Settings className="h-4 w-4" />
                   <span className="hidden sm:inline">{t("nav.settings")}</span>
@@ -2106,7 +2107,7 @@ export function Sidebar({
               <AlertDialog>
                 <AlertDialogTrigger asChild>
                   <button
-                    className="flex items-center justify-center rounded-lg bg-(--dashboard-rail-surface) p-2 text-(--sidebar-muted) hover:bg-red-600 hover:text-white transition-colors"
+                    className="sidebar-action-primary flex items-center justify-center rounded-lg bg-(--dashboard-rail-surface) p-2 text-(--sidebar-muted) hover:bg-red-600 hover:text-white transition-colors"
                     title={t("nav.logout")}
                   >
                     <LogOut className="h-4 w-4" />

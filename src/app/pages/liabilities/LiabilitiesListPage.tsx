@@ -254,7 +254,7 @@ export default function LiabilitiesListPage() {
           <Card className="overflow-hidden border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
             <CardContent className="p-0">
               <div className="space-y-3 p-3 xl:hidden">
-                {loading ? Array.from({ length: 3 }).map((_, i) => <div key={i} className="h-36 animate-pulse rounded-xl bg-slate-100 dark:bg-slate-800" />) : liabilities.length === 0 ? <div className="rounded-xl border border-dashed border-slate-300 px-5 py-10 text-center dark:border-slate-700"><Scale className="mx-auto h-8 w-8 text-slate-400"/><p className="mt-2 text-sm font-medium dark:text-white">{t('liabilities.noLiabilities')}</p><Button variant="outline" size="sm" className="mt-4 min-h-10" onClick={() => navigate('/liabilities/new')} permission="loans:create"><Plus className="mr-2 h-4 w-4"/>{t("liabilities.page.addLiability", 'Add Liability')}</Button></div> : liabilities.map((liability) => {
+                {loading ? Array.from({ length: 3 }).map((_, i) => <div key={i} className="h-36 animate-pulse rounded-xl bg-slate-100 dark:bg-slate-800" />) : liabilities.length === 0 ? <div className="rounded-xl border border-dashed border-slate-300 px-5 py-10 text-center dark:border-slate-700"><Scale className="mx-auto h-8 w-8 text-slate-400"/><p className="mt-2 text-sm font-medium dark:text-white">{t('liabilities.noLiabilities')}</p><Button variant="default" size="sm" className="mt-4 min-h-10" onClick={() => navigate('/liabilities/new')} permission="loans:create"><Plus className="mr-2 h-4 w-4"/>{t("liabilities.page.addLiability", 'Add Liability')}</Button></div> : liabilities.map((liability) => {
                   const progress = getRepaymentProgress(liability);
                   return <div key={liability._id} className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900">
                     <div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="font-mono text-xs font-semibold text-indigo-600 dark:text-indigo-300">{liability.loanNumber}</p><p className="mt-1 text-sm font-semibold text-slate-900 dark:text-white">{liability.name}</p><p className="mt-0.5 text-xs text-slate-500">{liability.lenderName}</p></div>{getStatusBadge(liability.status)}</div>
@@ -307,7 +307,7 @@ export default function LiabilitiesListPage() {
                               {t("liabilities.page.emptyHint", "No liabilities found. Create a new liability to start tracking your borrowings and repayments.")}
                             </p>
                             <Button
-                              variant="outline"
+                              variant="default"
                               size="sm"
                               className="mt-4 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                               onClick={() => navigate('/liabilities/new')}

@@ -393,11 +393,10 @@ export default function BatchesPage() {
   const quarantinedCount = batches.filter((batch) => batch.isQuarantined).length;
   const expiryRiskCount = batches.filter((batch) => isExpired(batch.expiryDate) || isNearingExpiry(batch.expiryDate)).length;
   const hasExpiredRisk = riskBatches.some((batch) => isExpired(batch.expiryDate));
-
   return (
     <Layout>
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-900">
-        <Box sx={{ p: { xs: 2, sm: 3 } }} className="dark:text-white">
+      <div className="min-h-screen w-full min-w-0 max-w-full overflow-x-hidden bg-slate-50 dark:bg-slate-900">
+        <Box sx={{ p: { xs: 2, sm: 3 }, width: '100%', maxWidth: '100%', minWidth: 0, boxSizing: 'border-box' }} className="dark:text-white">
           <div className="mb-5 rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
@@ -438,18 +437,18 @@ export default function BatchesPage() {
             {riskBatches.length === 0 ? (
               <Typography variant="body2" sx={{ color: dark ? '#94a3b8' : '#64748b' }}>{riskLoading ? t('common.batches.checkingExpiry') : t('common.batches.noExpiryRisk')}</Typography>
             ) : (
-              <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
+              <div className="grid min-w-0 gap-2 lg:grid-cols-2 xl:grid-cols-3">
                 {riskBatches.slice(0, 12).map((batch) => {
                   const expired = isExpired(batch.expiryDate);
                   const productName = typeof batch.product === 'object' ? batch.product.name : batch.batchNo;
                   const warehouseName = typeof batch.warehouse === 'object' ? batch.warehouse.name : t('common.batches.warehouse');
-                  return <div key={batch._id} className={`flex items-center justify-between gap-3 rounded-lg border p-3 ${expired ? 'border-red-300 bg-red-50 dark:border-red-800 dark:bg-red-950/40' : 'border-amber-200 bg-white/70 dark:border-amber-800 dark:bg-amber-950/20'}`}>
-                    <div className="min-w-0">
+                  return <div key={batch._id} className={`flex min-w-0 flex-col gap-3 rounded-lg border p-3 sm:flex-row sm:items-center sm:justify-between ${expired ? 'border-red-300 bg-red-50 dark:border-red-800 dark:bg-red-950/40' : 'border-amber-200 bg-white/70 dark:border-amber-800 dark:bg-amber-950/20'}`}>
+                    <div className="min-w-0 flex-1">
                       <Typography variant="body2" fontWeight={700} noWrap sx={{ color: dark ? '#f8fafc' : '#0f172a' }}>{productName}</Typography>
-                      <Typography variant="caption" display="block" noWrap sx={{ color: dark ? '#cbd5e1' : '#475569' }}>{t('common.batches.batchLabel')} {batch.batchNo} · {warehouseName} · {t('common.batches.expires')} {formatDate(batch.expiryDate)}</Typography>
+                      <Typography variant="caption" display="block" sx={{ color: dark ? '#cbd5e1' : '#475569', overflowWrap: 'anywhere' }}>{t('common.batches.batchLabel')} {batch.batchNo} · {warehouseName} · {t('common.batches.expires')} {formatDate(batch.expiryDate)}</Typography>
                       <Chip size="small" color={batch.isQuarantined ? 'default' : expired ? 'error' : 'warning'} label={batch.isQuarantined ? t('common.batches.quarantinedUnavailable') : expired ? t('common.batches.expiredReviewNow') : t('common.batches.expiringSoon')} sx={{ mt: 0.75, height: 22 }} />
                     </div>
-                    <Button size="small" variant={batch.isQuarantined ? 'outlined' : 'contained'} disabled={!hasPermission('stock:update') || updating === batch._id || (batch.quarantineReason === 'temperature_excursion' && batch.isQuarantined)}                     title={batch.quarantineReason === 'temperature_excursion' ? t('common.batches.reviewTemperatureExcursion') : undefined} onClick={() => void handleToggleQuarantine(batch._id)}>
+                    <Button size="small" variant={batch.isQuarantined ? 'outlined' : 'contained'} disabled={!hasPermission('stock:update') || updating === batch._id || (batch.quarantineReason === 'temperature_excursion' && batch.isQuarantined)} title={batch.quarantineReason === 'temperature_excursion' ? t('common.batches.reviewTemperatureExcursion') : undefined} onClick={() => void handleToggleQuarantine(batch._id)} sx={{ flexShrink: 0, width: { xs: '100%', sm: 'auto' }, whiteSpace: 'nowrap' }}>
                       {batch.isQuarantined ? t('common.batches.unquarantine') : t('common.batches.quarantine')}
                     </Button>
                   </div>;
@@ -480,7 +479,7 @@ export default function BatchesPage() {
 
           {/* Filters */}
           <Paper sx={{ p: 2.5, mb: 3, backgroundColor: dark ? '#1e293b' : 'white', border: `1px solid ${dark ? '#334155' : '#e2e8f0'}`, boxShadow: 'none', borderRadius: 2 }}>
-            <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'center' }}>
+            <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'center', width: '100%', minWidth: 0, '& > *': { maxWidth: '100%' } }}>
               {/* Search */}
               <TextField
                 placeholder={t('common.batches.searchBatch', 'Search medicine, SKU, batch, or lot')}
@@ -509,11 +508,6 @@ export default function BatchesPage() {
                   label={t('common.batches.product', 'Product')}
                   onChange={(e) => setProductFilter(e.target.value)}
                   sx={{ backgroundColor: dark ? '#0f172a' : 'white', color: dark ? '#e2e8f0' : '#0f172a', '& .MuiOutlinedInput-notchedOutline': { borderColor: dark ? '#334155' : '#cbd5e1' } }}
-                  MenuProps={{
-                    PaperProps: {
-                      className: 'dark:!bg-slate-800 dark:!border-slate-700'
-                    }
-                  }}
                 >
                   <MenuItem value="" className="dark:text-white">{t('common.all', 'All')}</MenuItem>
                   {productFilter && !products.some((product) => product._id === productFilter) && (
@@ -535,11 +529,6 @@ export default function BatchesPage() {
                   label={t('common.batches.warehouse', 'Warehouse')}
                   onChange={(e) => setWarehouseFilter(e.target.value)}
                   sx={{ backgroundColor: dark ? '#0f172a' : 'white', color: dark ? '#e2e8f0' : '#0f172a', '& .MuiOutlinedInput-notchedOutline': { borderColor: dark ? '#334155' : '#cbd5e1' } }}
-                  MenuProps={{
-                    PaperProps: {
-                      className: 'dark:!bg-slate-800 dark:!border-slate-700'
-                    }
-                  }}
                 >
                   <MenuItem value="" className="dark:text-white">{t('common.all', 'All')}</MenuItem>
                   {warehouseFilter && !warehouses.some((warehouse) => warehouse._id === warehouseFilter) && (
@@ -561,11 +550,6 @@ export default function BatchesPage() {
                   label={t('common.batches.quarantined', 'Quarantined')}
                   onChange={(e) => setQuarantinedFilter(e.target.value as '' | 'true' | 'false')}
                   sx={{ backgroundColor: dark ? '#0f172a' : 'white', color: dark ? '#e2e8f0' : '#0f172a', '& .MuiOutlinedInput-notchedOutline': { borderColor: dark ? '#334155' : '#cbd5e1' } }}
-                  MenuProps={{
-                    PaperProps: {
-                      className: 'dark:!bg-slate-800 dark:!border-slate-700'
-                    }
-                  }}
                 >
                   <MenuItem value="" className="dark:text-white">{t('common.all', 'All')}</MenuItem>
                   <MenuItem value="true" className="dark:text-white">{t('common.yes', 'Yes')}</MenuItem>
@@ -716,6 +700,8 @@ export default function BatchesPage() {
                 backgroundColor: dark ? '#0f172a' : '#f8fafc',
                 color: dark ? '#e2e8f0' : '#334155',
                 borderTop: `1px solid ${dark ? '#334155' : '#e2e8f0'}`,
+                '& .MuiTablePagination-toolbar': { flexWrap: { xs: 'wrap', sm: 'nowrap' }, justifyContent: { xs: 'center', sm: 'flex-end' }, px: { xs: 1, sm: 2 }, rowGap: 0.5 },
+                '& .MuiTablePagination-spacer': { display: { xs: 'none', sm: 'block' } },
               }}
             />
           </Paper>

@@ -352,7 +352,6 @@ export default function SerialNumbersPage() {
                   label={t('serialNumbers.product', 'Product')} 
                   onChange={(e) => { setProductFilter(e.target.value); setPage(0); }}
                   sx={{ backgroundColor: dark ? '#0f172a' : 'white', color: dark ? '#e2e8f0' : '#0f172a', '.MuiOutlinedInput-notchedOutline': { borderColor: dark ? '#334155' : '#cbd5e1' }, '.MuiSvgIcon-root': { color: dark ? '#cbd5e1' : '#475569' } }}
-                  MenuProps={{ PaperProps: { className: 'dark:!bg-slate-800 dark:!border-slate-700' } }}
                 >
                   <MenuItem value="" className="dark:text-white">{t('common.all', 'All')}</MenuItem>
                   {products.map((p: any) => <MenuItem key={p._id} value={p._id} className="dark:text-white">{p.name} ({p.sku})</MenuItem>)}
@@ -365,7 +364,6 @@ export default function SerialNumbersPage() {
                   label={t('serialNumbers.warehouse', 'Warehouse')} 
                   onChange={(e) => { setWarehouseFilter(e.target.value); setPage(0); }}
                   sx={{ backgroundColor: dark ? '#0f172a' : 'white', color: dark ? '#e2e8f0' : '#0f172a', '.MuiOutlinedInput-notchedOutline': { borderColor: dark ? '#334155' : '#cbd5e1' }, '.MuiSvgIcon-root': { color: dark ? '#cbd5e1' : '#475569' } }}
-                  MenuProps={{ PaperProps: { className: 'dark:!bg-slate-800 dark:!border-slate-700' } }}
                 >
                   <MenuItem value="" className="dark:text-white">{t('common.all', 'All')}</MenuItem>
                   {warehouses.map((w: any) => <MenuItem key={w._id} value={w._id} className="dark:text-white">{w.name} ({w.code})</MenuItem>)}
@@ -378,7 +376,6 @@ export default function SerialNumbersPage() {
                   label={t('serialNumbers.status', 'Status')} 
                   onChange={(e) => { setStatusFilter(e.target.value); setPage(0); }}
                   sx={{ backgroundColor: dark ? '#0f172a' : 'white', color: dark ? '#e2e8f0' : '#0f172a', '.MuiOutlinedInput-notchedOutline': { borderColor: dark ? '#334155' : '#cbd5e1' }, '.MuiSvgIcon-root': { color: dark ? '#cbd5e1' : '#475569' } }}
-                  MenuProps={{ PaperProps: { className: 'dark:!bg-slate-800 dark:!border-slate-700' } }}
                 >
                   <MenuItem value="" className="dark:text-white">{t('common.all', 'All')}</MenuItem>
                   {statusOptions.map(s => <MenuItem key={s} value={s} className="dark:text-white">{t(`serialNumbers.statuses.${s}`)}</MenuItem>)}
@@ -481,7 +478,7 @@ export default function SerialNumbersPage() {
                 <InputLabel sx={{ color: dark ? '#94a3b8' : '#64748b' }}>{t('serialNumbers.product', 'Product')}</InputLabel>
                 <Select value={createForm.product} label={t('serialNumbers.product', 'Product')} onChange={(e) => setCreateForm({ ...createForm, product: e.target.value })}
                   sx={{ backgroundColor: dark ? '#0f172a' : 'white', color: dark ? '#e2e8f0' : '#0f172a', '.MuiOutlinedInput-notchedOutline': { borderColor: dark ? '#334155' : '#cbd5e1' }, '.MuiSvgIcon-root': { color: dark ? '#cbd5e1' : '#475569' } }}
-                  MenuProps={{ PaperProps: { className: 'dark:!bg-slate-800 dark:!border-slate-700' } }}>
+                  >
                   {products.filter((p: any) => p.trackingType === 'serial').map((p: any) => <MenuItem key={p._id} value={p._id} className="dark:text-white">{p.name} ({p.sku})</MenuItem>)}
                 </Select>
               </FormControl>
@@ -489,7 +486,7 @@ export default function SerialNumbersPage() {
                 <InputLabel sx={{ color: dark ? '#94a3b8' : '#64748b' }}>{t('serialNumbers.warehouse', 'Warehouse')}</InputLabel>
                 <Select value={createForm.warehouse} label={t('serialNumbers.warehouse', 'Warehouse')} onChange={(e) => setCreateForm({ ...createForm, warehouse: e.target.value })}
                   sx={{ backgroundColor: dark ? '#0f172a' : 'white', color: dark ? '#e2e8f0' : '#0f172a', '.MuiOutlinedInput-notchedOutline': { borderColor: dark ? '#334155' : '#cbd5e1' }, '.MuiSvgIcon-root': { color: dark ? '#cbd5e1' : '#475569' } }}
-                  MenuProps={{ PaperProps: { className: 'dark:!bg-slate-800 dark:!border-slate-700' } }}>
+                  >
                   {warehouses.map((w: any) => <MenuItem key={w._id} value={w._id} className="dark:text-white">{w.name} ({w.code})</MenuItem>)}
                 </Select>
               </FormControl>
@@ -521,8 +518,7 @@ export default function SerialNumbersPage() {
               <FormControl fullWidth>
                 <InputLabel sx={{ color: dark ? '#94a3b8' : '#64748b' }}>{t('serialNumbers.status', 'Status')}</InputLabel>
                 <Select value={editForm.status} label={t('serialNumbers.status', 'Status')} onChange={(e) => setEditForm({ ...editForm, status: e.target.value })}
-                  sx={{ backgroundColor: dark ? '#0f172a' : 'white', color: dark ? '#e2e8f0' : '#0f172a', '.MuiOutlinedInput-notchedOutline': { borderColor: dark ? '#334155' : '#cbd5e1' }, '.MuiSvgIcon-root': { color: dark ? '#cbd5e1' : '#475569' } }}
-                  MenuProps={{ PaperProps: { className: 'dark:!bg-slate-800 dark:!border-slate-700' } }}>
+                  sx={{ backgroundColor: dark ? '#0f172a' : 'white', color: dark ? '#e2e8f0' : '#0f172a', '.MuiOutlinedInput-notchedOutline': { borderColor: dark ? '#334155' : '#cbd5e1' }, '.MuiSvgIcon-root': { color: dark ? '#cbd5e1' : '#475569' } }}>
                   {statusOptions.map(s => <MenuItem key={s} value={s} className="dark:text-white">{t(`serialNumbers.statuses.${s}`)}</MenuItem>)}
                 </Select>
               </FormControl>

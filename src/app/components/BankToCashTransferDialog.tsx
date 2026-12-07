@@ -37,7 +37,8 @@ export function BankToCashTransferDialog({
   onSuccess,
   fromAccountId,
 }: BankToCashTransferDialogProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = i18n.resolvedLanguage || i18n.language;
   const [loading, setLoading] = useState(false);
   const [form, setForm] = useState({
     fromAccount: fromAccountId || "",
@@ -81,7 +82,7 @@ export function BankToCashTransferDialog({
       if (response.success) {
         toast.success(
           t("bankAccount.transferSuccess", "Successfully transferred {{amount}}", {
-            amount: amount.toLocaleString(),
+            amount: amount.toLocaleString(locale),
           })
         );
         setForm({
@@ -158,7 +159,7 @@ export function BankToCashTransferDialog({
             </Select>
             {selectedFromAccount && (
               <p className="text-xs text-muted-foreground dark:text-slate-400">
-                {t("bankAccount.availableBalance", "Available")}: <span className="font-medium">{(selectedFromAccount.cachedBalance || selectedFromAccount.openingBalance || 0).toLocaleString()}</span>
+                {t("bankAccount.availableBalance", "Available")}: <span className="font-medium">{(selectedFromAccount.cachedBalance || selectedFromAccount.openingBalance || 0).toLocaleString(locale)}</span>
               </p>
             )}
           </div>
@@ -197,7 +198,7 @@ export function BankToCashTransferDialog({
             </Select>
             {selectedToAccount && (
               <p className="text-xs text-muted-foreground dark:text-slate-400">
-                {t("bankAccount.currentBalance", "Current Balance")}: <span className="font-medium">{(selectedToAccount.cachedBalance || selectedToAccount.openingBalance || 0).toLocaleString()}</span>
+                {t("bankAccount.currentBalance", "Current Balance")}: <span className="font-medium">{(selectedToAccount.cachedBalance || selectedToAccount.openingBalance || 0).toLocaleString(locale)}</span>
               </p>
             )}
           </div>

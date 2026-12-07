@@ -232,13 +232,13 @@ export default function ARAgingPage() {
 
   return (
     <Layout>
-      <div className="container mx-auto py-6">
-        <div className="flex justify-between items-center mb-6">
-          <div>
-            <h1 className="text-2xl font-bold">{t('arAging.title', 'AR Aging Report')}</h1>
-            <p className="text-muted-foreground">{t('arAging.description', 'Accounts receivable aging by client')}</p>
+      <div className="mx-auto w-full min-w-0 max-w-screen-2xl px-3 py-4 sm:px-5 sm:py-6 lg:px-8">
+        <div className="mb-4 flex min-w-0 flex-col gap-3 sm:mb-6 sm:flex-row sm:items-start sm:justify-between">
+          <div className="min-w-0 flex-1">
+            <h1 className="break-words text-xl font-bold leading-tight sm:text-2xl">{t('arAging.title', 'AR Aging Report')}</h1>
+            <p className="mt-2 max-w-3xl break-words text-sm leading-relaxed text-muted-foreground">{t('arAging.description', 'Accounts receivable aging by client')}</p>
           </div>
-          <Button variant="outline" onClick={exportToCSV} permission="ar_receipts:export">
+          <Button variant="outline" onClick={exportToCSV} permission="ar_receipts:export" className="w-full min-w-0 sm:w-auto sm:shrink-0">
             <Download className="mr-2 h-4 w-4" />
             {t('common.export', 'Export CSV')}
           </Button>
@@ -246,7 +246,7 @@ export default function ARAgingPage() {
 
         {/* Filters */}
         <div className="bg-card rounded-lg border p-4 mb-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-3">
             <div>
               <label className="text-sm font-medium mb-1 block">{t('arAging.client', 'Client')}</label>
               <Select value={clientFilter || 'all'} onValueChange={(value) => setClientFilter(value === 'all' ? '' : value)}>
@@ -271,8 +271,8 @@ export default function ARAgingPage() {
                 onChange={(e) => setAsOfDate(e.target.value)}
               />
             </div>
-            <div className="flex items-end">
-              <Button onClick={fetchAgingReport}>
+            <div className="flex min-w-0 items-end">
+              <Button onClick={fetchAgingReport} className="w-full md:w-auto">
                 {t('arAging.refresh', 'Refresh')}
               </Button>
             </div>
@@ -282,12 +282,12 @@ export default function ARAgingPage() {
         {selectedClient ? (
           /* Drill-down view */
           <div className="space-y-4">
-            <div className="flex items-center gap-4 mb-4">
-              <Button variant="ghost" onClick={() => setSelectedClient(null)}>
+            <div className="mb-4 flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
+              <Button variant="ghost" onClick={() => setSelectedClient(null)} className="w-full sm:w-auto sm:shrink-0">
                 <ArrowLeft className="mr-2 h-4 w-4" />
                 {t('common.back', 'Back')}
               </Button>
-              <h2 className="text-xl font-bold">
+              <h2 className="min-w-0 break-words text-lg font-bold sm:text-xl">
                 {selectedClient.name} - {t('arAging.invoices', 'Invoices')}
               </h2>
             </div>
@@ -339,13 +339,13 @@ export default function ARAgingPage() {
           /* Main aging table */
           <>
             {/* Summary Cards */}
-            <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-7 xl:gap-4">
+            <div className="mb-6 grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-7 2xl:gap-4">
               <Card>
                 <CardHeader className="py-3">
                   <CardTitle className="text-sm">{t('arAging.current', 'Current')}</CardTitle>
                 </CardHeader>
                 <CardContent className="py-2">
-                  <p className="text-2xl font-bold">{formatCurrency(summary.current)}</p>
+                  <p className="break-words text-lg font-bold sm:text-xl 2xl:text-2xl">{formatCurrency(summary.current)}</p>
                 </CardContent>
               </Card>
               <Card>
@@ -353,7 +353,7 @@ export default function ARAgingPage() {
                   <CardTitle className="text-sm">1-30 {t('arAging.days', 'Days')}</CardTitle>
                 </CardHeader>
                 <CardContent className="py-2">
-                  <p className="text-2xl font-bold">{formatCurrency(summary['1-30'])}</p>
+                  <p className="break-words text-lg font-bold sm:text-xl 2xl:text-2xl">{formatCurrency(summary['1-30'])}</p>
                 </CardContent>
               </Card>
               <Card>
@@ -361,7 +361,7 @@ export default function ARAgingPage() {
                   <CardTitle className="text-sm">31-60 {t('arAging.days', 'Days')}</CardTitle>
                 </CardHeader>
                 <CardContent className="py-2">
-                  <p className="text-2xl font-bold">{formatCurrency(summary['31-60'])}</p>
+                  <p className="break-words text-lg font-bold sm:text-xl 2xl:text-2xl">{formatCurrency(summary['31-60'])}</p>
                 </CardContent>
               </Card>
               <Card>
@@ -369,7 +369,7 @@ export default function ARAgingPage() {
                   <CardTitle className="text-sm">61-90 {t('arAging.days', 'Days')}</CardTitle>
                 </CardHeader>
                 <CardContent className="py-2">
-                  <p className="text-2xl font-bold">{formatCurrency(summary['61-90'])}</p>
+                  <p className="break-words text-lg font-bold sm:text-xl 2xl:text-2xl">{formatCurrency(summary['61-90'])}</p>
                 </CardContent>
               </Card>
               <Card>
@@ -377,26 +377,26 @@ export default function ARAgingPage() {
                   <CardTitle className="text-sm">90+ {t('arAging.days', 'Days')}</CardTitle>
                 </CardHeader>
                 <CardContent className="py-2">
-                  <p className="text-2xl font-bold text-red-600">{formatCurrency(summary['90+'])}</p>
+                  <p className="break-words text-lg font-bold text-red-600 sm:text-xl 2xl:text-2xl">{formatCurrency(summary['90+'])}</p>
                 </CardContent>
               </Card>
               <Card className="border-amber-300 dark:border-amber-900">
                 <CardHeader className="py-3"><CardTitle className="text-sm">{t('arAging.overdue', 'Overdue')}</CardTitle></CardHeader>
-                <CardContent className="py-2"><p className="text-2xl font-bold text-amber-700 dark:text-amber-300">{formatCurrency(overdueAmount)}</p></CardContent>
+                <CardContent className="py-2"><p className="break-words text-lg font-bold text-amber-700 dark:text-amber-300 sm:text-xl 2xl:text-2xl">{formatCurrency(overdueAmount)}</p></CardContent>
               </Card>
               <Card className="bg-primary text-primary-foreground">
                 <CardHeader className="py-3">
                   <CardTitle className="text-sm">{t('arAging.total', 'Total')}</CardTitle>
                 </CardHeader>
                 <CardContent className="py-2">
-                  <p className="text-2xl font-bold">{formatCurrency(summary.total)}</p>
+                  <p className="break-words text-lg font-bold sm:text-xl 2xl:text-2xl">{formatCurrency(summary.total)}</p>
                 </CardContent>
               </Card>
             </div>
 
             {/* Detailed Table */}
             <div className="mb-3 flex justify-end">
-              <Button variant={overdueOnly ? 'default' : 'outline'} size="sm" onClick={() => setOverdueOnly((value) => !value)}>
+              <Button variant={overdueOnly ? 'default' : 'outline'} size="sm" onClick={() => setOverdueOnly((value) => !value)} className="w-full sm:w-auto">
                 {overdueOnly ? t('arAging.showAll', 'Show all customers') : t('arAging.overdueOnly', 'Overdue only')}
               </Button>
             </div>

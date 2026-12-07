@@ -110,6 +110,7 @@ export function Layout({ children, launcherBackground }: LayoutProps) {
   const effectiveChatOpen = chatOpen && hasEnterpriseAI;
   const collapsedSidebarWidth = getCollapsedSidebarWidth(viewportWidth);
   const maxSidebarWidth = getMaxSidebarWidth(viewportWidth);
+  const mobileSidebarWidth = Math.min(320, Math.round(viewportWidth * 0.88));
   const responsiveSidebarWidth = viewportWidth >= 1920
     ? Math.max(sidebarWidth, Math.round(viewportWidth * 0.14))
     : sidebarWidth;
@@ -378,12 +379,12 @@ export function Layout({ children, launcherBackground }: LayoutProps) {
           <SheetContent
             side="left"
             showCloseButton={false}
-            className={`app-navigation-drawer h-dvh max-h-dvh w-[min(20rem,88vw)] p-0 pt-[env(safe-area-inset-top,0px)] ${launcherSidebarMode ? 'app-launcher-navigation-drawer border-r border-white/10 bg-slate-950/30 backdrop-blur-2xl' : 'border-r border-(--sidebar-border) bg-(--dashboard-rail)'}`}
-            style={sidebarCollapsed ? { width: collapsedSidebarWidth } : undefined}
+            className={`app-navigation-drawer h-dvh max-h-dvh p-0 pt-[env(safe-area-inset-top,0px)] ${launcherSidebarMode ? 'app-launcher-navigation-drawer border-r border-white/10 bg-slate-950/30 backdrop-blur-2xl' : 'border-r border-(--sidebar-border) bg-(--dashboard-rail)'}`}
+            style={{ width: sidebarCollapsed ? collapsedSidebarWidth : mobileSidebarWidth }}
           >
             <Sidebar
               collapsed={sidebarCollapsed}
-              width={activeSidebarWidth}
+              width={sidebarCollapsed ? collapsedSidebarWidth : mobileSidebarWidth}
               collapsedWidth={collapsedSidebarWidth}
               onToggleCollapse={() => setSidebarCollapsed((collapsed) => !collapsed)}
               onNavigate={() => {
@@ -657,12 +658,12 @@ export function Layout({ children, launcherBackground }: LayoutProps) {
           ) : (
             <header className={`app-desktop-header hidden h-14 flex-shrink-0 items-center justify-between border-b px-5 backdrop-blur-xl lg:flex ${isLauncherRoute ? 'app-launcher-topbar border-white/10 bg-slate-950/20 text-white shadow-none' : 'border-border bg-card/95 shadow-sm'}`}>
             <div className="flex items-center gap-4 min-w-0">
-              <Breadcrumbs variant={isLauncherRoute ? "inverse" : "default"} />
+              <Breadcrumbs variant={isLauncherRoute || theme === 'light' ? "inverse" : "default"} />
             </div>
 
             <div className={`app-launcher-topbar-tools flex items-center gap-1.5 rounded-xl border p-1.5 ${isLauncherRoute ? 'border-white/10 bg-slate-950/20 shadow-none backdrop-blur-xl' : 'border-border/80 bg-background/80 shadow-sm'}`}>
               {renderHeaderNavigation()}
-              <div className={isLauncherRoute ? 'app-launcher-global-search' : undefined}>
+              <div className={isLauncherRoute ? 'app-launcher-global-search' : 'app-global-search-wrapper'}>
                 <GlobalSearchTrigger onClick={() => setSearchOpen(true)} />
               </div>
               <QuickCreateMenu />
@@ -732,7 +733,7 @@ export function Layout({ children, launcherBackground }: LayoutProps) {
         {/* Mobile breadcrumbs — hidden on launcher to keep the first screen clean */}
         {!isLauncherRoute && (
           <div className="app-mobile-breadcrumbs app-touch-breadcrumbs flex shrink-0 items-center justify-between gap-2 border-b border-border bg-card/80 px-3 py-2 lg:hidden">
-            <div className="min-w-0"><Breadcrumbs /></div>
+            <div className="min-w-0"><Breadcrumbs variant={theme === 'light' ? "inverse" : "default"} /></div>
             {renderHeaderNavigation(true)}
           </div>
         )}

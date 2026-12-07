@@ -168,7 +168,7 @@ export default function BarcodeScanner({
           <button
             type="button"
             onClick={startScanner}
-            className="mt-2 w-full py-2 px-4 bg-red-600 text-white rounded-lg text-sm font-medium hover:bg-red-700 transition-colors"
+            className="mt-2 w-full py-2 px-4 bg-(--button-brand) text-(--button-brand-foreground) rounded-lg text-sm font-medium hover:bg-(--button-brand-hover) transition-colors"
           >
             Try Again
           </button>

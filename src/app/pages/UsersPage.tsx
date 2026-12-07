@@ -459,7 +459,7 @@ export default function UsersPage() {
                   <Button
                     onClick={() => setDrawerMode('invite')}
                     permission="users:create"
-                    variant="outline"
+                    variant="default"
                     className="h-10 gap-2 dark:border-slate-700 dark:text-slate-200"
                   >
                     <Mail className="h-4 w-4" />

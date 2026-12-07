@@ -2,7 +2,6 @@ import { useState, useEffect, useCallback, useRef, type ReactNode } from "react"
 import { useNavigate, useParams, useSearchParams } from "react-router";
 import { bankAccountsApi } from "@/lib/api";
 import { Layout } from "../../layout/Layout";
-import { toast } from "sonner";
 import {
   ArrowLeft,
   Loader2,
@@ -18,10 +17,8 @@ import {
   Banknote,
   Wallet,
   Calendar,
-  FileUp,
   PiggyBank,
   BadgeCheck,
-  AlertCircle,
 } from "lucide-react";
 import { Button } from "@/app/components/ui/button";
 import { Input } from "@/app/components/ui/input";
@@ -76,14 +73,6 @@ interface StatementLine {
   credit: number;
   balance: number;
   isReconciled: boolean;
-}
-
-interface ReconciliationItem {
-  _id: string;
-  date: string;
-  description: string;
-  amount: number;
-  matched: boolean;
 }
 
 const TODAY = new Date().toISOString().split("T")[0];
@@ -158,7 +147,8 @@ const getDisplayType = (tx: any) => {
 };
 
 export default function BankAccountDetailPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = i18n.resolvedLanguage || i18n.language;
   const { baseCurrency, displayCurrency, formatCurrency: formatDisplayCurrency } = useCurrency();
   const navigate = useNavigate();
   const { id } = useParams();
@@ -168,7 +158,7 @@ export default function BankAccountDetailPage() {
   const [loading, setLoading] = useState(true);
   const [account, setAccount] = useState<any>(null);
   const [transactions, setTransactions] = useState<any[]>([]);
-  const [statementLines, _setStatementLines] = useState<StatementLine[]>([]);
+  const [, setStatementLines] = useState<StatementLine[]>([]);
 
   // Fix B — initialise active tab from ?tab= URL query param
   const [activeTab, setActiveTab] = useState(
@@ -176,17 +166,6 @@ export default function BankAccountDetailPage() {
   );
 
   // ── Reconciliation state ─────────────────────────────────────────────────────
-  const [journalItems, _setJournalItems] = useState<ReconciliationItem[]>([]);
-  const [bankItems, _setBankItems] = useState<ReconciliationItem[]>([]);
-  const [selectedJournal, setSelectedJournal] = useState<string | null>(null);
-  const [selectedBank, setSelectedBank] = useState<string | null>(null);
-
-  // Fix E — statement balance / date inputs + reconcile call state
-  const [reconcileBalance, setReconcileBalance] = useState("");
-  const [reconcileDate, setReconcileDate] = useState(TODAY);
-  const [reconciling, setReconciling] = useState(false);
-  const [reconcileMessage, setReconcileMessage] = useState<string | null>(null);
-
   // Fix A — Deposit / Withdraw dialog state
   const [showTxDialog, setShowTxDialog] = useState(false);
   const [txType, setTxType] = useState<"deposit" | "withdrawal">("deposit");
@@ -214,11 +193,6 @@ export default function BankAccountDetailPage() {
     text: string;
   } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-
-  // Interest accrual state
-  const [showInterestDialog, setShowInterestDialog] = useState(false);
-  const [interestLoading, setInterestLoading] = useState(false);
-  const [interestResult, setInterestResult] = useState<any>(null);
 
   // Fetch statement lines - ONLY show imported CSV data
   const fetchStatementLines = useCallback(async () => {
@@ -350,18 +324,12 @@ export default function BankAccountDetailPage() {
       num = amount;
     }
     if (isNaN(num)) return "-";
-    return formatDisplayCurrency(num || 0, /^[A-Z]{3}$/.test(currency) ? currency : baseCurrency);
+    return formatDisplayCurrency(num || 0, /^[A-Z]{3}$/.test(currency) ? currency : baseCurrency, locale);
   };
 
   const formatDate = (dateStr: string) => {
     if (!dateStr) return "-";
-    return new Date(dateStr).toLocaleDateString();
-  };
-
-  const getDifference = () => {
-    const journalAmount = unmatchedJournalItems.find((j) => j._id === selectedJournal)?.amount || 0;
-    const bankAmount = unmatchedStatementItems.find((b) => b._id === selectedBank)?.amount || 0;
-    return journalAmount - bankAmount;
+    return new Date(dateStr).toLocaleDateString(locale);
   };
 
   // ── Fix A: deposit/withdrawal submit ────────────────────────────────────────
@@ -406,14 +374,14 @@ export default function BankAccountDetailPage() {
         });
         fetchAccount();
       } else {
-        alert("Failed to add transaction. Please try again.");
+        alert(t("bankAccount.transactionFailed", "Failed to add transaction. Please try again."));
       }
     } catch (error) {
       console.error(
         "[BankAccountDetailPage] Failed to add transaction:",
         error,
       );
-      alert("Failed to add transaction. Please try again.");
+      alert(t("bankAccount.transactionFailed", "Failed to add transaction. Please try again."));
     } finally {
       setTxSaving(false);
     }
@@ -572,7 +540,7 @@ export default function BankAccountDetailPage() {
           isReconciled: false,
         }));
         
-        _setStatementLines(prev => [...prev, ...newStatementLines]);
+        setStatementLines(prev => [...prev, ...newStatementLines]);
         
         setImportFile(null);
         setImportData([]);
@@ -600,90 +568,6 @@ export default function BankAccountDetailPage() {
       setImportSaving(false);
     }
   };
-
-  // ── Fix E: reconcile ─────────────────────────────────────────────────────────
-  const handleReconcile = async () => {
-    if (!id) return;
-    setReconciling(true);
-    setReconcileMessage(null);
-    try {
-      const response = await bankAccountsApi.reconcile(id, {
-        statementBalance: parseFloat(reconcileBalance) || 0,
-        statementDate: reconcileDate,
-      });
-      if (response.success) {
-        setReconcileMessage("✓ Reconciliation completed successfully.");
-        setSelectedJournal(null);
-        setSelectedBank(null);
-        // Refresh to get updated lists
-        fetchTransactions({
-          startDate: txStartDate,
-          endDate: txEndDate,
-          type: txTypeFilter,
-        });
-      } else {
-        setReconcileMessage(
-          "Reconciliation failed — please check your inputs and try again.",
-        );
-      }
-    } catch (error) {
-      console.error("[BankAccountDetailPage] Reconcile error:", error);
-      setReconcileMessage("Reconciliation failed — please try again.");
-    } finally {
-      setReconciling(false);
-    }
-  };
-
-  // ── Interest accrual ─────────────────────────────────────────────────────────
-  const handleAccrueInterest = async () => {
-    if (!id) return;
-    setInterestLoading(true);
-    try {
-      const response = await bankAccountsApi.accrueInterest(id);
-      if (response.success) {
-        setInterestResult(response.data);
-        setShowInterestDialog(true);
-        toast.success(response.message);
-        // Refresh account and transactions
-        fetchAccount();
-        fetchTransactions();
-      } else {
-        toast.error(response.message || "Interest accrual failed");
-      }
-    } catch (error: any) {
-      console.error("[BankAccountDetailPage] Interest accrual error:", error);
-      toast.error(error?.message || "Failed to accrue interest");
-    } finally {
-      setInterestLoading(false);
-    }
-  };
-
-  // Prepare reconciliation data - journal items (transactions) vs statement items (imported)
-  const unmatchedJournalItems = transactions.filter(tx => 
-    !tx.isReconciled && 
-    (tx.type === 'deposit' || tx.type === 'withdrawal' || tx.type === 'transfer_in' || tx.type === 'transfer_out')
-  ).map(tx => ({
-    _id: tx._id,
-    date: tx.date,
-    description: tx.description || tx.referenceNumber || tx.type,
-    amount: tx.type === 'deposit' || tx.type === 'transfer_in' ? tx.amount : -tx.amount,
-    matched: false,
-  }));
-
-  const unmatchedStatementItems = statementLines.filter(line => !line.isReconciled).map(line => ({
-    _id: line._id,
-    date: line.transactionDate,
-    description: line.description,
-    amount: line.credit > 0 ? line.credit : -line.debit,
-    matched: false,
-  }));
-
-  // Compute actual statement balance from last imported line (for display)
-  const computedStatementBalance = statementLines.length > 0
-    ? statementLines[statementLines.length - 1].balance
-    : parseFloat(reconcileBalance) || 0;
-  const computedBookBalance = account?.currentBalance || 0;
-  const computedDifference = computedStatementBalance - computedBookBalance;
 
   // ── Loading guard ─────────────────────────────────────────────────────────────
   if (loading) {
@@ -735,7 +619,7 @@ export default function BankAccountDetailPage() {
                       {account?.name || t("bankAccount.details", "Bank Account Details")}
                     </h1>
                     <p className="text-sm text-slate-500 dark:text-slate-400">
-                      {account?.bankName || getAccountTypeLabel(accountType)}
+                      {account?.bankName || t(`bankAccounts.accountTypes.${accountType}`, getAccountTypeLabel(accountType))}
                       {account?.accountNumber ? ` · ${account.accountNumber}` : ""}
                     </p>
                   </div>
@@ -746,7 +630,7 @@ export default function BankAccountDetailPage() {
                     className={`gap-1.5 ${typeColor}`}
                   >
                     {getAccountTypeIcon(accountType)}
-                    {getAccountTypeLabel(accountType)}
+                    {t(`bankAccounts.accountTypes.${accountType}`, getAccountTypeLabel(accountType))}
                   </Badge>
                   {account?.isDefault && (
                     <Badge
@@ -754,7 +638,7 @@ export default function BankAccountDetailPage() {
                       className="gap-1 border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-400"
                     >
                       <BadgeCheck className="h-3.5 w-3.5" />
-                      Default Account
+                      {t("bankAccount.defaultAccount", "Primary account")}
                     </Badge>
                   )}
                   <Badge
@@ -765,28 +649,28 @@ export default function BankAccountDetailPage() {
                         : "text-slate-500 dark:text-slate-400"
                     }
                   >
-                    {account?.isActive ? "Active" : "Inactive"}
+                    {account?.isActive ? t("bankAccount.active", "Active") : t("bankAccount.inactive", "Inactive")}
                   </Badge>
                 </div>
               </div>
               <div className="flex flex-col justify-center rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-950/40">
                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                  Current Balance
+                  {t("bankAccount.currentBalance", "Current balance")}
                 </p>
                 <p className="mt-1 text-3xl font-bold text-slate-950 dark:text-white">
                   {formatCurrency(account?.cachedBalance ?? account?.openingBalance ?? 0, currencyCode)}
                 </p>
                 <div className="mt-2 flex items-center gap-2">
                   <Badge variant="outline" className="text-xs dark:border-slate-700 dark:text-slate-400">
-                    Account: {currencyCode}
+                    {t("bankAccount.statementAccount", "Account")}: {currencyCode}
                   </Badge>
                   {displayCurrency !== currencyCode && (
                     <Badge variant="outline" className="text-xs dark:border-slate-700 dark:text-slate-400">
-                      Display: {displayCurrency}
+                      {t("bankAccounts.table.currency", "Currency")}: {displayCurrency}
                     </Badge>
                   )}
                   <Badge variant="outline" className="text-xs dark:border-slate-700 dark:text-slate-400">
-                    Opening: {formatCurrency(account?.openingBalance ?? 0, currencyCode)}
+                    {t("bankAccount.openingBalance", "Opening balance")}: {formatCurrency(account?.openingBalance ?? 0, currencyCode)}
                   </Badge>
                 </div>
               </div>
@@ -800,7 +684,7 @@ export default function BankAccountDetailPage() {
                 <div className="flex items-start justify-between gap-4">
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                      Current Balance
+                      {t("bankAccount.currentBalance", "Current balance")}
                     </p>
                     <p className="mt-3 text-2xl font-bold text-slate-950 dark:text-white">
                       {formatCurrency(account?.cachedBalance ?? 0, currencyCode)}
@@ -817,7 +701,7 @@ export default function BankAccountDetailPage() {
                 <div className="flex items-start justify-between gap-4">
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                      Opening Balance
+                      {t("bankAccount.openingBalance", "Opening balance")}
                     </p>
                     <p className="mt-3 text-2xl font-bold text-slate-950 dark:text-white">
                       {formatCurrency(account?.openingBalance ?? 0, currencyCode)}
@@ -834,7 +718,7 @@ export default function BankAccountDetailPage() {
                 <div className="flex items-start justify-between gap-4">
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                      Currency
+                      {t("bankAccount.currency", "Currency")}
                     </p>
                     <p className="mt-3 text-2xl font-bold text-slate-950 dark:text-white">
                       {currencyCode}
@@ -851,10 +735,10 @@ export default function BankAccountDetailPage() {
                 <div className="flex items-start justify-between gap-4">
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                      Account Type
+                      {t("bankAccount.accountType", "Account type")}
                     </p>
                     <p className="mt-3 text-xl font-bold text-slate-950 dark:text-white">
-                      {getAccountTypeLabel(accountType)}
+                      {t(`bankAccounts.accountTypes.${accountType}`, getAccountTypeLabel(accountType))}
                     </p>
                   </div>
                   <div className={`rounded-lg p-2.5 ring-1 ${typeColor}`}>
@@ -1001,7 +885,7 @@ export default function BankAccountDetailPage() {
                           </div>
                           <div className="mt-3 flex items-end justify-between border-t border-slate-100 pt-2 dark:border-slate-800">
                             <span className={`text-sm font-semibold ${inflow ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"}`}>{inflow ? "+" : "-"}{formatCurrency(tx.amount, currencyCode)}</span>
-                            <span className="text-right text-xs text-slate-500 dark:text-slate-400">Balance <span className="font-mono font-medium text-slate-800 dark:text-slate-200">{formatCurrency(tx.runningBalance, currencyCode)}</span></span>
+                            <span className="text-right text-xs text-slate-500 dark:text-slate-400">{t("bankAccount.balance", "Balance")} <span className="font-mono font-medium text-slate-800 dark:text-slate-200">{formatCurrency(tx.runningBalance, currencyCode)}</span></span>
                           </div>
                         </div>
                       );
@@ -1012,12 +896,12 @@ export default function BankAccountDetailPage() {
                     <Table>
                       <TableHeader>
                         <TableRow className="bg-slate-50 hover:bg-slate-50 dark:bg-slate-900/50 dark:hover:bg-slate-900/50">
-                          <TableHead className="text-xs font-semibold text-slate-600 dark:text-slate-400">Date</TableHead>
-                          <TableHead className="text-xs font-semibold text-slate-600 dark:text-slate-400">Description</TableHead>
-                          <TableHead className="text-xs font-semibold text-slate-600 dark:text-slate-400">Reference</TableHead>
-                          <TableHead className="text-xs font-semibold text-slate-600 dark:text-slate-400">Type</TableHead>
-                          <TableHead className="text-xs font-semibold text-slate-600 dark:text-slate-400">Amount</TableHead>
-                          <TableHead className="text-xs font-semibold text-slate-600 dark:text-slate-400">Balance</TableHead>
+                          <TableHead className="text-xs font-semibold text-slate-600 dark:text-slate-400">{t("bankAccount.date", "Date")}</TableHead>
+                          <TableHead className="text-xs font-semibold text-slate-600 dark:text-slate-400">{t("bankAccount.description", "Description")}</TableHead>
+                          <TableHead className="text-xs font-semibold text-slate-600 dark:text-slate-400">{t("bankAccount.referenceNumber", "Reference")}</TableHead>
+                          <TableHead className="text-xs font-semibold text-slate-600 dark:text-slate-400">{t("bankAccount.type", "Type")}</TableHead>
+                          <TableHead className="text-xs font-semibold text-slate-600 dark:text-slate-400">{t("bankAccount.amount", "Amount")}</TableHead>
+                          <TableHead className="text-xs font-semibold text-slate-600 dark:text-slate-400">{t("bankAccount.balance", "Balance")}</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
@@ -1299,7 +1183,7 @@ export default function BankAccountDetailPage() {
             {importData.length > 0 && (
               <div className="p-3 bg-green-50 dark:bg-green-900/20 rounded-md border border-green-200 dark:border-green-800">
                 <p className="text-sm font-medium text-green-700 dark:text-green-400">
-                  {importData.length} transactions ready to import
+                  {t("bankAccount.readyToImport", "{{count}} transactions ready to import", { count: importData.length })}
                 </p>
               </div>
             )}

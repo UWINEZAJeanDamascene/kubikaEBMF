@@ -77,7 +77,8 @@ import { useTranslation } from "react-i18next";
 import { BankToCashTransferDialog } from "@/app/components/BankToCashTransferDialog";
 
 export default function BankAccountsListPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = i18n.resolvedLanguage || i18n.language;
   const {
     baseCurrency,
     displayCurrency,
@@ -144,25 +145,25 @@ export default function BankAccountsListPage() {
 
   const placeMutation = useMutation({
     mutationFn: (id: string) => interestApi.placeFixedDeposit(id),
-    onSuccess: () => { toast.success("Placement posted"); queryClient.invalidateQueries({ queryKey: ["fixed-deposits"] }); },
-    onError: (err: any) => toast.error(err.message || "Placement failed"),
+    onSuccess: () => { toast.success(t("bankAccounts.fixedDepositPlaced", "Fixed deposit placement recorded")); queryClient.invalidateQueries({ queryKey: ["fixed-deposits"] }); },
+    onError: (err: any) => toast.error(err.message || t("bankAccounts.fixedDepositPlaceFailed", "Failed to record fixed deposit placement")),
   });
 
   const matureMutation = useMutation({
     mutationFn: (id: string) => interestApi.matureFixedDeposit(id),
-    onSuccess: () => { toast.success("Maturity posted"); queryClient.invalidateQueries({ queryKey: ["fixed-deposits"] }); },
-    onError: (err: any) => toast.error(err.message || "Maturity failed"),
+    onSuccess: () => { toast.success(t("bankAccounts.fixedDepositMatured", "Fixed deposit maturity recorded")); queryClient.invalidateQueries({ queryKey: ["fixed-deposits"] }); },
+    onError: (err: any) => toast.error(err.message || t("bankAccounts.fixedDepositMaturityFailed", "Failed to record fixed deposit maturity")),
   });
 
   const createFdMutation = useMutation({
     mutationFn: (data: any) => interestApi.createFixedDeposit(data),
     onSuccess: () => {
-      toast.success("Fixed deposit created");
+      toast.success(t("bankAccounts.fixedDepositCreated", "Fixed deposit created"));
       setShowFdDialog(false);
       setFdForm({ depositReference: "", bankName: "", principalAmount: "", interestRate: "", startDate: "", maturityDate: "", bankAccountId: "" });
       queryClient.invalidateQueries({ queryKey: ["fixed-deposits"] });
     },
-    onError: (err: any) => toast.error(err.message || "Create failed"),
+    onError: (err: any) => toast.error(err.message || t("bankAccounts.fixedDepositCreateFailed", "Failed to create fixed deposit")),
   });
 
   // Interest Income state
@@ -189,26 +190,26 @@ export default function BankAccountsListPage() {
 
   const previewMutation = useMutation({
     mutationFn: ({ id, y, m }: { id: string; y: number; m: number }) => interestApi.preview(id, y, m),
-    onSuccess: (res) => toast.success(`Calculated interest: ${Number(res.data.calculatedInterest).toFixed(2)}`),
-    onError: (err: any) => toast.error(err.message || "Preview failed"),
+    onSuccess: (res) => toast.success(t("bankAccounts.interestCalculated", "Calculated interest: {{amount}}", { amount: formatDisplayCurrency(Number(res.data.calculatedInterest), baseCurrency, locale) })),
+    onError: (err: any) => toast.error(err.message || t("bankAccounts.previewFailed", "Failed to preview interest")),
   });
 
   const postMutation = useMutation({
     mutationFn: ({ id, y, m }: { id: string; y: number; m: number }) => interestApi.post(id, y, m),
-    onSuccess: () => { toast.success("Interest posted"); queryClient.invalidateQueries({ queryKey: ["interest-accruals"] }); },
-    onError: (err: any) => toast.error(err.message || "Post failed"),
+    onSuccess: () => { toast.success(t("bankAccounts.interestPosted", "Interest posted")); queryClient.invalidateQueries({ queryKey: ["interest-accruals"] }); },
+    onError: (err: any) => toast.error(err.message || t("bankAccounts.postFailed", "Failed to post interest")),
   });
 
   const confirmMutation = useMutation({
     mutationFn: (accrualId: string) => interestApi.confirmReceipt(accrualId),
-    onSuccess: () => { toast.success("Receipt confirmed"); queryClient.invalidateQueries({ queryKey: ["interest-accruals"] }); },
-    onError: (err: any) => toast.error(err.message || "Confirm failed"),
+    onSuccess: () => { toast.success(t("bankAccounts.receiptConfirmed", "Interest receipt confirmed")); queryClient.invalidateQueries({ queryKey: ["interest-accruals"] }); },
+    onError: (err: any) => toast.error(err.message || t("bankAccounts.confirmFailed", "Failed to confirm interest receipt")),
   });
 
   const reverseMutation = useMutation({
     mutationFn: (accrualId: string) => interestApi.reverse(accrualId),
-    onSuccess: () => { toast.success("Reversed"); queryClient.invalidateQueries({ queryKey: ["interest-accruals"] }); },
-    onError: (err: any) => toast.error(err.message || "Reverse failed"),
+    onSuccess: () => { toast.success(t("bankAccounts.interestReversed", "Interest accrual reversed")); queryClient.invalidateQueries({ queryKey: ["interest-accruals"] }); },
+    onError: (err: any) => toast.error(err.message || t("bankAccounts.reverseFailed", "Failed to reverse interest accrual")),
   });
 
   const fetchAccounts = useCallback(async () => {
@@ -306,7 +307,7 @@ export default function BankAccountsListPage() {
     }
     if (isNaN(num)) return "-";
     const validCurrency = /^[A-Z]{3}$/.test(currency) ? currency : baseCurrency;
-    return formatDisplayCurrency(num, validCurrency);
+    return formatDisplayCurrency(num, validCurrency, locale);
   };
 
   const filteredAccounts = accounts.filter((account) => {
@@ -432,14 +433,14 @@ export default function BankAccountsListPage() {
       if (response.success) {
         navigate("/bank-accounts");
       } else {
-        toast.error((response as any).message || "Failed to save bank account");
+        toast.error((response as any).message || t("bankAccounts.saveFailed", "Failed to save bank account"));
       }
     } catch (error) {
       console.error("[BankAccountsListPage] Failed to save account:", error);
       toast.error(
         error instanceof Error && error.message
           ? error.message
-          : "Failed to save bank account. Please try again.",
+          : t("bankAccounts.saveFailedHint", "Failed to save bank account. Please try again."),
       );
     } finally {
       setSaving(false);
@@ -468,7 +469,7 @@ export default function BankAccountsListPage() {
                 </h1>
                 <p className="text-sm text-slate-500 dark:text-slate-400">
                   {isEditMode
-                    ? "Update account details and preferences"
+                    ? t("bankAccounts.updateDescription", "Update account details and preferences")
                     : t(
                         "bankAccounts.addAccount.description",
                         "Create a new bank or cash account",
@@ -482,7 +483,7 @@ export default function BankAccountsListPage() {
                 <Card className="border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
                   <CardHeader>
                     <CardTitle className="text-base font-semibold text-slate-950 dark:text-white">
-                      {isEditMode ? "Account Details" : "Account Information"}
+                      {isEditMode ? t("bankAccounts.accountDetails", "Account Details") : t("bankAccounts.accountInformation", "Account Information")}
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
@@ -575,7 +576,7 @@ export default function BankAccountsListPage() {
                               id="accountType"
                               className="dark:bg-slate-900 dark:text-white dark:border-slate-700"
                             >
-                              <SelectValue placeholder="Select type" />
+                              <SelectValue placeholder={t("bankAccounts.selectType", "Select type")} />
                             </SelectTrigger>
                             <SelectContent className="dark:bg-slate-900 dark:border-slate-700">
                               <SelectItem value="bk_bank">
@@ -646,7 +647,7 @@ export default function BankAccountsListPage() {
                           />
                           {formData.currencyCode !== baseCurrency && currencyRateToBase != null && (
                             <p className="text-xs text-slate-500 dark:text-slate-400">
-                              Base equivalent: {baseCurrency} {((Number(formData.openingBalance) || 0) * currencyRateToBase).toLocaleString(undefined, { maximumFractionDigits: 2 })}
+                              {t("bankAccounts.baseEquivalent", "Base equivalent")}: {baseCurrency} {((Number(formData.openingBalance) || 0) * currencyRateToBase).toLocaleString(locale, { maximumFractionDigits: 2 })}
                             </p>
                           )}
                         </div>
@@ -656,30 +657,30 @@ export default function BankAccountsListPage() {
                       <div className="rounded-lg border border-slate-200 bg-slate-50/50 p-4 dark:border-slate-800 dark:bg-slate-900/50 space-y-4">
                         <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-2">
                           <TrendingUp className="h-4 w-4 text-emerald-600" />
-                          Interest Settings
+                          {t("bankAccounts.interestSettings", "Interest Settings")}
                         </h3>
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                           <div className="space-y-2">
-                            <Label htmlFor="interestAccountType" className="text-sm font-medium text-slate-700 dark:text-slate-300">Account Type for Interest</Label>
+                            <Label htmlFor="interestAccountType" className="text-sm font-medium text-slate-700 dark:text-slate-300">{t("bankAccounts.interestAccountType", "Account Type for Interest")}</Label>
                             <Select
                               value={formData.interestAccountType}
                               onValueChange={(v) => setFormData({ ...formData, interestAccountType: v })}
                             >
                               <SelectTrigger id="interestAccountType" className="dark:bg-slate-900 dark:text-white dark:border-slate-700">
-                                <SelectValue placeholder="Select type" />
+                                <SelectValue placeholder={t("bankAccounts.selectType", "Select type")} />
                               </SelectTrigger>
                               <SelectContent className="dark:bg-slate-900 dark:border-slate-700">
-                                <SelectItem value="current">Current Account (No Interest)</SelectItem>
-                                <SelectItem value="savings">Savings Account</SelectItem>
-                                <SelectItem value="fixed_deposit">Fixed Deposit</SelectItem>
-                                <SelectItem value="call_account">Call Account</SelectItem>
+                                <SelectItem value="current">{t("bankAccounts.currentAccount", "Current Account (No Interest)")}</SelectItem>
+                                <SelectItem value="savings">{t("bankAccounts.savingsAccount", "Savings Account")}</SelectItem>
+                                <SelectItem value="fixed_deposit">{t("bankAccounts.fixedDepositAccount", "Fixed Deposit")}</SelectItem>
+                                <SelectItem value="call_account">{t("bankAccounts.callAccount", "Call Account")}</SelectItem>
                               </SelectContent>
                             </Select>
                           </div>
                           {formData.interestAccountType !== "current" && (
                             <>
                               <div className="space-y-2">
-                                <Label htmlFor="interestRate" className="text-sm font-medium text-slate-700 dark:text-slate-300">Interest Rate (% p.a.)</Label>
+                                <Label htmlFor="interestRate" className="text-sm font-medium text-slate-700 dark:text-slate-300">{t("bankAccounts.interestRate", "Interest Rate (% p.a.)")}</Label>
                                 <Input
                                   id="interestRate"
                                   type="number"
@@ -692,40 +693,40 @@ export default function BankAccountsListPage() {
                                 />
                               </div>
                               <div className="space-y-2">
-                                <Label htmlFor="interestCalculationMethod" className="text-sm font-medium text-slate-700 dark:text-slate-300">Calculation Method</Label>
+                                <Label htmlFor="interestCalculationMethod" className="text-sm font-medium text-slate-700 dark:text-slate-300">{t("bankAccounts.calculationMethod", "Calculation Method")}</Label>
                                 <Select
                                   value={formData.interestCalculationMethod}
                                   onValueChange={(v) => setFormData({ ...formData, interestCalculationMethod: v })}
                                 >
                                   <SelectTrigger id="interestCalculationMethod" className="dark:bg-slate-900 dark:text-white dark:border-slate-700">
-                                    <SelectValue placeholder="Select method" />
+                                    <SelectValue placeholder={t("bankAccounts.selectMethod", "Select method")} />
                                   </SelectTrigger>
                                   <SelectContent className="dark:bg-slate-900 dark:border-slate-700">
-                                    <SelectItem value="simple">Simple Interest</SelectItem>
-                                    <SelectItem value="compound_monthly">Compound Interest (Monthly)</SelectItem>
-                                    <SelectItem value="compound_quarterly">Compound Interest (Quarterly)</SelectItem>
-                                    <SelectItem value="daily_average">Daily Average Balance</SelectItem>
+                                    <SelectItem value="simple">{t("bankAccounts.simpleInterest", "Simple Interest")}</SelectItem>
+                                    <SelectItem value="compound_monthly">{t("bankAccounts.compoundMonthly", "Compound Interest (Monthly)")}</SelectItem>
+                                    <SelectItem value="compound_quarterly">{t("bankAccounts.compoundQuarterly", "Compound Interest (Quarterly)")}</SelectItem>
+                                    <SelectItem value="daily_average">{t("bankAccounts.dailyAverage", "Daily Average Balance")}</SelectItem>
                                   </SelectContent>
                                 </Select>
                               </div>
                               <div className="space-y-2">
-                                <Label htmlFor="interestCreditFrequency" className="text-sm font-medium text-slate-700 dark:text-slate-300">Credit Frequency</Label>
+                                <Label htmlFor="interestCreditFrequency" className="text-sm font-medium text-slate-700 dark:text-slate-300">{t("bankAccounts.creditFrequency", "Credit Frequency")}</Label>
                                 <Select
                                   value={formData.interestCreditFrequency}
                                   onValueChange={(v) => setFormData({ ...formData, interestCreditFrequency: v })}
                                 >
                                   <SelectTrigger id="interestCreditFrequency" className="dark:bg-slate-900 dark:text-white dark:border-slate-700">
-                                    <SelectValue placeholder="Select frequency" />
+                                    <SelectValue placeholder={t("bankAccounts.selectFrequency", "Select frequency")} />
                                   </SelectTrigger>
                                   <SelectContent className="dark:bg-slate-900 dark:border-slate-700">
-                                    <SelectItem value="monthly">Monthly</SelectItem>
-                                    <SelectItem value="quarterly">Quarterly</SelectItem>
-                                    <SelectItem value="annually">Annually</SelectItem>
+                                    <SelectItem value="monthly">{t("bankAccounts.monthly", "Monthly")}</SelectItem>
+                                    <SelectItem value="quarterly">{t("bankAccounts.quarterly", "Quarterly")}</SelectItem>
+                                    <SelectItem value="annually">{t("bankAccounts.annually", "Annually")}</SelectItem>
                                   </SelectContent>
                                 </Select>
                               </div>
                               <div className="space-y-2">
-                                <Label htmlFor="interestIncomeAccount" className="text-sm font-medium text-slate-700 dark:text-slate-300">Interest Income Account</Label>
+                                <Label htmlFor="interestIncomeAccount" className="text-sm font-medium text-slate-700 dark:text-slate-300">{t("bankAccounts.interestIncomeAccount", "Interest Income Account")}</Label>
                                 <Input
                                   id="interestIncomeAccount"
                                   value={formData.interestIncomeAccount}
@@ -735,7 +736,7 @@ export default function BankAccountsListPage() {
                                 />
                               </div>
                               <div className="space-y-2">
-                                <Label htmlFor="interestAccrualAccount" className="text-sm font-medium text-slate-700 dark:text-slate-300">Interest Accrual Account</Label>
+                                <Label htmlFor="interestAccrualAccount" className="text-sm font-medium text-slate-700 dark:text-slate-300">{t("bankAccounts.interestAccrualAccount", "Interest Accrual Account")}</Label>
                                 <Input
                                   id="interestAccrualAccount"
                                   value={formData.interestAccrualAccount}
@@ -745,7 +746,7 @@ export default function BankAccountsListPage() {
                                 />
                               </div>
                               <div className="space-y-2">
-                                <Label htmlFor="interestStartDate" className="text-sm font-medium text-slate-700 dark:text-slate-300">Interest Start Date</Label>
+                                <Label htmlFor="interestStartDate" className="text-sm font-medium text-slate-700 dark:text-slate-300">{t("bankAccounts.interestStartDate", "Interest Start Date")}</Label>
                                 <Input
                                   id="interestStartDate"
                                   type="date"
@@ -904,7 +905,7 @@ export default function BankAccountsListPage() {
                       {t("bankAccount.title", "Bank Accounts")}
                     </h1>
                     <Badge variant="secondary" className="h-6">
-                      {accounts.length} total
+                      {accounts.length} {t("bankAccounts.total", "total")}
                     </Badge>
                   </div>
                   <p className="mt-2 max-w-3xl text-sm text-slate-500 dark:text-slate-400">
@@ -930,15 +931,15 @@ export default function BankAccountsListPage() {
                 </div>
                 <div className="grid grid-cols-3 gap-3 rounded-lg border border-slate-200 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-950/40">
                   <div className="rounded-lg bg-white p-3 shadow-sm dark:bg-slate-900">
-                    <p className="text-xs text-slate-500 dark:text-slate-400">Active</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{t("bankAccounts.active", "Active")}</p>
                     <p className="mt-1 text-xl font-bold text-emerald-600 dark:text-emerald-400">{activeCount}</p>
                   </div>
                   <div className="rounded-lg bg-white p-3 shadow-sm dark:bg-slate-900">
-                    <p className="text-xs text-slate-500 dark:text-slate-400">Inactive</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{t("bankAccounts.inactive", "Inactive")}</p>
                     <p className="mt-1 text-xl font-bold text-amber-600 dark:text-amber-400">{inactiveCount}</p>
                   </div>
                   <div className="rounded-lg bg-white p-3 shadow-sm dark:bg-slate-900">
-                    <p className="text-xs text-slate-500 dark:text-slate-400">Default</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{t("bankAccounts.default", "Default")}</p>
                     <p className="mt-1 text-xl font-bold text-blue-600 dark:text-blue-400">
                       {accounts.filter((a) => a.isDefault).length}
                     </p>
@@ -957,7 +958,7 @@ export default function BankAccountsListPage() {
                     : "text-slate-600 hover:bg-slate-50 dark:text-slate-400 dark:hover:bg-slate-800"
                 }`}
               >
-                Bank Accounts ({accounts.length})
+                {t("bankAccounts.bankAccounts", "Bank Accounts")} ({accounts.length})
               </button>
               <button
                 onClick={() => setActiveTab("fixed-deposits")}
@@ -967,7 +968,7 @@ export default function BankAccountsListPage() {
                     : "text-slate-600 hover:bg-slate-50 dark:text-slate-400 dark:hover:bg-slate-800"
                 }`}
               >
-                Fixed Deposits ({fdData?.length || 0})
+                {t("bankAccounts.fixedDeposits", "Fixed Deposits")} ({fdData?.length || 0})
               </button>
               <button
                 onClick={() => setActiveTab("interest-income")}
@@ -977,7 +978,7 @@ export default function BankAccountsListPage() {
                     : "text-slate-600 hover:bg-slate-50 dark:text-slate-400 dark:hover:bg-slate-800"
                 }`}
               >
-                Interest Income
+                {t("bankAccounts.interestIncome", "Interest Income")}
               </button>
             </div>
 
@@ -990,7 +991,7 @@ export default function BankAccountsListPage() {
                   <div className="flex items-start justify-between gap-4">
                     <div className="min-w-0">
                       <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                        Total Cash Position
+                        {t("bankAccounts.totalCashPosition", "Total Cash Position")}
                       </p>
                       <p className="mt-3 truncate text-2xl font-bold text-slate-950 dark:text-white">
                         {formatCurrency(totalCash, displayCurrency)}
@@ -1001,7 +1002,7 @@ export default function BankAccountsListPage() {
                     </div>
                   </div>
                   <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
-                    Across {accounts.length} account{accounts.length !== 1 ? "s" : ""}
+                    {t("bankAccounts.acrossAccounts", "Across {{count}} accounts", { count: accounts.length })}
                   </p>
                 </CardContent>
               </Card>
@@ -1010,7 +1011,7 @@ export default function BankAccountsListPage() {
                   <div className="flex items-start justify-between gap-4">
                     <div className="min-w-0">
                       <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                        Bank Accounts
+                        {t("bankAccounts.bankAccounts", "Bank Accounts")}
                       </p>
                       <p className="mt-3 truncate text-2xl font-bold text-slate-950 dark:text-white">
                         {formatCurrency(bankAccountsTotal, displayCurrency)}
@@ -1021,7 +1022,7 @@ export default function BankAccountsListPage() {
                     </div>
                   </div>
                   <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
-                    Traditional banking institutions
+                    {t("bankAccounts.traditionalBanks", "Traditional banking institutions")}
                   </p>
                 </CardContent>
               </Card>
@@ -1030,7 +1031,7 @@ export default function BankAccountsListPage() {
                   <div className="flex items-start justify-between gap-4">
                     <div className="min-w-0">
                       <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                        Mobile Money
+                        {t("bankAccounts.mobileMoney", "Mobile Money")}
                       </p>
                       <p className="mt-3 truncate text-2xl font-bold text-slate-950 dark:text-white">
                         {formatCurrency(mobileMoneyTotal, displayCurrency)}
@@ -1041,7 +1042,7 @@ export default function BankAccountsListPage() {
                     </div>
                   </div>
                   <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
-                    MTN MoMo & Airtel Money
+                    {t("bankAccounts.mtnAirtel", "MTN MoMo & Airtel Money")}
                   </p>
                 </CardContent>
               </Card>
@@ -1050,7 +1051,7 @@ export default function BankAccountsListPage() {
                   <div className="flex items-start justify-between gap-4">
                     <div className="min-w-0">
                       <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                        Cash on Hand
+                        {t("bankAccounts.cashOnHand", "Cash on Hand")}
                       </p>
                       <p className="mt-3 truncate text-2xl font-bold text-slate-950 dark:text-white">
                         {formatCurrency(cashTotal, displayCurrency)}
@@ -1061,7 +1062,7 @@ export default function BankAccountsListPage() {
                     </div>
                   </div>
                   <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
-                    Physical cash reserves
+                    {t("bankAccounts.physicalCash", "Physical cash reserves")}
                   </p>
                 </CardContent>
               </Card>
@@ -1073,7 +1074,7 @@ export default function BankAccountsListPage() {
                 <CardHeader className="pb-3">
                   <CardTitle className="flex items-center gap-2 text-base font-semibold text-slate-950 dark:text-white">
                     <TrendingUp className="h-4 w-4 text-emerald-500" />
-                    Cash Position Breakdown
+                    {t("bankAccounts.cashPositionBreakdown", "Cash Position Breakdown")}
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -1155,7 +1156,7 @@ export default function BankAccountsListPage() {
                   className="h-8 gap-1.5"
                 >
                   <LayoutGrid className="h-4 w-4" />
-                  Cards
+                  {t("bankAccounts.cards", "Cards")}
                 </Button>
                 <Button
                   variant={viewMode === "table" ? "secondary" : "ghost"}
@@ -1164,7 +1165,7 @@ export default function BankAccountsListPage() {
                   className="h-8 gap-1.5"
                 >
                   <ListIcon className="h-4 w-4" />
-                  Table
+                  {t("bankAccounts.tableView", "Table")}
                 </Button>
               </div>
             </div>
@@ -1192,12 +1193,12 @@ export default function BankAccountsListPage() {
                 <Landmark className="mb-3 h-10 w-10 text-slate-300 dark:text-slate-600" />
                 <p className="text-sm font-medium">
                   {searchQuery
-                    ? "No accounts match your search"
+                    ? t("bankAccounts.noSearchResults", "No accounts match your search")
                     : t("bankAccount.noAccounts", "No bank accounts found")}
                 </p>
                 <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">
                   {searchQuery
-                    ? "Try adjusting your search or filter"
+                    ? t("bankAccounts.adjustSearch", "Try adjusting your search or filter")
                     : "Create your first account to get started"}
                 </p>
                 {!searchQuery && (
@@ -1261,7 +1262,7 @@ export default function BankAccountsListPage() {
                             {account.name}
                           </h3>
                           <p className="mt-0.5 truncate text-sm text-slate-500 dark:text-slate-400">
-                            {account.bankName || getAccountTypeLabel(account.accountType)}
+                            {account.bankName || t(`bankAccounts.accountTypes.${account.accountType}`, getAccountTypeLabel(account.accountType))}
                             {account.accountNumber ? ` · ${account.accountNumber}` : ""}
                           </p>
                         </div>
@@ -1361,14 +1362,14 @@ export default function BankAccountsListPage() {
                   <Table>
                     <TableHeader>
                       <TableRow className="hover:bg-transparent dark:border-slate-800">
-                        <TableHead className="text-slate-600 dark:text-slate-400">Name</TableHead>
-                        <TableHead className="text-slate-600 dark:text-slate-400">Number</TableHead>
-                        <TableHead className="text-slate-600 dark:text-slate-400">Bank</TableHead>
-                        <TableHead className="text-slate-600 dark:text-slate-400">Currency</TableHead>
-                        <TableHead className="text-slate-600 dark:text-slate-400">Type</TableHead>
-                        <TableHead className="text-slate-600 dark:text-slate-400">Balance</TableHead>
-                        <TableHead className="text-slate-600 dark:text-slate-400">Status</TableHead>
-                        <TableHead className="text-right text-slate-600 dark:text-slate-400">Actions</TableHead>
+                        <TableHead className="text-slate-600 dark:text-slate-400">{t("bankAccounts.table.name", "Name")}</TableHead>
+                        <TableHead className="text-slate-600 dark:text-slate-400">{t("bankAccounts.accountNumber", "Number")}</TableHead>
+                        <TableHead className="text-slate-600 dark:text-slate-400">{t("bankAccounts.addAccount.bankName", "Bank")}</TableHead>
+                        <TableHead className="text-slate-600 dark:text-slate-400">{t("bankAccounts.table.currency", "Currency")}</TableHead>
+                        <TableHead className="text-slate-600 dark:text-slate-400">{t("bankAccounts.table.type", "Type")}</TableHead>
+                        <TableHead className="text-slate-600 dark:text-slate-400">{t("bankAccounts.balance", "Balance")}</TableHead>
+                        <TableHead className="text-slate-600 dark:text-slate-400">{t("bankAccounts.table.status", "Status")}</TableHead>
+                        <TableHead className="text-right text-slate-600 dark:text-slate-400">{t("common.actions", "Actions")}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -1399,7 +1400,7 @@ export default function BankAccountsListPage() {
                             {account.currencyCode || baseCurrency}
                           </TableCell>
                           <TableCell className="text-slate-600 dark:text-slate-400">
-                            {getAccountTypeLabel(account.accountType)}
+                            {t(`bankAccounts.accountTypes.${account.accountType}`, getAccountTypeLabel(account.accountType))}
                           </TableCell>
                           <TableCell className="font-mono font-semibold text-slate-950 dark:text-white">
                             {formatCurrency(
@@ -1416,7 +1417,7 @@ export default function BankAccountsListPage() {
                                   : "text-slate-500 dark:text-slate-400"
                               }
                             >
-                              {account.isActive ? "Active" : "Inactive"}
+                              {account.isActive ? t("bankAccounts.active", "Active") : t("bankAccounts.inactive", "Inactive")}
                             </Badge>
                           </TableCell>
                           <TableCell className="text-right">
@@ -1468,15 +1469,15 @@ export default function BankAccountsListPage() {
               <Card className="border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
                 <CardHeader className="pb-2">
                   <div className="flex items-center justify-between">
-                    <CardTitle className="text-base">Fixed Deposits</CardTitle>
+                    <CardTitle className="text-base">{t("bankAccounts.fixedDeposits", "Fixed Deposits")}</CardTitle>
                     <Button size="sm" onClick={() => setShowFdDialog(true)} permission="bank_accounts:create">
-                      <Plus className="mr-2 h-4 w-4" /> New Fixed Deposit
+                      <Plus className="mr-2 h-4 w-4" /> {t("bankAccounts.newFixedDeposit", "New Fixed Deposit")}
                     </Button>
                   </div>
                 </CardHeader>
                 <CardContent>
                   <Input
-                    placeholder="Search deposits..."
+                    placeholder={t("bankAccounts.searchDeposits", "Search deposits...")}
                     value={fdSearch}
                     onChange={(e) => setFdSearch(e.target.value)}
                     className="max-w-sm mb-4"
@@ -1489,7 +1490,7 @@ export default function BankAccountsListPage() {
                   ).length === 0 ? (
                     <div className="flex flex-col items-center justify-center py-10 text-slate-400">
                       <Landmark className="h-10 w-10 mb-2" />
-                      <p>No fixed deposits found</p>
+                      <p>{t("bankAccounts.noFixedDeposits", "No fixed deposits found")}</p>
                     </div>
                   ) : (
                     <div className="divide-y">
@@ -1500,10 +1501,10 @@ export default function BankAccountsListPage() {
                         <div key={f._id} className="flex items-center justify-between py-3">
                           <div className="min-w-0">
                             <p className="font-medium text-slate-900 dark:text-white">{f.depositReference}</p>
-                            <p className="text-xs text-slate-500">{f.bankName} • Principal: {Number(f.principalAmount).toLocaleString()} • Rate: {f.interestRate}%</p>
+                            <p className="text-xs text-slate-500">{f.bankName} • {t("bankAccounts.principal", "Principal")}: {Number(f.principalAmount).toLocaleString(locale)} • {t("bankAccounts.rate", "Rate")}: {f.interestRate}%</p>
                             <div className="flex items-center gap-2 mt-1 text-xs text-slate-500">
                               <CalendarDays className="h-3 w-3" />
-                              {new Date(f.startDate).toLocaleDateString()} → {new Date(f.maturityDate).toLocaleDateString()}
+                              {new Date(f.startDate).toLocaleDateString(locale)} → {new Date(f.maturityDate).toLocaleDateString(locale)}
                             </div>
                           </div>
                           <div className="flex items-center gap-2">
@@ -1512,14 +1513,14 @@ export default function BankAccountsListPage() {
                               f.status === "matured" ? "bg-emerald-50 text-emerald-700" :
                               f.status === "closed" ? "bg-slate-100 text-slate-700" :
                               "bg-amber-50 text-amber-700"
-                            }>{f.status}</Badge>
+                            }>{String(t(`bankAccounts.fixedDepositStatus.${f.status}`, f.status))}</Badge>
                             {f.status === "active" && (
                               <>
                                 <Button variant="outline" size="sm" onClick={() => placeMutation.mutate(f._id)} disabled={placeMutation.isPending} permission="bank_accounts:update">
-                                  <TrendingUp className="mr-1 h-3.5 w-3.5" /> Place
+                                  <TrendingUp className="mr-1 h-3.5 w-3.5" /> {t("bankAccounts.place", "Place")}
                                 </Button>
                                 <Button size="sm" onClick={() => matureMutation.mutate(f._id)} disabled={matureMutation.isPending} permission="bank_accounts:update">
-                                  <CheckCircle className="mr-1 h-3.5 w-3.5" /> Mature
+                                  <CheckCircle className="mr-1 h-3.5 w-3.5" /> {t("bankAccounts.mature", "Mature")}
                                 </Button>
                               </>
                             )}
@@ -1549,7 +1550,7 @@ export default function BankAccountsListPage() {
                       <div className="rounded-lg bg-emerald-50 p-1.5 text-emerald-700 ring-1 ring-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-300 dark:ring-emerald-900/60">
                         <TrendingUp className="h-4 w-4" />
                       </div>
-                      Interest-Bearing Accounts
+                      {t("bankAccounts.interestBearingAccounts", "Interest-Bearing Accounts")}
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
@@ -1558,8 +1559,8 @@ export default function BankAccountsListPage() {
                     ) : !(iiSummary || []).length ? (
                       <div className="flex flex-col items-center justify-center py-10 text-slate-400">
                         <TrendingUp className="h-10 w-10 mb-2" />
-                        <p>No interest-bearing accounts configured</p>
-                        <p className="text-xs mt-1">Set an interest rate on a bank account to see it here</p>
+                        <p>{t("bankAccounts.noInterestAccounts", "No interest-bearing accounts configured")}</p>
+                        <p className="text-xs mt-1">{t("bankAccounts.configureInterest", "Set an interest rate on a bank account to see it here")}</p>
                       </div>
                     ) : (
                       <div className="divide-y dark:divide-slate-800">
@@ -1567,14 +1568,14 @@ export default function BankAccountsListPage() {
                           <div key={acc._id} className="flex items-center justify-between py-4">
                             <div className="min-w-0">
                               <p className="font-medium text-slate-900 dark:text-white">{acc.name}</p>
-                              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Balance: {Number(acc.balance).toLocaleString()} • Rate: {acc.rate}% • Method: {acc.method}</p>
+                              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{t("bankAccounts.balance", "Balance")}: {formatCurrency(acc.balance, acc.currencyCode)} • {t("bankAccounts.rate", "Rate")}: {acc.rate}% • {t("bankAccounts.method", "Method")}: {acc.method}</p>
                             </div>
                             <div className="flex items-center gap-2">
                               <Button variant="outline" size="sm" onClick={() => previewMutation.mutate({ id: acc._id, y: iiYear, m: iiMonth })} disabled={previewMutation.isPending} className="dark:border-slate-700 dark:text-slate-200">
-                                <Calculator className="mr-1.5 h-3.5 w-3.5" /> Preview
+                                <Calculator className="mr-1.5 h-3.5 w-3.5" /> {t("bankAccounts.preview", "Preview")}
                               </Button>
                               <Button size="sm" onClick={() => postMutation.mutate({ id: acc._id, y: iiYear, m: iiMonth })} disabled={postMutation.isPending} permission="bank_accounts:create">
-                                <Send className="mr-1.5 h-3.5 w-3.5" /> Post
+                                <Send className="mr-1.5 h-3.5 w-3.5" /> {t("bankAccounts.post", "Post")}
                               </Button>
                             </div>
                           </div>
@@ -1587,7 +1588,7 @@ export default function BankAccountsListPage() {
                 {/* Accruals */}
                 <Card className="overflow-hidden border-slate-200/80 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
                   <CardHeader className="pb-3">
-                    <CardTitle className="text-base font-semibold text-slate-950 dark:text-white">Interest Accruals ({iiMonth}/{iiYear})</CardTitle>
+                    <CardTitle className="text-base font-semibold text-slate-950 dark:text-white">{t("bankAccounts.interestAccruals", "Interest Accruals")} ({iiMonth}/{iiYear})</CardTitle>
                   </CardHeader>
                   <CardContent>
                     {iiAccrualsLoading ? (
@@ -1595,16 +1596,16 @@ export default function BankAccountsListPage() {
                     ) : !(iiAccruals || []).length ? (
                       <div className="flex flex-col items-center justify-center py-10 text-slate-400">
                         <CalendarDays className="h-10 w-10 mb-2" />
-                        <p>No accruals for this period</p>
-                        <p className="text-xs mt-1">Use Preview then Post to generate accruals</p>
+                        <p>{t("bankAccounts.noAccruals", "No accruals for this period")}</p>
+                        <p className="text-xs mt-1">{t("bankAccounts.usePreviewPost", "Use Preview then Post to generate accruals")}</p>
                       </div>
                     ) : (
                       <div className="divide-y dark:divide-slate-800">
                         {(iiAccruals || []).map((a: any) => (
                           <div key={a._id} className="flex items-center justify-between py-4">
                             <div className="min-w-0">
-                              <p className="font-medium text-slate-900 dark:text-white">{a.bankAccount?.name || "Fixed Deposit"}</p>
-                              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Principal: {Number(a.principal).toLocaleString()} • Interest: {Number(a.calculatedInterest).toFixed(2)} • {a.method}</p>
+                              <p className="font-medium text-slate-900 dark:text-white">{a.bankAccount?.name || t("bankAccounts.fixedDepositAccount", "Fixed deposit")}</p>
+                              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{t("bankAccounts.principal", "Principal")}: {Number(a.principal).toLocaleString(locale)} • {t("bankAccounts.interest", "Interest")}: {Number(a.calculatedInterest).toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} • {a.method}</p>
                             </div>
                             <div className="flex items-center gap-2">
                               <Badge className={
@@ -1612,10 +1613,10 @@ export default function BankAccountsListPage() {
                                 a.status === "posted" ? "bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300" :
                                 a.status === "confirmed" ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300" :
                                 "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400"
-                              }>{a.status}</Badge>
+                              }>{String(t(`bankAccounts.fixedDepositStatus.${a.status}`, a.status))}</Badge>
                               {a.status === "pending" && (
                                 <Button variant="outline" size="sm" onClick={() => confirmMutation.mutate(a._id)} disabled={confirmMutation.isPending} className="dark:border-slate-700 dark:text-slate-200" permission="bank_accounts:update">
-                                  <CheckCircle className="mr-1.5 h-3.5 w-3.5" /> Confirm
+                                  <CheckCircle className="mr-1.5 h-3.5 w-3.5" /> {t("bankAccounts.confirm", "Confirm")}
                                 </Button>
                               )}
                               {a.status !== "reversed" && (
@@ -1639,11 +1640,11 @@ export default function BankAccountsListPage() {
         <Dialog open={showFdDialog} onOpenChange={setShowFdDialog}>
           <DialogContent className="max-w-lg dark:border-slate-800 dark:bg-slate-950">
             <DialogHeader>
-              <DialogTitle className="dark:text-white">New Fixed Deposit</DialogTitle>
+              <DialogTitle className="dark:text-white">{t("bankAccounts.newFixedDeposit", "New Fixed Deposit")}</DialogTitle>
             </DialogHeader>
             <div className="space-y-4">
               <div className="space-y-2">
-                <Label className="dark:text-slate-300">Deposit Reference <span className="text-red-500">*</span></Label>
+                <Label className="dark:text-slate-300">{t("bankAccounts.fixedDepositReference", "Deposit Reference")} <span className="text-red-500">*</span></Label>
                 <Input
                   value={fdForm.depositReference}
                   onChange={(e) => setFdForm({ ...fdForm, depositReference: e.target.value })}
@@ -1652,7 +1653,7 @@ export default function BankAccountsListPage() {
                 />
               </div>
               <div className="space-y-2">
-                <Label className="dark:text-slate-300">Bank Name <span className="text-red-500">*</span></Label>
+                <Label className="dark:text-slate-300">{t("bankAccounts.addAccount.bankName", "Bank Name")} <span className="text-red-500">*</span></Label>
                 <Input
                   value={fdForm.bankName}
                   onChange={(e) => setFdForm({ ...fdForm, bankName: e.target.value })}
@@ -1662,7 +1663,7 @@ export default function BankAccountsListPage() {
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="dark:text-slate-300">Principal Amount <span className="text-red-500">*</span></Label>
+                  <Label className="dark:text-slate-300">{t("bankAccounts.principalAmount", "Principal Amount")} <span className="text-red-500">*</span></Label>
                   <Input
                     type="number"
                     step="0.01"
@@ -1673,7 +1674,7 @@ export default function BankAccountsListPage() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="dark:text-slate-300">Interest Rate (% p.a.) <span className="text-red-500">*</span></Label>
+                  <Label className="dark:text-slate-300">{t("bankAccounts.interestRate", "Interest Rate (% p.a.)")} <span className="text-red-500">*</span></Label>
                   <Input
                     type="number"
                     step="0.01"
@@ -1686,7 +1687,7 @@ export default function BankAccountsListPage() {
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="dark:text-slate-300">Start Date <span className="text-red-500">*</span></Label>
+                  <Label className="dark:text-slate-300">{t("bankAccounts.startDate", "Start Date")} <span className="text-red-500">*</span></Label>
                   <Input
                     type="date"
                     value={fdForm.startDate}
@@ -1695,7 +1696,7 @@ export default function BankAccountsListPage() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="dark:text-slate-300">Maturity Date <span className="text-red-500">*</span></Label>
+                  <Label className="dark:text-slate-300">{t("bankAccounts.maturityDate", "Maturity Date")} <span className="text-red-500">*</span></Label>
                   <Input
                     type="date"
                     value={fdForm.maturityDate}
@@ -1705,13 +1706,13 @@ export default function BankAccountsListPage() {
                 </div>
               </div>
               <div className="space-y-2">
-                <Label className="dark:text-slate-300">Linked Bank Account <span className="text-red-500">*</span></Label>
+                <Label className="dark:text-slate-300">{t("bankAccounts.linkedBankAccount", "Linked Bank Account")} <span className="text-red-500">*</span></Label>
                 <Select
                   value={fdForm.bankAccountId}
                   onValueChange={(v) => setFdForm({ ...fdForm, bankAccountId: v })}
                 >
                   <SelectTrigger className="dark:bg-slate-900 dark:text-white dark:border-slate-700">
-                    <SelectValue placeholder="Select bank account" />
+                    <SelectValue placeholder={t("bankAccount.selectSource", "Select bank account")} />
                   </SelectTrigger>
                   <SelectContent className="dark:bg-slate-900 dark:border-slate-700">
                     {accounts.filter((a) => a.isActive !== false).map((a) => (
@@ -1722,7 +1723,7 @@ export default function BankAccountsListPage() {
               </div>
             </div>
             <DialogFooter>
-              <Button variant="outline" onClick={() => setShowFdDialog(false)} className="dark:border-slate-700 dark:text-slate-200">Cancel</Button>
+              <Button variant="outline" onClick={() => setShowFdDialog(false)} className="dark:border-slate-700 dark:text-slate-200">{t("common.cancel", "Cancel")}</Button>
               <Button
                 onClick={() => createFdMutation.mutate({
                   depositReference: fdForm.depositReference,
@@ -1736,7 +1737,7 @@ export default function BankAccountsListPage() {
                 disabled={!fdForm.depositReference || !fdForm.bankName || !fdForm.principalAmount || !fdForm.interestRate || !fdForm.startDate || !fdForm.maturityDate || !fdForm.bankAccountId || createFdMutation.isPending}
                permission="bank_accounts:create">
                 {createFdMutation.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                Create
+                {t("common.create", "Create")}
               </Button>
             </DialogFooter>
           </DialogContent>

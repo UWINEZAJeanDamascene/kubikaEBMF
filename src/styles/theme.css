@@ -16,8 +16,8 @@
   --card-foreground: #0f172a;
   --popover: #ffffff;
   --popover-foreground: #0f172a;
-  --primary: #0f766e;
-  --primary-foreground: #ffffff;
+  --primary: #D97743;
+  --primary-foreground: #1C1C1A;
   --secondary: #e8eef5;
   --secondary-foreground: #172033;
   --muted: #edf2f7;
@@ -76,8 +76,8 @@
   --card-foreground: #f8fafc;
   --popover: #1e293b;
   --popover-foreground: #f8fafc;
-  --primary: #2dd4bf;
-  --primary-foreground: #042f2e;
+  --primary: #1976D2;
+  --primary-foreground: #ffffff;
   --secondary: #263548;
   --secondary-foreground: #e2e8f0;
   --muted: #223047;
@@ -89,9 +89,9 @@
   --border: #3a4a61;
   --input: #1e293b;
   --input-background: #1e293b;
-  --ring: #2dd4bf;
-  --button-brand: #0f766e;
-  --button-brand-hover: #115e59;
+  --ring: #64b5f6;
+  --button-brand: #1976D2;
+  --button-brand-hover: #1565C0;
   --button-brand-foreground: #ffffff;
   --font-weight-medium: 500;
   --font-weight-normal: 400;
@@ -111,8 +111,46 @@
   --sidebar-ring: #2dd4bf;
 }
 
-/* Give every labeled light-mode action the same button treatment. */
-:root:not(.dark) :is([data-slot="button"]:not([data-size="icon"]):not([data-variant="ghost"]), .MuiButton-root, button.bg-primary) {
+/* MUI select menus render in a portal, so give every dropdown the shared
+   foreground and theme surface instead of relying on page-local dark classes. */
+.MuiMenu-paper.MuiPaper-root {
+  border: 1px solid var(--border) !important;
+  background-color: var(--popover) !important;
+  color: var(--popover-foreground) !important;
+}
+
+.MuiMenu-paper.MuiPaper-root .MuiMenuItem-root {
+  color: var(--foreground) !important;
+}
+
+.MuiMenu-paper.MuiPaper-root .MuiMenuItem-root:not(.Mui-selected):hover {
+  background-color: color-mix(in srgb, var(--button-brand) 8%, var(--popover)) !important;
+}
+
+.MuiMenu-paper.MuiPaper-root .MuiMenuItem-root.Mui-selected {
+  background-color: color-mix(in srgb, var(--button-brand) 14%, var(--popover)) !important;
+  color: var(--button-brand-hover) !important;
+}
+
+.dark .MuiMenu-paper.MuiPaper-root .MuiMenuItem-root.Mui-selected {
+  background-color: color-mix(in srgb, var(--button-brand) 26%, var(--popover)) !important;
+  color: var(--button-brand-foreground) !important;
+}
+
+.MuiMenu-paper.MuiPaper-root .MuiMenuItem-root.Mui-selected:hover {
+  background-color: color-mix(in srgb, var(--button-brand) 20%, var(--popover)) !important;
+}
+
+.dark .MuiMenu-paper.MuiPaper-root .MuiMenuItem-root.Mui-selected:hover {
+  background-color: color-mix(in srgb, var(--button-brand) 32%, var(--popover)) !important;
+}
+
+/* Give every labeled light-mode action the shared copper button treatment. */
+:root:not(.dark) :is(
+  [data-slot="button"]:not([data-size="icon"]):not([data-variant="ghost"]):not([data-variant="link"]):not([data-variant="destructive"]),
+  .MuiButton-root:not(.MuiButton-colorError),
+  button.bg-primary
+) {
   border: 1px solid var(--button-brand) !important;
   background-color: var(--button-brand) !important;
   background-image: none !important;
@@ -125,28 +163,379 @@
   text-transform: uppercase !important;
 }
 
-:root:not(.dark) :is([data-slot="button"]:not([data-size="icon"]):not([data-variant="ghost"]), .MuiButton-root, button.bg-primary):hover:not(:disabled):not(.Mui-disabled) {
+:root:not(.dark) :is(
+  [data-slot="button"]:not([data-size="icon"]):not([data-variant="ghost"]):not([data-variant="link"]):not([data-variant="destructive"]),
+  .MuiButton-root:not(.MuiButton-colorError),
+  button.bg-primary
+):hover:not(:disabled):not(.Mui-disabled) {
   border-color: var(--button-brand-hover) !important;
   background-color: var(--button-brand-hover) !important;
   color: var(--button-brand-foreground) !important;
 }
 
+/* Active tabs, toggles, and selected list controls use the same copper accent. */
+:root:not(.dark) :is(
+  [data-slot="tabs-trigger"][data-state="active"],
+  [data-slot="toggle"][data-state="on"],
+  [data-slot="toggle-group-item"][data-state="on"],
+  [role="tab"][aria-selected="true"],
+  button[aria-pressed="true"],
+  button[aria-selected="true"],
+  .MuiToggleButton-root.Mui-selected
+) {
+  border-color: color-mix(in srgb, var(--button-brand) 55%, var(--border)) !important;
+  background-color: color-mix(in srgb, var(--button-brand) 14%, var(--card)) !important;
+  color: var(--button-brand-hover) !important;
+}
+
+/* Legacy module tabs and selectable cards use utility-color classes instead
+   of the shared tabs component; keep their selected state on brand as well. */
+:root:not(.dark) :is(
+  button:not([data-slot="button"]),
+  [role="button"]:not([data-slot="button"])
+):is(
+  [class~="bg-blue-50"], [class~="bg-blue-100"],
+  [class~="bg-indigo-50"], [class~="bg-indigo-100"],
+  [class~="bg-purple-50"], [class~="bg-purple-100"],
+  [class~="bg-violet-50"], [class~="bg-violet-100"],
+  [class~="bg-emerald-50"], [class~="bg-emerald-100"],
+  [class~="bg-green-50"], [class~="bg-green-100"],
+  [class~="bg-teal-50"], [class~="bg-teal-100"],
+  [class~="bg-orange-50"], [class~="bg-orange-100"],
+  [class~="bg-amber-50"], [class~="bg-amber-100"]
+) {
+  border-color: color-mix(in srgb, var(--button-brand) 55%, var(--border)) !important;
+  background-color: color-mix(in srgb, var(--button-brand) 14%, var(--card)) !important;
+  color: var(--button-brand-hover) !important;
+}
+
+:root:not(.dark) :is(
+  button:not([data-slot="button"]),
+  a[role="button"],
+  [role="button"]:not([data-slot="button"])
+):not([disabled]):not([aria-disabled="true"]):is(
+  [class~="bg-blue-500"], [class~="bg-blue-600"], [class~="bg-blue-700"],
+  [class~="bg-indigo-500"], [class~="bg-indigo-600"], [class~="bg-indigo-700"],
+  [class~="bg-purple-500"], [class~="bg-purple-600"], [class~="bg-purple-700"],
+  [class~="bg-violet-500"], [class~="bg-violet-600"], [class~="bg-violet-700"],
+  [class~="bg-emerald-500"], [class~="bg-emerald-600"], [class~="bg-emerald-700"],
+  [class~="bg-green-500"], [class~="bg-green-600"], [class~="bg-green-700"],
+  [class~="bg-teal-500"], [class~="bg-teal-600"], [class~="bg-teal-700"],
+  [class~="bg-orange-500"], [class~="bg-orange-600"], [class~="bg-orange-700"],
+  [class~="bg-amber-500"], [class~="bg-amber-600"], [class~="bg-amber-700"],
+  [class*="bg-gradient-to-"]
+) {
+  border-color: var(--button-brand) !important;
+  background-color: var(--button-brand) !important;
+  background-image: none !important;
+  color: var(--button-brand-foreground) !important;
+  box-shadow: none !important;
+}
+
+:root:not(.dark) :is(
+  button:not([data-slot="button"]),
+  a[role="button"],
+  [role="button"]:not([data-slot="button"])
+):not([disabled]):not([aria-disabled="true"]):is(
+  [class~="bg-blue-500"], [class~="bg-blue-600"], [class~="bg-blue-700"],
+  [class~="bg-indigo-500"], [class~="bg-indigo-600"], [class~="bg-indigo-700"],
+  [class~="bg-purple-500"], [class~="bg-purple-600"], [class~="bg-purple-700"],
+  [class~="bg-violet-500"], [class~="bg-violet-600"], [class~="bg-violet-700"],
+  [class~="bg-emerald-500"], [class~="bg-emerald-600"], [class~="bg-emerald-700"],
+  [class~="bg-green-500"], [class~="bg-green-600"], [class~="bg-green-700"],
+  [class~="bg-teal-500"], [class~="bg-teal-600"], [class~="bg-teal-700"],
+  [class~="bg-orange-500"], [class~="bg-orange-600"], [class~="bg-orange-700"],
+  [class~="bg-amber-500"], [class~="bg-amber-600"], [class~="bg-amber-700"],
+  [class*="bg-gradient-to-"]
+):hover {
+  border-color: var(--button-brand-hover) !important;
+  background-color: var(--button-brand-hover) !important;
+  color: var(--button-brand-foreground) !important;
+}
+
+:root:not(.dark) :is(
+  [data-slot="button"]:not([data-size="icon"]):not([data-variant="ghost"]):not([data-variant="link"]):not([data-variant="destructive"]),
+  .MuiButton-root:not(.MuiButton-colorError),
+  button.bg-primary
+):is(:disabled, .Mui-disabled),
+:root:not(.dark) :is(
+  button:not([data-slot="button"]),
+  a[role="button"],
+  [role="button"]:not([data-slot="button"])
+):is(:disabled, [aria-disabled="true"]):is(
+  [class~="bg-blue-500"], [class~="bg-blue-600"], [class~="bg-blue-700"],
+  [class~="bg-indigo-500"], [class~="bg-indigo-600"], [class~="bg-indigo-700"],
+  [class~="bg-purple-500"], [class~="bg-purple-600"], [class~="bg-purple-700"],
+  [class~="bg-violet-500"], [class~="bg-violet-600"], [class~="bg-violet-700"],
+  [class~="bg-emerald-500"], [class~="bg-emerald-600"], [class~="bg-emerald-700"],
+  [class~="bg-green-500"], [class~="bg-green-600"], [class~="bg-green-700"],
+  [class~="bg-teal-500"], [class~="bg-teal-600"], [class~="bg-teal-700"],
+  [class~="bg-orange-500"], [class~="bg-orange-600"], [class~="bg-orange-700"],
+  [class~="bg-amber-500"], [class~="bg-amber-600"], [class~="bg-amber-700"],
+  [class*="bg-gradient-to-"]
+) {
+  border-color: var(--border) !important;
+  background-color: var(--muted) !important;
+  background-image: none !important;
+  color: var(--muted-foreground) !important;
+  box-shadow: none !important;
+  opacity: 0.7 !important;
+}
+
+/* Longer French and Kinyarwanda copy should wrap inside actions instead of
+   making translated module headers wider than their cards. */
+:root:lang(fr) :is(
+  [data-slot="button"]:not([data-size="icon"]):not([data-variant="ghost"]),
+  [data-slot="button"][data-variant="ghost"]:not([data-size="icon"]),
+  .MuiButton-root,
+  button.bg-primary
+),
+:root:lang(rw) :is(
+  [data-slot="button"]:not([data-size="icon"]):not([data-variant="ghost"]),
+  [data-slot="button"][data-variant="ghost"]:not([data-size="icon"]),
+  .MuiButton-root,
+  button.bg-primary
+) {
+  min-width: 0 !important;
+  max-width: 100%;
+  min-height: 2.5rem;
+  height: auto !important;
+  flex-shrink: 1 !important;
+  padding-block: 0.55rem;
+  font-family: "Work Sans", Arial, sans-serif !important;
+  font-size: 0.875rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0 !important;
+  line-height: 1.25 !important;
+  text-align: center;
+  text-transform: none !important;
+  white-space: normal !important;
+  overflow-wrap: normal;
+}
+
+:root:lang(fr) .app-shell main h1:not(.launcher-title),
+:root:lang(rw) .app-shell main h1:not(.launcher-title) {
+  min-width: 0 !important;
+  max-width: 100%;
+  overflow: visible !important;
+  overflow-wrap: anywhere;
+  text-overflow: clip !important;
+  white-space: normal !important;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+@media (max-width: 640px) {
+  :root:lang(fr) :is(
+    [data-slot="button"]:not([data-size="icon"]):not([data-variant="ghost"]),
+    [data-slot="button"][data-variant="ghost"]:not([data-size="icon"]),
+    .MuiButton-root,
+    button.bg-primary
+  ),
+  :root:lang(rw) :is(
+    [data-slot="button"]:not([data-size="icon"]):not([data-variant="ghost"]),
+    [data-slot="button"][data-variant="ghost"]:not([data-size="icon"]),
+    .MuiButton-root,
+    button.bg-primary
+  ) {
+    gap: 0.375rem !important;
+    min-height: 2.25rem;
+    padding-inline: 0.75rem !important;
+    padding-block: 0.45rem;
+    font-size: 0.8rem !important;
+  }
+
+  :root:lang(fr) .app-shell main h1:not(.launcher-title),
+  :root:lang(rw) .app-shell main h1:not(.launcher-title) {
+    font-size: clamp(1.125rem, 5vw, 1.375rem) !important;
+  }
+}
+
 :root:not(.dark) .company-settings-tabs button[aria-pressed="true"] {
+  border-color: var(--button-brand) !important;
   background-color: var(--button-brand) !important;
   color: var(--button-brand-foreground) !important;
 }
 
-.dark [data-slot="button"][data-variant="default"] {
+.dark .company-settings-page {
+  background-color: var(--background) !important;
+  color: var(--foreground);
+}
+
+.dark .company-settings-hero {
+  border-color: var(--border) !important;
+  background-color: var(--card) !important;
+}
+
+.dark .company-settings-hero-glow {
+  background: linear-gradient(135deg, var(--background), var(--card)) !important;
+}
+
+.dark .company-settings-hero-icon {
+  background-color: var(--button-brand) !important;
+  color: var(--button-brand-foreground) !important;
+}
+
+.dark .company-settings-page [class*="dark:bg-white/[0.04]"] {
+  background-color: var(--card) !important;
+}
+
+.dark .company-settings-page [class*="dark:bg-white/[0.06]"] {
+  background-color: var(--popover) !important;
+}
+
+.dark .company-settings-page [class*="dark:border-white/10"] {
+  border-color: var(--border) !important;
+}
+
+.dark .company-settings-page :is(input, textarea, select, .MuiOutlinedInput-root) {
+  border-color: var(--border) !important;
+  background-color: var(--input) !important;
+  color: var(--foreground) !important;
+}
+
+.dark .company-settings-page [class*="bg-gradient-to-br"] {
+  background-image: linear-gradient(135deg, var(--button-brand), var(--button-brand-hover)) !important;
+}
+
+.dark .company-settings-tabs {
+  border-color: var(--border) !important;
+  background-color: var(--card) !important;
+}
+
+.dark .company-settings-tabs button[aria-pressed="true"] {
+  border: 1px solid var(--button-brand) !important;
+  background-color: var(--button-brand) !important;
+  color: var(--button-brand-foreground) !important;
+}
+
+.dark .company-settings-tabs button:not([aria-pressed="true"]) {
+  color: var(--muted-foreground) !important;
+}
+
+.dark .company-settings-tabs button:not([aria-pressed="true"]):hover {
+  background-color: var(--accent) !important;
+  color: var(--foreground) !important;
+}
+
+/* Dark mode uses the same blue fill across primary actions. Outline buttons
+   such as Refresh stay on their existing dark surface and border treatment. */
+.dark :is(
+  [data-slot="button"]:not([data-variant="ghost"]):not([data-variant="link"]):not([data-variant="outline"]):not([data-variant="destructive"]),
+  .MuiButton-root:not(.MuiButton-outlined):not(.MuiButton-text):not(.MuiButton-colorError),
+  button.bg-primary
+) {
   border-color: var(--button-brand) !important;
   background-color: var(--button-brand) !important;
   background-image: none !important;
   color: var(--button-brand-foreground) !important;
 }
 
-.dark [data-slot="button"][data-variant="default"]:hover:not(:disabled) {
+.dark :is(
+  [data-slot="button"]:not([data-variant="ghost"]):not([data-variant="link"]):not([data-variant="outline"]):not([data-variant="destructive"]),
+  .MuiButton-root:not(.MuiButton-outlined):not(.MuiButton-text):not(.MuiButton-colorError),
+  button.bg-primary
+):hover:not(:disabled):not(.Mui-disabled) {
   border-color: var(--button-brand-hover) !important;
   background-color: var(--button-brand-hover) !important;
   color: var(--button-brand-foreground) !important;
+}
+
+.dark :is(
+  button:not([data-slot="button"]),
+  a[role="button"],
+  [role="button"]:not([data-slot="button"])
+):not([data-variant="destructive"]):is(
+  [class*="bg-blue-5"], [class*="bg-blue-6"], [class*="bg-blue-7"],
+  [class*="bg-indigo-5"], [class*="bg-indigo-6"], [class*="bg-indigo-7"],
+  [class*="bg-purple-5"], [class*="bg-purple-6"], [class*="bg-purple-7"],
+  [class*="bg-violet-5"], [class*="bg-violet-6"], [class*="bg-violet-7"],
+  [class*="bg-emerald-5"], [class*="bg-emerald-6"], [class*="bg-emerald-7"],
+  [class*="bg-green-5"], [class*="bg-green-6"], [class*="bg-green-7"],
+  [class*="bg-teal-5"], [class*="bg-teal-6"], [class*="bg-teal-7"],
+  [class*="bg-cyan-5"], [class*="bg-cyan-6"], [class*="bg-cyan-7"],
+  [class*="bg-sky-5"], [class*="bg-sky-6"], [class*="bg-sky-7"],
+  [class*="bg-orange-5"], [class*="bg-orange-6"], [class*="bg-orange-7"],
+  [class*="bg-amber-5"], [class*="bg-amber-6"], [class*="bg-amber-7"],
+  [class*="bg-yellow-5"], [class*="bg-yellow-6"], [class*="bg-yellow-7"],
+  [class*="bg-lime-5"], [class*="bg-lime-6"], [class*="bg-lime-7"],
+  [class*="bg-gradient-to-"]
+) {
+  border-color: var(--button-brand) !important;
+  background-color: var(--button-brand) !important;
+  background-image: none !important;
+  color: var(--button-brand-foreground) !important;
+}
+
+.dark :is(
+  button:not([data-slot="button"]),
+  a[role="button"],
+  [role="button"]:not([data-slot="button"])
+):not([data-variant="destructive"]):is(
+  [class*="bg-blue-5"], [class*="bg-blue-6"], [class*="bg-blue-7"],
+  [class*="bg-indigo-5"], [class*="bg-indigo-6"], [class*="bg-indigo-7"],
+  [class*="bg-purple-5"], [class*="bg-purple-6"], [class*="bg-purple-7"],
+  [class*="bg-violet-5"], [class*="bg-violet-6"], [class*="bg-violet-7"],
+  [class*="bg-emerald-5"], [class*="bg-emerald-6"], [class*="bg-emerald-7"],
+  [class*="bg-green-5"], [class*="bg-green-6"], [class*="bg-green-7"],
+  [class*="bg-teal-5"], [class*="bg-teal-6"], [class*="bg-teal-7"],
+  [class*="bg-cyan-5"], [class*="bg-cyan-6"], [class*="bg-cyan-7"],
+  [class*="bg-sky-5"], [class*="bg-sky-6"], [class*="bg-sky-7"],
+  [class*="bg-orange-5"], [class*="bg-orange-6"], [class*="bg-orange-7"],
+  [class*="bg-amber-5"], [class*="bg-amber-6"], [class*="bg-amber-7"],
+  [class*="bg-yellow-5"], [class*="bg-yellow-6"], [class*="bg-yellow-7"],
+  [class*="bg-lime-5"], [class*="bg-lime-6"], [class*="bg-lime-7"],
+  [class*="bg-gradient-to-"]
+):hover:not(:disabled):not([aria-disabled="true"]) {
+  border-color: var(--button-brand-hover) !important;
+  background-color: var(--button-brand-hover) !important;
+  color: var(--button-brand-foreground) !important;
+}
+
+.dark :is(
+  [data-slot="button"]:not([data-variant="ghost"]):not([data-variant="link"]):not([data-variant="outline"]):not([data-variant="destructive"]),
+  .MuiButton-root:not(.MuiButton-outlined):not(.MuiButton-text):not(.MuiButton-colorError),
+  button.bg-primary
+):is(:disabled, .Mui-disabled),
+.dark :is(
+  button:not([data-slot="button"]),
+  a[role="button"],
+  [role="button"]:not([data-slot="button"])
+):is(:disabled, [aria-disabled="true"]):is(
+  [class*="bg-blue-5"], [class*="bg-blue-6"], [class*="bg-blue-7"],
+  [class*="bg-indigo-5"], [class*="bg-indigo-6"], [class*="bg-indigo-7"],
+  [class*="bg-purple-5"], [class*="bg-purple-6"], [class*="bg-purple-7"],
+  [class*="bg-violet-5"], [class*="bg-violet-6"], [class*="bg-violet-7"],
+  [class*="bg-emerald-5"], [class*="bg-emerald-6"], [class*="bg-emerald-7"],
+  [class*="bg-green-5"], [class*="bg-green-6"], [class*="bg-green-7"],
+  [class*="bg-teal-5"], [class*="bg-teal-6"], [class*="bg-teal-7"],
+  [class*="bg-cyan-5"], [class*="bg-cyan-6"], [class*="bg-cyan-7"],
+  [class*="bg-sky-5"], [class*="bg-sky-6"], [class*="bg-sky-7"],
+  [class*="bg-orange-5"], [class*="bg-orange-6"], [class*="bg-orange-7"],
+  [class*="bg-amber-5"], [class*="bg-amber-6"], [class*="bg-amber-7"],
+  [class*="bg-yellow-5"], [class*="bg-yellow-6"], [class*="bg-yellow-7"],
+  [class*="bg-lime-5"], [class*="bg-lime-6"], [class*="bg-lime-7"],
+  [class*="bg-gradient-to-"]
+) {
+  border-color: color-mix(in srgb, var(--button-brand) 38%, var(--border)) !important;
+  background-color: color-mix(in srgb, var(--button-brand) 22%, var(--muted)) !important;
+  background-image: none !important;
+  color: var(--muted-foreground) !important;
+  opacity: 0.82 !important;
+}
+
+.dark :is(
+  [data-slot="tabs-trigger"][data-state="active"],
+  [data-slot="toggle"][data-state="on"],
+  [data-slot="toggle-group-item"][data-state="on"],
+  [role="tab"][aria-selected="true"],
+  button[aria-pressed="true"],
+  button[aria-selected="true"],
+  .MuiToggleButton-root.Mui-selected
+) {
+  border-color: color-mix(in srgb, var(--button-brand) 65%, var(--border)) !important;
+  background-color: color-mix(in srgb, var(--button-brand) 18%, var(--card)) !important;
+  color: #93c5fd !important;
 }
 
 @theme inline {
@@ -1561,6 +1950,52 @@
   color: var(--sidebar-foreground) !important;
 }
 
+:root:not(.dark) .app-shell:not(.app-launcher-shell) .app-desktop-header,
+:root:not(.dark) .app-shell:not(.app-launcher-shell) .app-mobile-header,
+:root:not(.dark) .app-shell:not(.app-launcher-shell) .app-mobile-breadcrumbs {
+  border-color: var(--sidebar-border) !important;
+  background-color: var(--dashboard-rail) !important;
+  color: #ffffff;
+}
+
+:root:not(.dark) .app-shell:not(.app-launcher-shell) .app-desktop-header .app-launcher-topbar-tools {
+  border-color: rgba(255, 255, 255, 0.42) !important;
+  background-color: var(--dashboard-rail) !important;
+  color: #ffffff !important;
+}
+
+:root:not(.dark) .app-shell:not(.app-launcher-shell) .app-launcher-topbar-tools nav a,
+:root:not(.dark) .app-shell:not(.app-launcher-shell) .app-launcher-topbar-tools nav span,
+:root:not(.dark) .app-shell:not(.app-launcher-shell) .app-launcher-topbar-tools > a,
+:root:not(.dark) .app-shell:not(.app-launcher-shell) .app-launcher-topbar-tools > button[data-variant="ghost"]:not(.app-launcher-ai-button),
+:root:not(.dark) .app-shell:not(.app-launcher-shell) .app-launcher-topbar-tools > div:not(.app-global-search-wrapper) > button[data-variant="ghost"] {
+  color: #ffffff !important;
+}
+
+:root:not(.dark) .app-shell:not(.app-launcher-shell) .app-launcher-topbar-tools nav a[aria-current="page"] {
+  background-color: rgba(255, 255, 255, 0.16) !important;
+}
+
+:root:not(.dark) .app-shell:not(.app-launcher-shell) .app-launcher-topbar-tools .app-global-search-wrapper > button {
+  border-color: rgba(255, 255, 255, 0.65) !important;
+  background-color: rgba(255, 255, 255, 0.94) !important;
+  color: #334155 !important;
+}
+
+:root:not(.dark) .app-shell:not(.app-launcher-shell) .app-mobile-header button[data-variant="ghost"] {
+  color: #ffffff !important;
+}
+
+:root:not(.dark) .app-shell:not(.app-launcher-shell) .app-desktop-header > a {
+  color: #ffffff !important;
+}
+
+:root:not(.dark) .app-shell:not(.app-launcher-shell) .app-desktop-header > button {
+  border-color: rgba(255, 255, 255, 0.42) !important;
+  background-color: rgba(255, 255, 255, 0.14) !important;
+  color: #ffffff !important;
+}
+
 :root:not(.dark) .app-sidebar-shell:not(.app-sidebar-shell--launcher) .sidebar-nav a,
 :root:not(.dark) .app-sidebar-shell:not(.app-sidebar-shell--launcher) .sidebar-nav button,
 :root:not(.dark) .app-sidebar-shell:not(.app-sidebar-shell--launcher) .sidebar-header .sidebar-company-trigger,
@@ -1568,6 +2003,19 @@
 :root:not(.dark) .app-sidebar-shell:not(.app-sidebar-shell--launcher) .sidebar-user-block button,
 :root:not(.dark) .app-sidebar-shell:not(.app-sidebar-shell--launcher) .sidebar-user-block a {
   font-weight: 600 !important;
+}
+
+.dark .app-sidebar-shell .sidebar-action-primary {
+  border: 1px solid var(--button-brand) !important;
+  background-color: var(--button-brand) !important;
+  background-image: none !important;
+  color: var(--button-brand-foreground) !important;
+}
+
+.dark .app-sidebar-shell .sidebar-action-primary:hover:not(:disabled) {
+  border-color: var(--button-brand-hover) !important;
+  background-color: var(--button-brand-hover) !important;
+  color: var(--button-brand-foreground) !important;
 }
 
 /* The launcher sits over its own wallpaper, so its light-mode rail stays glassy
@@ -1645,6 +2093,16 @@
   border-color: #a5f3fc !important;
   background-color: #ecfeff !important;
   color: #155e75 !important;
+}
+
+.app-navigation-drawer {
+  overflow-x: hidden;
+}
+
+.app-navigation-drawer > .app-sidebar-shell {
+  width: 100% !important;
+  min-width: 0;
+  max-width: 100%;
 }
 
 @layer components {
