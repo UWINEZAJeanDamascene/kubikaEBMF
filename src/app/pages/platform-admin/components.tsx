@@ -6,11 +6,11 @@ import { Building2, CalendarClock, KeyRound, Mail, Users } from 'lucide-react';
 import {
   accentFromTone,
   daysUntil,
-  featureKeys,
   formatMoney,
   percent,
   planStyles,
   statusStyles,
+  totalSidebarFeatureCount,
   titleCase,
 } from './lib';
 
@@ -161,7 +161,7 @@ export function EmptyPanel({ title, text }: { title: string; text: string }) {
 
 export function CompanySummary({ company }: { company: PlatformCompany }) {
   const billingDelta = daysUntil(company.next_billing_date);
-  const accessDepth = percent(company.enabledModuleCount, featureKeys.length);
+  const accessDepth = percent(company.assignedSidebarFeatureCount ?? company.enabledModuleCount, totalSidebarFeatureCount);
   const needsAttention =
     company.subscription_status === 'past_due' || company.subscription_status === 'suspended';
   const lifecycleTone =
@@ -214,7 +214,7 @@ export function CompanySummary({ company }: { company: PlatformCompany }) {
         </span>
         <span className="flex items-center gap-1.5">
           <KeyRound className="h-3.5 w-3.5 text-slate-400" />
-          {accessDepth}% module coverage
+          {accessDepth}% sidebar features assigned
         </span>
       </div>
       <div className="mt-4 flex items-center gap-4">

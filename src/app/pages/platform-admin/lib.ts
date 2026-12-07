@@ -5,6 +5,7 @@ import {
   type PlatformFeatureKey,
   type PlatformSubscriptionStatus,
 } from '@/lib/api';
+import { APP_SECTIONS } from '@/app/layout/Sidebar';
 
 // ── Feature catalog ────────────────────────────────────────────────────────
 
@@ -19,9 +20,64 @@ export const featureLabels: Record<PlatformFeatureKey, string> = {
   fixed_assets: 'Fixed assets',
   ai_assistant: 'AI assistant',
   integrations: 'Integrations',
+  pos_retail: 'Retail till',
+  pos_wholesale: 'Wholesale till',
+  pos_pharmacy: 'Pharmacy till',
+  pos_restaurant: 'Restaurant / bar till',
 };
 
 export const featureKeys = Object.keys(featureLabels) as PlatformFeatureKey[];
+
+export const POS_ACTIVITY_FEATURES = [
+  'pos_retail',
+  'pos_wholesale',
+  'pos_pharmacy',
+  'pos_restaurant',
+] as const;
+
+export const SIDEBAR_ACCESS_PREFIX = 'sidebar:';
+export const EMPTY_SIDEBAR_PACKAGE = `${SIDEBAR_ACCESS_PREFIX}__none__`;
+export const totalSidebarFeatureCount = APP_SECTIONS.reduce((count, section) => count + section.items.length, 0);
+
+export function sidebarAccessId(sectionId: string, href: string) {
+  return `${SIDEBAR_ACCESS_PREFIX}${sectionId}:${href}`;
+}
+
+export const activityProfiles = {
+  retail: {
+    label: 'Retail',
+    description: 'Retail checkout with inventory, sales, purchasing, back office, and reporting.',
+    tillFeature: 'pos_retail' as PlatformFeatureKey,
+    sectionIds: ['inventory', 'sales', 'pos-till', 'pos-back-office', 'supply', 'finance', 'reports', 'system'],
+  },
+  wholesale: {
+    label: 'Wholesale',
+    description: 'Wholesale checkout with order fulfilment, supply chain, finance, and reporting.',
+    tillFeature: 'pos_wholesale' as PlatformFeatureKey,
+    sectionIds: ['inventory', 'sales', 'pos-till', 'pos-back-office', 'supply', 'finance', 'reports', 'system'],
+  },
+  pharmacy: {
+    label: 'Pharmacy',
+    description: 'Pharmacy checkout, batch and serial tracking, supply chain, and reporting.',
+    tillFeature: 'pos_pharmacy' as PlatformFeatureKey,
+    sectionIds: ['inventory', 'sales', 'pharmacy-till', 'pos-back-office', 'supply', 'finance', 'reports', 'system'],
+  },
+  restaurant: {
+    label: 'Restaurant / bar',
+    description: 'Restaurant and bar service with tills, kitchen displays, purchasing, and reporting.',
+    tillFeature: 'pos_restaurant' as PlatformFeatureKey,
+    sectionIds: ['inventory', 'sales', 'restaurant-till', 'pos-back-office', 'supply', 'finance', 'reports', 'system'],
+  },
+} as const;
+
+export type ActivityProfileKey = keyof typeof activityProfiles;
+
+export function inferActivityProfile(access?: Partial<PlatformFeatureAccess> | null): ActivityProfileKey | 'custom' {
+  const activeProfiles = (Object.entries(activityProfiles) as Array<[ActivityProfileKey, (typeof activityProfiles)[ActivityProfileKey]]>)
+    .filter(([, profile]) => access?.[profile.tillFeature] === true)
+    .map(([key]) => key);
+  return activeProfiles.length === 1 ? activeProfiles[0] : 'custom';
+}
 
 export function emptyFeatureAccess(): PlatformFeatureAccess {
   return featureKeys.reduce((acc, key) => {
@@ -167,6 +223,12 @@ export function daysUntil(value?: string | null) {
 export function normalizeCompany(company: PlatformCompany): PlatformCompany {
   const rawFeatureAccess = company.feature_access || {};
   const subscriptionModules = company.subscription_modules || [];
+  const enabledModuleCount = featureKeys.filter((key) => rawFeatureAccess[key]).length;
+  const hasSidebarAssignment = subscriptionModules.some((moduleName) => moduleName.startsWith(SIDEBAR_ACCESS_PREFIX))
+    || subscriptionModules.includes(EMPTY_SIDEBAR_PACKAGE);
+  const assignedSidebarFeatureCount = hasSidebarAssignment
+    ? subscriptionModules.filter((moduleName) => moduleName.startsWith(SIDEBAR_ACCESS_PREFIX) && moduleName !== EMPTY_SIDEBAR_PACKAGE).length
+    : enabledModuleCount;
   return {
     ...company,
     approvalStatus: company.approvalStatus || company.status || 'pending',
@@ -176,7 +238,8 @@ export function normalizeCompany(company: PlatformCompany): PlatformCompany {
     billing_amount: company.billing_amount || 0,
     feature_access: rawFeatureAccess,
     enabledModules: featureKeys.filter((key) => rawFeatureAccess[key]),
-    enabledModuleCount: featureKeys.filter((key) => rawFeatureAccess[key]).length,
+    enabledModuleCount,
+    assignedSidebarFeatureCount,
     subscription_modules: subscriptionModules,
   };
 }

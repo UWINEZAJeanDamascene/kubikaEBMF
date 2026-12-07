@@ -614,7 +614,11 @@ export type PlatformFeatureKey =
   | "projects"
   | "fixed_assets"
   | "ai_assistant"
-  | "integrations";
+  | "integrations"
+  | "pos_retail"
+  | "pos_wholesale"
+  | "pos_pharmacy"
+  | "pos_restaurant";
 
 export type PlatformFeatureAccess = Record<PlatformFeatureKey, boolean>;
 
@@ -636,6 +640,7 @@ export interface PlatformCompany {
   feature_access: PlatformFeatureAccess;
   enabledModuleCount: number;
   enabledModules: PlatformFeatureKey[];
+  assignedSidebarFeatureCount?: number;
   subscription_modules?: string[];
   platform_notes?: string;
   trial_ends_at: string | null;

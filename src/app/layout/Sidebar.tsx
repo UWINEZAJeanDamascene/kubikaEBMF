@@ -1144,7 +1144,13 @@ export function useVisibleAppSections(): VisibleAppSection[] {
 
   return useMemo(() => {
     const planModules = expandPlanModules(company?.subscription_modules);
-    const hasModuleAccess = (item: NavItem) => {
+    const assignedSidebarItems = (company?.subscription_modules || []).filter((moduleName) => moduleName.startsWith("sidebar:"));
+    const hasExplicitSidebarAssignment = assignedSidebarItems.length > 0
+      || (company?.subscription_modules || []).includes("sidebar:__none__");
+    const hasModuleAccess = (item: NavItem, sectionId: string) => {
+      if (hasExplicitSidebarAssignment) {
+        return assignedSidebarItems.includes(`sidebar:${sectionId}:${item.href}`);
+      }
       if (!item.moduleNames?.length || !company) return true;
       if (Array.isArray(company.subscription_modules)) {
         return item.moduleNames.some((moduleName) =>
@@ -1171,7 +1177,7 @@ export function useVisibleAppSections(): VisibleAppSection[] {
     return APP_SECTIONS.map((section) => {
       const featureVisibleItems = section.items.filter(
         (item) => hasFeatureAccess(item.featureKey)
-          && hasModuleAccess(item)
+          && hasModuleAccess(item, section.id)
           && hasModuleCapability(item),
       );
       // Generic ERP permissions (such as clients:read or reports:read) must

@@ -41,6 +41,7 @@ const queryClient = new QueryClient({
   },
 });
 import { useCompanyStore } from "@/store/companyStore";
+import { canAccessTenantRoute } from "@/lib/tenantPackageAccess";
 import { useChatPanelStore } from "@/store/chatPanelStore";
 import { useCrossUserCacheSync } from "@/lib/realtimeSync";
 import { getSectionOverviewPath } from "./layout/sectionNavigation";
@@ -795,6 +796,12 @@ function AppNotFoundRoute() {
 // TOP-LEVEL DEBUG - should always show in console
 function AppRoutes() {
   useCrossUserCacheSync();
+  const location = useLocation();
+  const { user } = useAuth();
+  const company = useCompanyStore((state) => state.company);
+  if (user?.role !== "platform_admin" && !canAccessTenantRoute(location.pathname, company)) {
+    return <Navigate to="/dashboard" replace />;
+  }
   return (
     <>
       <OfflineSyncBanner />

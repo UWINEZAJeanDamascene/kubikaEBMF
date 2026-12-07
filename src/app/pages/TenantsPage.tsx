@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { companyService } from '@/services';
+import { APP_SECTIONS } from '@/app/layout/Sidebar';
 import {
   type PlatformCompany,
   type PlatformSubscriptionStatus,
@@ -78,6 +79,43 @@ function formatDate(value?: string | null) {
     day: 'numeric',
     year: 'numeric',
   }).format(new Date(value));
+}
+
+function humanizeModuleName(value: string) {
+  return value
+    .replace(/^nav\./, '')
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .replace(/[-_]+/g, ' ')
+    .replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
+function formatIncludedModule(value: string) {
+  const prefix = 'sidebar:';
+  if (!value.startsWith(prefix)) return value;
+  if (value === 'sidebar:__none__') return 'No sidebar features assigned';
+
+  const assignment = value.slice(prefix.length);
+  const separator = assignment.indexOf(':');
+  if (separator < 0) return value;
+  const sectionId = assignment.slice(0, separator);
+  const href = assignment.slice(separator + 1);
+  const section = APP_SECTIONS.find((candidate) => candidate.id === sectionId);
+  const item = section?.items.find((candidate) => candidate.href === href);
+  const sectionLabel = humanizeModuleName(sectionId);
+  const featureLabel = item ? humanizeModuleName(item.nameKey) : humanizeModuleName(href.split('/').filter(Boolean).pop() || href);
+  return `${sectionLabel} · ${featureLabel}`;
+}
+
+function isSidebarAssignment(value: string) {
+  return value.startsWith('sidebar:');
+}
+
+function getAssignedSidebarFeatureCount(company: PlatformCompany) {
+  const modules = company.subscription_modules || [];
+  const isExplicitPackage = modules.some(isSidebarAssignment);
+  return isExplicitPackage
+    ? modules.filter((moduleName) => isSidebarAssignment(moduleName) && moduleName !== 'sidebar:__none__').length
+    : company.enabledModuleCount ?? 0;
 }
 
 function formatMoney(value: number) {
@@ -391,7 +429,7 @@ export default function TenantsPage() {
                   </span>
                   <span className="inline-flex items-center gap-1">
                     <Layers3 className="h-3.5 w-3.5" />
-                    {company.enabledModuleCount ?? 0} modules
+                    {company.assignedSidebarFeatureCount ?? getAssignedSidebarFeatureCount(company)} sidebar features
                   </span>
                 </div>
 
@@ -536,7 +574,7 @@ export default function TenantsPage() {
                 {/* Modules */}
                 <div className="space-y-3 rounded-xl border border-slate-200/60 bg-slate-50/50 p-4 dark:border-white/10 dark:bg-white/5">
                   <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                    Enabled Features ({selectedCompany.enabledModuleCount ?? 0})
+                    Platform capabilities ({selectedCompany.enabledModuleCount ?? 0})
                   </h4>
                   <div className="flex flex-wrap gap-1.5">
                     {selectedCompany.enabledModules?.map((m) => (
@@ -555,7 +593,9 @@ export default function TenantsPage() {
                 {selectedCompany.subscription_modules && selectedCompany.subscription_modules.length > 0 && (
                   <div className="space-y-3 rounded-xl border border-slate-200/60 bg-slate-50/50 p-4 dark:border-white/10 dark:bg-white/5">
                     <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                      Included Modules ({selectedCompany.subscription_modules.length})
+                      {selectedCompany.subscription_modules.some(isSidebarAssignment)
+                        ? `Included sidebar features (${getAssignedSidebarFeatureCount(selectedCompany)})`
+                        : `Included modules (${selectedCompany.subscription_modules.length})`}
                     </h4>
                     <div className="flex flex-wrap gap-1.5">
                       {selectedCompany.subscription_modules.map((m) => (
@@ -564,7 +604,7 @@ export default function TenantsPage() {
                           variant="outline"
                           className="border-emerald-200 bg-emerald-50 text-[10px] font-medium text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-300"
                         >
-                          {m}
+                          {formatIncludedModule(m)}
                         </Badge>
                       ))}
                     </div>
