@@ -839,28 +839,30 @@ export default function PlatformAdminPage() {
   );
 
   return (
-    <div className="min-h-full text-slate-950 dark:text-white">
-      <div className="w-full space-y-5">
-        <div className="overflow-hidden rounded-xl border border-slate-800 bg-slate-950 shadow-lg dark:border-slate-800">
-          <div className="relative grid gap-5 p-4 sm:p-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(360px,0.8fr)] lg:p-6">
-            <div className="absolute inset-0 bg-[linear-gradient(135deg,_rgba(45,212,191,0.18),_transparent_42%),linear-gradient(315deg,_rgba(16,185,129,0.16),_transparent_46%)]" />
+    <div className="min-h-full text-foreground">
+      <div className="mx-auto w-full max-w-[1800px] space-y-6">
+        <section
+          className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm"
+          style={{ backgroundImage: 'linear-gradient(120deg, color-mix(in srgb, var(--button-brand) 8%, var(--card)), var(--card) 58%, color-mix(in srgb, var(--button-brand) 4%, var(--card)))' }}
+        >
+          <div className="relative grid gap-6 p-5 sm:p-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(420px,0.85fr)] lg:items-center lg:p-7">
             <div className="relative">
-              <div className="mb-4 inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-cyan-200 backdrop-blur-sm">
-                <Crown className="h-3.5 w-3.5" />
+              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-primary">
+                <Crown className="h-3.5 w-3.5" aria-hidden="true" />
                 Platform Command Center
               </div>
-              <h1 className="max-w-4xl text-2xl font-bold tracking-tight text-white sm:text-3xl">
+              <h1 className="max-w-4xl text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
                 Platform Administration
               </h1>
-              <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-300">
+              <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground sm:text-base">
                 Run the tenant estate like a real operations desk: onboard companies, govern modules, watch subscription risk, coordinate payments, and broadcast platform changes from one decisive workspace.
               </p>
-              <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-                <Button className="bg-cyan-400 text-slate-950 hover:bg-cyan-300 font-semibold gap-2" onClick={() => setBroadcastOpen(true)}>
+              <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+                <Button className="gap-2" onClick={() => setBroadcastOpen(true)}>
                   <Megaphone className="h-4 w-4" />
                   Broadcast update
                 </Button>
-                <Button variant="outline" className="border-white/20 bg-white/5 text-white hover:bg-white/10 hover:text-white gap-2 backdrop-blur-sm" onClick={loadDashboard} disabled={isLoading}>
+                <Button variant="outline" className="gap-2" onClick={loadDashboard} disabled={isLoading}>
                   <RefreshCw className={`h-4 w-4 ${isLoading ? "animate-spin" : ""}`} />
                   Refresh intelligence
                 </Button>
@@ -873,7 +875,7 @@ export default function PlatformAdminPage() {
               <OpsMetric label="Module fabric" value={`${moduleCoverage}%`} detail={`${assignedModules} feature grants live`} icon={<DatabaseZap className="h-4 w-4" />} />
             </div>
           </div>
-        </div>
+        </section>
 
         {successMessage && (
           <div className="mb-4 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200">
@@ -900,14 +902,14 @@ export default function PlatformAdminPage() {
         </div>
 
         <div className="grid gap-4 2xl:grid-cols-[1.25fr_0.75fr]">
-          <Card className="overflow-hidden border-0 bg-white shadow-sm dark:bg-slate-900/70">
+          <Card className="overflow-hidden border border-border bg-card shadow-sm">
             <CardHeader className="pb-2">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <CardTitle className="text-base font-semibold text-slate-950 dark:text-white">Operational Signals</CardTitle>
                   <CardDescription className="mt-1 text-xs text-slate-500 dark:text-slate-400">A quick read on platform workload, adoption, and access quality.</CardDescription>
                 </div>
-                <Badge variant="outline" className="border-cyan-200/60 bg-cyan-50 text-cyan-700 dark:border-cyan-900 dark:bg-cyan-950/40 dark:text-cyan-200">
+                <Badge variant="outline" className="border-primary/25 bg-primary/10 text-primary">
                   <RadioTower className="mr-1 h-3.5 w-3.5" />
                   Live controls
                 </Badge>
@@ -929,7 +931,7 @@ export default function PlatformAdminPage() {
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div className="relative w-full md:max-w-md">
             <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
-            <Input value={search} onChange={(event) => setSearch(event.target.value)} className="rounded-lg border-slate-200 bg-white pl-9 shadow-sm dark:border-slate-800 dark:bg-slate-950" placeholder="Search company, email, code, or TIN" />
+            <Input value={search} onChange={(event) => setSearch(event.target.value)} className="rounded-xl border-border bg-card pl-9 shadow-sm" placeholder="Search company, email, code, or TIN" />
           </div>
           <div className="flex flex-wrap gap-2 text-xs text-slate-500 dark:text-slate-400">
             <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-medium dark:border-slate-800 dark:bg-slate-950">
@@ -958,11 +960,11 @@ export default function PlatformAdminPage() {
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button variant="outline" size="sm" className="bg-white dark:bg-slate-950" onClick={() => setSelectedCompanyIds(selectableCompanies.map((company) => company._id))}>
+            <Button variant="outline" size="sm" onClick={() => setSelectedCompanyIds(selectableCompanies.map((company) => company._id))}>
               <CheckCircle2 className="h-4 w-4" />
               Select approved
             </Button>
-            <Button variant="outline" size="sm" className="bg-white dark:bg-slate-950" onClick={() => setSelectedCompanyIds([])} disabled={!selectedCompanyIds.length}>
+            <Button variant="outline" size="sm" onClick={() => setSelectedCompanyIds([])} disabled={!selectedCompanyIds.length}>
               <XCircle className="h-4 w-4" />
               Clear
             </Button>
@@ -974,15 +976,15 @@ export default function PlatformAdminPage() {
         </div>
 
         <Tabs defaultValue="overview" className="gap-4">
-          <TabsList className="h-auto w-full max-w-full justify-start gap-1 overflow-x-auto rounded-xl border border-slate-200/60 bg-white p-1.5 shadow-sm dark:border-slate-800 dark:bg-slate-950 lg:flex-wrap">
-            <TabsTrigger value="overview" className="shrink-0 rounded-lg px-4 py-2 text-sm font-medium text-slate-600 transition-all hover:text-slate-900 data-[state=active]:bg-slate-900 data-[state=active]:text-white data-[state=active]:shadow-sm dark:text-slate-400 dark:hover:text-slate-200 dark:data-[state=active]:bg-white dark:data-[state=active]:text-slate-900">Overview</TabsTrigger>
-            <TabsTrigger value="requests" className="shrink-0 rounded-lg px-4 py-2 text-sm font-medium text-slate-600 transition-all hover:text-slate-900 data-[state=active]:bg-slate-900 data-[state=active]:text-white data-[state=active]:shadow-sm dark:text-slate-400 dark:hover:text-slate-200 dark:data-[state=active]:bg-white dark:data-[state=active]:text-slate-900">Requests</TabsTrigger>
-            <TabsTrigger value="portfolio" className="shrink-0 rounded-lg px-4 py-2 text-sm font-medium text-slate-600 transition-all hover:text-slate-900 data-[state=active]:bg-slate-900 data-[state=active]:text-white data-[state=active]:shadow-sm dark:text-slate-400 dark:hover:text-slate-200 dark:data-[state=active]:bg-white dark:data-[state=active]:text-slate-900">Portfolio</TabsTrigger>
-            <TabsTrigger value="billing" className="shrink-0 rounded-lg px-4 py-2 text-sm font-medium text-slate-600 transition-all hover:text-slate-900 data-[state=active]:bg-slate-900 data-[state=active]:text-white data-[state=active]:shadow-sm dark:text-slate-400 dark:hover:text-slate-200 dark:data-[state=active]:bg-white dark:data-[state=active]:text-slate-900">Billing Watch</TabsTrigger>
-            <TabsTrigger value="packages" className="shrink-0 rounded-lg px-4 py-2 text-sm font-medium text-slate-600 transition-all hover:text-slate-900 data-[state=active]:bg-slate-900 data-[state=active]:text-white data-[state=active]:shadow-sm dark:text-slate-400 dark:hover:text-slate-200 dark:data-[state=active]:bg-white dark:data-[state=active]:text-slate-900">Packages</TabsTrigger>
-            <TabsTrigger value="activity" className="shrink-0 rounded-lg px-4 py-2 text-sm font-medium text-slate-600 transition-all hover:text-slate-900 data-[state=active]:bg-slate-900 data-[state=active]:text-white data-[state=active]:shadow-sm dark:text-slate-400 dark:hover:text-slate-200 dark:data-[state=active]:bg-white dark:data-[state=active]:text-slate-900">Activity</TabsTrigger>
-            <TabsTrigger value="analytics" className="shrink-0 rounded-lg px-4 py-2 text-sm font-medium text-slate-600 transition-all hover:text-slate-900 data-[state=active]:bg-slate-900 data-[state=active]:text-white data-[state=active]:shadow-sm dark:text-slate-400 dark:hover:text-slate-200 dark:data-[state=active]:bg-white dark:data-[state=active]:text-slate-900">Analytics</TabsTrigger>
-            <TabsTrigger value="plans" className="shrink-0 rounded-lg px-4 py-2 text-sm font-medium text-slate-600 transition-all hover:text-slate-900 data-[state=active]:bg-slate-900 data-[state=active]:text-white data-[state=active]:shadow-sm dark:text-slate-400 dark:hover:text-slate-200 dark:data-[state=active]:bg-white dark:data-[state=active]:text-slate-900">Plans</TabsTrigger>
+          <TabsList className="h-auto w-full max-w-full justify-start gap-1 overflow-x-auto rounded-xl border border-border bg-card p-1.5 shadow-sm lg:flex-wrap">
+            <TabsTrigger value="overview" className="shrink-0 rounded-lg px-4 py-2 text-sm font-medium text-muted-foreground transition-all hover:text-foreground data-[state=active]:bg-(--button-brand) data-[state=active]:text-(--button-brand-foreground) data-[state=active]:shadow-sm">Overview</TabsTrigger>
+            <TabsTrigger value="requests" className="shrink-0 rounded-lg px-4 py-2 text-sm font-medium text-muted-foreground transition-all hover:text-foreground data-[state=active]:bg-(--button-brand) data-[state=active]:text-(--button-brand-foreground) data-[state=active]:shadow-sm">Requests</TabsTrigger>
+            <TabsTrigger value="portfolio" className="shrink-0 rounded-lg px-4 py-2 text-sm font-medium text-muted-foreground transition-all hover:text-foreground data-[state=active]:bg-(--button-brand) data-[state=active]:text-(--button-brand-foreground) data-[state=active]:shadow-sm">Portfolio</TabsTrigger>
+            <TabsTrigger value="billing" className="shrink-0 rounded-lg px-4 py-2 text-sm font-medium text-muted-foreground transition-all hover:text-foreground data-[state=active]:bg-(--button-brand) data-[state=active]:text-(--button-brand-foreground) data-[state=active]:shadow-sm">Billing Watch</TabsTrigger>
+            <TabsTrigger value="packages" className="shrink-0 rounded-lg px-4 py-2 text-sm font-medium text-muted-foreground transition-all hover:text-foreground data-[state=active]:bg-(--button-brand) data-[state=active]:text-(--button-brand-foreground) data-[state=active]:shadow-sm">Packages</TabsTrigger>
+            <TabsTrigger value="activity" className="shrink-0 rounded-lg px-4 py-2 text-sm font-medium text-muted-foreground transition-all hover:text-foreground data-[state=active]:bg-(--button-brand) data-[state=active]:text-(--button-brand-foreground) data-[state=active]:shadow-sm">Activity</TabsTrigger>
+            <TabsTrigger value="analytics" className="shrink-0 rounded-lg px-4 py-2 text-sm font-medium text-muted-foreground transition-all hover:text-foreground data-[state=active]:bg-(--button-brand) data-[state=active]:text-(--button-brand-foreground) data-[state=active]:shadow-sm">Analytics</TabsTrigger>
+            <TabsTrigger value="plans" className="shrink-0 rounded-lg px-4 py-2 text-sm font-medium text-muted-foreground transition-all hover:text-foreground data-[state=active]:bg-(--button-brand) data-[state=active]:text-(--button-brand-foreground) data-[state=active]:shadow-sm">Plans</TabsTrigger>
           </TabsList>
 
           <TabsContent value="overview">

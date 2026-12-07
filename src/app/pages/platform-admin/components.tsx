@@ -32,7 +32,7 @@ export function StatTile({
   barValue?: number;
 }) {
   return (
-    <Card className="group overflow-hidden border-0 bg-white shadow-sm transition-all hover:shadow-md dark:bg-slate-900/70">
+    <Card className="group overflow-hidden border border-border bg-card shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md">
       <div className={`h-1 w-full ${accentFromTone(tone)}`} />
       <CardContent className="p-5">
         <div className="flex items-start justify-between gap-4">
@@ -78,13 +78,13 @@ export function OpsMetric({
   icon: ReactNode;
 }) {
   return (
-    <div className="rounded-xl border border-white/10 bg-white/5 p-4 text-white shadow-sm backdrop-blur-sm transition-all hover:bg-white/10">
+    <div className="rounded-xl border border-border bg-card/85 p-4 text-card-foreground shadow-sm backdrop-blur-sm transition-all hover:border-primary/35 hover:shadow-md">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-xs font-medium uppercase tracking-wider text-white/60">{label}</p>
-        <span className="rounded-lg bg-white/10 p-2 text-cyan-100 ring-1 ring-white/10">{icon}</span>
+        <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">{label}</p>
+        <span className="rounded-lg p-2 text-primary ring-1 ring-border" style={{ backgroundColor: 'color-mix(in srgb, var(--button-brand) 10%, var(--card))' }}>{icon}</span>
       </div>
-      <p className="mt-3 text-2xl font-bold tracking-tight tabular-nums">{value}</p>
-      <p className="mt-1 text-xs text-white/50">{detail}</p>
+      <p className="mt-3 text-2xl font-bold tracking-tight tabular-nums text-foreground">{value}</p>
+      <p className="mt-1 text-xs text-muted-foreground">{detail}</p>
     </div>
   );
 }
@@ -124,7 +124,7 @@ export function WorkstreamCard({
   tone: string;
 }) {
   return (
-    <div className="group rounded-xl border border-slate-200/60 bg-white p-4 shadow-sm transition-all hover:shadow-md hover:border-slate-300 dark:border-slate-800 dark:bg-slate-950 dark:hover:border-slate-700">
+    <div className="group rounded-xl border border-border bg-card p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-md">
       <div className="flex items-start gap-4">
         <div
           className={`rounded-xl p-2.5 shadow-sm ring-1 ring-black/5 transition-transform group-hover:scale-105 ${tone}`}
