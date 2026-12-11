@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { createPortal } from "react-dom";
 import { MemoryRouter, useLocation } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { PosTillHeaderWarehouseSlotContext, PosTillLayout, PosTillQuickActionsSlotContext } from "./PosTillLayout";
+import { PosTillHeaderActionsSlotContext, PosTillHeaderWarehouseSlotContext, PosTillLayout, PosTillQuickActionsSlotContext } from "./PosTillLayout";
 
 const { posAuth, shift, toast, queryClient, offlineQueue, queueExport } = vi.hoisted(() => ({
   posAuth: {
@@ -75,6 +75,11 @@ function QuickActionsProbe() {
 function PharmacyWarehouseSlotProbe() {
   const slot = useContext(PosTillHeaderWarehouseSlotContext);
   return slot ? createPortal(<span data-testid="pharmacy-warehouse-slot-content">Warehouse picker</span>, slot) : null;
+}
+
+function SupermarketHeaderActionsProbe() {
+  const slot = useContext(PosTillHeaderActionsSlotContext);
+  return slot ? createPortal(<button type="button" data-testid="supermarket-header-action">Scan</button>, slot) : null;
 }
 
 describe("POS till shell", () => {
@@ -170,6 +175,22 @@ describe("POS till shell", () => {
     expect(screen.getByTestId("current-path").textContent).toBe("/pos/pharmacy/checkout");
   });
 
+  it("places Supermarket Till header actions immediately before the register lock control", () => {
+    render(
+      <MemoryRouter initialEntries={["/pos/supermarket/till"]}>
+        <PosTillLayout><SupermarketHeaderActionsProbe /></PosTillLayout>
+      </MemoryRouter>,
+    );
+
+    const actions = screen.getByTestId("supermarket-header-action");
+    const lock = screen.getByRole("button", { name: "Lock register" });
+    const controls = actions.closest(".pos-till-header-controls");
+    expect(controls).toBe(document.querySelector(".pos-till-header-controls"));
+    expect(Array.from(controls!.children).indexOf(actions.parentElement!)).toBe(
+      Array.from(controls!.children).indexOf(lock) - 1,
+    );
+  });
+
   it("places Pharmacy desk navigation before Apps in the top bar", async () => {
     posAuth.binding.register.systemTillType = "pharmacy";
     render(
@@ -178,8 +199,8 @@ describe("POS till shell", () => {
       </MemoryRouter>,
     );
 
-    const appsButton = screen.getByRole("button", { name: "Back to POS apps" });
-    const deskButton = screen.getByRole("button", { name: "Pharmacy desk" });
+    const appsButton = screen.getByRole<HTMLButtonElement>("button", { name: "Back to POS apps" });
+    const deskButton = screen.getByRole<HTMLButtonElement>("button", { name: "Pharmacy desk" });
     const headerButtons = Array.from(document.querySelector(".pos-till-header")?.querySelectorAll("button") ?? []);
     expect(headerButtons.indexOf(deskButton)).toBe(headerButtons.indexOf(appsButton) - 1);
 

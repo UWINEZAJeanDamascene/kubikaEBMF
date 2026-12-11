@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Navigate, useNavigate } from "react-router";
+import { createPortal } from "react-dom";
 import { CloudUpload, Download, FileText, MoreHorizontal, Package, Pause, RotateCcw, ShoppingCart, Store, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/app/components/ui/button";
@@ -28,6 +29,7 @@ import { usePosOnlineStatus } from "@/app/pos-auth/usePosOnlineStatus";
 import { downloadPosOfflineQueueExport } from "@/app/pos-auth/posDeviceWipe";
 import { XReportView } from "@/app/pos-auth/ShiftComponents";
 import { buildPosAuthPath } from "@/app/pos-auth/posAuthNavigation";
+import { PosTillHeaderActionsSlotContext, PosTillHeaderWarehouseSlotContext } from "@/app/pos-auth/PosTillLayout";
 import {
   POS_APP_VERSION,
   PosAuthError,
@@ -245,6 +247,8 @@ function getSupermarketPaymentOptions(flow?: SupermarketTillPaymentFlow): Superm
 
 export default function SupermarketTillPage() {
   const { t } = useTranslation();
+  const headerWarehouseSlot = useContext(PosTillHeaderWarehouseSlotContext);
+  const headerActionsSlot = useContext(PosTillHeaderActionsSlotContext);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const isOnline = usePosOnlineStatus();
@@ -347,18 +351,6 @@ export default function SupermarketTillPage() {
     }
     media.addListener(sync);
     return () => media.removeListener(sync);
-  }, []);
-  const [compactTillLayout, setCompactTillLayout] = useState(() => (
-    typeof window !== "undefined" && window.matchMedia("(max-width: 1279px)").matches
-  ));
-
-  useEffect(() => {
-    if (typeof window === "undefined") return undefined;
-    const media = window.matchMedia("(max-width: 1279px)");
-    const sync = () => setCompactTillLayout(media.matches);
-    sync();
-    media.addEventListener("change", sync);
-    return () => media.removeEventListener("change", sync);
   }, []);
   const offlineSnapshotRequestKey = useRef("");
   const offlineSyncInProgress = useRef(false);
@@ -2052,17 +2044,20 @@ export default function SupermarketTillPage() {
       aria-label={title("workspaceLabel", "Supermarket Till workspace")}
       data-supermarket-till-tab={mobileTillTab}
     >
+      {compactShell && headerWarehouseSlot && createPortal(storeSelectControl, headerWarehouseSlot)}
       <div className="supermarket-till-content flex min-h-0 w-full min-w-0 flex-1 flex-col gap-2 overflow-hidden px-2 pt-2 sm:px-3 sm:pt-3">
-        <header className="supermarket-till-toolbar flex shrink-0 flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-3 py-2 shadow-sm">
-          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-            <div className="supermarket-till-toolbar-identity min-w-0">
-              <h1 className="truncate text-sm font-bold leading-tight sm:text-base">{title("title", "Supermarket Till")}</h1>
-              <p className="truncate text-xs text-muted-foreground">{selectedStore.name} · {access.register.name}</p>
+        {!compactShell && (
+          <header className="supermarket-till-toolbar flex shrink-0 flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-3 py-2 shadow-sm">
+            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+              <div className="supermarket-till-toolbar-identity min-w-0">
+                <h1 className="truncate text-sm font-bold leading-tight sm:text-base">{title("title", "Supermarket Till")}</h1>
+                <p className="truncate text-xs text-muted-foreground">{selectedStore.name} · {access.register.name}</p>
+              </div>
+              {storeSelectControl}
             </div>
-            {storeSelectControl}
-          </div>
-          {!compactShell ? desktopToolbarActions : null}
-        </header>
+            {desktopToolbarActions}
+          </header>
+        )}
 
         {offlineQueueDialogOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="presentation" onClick={() => setOfflineQueueDialogOpen(false)}>
@@ -2192,23 +2187,9 @@ export default function SupermarketTillPage() {
               isOnline={isOnline}
               offlineProducts={offlineProducts}
               focusRequest={scannerFocusRequest}
+              headerActionsSlot={headerActionsSlot}
               onAddProduct={addProduct}
             />
-            {compactShell ? (
-              <button
-                type="button"
-                className="pos-till-shop-cart-hint supermarket-till-cart-hint"
-                onClick={() => setMobileTillTab("basket")}
-              >
-                <span className="min-w-0">
-                  <span className="block truncate text-sm font-semibold">{title("viewBasket", "View basket")}</span>
-                  <span className="block truncate text-xs text-muted-foreground">
-                    {basketCount} · {formatSupermarketMoney(displayedTotal)} RWF
-                  </span>
-                </span>
-                <ShoppingCart className="h-5 w-5 shrink-0" aria-hidden="true" />
-              </button>
-            ) : null}
           </div>
 
           <aside className="supermarket-till-basket-panel flex min-h-0 flex-col overflow-hidden rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5" aria-label={title("basket", "Basket")}>

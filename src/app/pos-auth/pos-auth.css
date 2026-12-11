@@ -495,10 +495,55 @@
     flex: 0 1 auto;
   }
 
+  .pos-till-header-supermarket {
+    min-height: 0;
+    flex-wrap: nowrap;
+    gap: 0.15rem;
+    padding: 0.2rem 0.35rem;
+  }
+
+  .pos-till-header-supermarket > div:first-child {
+    flex: 1 1 0;
+    gap: 0.2rem;
+  }
+
+  .pos-till-header-supermarket > div:first-child > span[aria-hidden="true"] {
+    display: none;
+  }
+
+  .pos-till-header-supermarket .pos-till-register-branch {
+    display: none;
+  }
+
   .pos-till-header-warehouse-slot {
-    min-width: 6rem;
-    flex: 1 1 6rem;
+    min-width: 0;
+    flex: 0 1 7.5rem;
     justify-content: flex-end;
+  }
+
+  .pos-till-header-supermarket .pos-till-header-actions {
+    display: contents;
+  }
+
+  .pos-till-header-supermarket .pos-till-header-status-controls {
+    width: auto;
+    flex: 0 0 auto;
+    order: 0;
+  }
+
+  .pos-till-header-supermarket .pos-till-header-controls {
+    margin-left: 0;
+  }
+
+  .pos-till-header-supermarket .pos-till-session-button {
+    width: 1.8rem;
+    height: 1.8rem;
+    justify-content: center;
+    gap: 0;
+    border: 1px solid var(--sidebar-border);
+    background-color: var(--sidebar-accent);
+    color: var(--sidebar-foreground) !important;
+    padding: 0;
   }
 
   .pos-till-header > div:first-child > button,

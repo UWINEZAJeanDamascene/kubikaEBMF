@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -27,6 +27,7 @@ import {
   PosAuthError,
 } from "@/services/posAuthService";
 import SupermarketTillPage from "./SupermarketTillPage";
+import { PosTillHeaderActionsSlotContext, PosTillHeaderWarehouseSlotContext } from "@/app/pos-auth/PosTillLayout";
 import type { SupermarketTillProduct, SupermarketTillQuote } from "@/services/posAuthService";
 import type { PosSyncOperationEnvelope } from "@/app/pages/sales-legacy/posSyncOperationContract";
 import {
@@ -469,6 +470,42 @@ describe("Supermarket Till setup and access states", () => {
       expect.objectContaining({ warehouseId: "store-2" }),
     ));
     expect(window.localStorage.getItem("kubika:supermarket-warehouse:company-1:register-1")).toBe("store-2");
+  });
+
+  it("moves the warehouse selector to the POS header and hides the extra toolbar on compact screens", async () => {
+    setReadyTill([]);
+    Object.defineProperty(window, "matchMedia", {
+      configurable: true,
+      value: vi.fn(() => ({
+        matches: true,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+      })),
+    });
+    const headerSlot = document.createElement("div");
+    const headerActionsSlot = document.createElement("div");
+    render(
+      <PosTillHeaderWarehouseSlotContext.Provider value={headerSlot}>
+        <PosTillHeaderActionsSlotContext.Provider value={headerActionsSlot}>
+          <MemoryRouter initialEntries={["/pos/supermarket/till"]}>
+            <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+              <SupermarketTillPage />
+            </QueryClientProvider>
+          </MemoryRouter>
+        </PosTillHeaderActionsSlotContext.Provider>
+      </PosTillHeaderWarehouseSlotContext.Provider>,
+    );
+
+    await waitFor(() => {
+      expect(within(headerSlot).getByRole("combobox", { name: "Select store" })).toBeTruthy();
+      expect(document.querySelector(".supermarket-till-toolbar")).toBeNull();
+      expect(within(headerActionsSlot).getByRole("button", { name: "Scan with camera" })).toBeTruthy();
+      expect(within(headerActionsSlot).getByRole("button", { name: "Refresh catalog" })).toBeTruthy();
+    });
+    expect(document.querySelector(".supermarket-till-catalog-heading")?.querySelector("button")).toBeNull();
+    expect(screen.queryByRole("button", { name: /View basket/ })).toBeNull();
   });
 
   it("shows a clear setup state when the assigned store is missing and links to register setup", async () => {

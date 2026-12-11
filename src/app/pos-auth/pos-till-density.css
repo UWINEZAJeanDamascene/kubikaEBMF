@@ -38,6 +38,19 @@
   max-width: 100%;
 }
 
+.pos-till-header-warehouse-slot .supermarket-till-store-select {
+  width: 100% !important;
+  min-width: 0;
+  max-width: 100%;
+  border-color: var(--sidebar-border);
+  background: var(--sidebar-accent);
+  color: var(--sidebar-foreground);
+}
+
+.pos-till-header-warehouse-slot:empty {
+  display: none;
+}
+
 /* Compact till app shell: phone + tablet */
 @media (max-width: 1279px) {
   .pharmacy-till-workspace {
@@ -1055,6 +1068,10 @@
   .pos-till-density .supermarket-till-filter-chip {
     border: 1px solid var(--border);
     background: var(--background);
+  }
+
+  .pos-till-density .supermarket-till-chip-row .supermarket-till-filter-chip[aria-pressed="true"]:disabled {
+    opacity: 1;
   }
 
   .pos-till-density .supermarket-till-catalog {

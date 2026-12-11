@@ -23,6 +23,7 @@ import "./pos-till-density.css";
 
 export const PosTillQuickActionsSlotContext = createContext<HTMLDivElement | null>(null);
 export const PosTillHeaderWarehouseSlotContext = createContext<HTMLDivElement | null>(null);
+export const PosTillHeaderActionsSlotContext = createContext<HTMLDivElement | null>(null);
 
 export function PosTillLayout({ children, embedded = false }: { children: ReactNode; embedded?: boolean }) {
   const { t } = useTranslation();
@@ -39,6 +40,7 @@ export function PosTillLayout({ children, embedded = false }: { children: ReactN
   const [now, setNow] = useState(() => new Date());
   const [quickActionsSlot, setQuickActionsSlot] = useState<HTMLDivElement | null>(null);
   const [headerWarehouseSlot, setHeaderWarehouseSlot] = useState<HTMLDivElement | null>(null);
+  const [supermarketHeaderActionsSlot, setSupermarketHeaderActionsSlot] = useState<HTMLDivElement | null>(null);
   const [liveRegisterType, setLiveRegisterType] = useState<string | null>(null);
   const [liveRegisterLookupComplete, setLiveRegisterLookupComplete] = useState(false);
   const isSetup = !binding;
@@ -217,7 +219,7 @@ export function PosTillLayout({ children, embedded = false }: { children: ReactN
     <div
       className={`pos-page flex ${embedded ? "h-full" : "h-dvh"} min-h-0 flex-col overflow-hidden bg-background text-foreground${useCompactTillShell ? " pos-till-density" : ""}`}
     >
-      <header className={`pos-till-header z-20 shrink-0 bg-sidebar text-sidebar-foreground shadow-sm${!session ? " pos-till-header-no-session" : ""}${isPharmacyCheckoutRoute && session?.status === "active" ? " pos-till-header-has-warehouse" : ""}`}>
+      <header className={`pos-till-header z-20 shrink-0 bg-sidebar text-sidebar-foreground shadow-sm${!session ? " pos-till-header-no-session" : ""}${(isPharmacyCheckoutRoute || location.pathname === "/pos/supermarket/till") && session?.status === "active" ? " pos-till-header-has-warehouse" : ""}${location.pathname === "/pos/supermarket/till" ? " pos-till-header-supermarket" : ""}`}>
         <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
           {isPharmacyCheckoutRoute && (
             <button
@@ -238,7 +240,7 @@ export function PosTillLayout({ children, embedded = false }: { children: ReactN
             aria-label={t("posTill.backToApps", { defaultValue: "Back to POS apps" })}
             title={t("posTill.backToApps", { defaultValue: "Back to POS apps" })}
           >
-            <AppWindow className="h-4 w-4" />{t("posTill.apps", { defaultValue: "Apps" })}
+            <AppWindow className="h-4 w-4" /><span className="pos-till-control-label">{t("posTill.apps", { defaultValue: "Apps" })}</span>
           </button>
           <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-sidebar-accent text-sidebar-foreground" aria-hidden="true"><Store className="h-5 w-5" /></span>
           <div className="min-w-0">
@@ -247,7 +249,7 @@ export function PosTillLayout({ children, embedded = false }: { children: ReactN
           </div>
         </div>
 
-        {isPharmacyCheckoutRoute && session?.status === "active" && (
+        {(isPharmacyCheckoutRoute || location.pathname === "/pos/supermarket/till") && session?.status === "active" && (
           <div ref={setHeaderWarehouseSlot} className="pos-till-header-warehouse-slot" />
         )}
 
@@ -278,6 +280,9 @@ export function PosTillLayout({ children, embedded = false }: { children: ReactN
               {isPharmacyCheckoutRoute && session?.status === "active" && (
                 <div ref={setQuickActionsSlot} className="pharmacy-checkout-action-slot flex items-center gap-1" />
               )}
+              {location.pathname === "/pos/supermarket/till" && session?.status === "active" && (
+                <div ref={setSupermarketHeaderActionsSlot} className="supermarket-till-header-actions-slot flex items-center gap-1" />
+              )}
               {isSessionEntry && session?.status === "active" && shift.shift && (
                 <button
                   type="button"
@@ -307,7 +312,7 @@ export function PosTillLayout({ children, embedded = false }: { children: ReactN
                 </button>
               )}
               {session && (
-                <button type="button" onClick={() => navigate(posAuthPath)} className="inline-flex h-9 items-center gap-2 rounded-lg px-2 text-xs font-semibold !text-sidebar-foreground/80 hover:bg-sidebar-accent hover:!text-sidebar-foreground" aria-label={t("posTill.session", { defaultValue: "Cashier session" })} title={t("posTill.session", { defaultValue: "Cashier session" })}>
+                <button type="button" onClick={() => navigate(posAuthPath)} className="pos-till-session-button inline-flex h-9 items-center gap-2 rounded-lg px-2 text-xs font-semibold !text-sidebar-foreground/80 hover:bg-sidebar-accent hover:!text-sidebar-foreground" aria-label={t("posTill.session", { defaultValue: "Cashier session" })} title={t("posTill.session", { defaultValue: "Cashier session" })}>
                   <LogOut className="h-4 w-4" /><span className="pos-till-control-label">{t("posTill.session", { defaultValue: "Session" })}</span>
                 </button>
               )}
@@ -321,7 +326,9 @@ export function PosTillLayout({ children, embedded = false }: { children: ReactN
       <main className={`min-h-0 min-w-0 flex-1 ${isPharmacyDeskRoute ? "flex flex-col overflow-hidden" : useCompactTillShell ? "overflow-hidden" : "overflow-y-auto"}`}>
         <PosTillQuickActionsSlotContext.Provider value={quickActionsSlot}>
           <PosTillHeaderWarehouseSlotContext.Provider value={headerWarehouseSlot}>
-            {children}
+            <PosTillHeaderActionsSlotContext.Provider value={supermarketHeaderActionsSlot}>
+              {children}
+            </PosTillHeaderActionsSlotContext.Provider>
           </PosTillHeaderWarehouseSlotContext.Provider>
         </PosTillQuickActionsSlotContext.Provider>
       </main>

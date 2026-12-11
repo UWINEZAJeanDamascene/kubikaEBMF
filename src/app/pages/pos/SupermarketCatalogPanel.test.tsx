@@ -23,6 +23,8 @@ vi.mock("@/app/components/BarcodeScanner", () => ({
   ),
 }));
 
+const matchMediaDescriptor = Object.getOwnPropertyDescriptor(window, "matchMedia");
+
 const product: SupermarketTillProduct = {
   _id: "product-1",
   name: "Rice",
@@ -69,6 +71,11 @@ describe("Supermarket catalog interactions", () => {
   afterEach(() => {
     cleanup();
     vi.resetAllMocks();
+    if (matchMediaDescriptor) {
+      Object.defineProperty(window, "matchMedia", matchMediaDescriptor);
+    } else {
+      Reflect.deleteProperty(window, "matchMedia");
+    }
   });
 
   it("adds a uniquely matched, in-stock, priced barcode scan to the basket", async () => {
@@ -276,6 +283,59 @@ describe("Supermarket catalog interactions", () => {
       "session-token",
       expect.objectContaining({ categoryId: "category-1", limit: 40 }),
     );
+  });
+
+  it("hides the All products filter chip in the compact catalog", async () => {
+    Object.defineProperty(window, "matchMedia", {
+      configurable: true,
+      value: vi.fn(() => ({
+        matches: true,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+      })),
+    });
+    vi.mocked(getSupermarketTillCatalog).mockResolvedValue({
+      products: [product],
+      pagination: { limit: 40, hasMore: false, nextCursor: null },
+    });
+    vi.mocked(getSupermarketTillCategories).mockResolvedValue([]);
+
+    renderPanel();
+
+    expect(await screen.findByRole("button", { name: "Store favorites" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "All products" })).toBeNull();
+  });
+
+  it("clears the stale-catalog warning after a manual refresh succeeds", async () => {
+    vi.mocked(getSupermarketTillCatalog)
+      .mockResolvedValueOnce({
+        products: [product],
+        pagination: { limit: 40, hasMore: false, nextCursor: null },
+      })
+      .mockRejectedValueOnce(new Error("Temporary catalog service error"))
+      .mockResolvedValueOnce({
+        products: [product],
+        pagination: { limit: 40, hasMore: false, nextCursor: null },
+      });
+    vi.mocked(getSupermarketTillCategories).mockResolvedValue([]);
+
+    renderPanel();
+    await screen.findByRole("button", { name: "Add item: Rice" });
+    fireEvent.click(screen.getByRole("button", { name: "Refresh catalog" }));
+    const staleWarning = await screen.findByRole("alert");
+    expect(staleWarning.textContent).toContain(
+      "Catalog refresh failed. These results may be outdated; refresh successfully before adding products.",
+    );
+    expect(screen.getByRole("button", { name: "Add item: Rice" }).hasAttribute("disabled")).toBe(true);
+
+    fireEvent.click(screen.getByRole("button", { name: "Refresh catalog" }));
+
+    await waitFor(() => {
+      expect(screen.queryByRole("alert")).toBeNull();
+      expect(screen.getByRole("button", { name: "Add item: Rice" }).hasAttribute("disabled")).toBe(false);
+    });
   });
 
   it("requests the next bounded catalog page using the server cursor", async () => {

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { createPortal } from "react-dom";
 import { Barcode, Heart, Loader2, PackageOpen, QrCode, RefreshCw, Search, Star } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/app/components/ui/button";
@@ -29,6 +30,7 @@ interface SupermarketCatalogPanelProps {
   isOnline: boolean;
   offlineProducts: SupermarketTillProduct[];
   focusRequest: number;
+  headerActionsSlot?: HTMLDivElement | null;
   onAddProduct: (product: SupermarketTillProduct) => void;
 }
 
@@ -50,6 +52,7 @@ export default function SupermarketCatalogPanel({
   isOnline,
   offlineProducts,
   focusRequest,
+  headerActionsSlot,
   onAddProduct,
 }: SupermarketCatalogPanelProps) {
   const { t } = useTranslation();
@@ -61,7 +64,6 @@ export default function SupermarketCatalogPanel({
   const [searchTerm, setSearchTerm] = useState("");
   const [catalogNotice, setCatalogNotice] = useState("");
   const [favoriteError, setFavoriteError] = useState("");
-  const [now, setNow] = useState(Date.now);
   const [cameraScannerOpen, setCameraScannerOpen] = useState(false);
   const [compactShell, setCompactShell] = useState(false);
   const cameraScanHandled = useRef(false);
@@ -107,6 +109,7 @@ export default function SupermarketCatalogPanel({
       : undefined,
     retry: false,
     staleTime: 10_000,
+    refetchInterval: 60_000,
     refetchOnWindowFocus: true,
     enabled: isOnline,
   });
@@ -138,20 +141,11 @@ export default function SupermarketCatalogPanel({
     },
     [catalogQuery.data, isOnline, offlineProducts, searchTerm],
   );
-  const catalogStale = Boolean(catalogQuery.data) && (
-    (isOnline && catalogQuery.isError)
-    || now - catalogQuery.dataUpdatedAt > 60_000
-  );
+  const catalogStale = Boolean(catalogQuery.data) && isOnline && catalogQuery.isError;
 
   useEffect(() => {
     scannerInput.current?.focus();
   }, [focusRequest]);
-
-  useEffect(() => {
-    if (!catalogQuery.data) return undefined;
-    const timer = window.setInterval(() => setNow(Date.now()), 15_000);
-    return () => window.clearInterval(timer);
-  }, [Boolean(catalogQuery.data)]);
 
   function chooseView(nextView: CatalogView) {
     setView(nextView);
@@ -260,19 +254,21 @@ export default function SupermarketCatalogPanel({
     scannerInput.current?.focus();
   }
 
-  function renderFavoriteFilters(activeClassName: string) {
+  function renderFavoriteFilters(activeClassName: string, showAllProducts = true) {
     return (
       <>
-        <Button
-          type="button"
-          variant="ghost"
-          className={`supermarket-till-filter-chip min-h-10 shrink-0 justify-start rounded-xl ${view === "ALL" && !categoryId ? activeClassName : ""}`}
-          disabled={!isOnline}
-          aria-pressed={view === "ALL" && !categoryId}
-          onClick={() => chooseView("ALL")}
-        >
-          {title("allProducts", "All products")}
-        </Button>
+        {showAllProducts && (
+          <Button
+            type="button"
+            variant="ghost"
+            className={`supermarket-till-filter-chip min-h-10 shrink-0 justify-start rounded-xl ${view === "ALL" && !categoryId ? activeClassName : ""}`}
+            disabled={!isOnline}
+            aria-pressed={view === "ALL" && !categoryId}
+            onClick={() => chooseView("ALL")}
+          >
+            {title("allProducts", "All products")}
+          </Button>
+        )}
         <Button
           type="button"
           variant="ghost"
@@ -333,6 +329,38 @@ export default function SupermarketCatalogPanel({
 
   const chipActive = "bg-emerald-700 text-white hover:bg-emerald-800 hover:text-white";
   const sidebarActive = "!bg-sidebar-accent !text-sidebar-foreground";
+  const catalogActions = (
+    <div className="flex shrink-0 items-center gap-2">
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        className="supermarket-till-camera-btn min-h-10"
+        onClick={() => {
+          cameraScanHandled.current = false;
+          setCameraScannerOpen(true);
+        }}
+      >
+        <QrCode className="mr-2 h-4 w-4" aria-hidden="true" />
+        <span className="supermarket-till-control-label">{title("scanWithCamera", "Scan with camera")}</span>
+      </Button>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        className="supermarket-till-refresh-btn min-h-10"
+        onClick={() => void catalogQuery.refetch()}
+        disabled={catalogQuery.isFetching}
+        aria-label={title("refreshCatalog", "Refresh catalog")}
+      >
+        {catalogQuery.isFetching ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <RefreshCw className="h-4 w-4" aria-hidden="true" />}
+        <span className="supermarket-till-control-label ml-2">{title("refreshCatalog", "Refresh catalog")}</span>
+      </Button>
+    </div>
+  );
+  const catalogActionsTarget = compactShell && headerActionsSlot
+    ? createPortal(catalogActions, headerActionsSlot)
+    : catalogActions;
 
   return (
     <>
@@ -360,33 +388,7 @@ export default function SupermarketCatalogPanel({
             <h2 className="text-sm font-bold">{title("scanOrSearch", "Scan or search")}</h2>
             <p className="supermarket-till-scan-help mt-1 text-sm text-muted-foreground">{title("scanHelp", "Scan a barcode or search by product name or SKU.")}</p>
           </div>
-          <div className="flex shrink-0 items-center gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="supermarket-till-camera-btn min-h-10"
-              onClick={() => {
-                cameraScanHandled.current = false;
-                setCameraScannerOpen(true);
-              }}
-            >
-              <QrCode className="mr-2 h-4 w-4" aria-hidden="true" />
-              <span className="supermarket-till-control-label">{title("scanWithCamera", "Scan with camera")}</span>
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="supermarket-till-refresh-btn min-h-10"
-              onClick={() => void catalogQuery.refetch()}
-              disabled={catalogQuery.isFetching}
-              aria-label={title("refreshCatalog", "Refresh catalog")}
-            >
-              {catalogQuery.isFetching ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <RefreshCw className="h-4 w-4" aria-hidden="true" />}
-              <span className="supermarket-till-control-label ml-2">{title("refreshCatalog", "Refresh catalog")}</span>
-            </Button>
-          </div>
+          {catalogActionsTarget}
         </div>
 
         <form className="supermarket-till-search-form mt-3 flex gap-2" onSubmit={(event) => void submitScan(event)}>
@@ -423,7 +425,7 @@ export default function SupermarketCatalogPanel({
         {compactShell ? (
           <div className="supermarket-till-chip-row mt-3 flex gap-2 overflow-x-auto pb-1" aria-label={title("categories", "Categories")}>
             {!isOnline && <p className="shrink-0 self-center text-xs text-muted-foreground">{title("offlineCatalogNotice", "Offline mode shows only products in the signed snapshot.")}</p>}
-            {renderFavoriteFilters(chipActive)}
+            {renderFavoriteFilters(chipActive, false)}
             {renderCategoryButtons(chipActive)}
           </div>
         ) : null}
