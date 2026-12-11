@@ -63,7 +63,21 @@ export default function SupermarketCatalogPanel({
   const [favoriteError, setFavoriteError] = useState("");
   const [now, setNow] = useState(Date.now);
   const [cameraScannerOpen, setCameraScannerOpen] = useState(false);
+  const [compactShell, setCompactShell] = useState(false);
   const cameraScanHandled = useRef(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return undefined;
+    const media = window.matchMedia("(max-width: 1279px)");
+    const sync = () => setCompactShell(media.matches);
+    sync();
+    if (typeof media.addEventListener === "function") {
+      media.addEventListener("change", sync);
+      return () => media.removeEventListener("change", sync);
+    }
+    media.addListener(sync);
+    return () => media.removeListener(sync);
+  }, []);
   const title = (key: string, defaultValue: string) => t(`supermarketTill.${key}`, { defaultValue });
   const catalogKey = ["supermarketCatalog", binding.companyId, binding.register.id, warehouseId, view, categoryId, searchTerm] as const;
   const catalogRootKey = ["supermarketCatalog", binding.companyId, binding.register.id, warehouseId] as const;
@@ -246,113 +260,136 @@ export default function SupermarketCatalogPanel({
     scannerInput.current?.focus();
   }
 
-  return (
-    <>
-      <aside className="supermarket-till-sidebar min-h-0 overflow-y-auto rounded-t-none rounded-b-2xl border border-t-0 border-sidebar-border bg-sidebar p-4 text-sidebar-foreground shadow-sm" aria-label={title("categories", "Categories")}>
-        <h2 className="text-sm font-bold">{title("categories", "Categories")}</h2>
-        {!isOnline && <p className="mt-2 text-xs text-sidebar-foreground/80">{title("offlineCatalogNotice", "Offline mode shows only products in the signed snapshot.")}</p>}
-        <div className="mt-4 space-y-2">
-          <Button
-            type="button"
-            variant="ghost"
-            className={`min-h-11 w-full justify-start rounded-xl text-sidebar-foreground ${view === "ALL" && !categoryId ? "!bg-sidebar-accent !text-sidebar-foreground" : "hover:!bg-sidebar-accent hover:!text-sidebar-foreground"}`}
-            disabled={!isOnline}
-            aria-pressed={view === "ALL" && !categoryId}
-            onClick={() => chooseView("ALL")}
-          >
-            {title("allProducts", "All products")}
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            className={`min-h-11 w-full justify-start rounded-xl text-sidebar-foreground ${view === "STORE" ? "!bg-sidebar-accent !text-sidebar-foreground" : "hover:!bg-sidebar-accent hover:!text-sidebar-foreground"}`}
-            disabled={!isOnline}
-            aria-pressed={view === "STORE"}
-            onClick={() => chooseView("STORE")}
-          >
-            <Star className="mr-2 h-4 w-4" aria-hidden="true" />
-            {title("storeFavorites", "Store favorites")}
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            className={`min-h-11 w-full justify-start rounded-xl text-sidebar-foreground ${view === "CASHIER" ? "!bg-sidebar-accent !text-sidebar-foreground" : "hover:!bg-sidebar-accent hover:!text-sidebar-foreground"}`}
-            disabled={!isOnline}
-            aria-pressed={view === "CASHIER"}
-            onClick={() => chooseView("CASHIER")}
-          >
-            <Heart className="mr-2 h-4 w-4" aria-hidden="true" />
-            {title("myFavorites", "My favorites")}
-          </Button>
-        </div>
-        {isOnline && view === "ALL" && (
-          <div className="mt-6 border-t border-sidebar-border pt-4">
-            <h3 className="text-sm font-semibold uppercase tracking-wide text-sidebar-foreground/80">{title("productCategories", "Product categories")}</h3>
-            {categoriesQuery.isPending && <p className="mt-3 text-xs text-sidebar-foreground/80" role="status">{title("loadingCategories", "Loading categories…")}</p>}
-            {categoriesQuery.isError && (
-              <div className="mt-3 space-y-2">
-                <p className="text-xs text-destructive">{messageFromError(categoriesQuery.error, title("categoryLoadError", "Categories could not be loaded."))}</p>
-                <Button type="button" variant="outline" size="sm" onClick={() => void categoriesQuery.refetch()}>
-                  {title("retry", "Retry")}
-                </Button>
-              </div>
-            )}
-            {categoriesQuery.data && (
-              <div className="mt-3 max-h-[34vh] space-y-1 overflow-y-auto">
-                {categoriesQuery.data.map((category) => (
-                  <Button
-                    key={category.id}
-                    type="button"
-                    variant="ghost"
-                    className={`min-h-10 w-full justify-start rounded-lg text-left text-sm text-sidebar-foreground ${categoryId === category.id ? "!bg-sidebar-accent !text-sidebar-foreground" : "hover:!bg-sidebar-accent hover:!text-sidebar-foreground"}`}
-                    aria-pressed={categoryId === category.id}
-                    onClick={() => chooseCategory(category.id)}
-                  >
-                    {category.name}
-                  </Button>
-                ))}
-                {!categoriesQuery.data.length && <p className="text-xs text-sidebar-foreground/80">{title("noCategories", "No active product categories.")}</p>}
-              </div>
-            )}
+  function renderFavoriteFilters(activeClassName: string) {
+    return (
+      <>
+        <Button
+          type="button"
+          variant="ghost"
+          className={`supermarket-till-filter-chip min-h-10 shrink-0 justify-start rounded-xl ${view === "ALL" && !categoryId ? activeClassName : ""}`}
+          disabled={!isOnline}
+          aria-pressed={view === "ALL" && !categoryId}
+          onClick={() => chooseView("ALL")}
+        >
+          {title("allProducts", "All products")}
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          className={`supermarket-till-filter-chip min-h-10 shrink-0 justify-start rounded-xl ${view === "STORE" ? activeClassName : ""}`}
+          disabled={!isOnline}
+          aria-pressed={view === "STORE"}
+          onClick={() => chooseView("STORE")}
+        >
+          <Star className="mr-2 h-4 w-4" aria-hidden="true" />
+          {title("storeFavorites", "Store favorites")}
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          className={`supermarket-till-filter-chip min-h-10 shrink-0 justify-start rounded-xl ${view === "CASHIER" ? activeClassName : ""}`}
+          disabled={!isOnline}
+          aria-pressed={view === "CASHIER"}
+          onClick={() => chooseView("CASHIER")}
+        >
+          <Heart className="mr-2 h-4 w-4" aria-hidden="true" />
+          {title("myFavorites", "My favorites")}
+        </Button>
+      </>
+    );
+  }
+
+  function renderCategoryButtons(activeClassName: string) {
+    if (!isOnline || view !== "ALL") return null;
+    return (
+      <>
+        {categoriesQuery.isPending && <p className="shrink-0 text-xs text-muted-foreground" role="status">{title("loadingCategories", "Loading categories…")}</p>}
+        {categoriesQuery.isError && (
+          <div className="flex shrink-0 items-center gap-2">
+            <p className="text-xs text-destructive">{messageFromError(categoriesQuery.error, title("categoryLoadError", "Categories could not be loaded."))}</p>
+            <Button type="button" variant="outline" size="sm" onClick={() => void categoriesQuery.refetch()}>
+              {title("retry", "Retry")}
+            </Button>
           </div>
         )}
-      </aside>
+        {categoriesQuery.data?.map((category) => (
+          <Button
+            key={category.id}
+            type="button"
+            variant="ghost"
+            className={`supermarket-till-filter-chip min-h-9 shrink-0 rounded-lg text-sm ${categoryId === category.id ? activeClassName : ""}`}
+            aria-pressed={categoryId === category.id}
+            onClick={() => chooseCategory(category.id)}
+          >
+            {category.name}
+          </Button>
+        ))}
+        {categoriesQuery.data && !categoriesQuery.data.length && (
+          <p className="shrink-0 text-xs text-muted-foreground">{title("noCategories", "No active product categories.")}</p>
+        )}
+      </>
+    );
+  }
 
-      <section className="flex min-h-0 min-w-0 flex-col rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5" aria-label={title("catalog", "Product catalog")}>
-        <div className="flex flex-wrap items-center justify-between gap-3">
+  const chipActive = "bg-emerald-700 text-white hover:bg-emerald-800 hover:text-white";
+  const sidebarActive = "!bg-sidebar-accent !text-sidebar-foreground";
+
+  return (
+    <>
+      {!compactShell ? (
+        <aside className="supermarket-till-sidebar min-h-0 overflow-y-auto rounded-2xl border border-sidebar-border bg-sidebar p-4 text-sidebar-foreground shadow-sm" aria-label={title("categories", "Categories")}>
+          <h2 className="text-sm font-bold">{title("categories", "Categories")}</h2>
+          {!isOnline && <p className="mt-2 text-xs text-sidebar-foreground/80">{title("offlineCatalogNotice", "Offline mode shows only products in the signed snapshot.")}</p>}
+          <div className="mt-4 space-y-2 text-sidebar-foreground [&_button]:w-full [&_button]:justify-start [&_button]:text-sidebar-foreground [&_button:hover]:bg-sidebar-accent [&_button:hover]:text-sidebar-foreground">
+            {renderFavoriteFilters(sidebarActive)}
+          </div>
+          {isOnline && view === "ALL" && (
+            <div className="mt-6 border-t border-sidebar-border pt-4">
+              <h3 className="text-sm font-semibold uppercase tracking-wide text-sidebar-foreground/80">{title("productCategories", "Product categories")}</h3>
+              <div className="mt-3 max-h-[34vh] space-y-1 overflow-y-auto text-sidebar-foreground [&_button]:w-full [&_button]:justify-start [&_button]:text-sidebar-foreground [&_button:hover]:bg-sidebar-accent [&_button:hover]:text-sidebar-foreground">
+                {renderCategoryButtons(sidebarActive)}
+              </div>
+            </div>
+          )}
+        </aside>
+      ) : null}
+
+      <section className="supermarket-till-catalog flex min-h-0 min-w-0 flex-col rounded-2xl border border-border bg-card p-3 shadow-sm sm:p-4" aria-label={title("catalog", "Product catalog")}>
+        <div className="supermarket-till-catalog-heading flex flex-wrap items-center justify-between gap-2">
           <div className="min-w-0 flex-1">
             <h2 className="text-sm font-bold">{title("scanOrSearch", "Scan or search")}</h2>
-            <p className="mt-1 text-sm text-muted-foreground">{title("scanHelp", "Scan a barcode or search by product name or SKU.")}</p>
+            <p className="supermarket-till-scan-help mt-1 text-sm text-muted-foreground">{title("scanHelp", "Scan a barcode or search by product name or SKU.")}</p>
           </div>
           <div className="flex shrink-0 items-center gap-2">
             <Button
               type="button"
               variant="outline"
               size="sm"
-              className="min-h-10"
+              className="supermarket-till-camera-btn min-h-10"
               onClick={() => {
                 cameraScanHandled.current = false;
                 setCameraScannerOpen(true);
               }}
             >
               <QrCode className="mr-2 h-4 w-4" aria-hidden="true" />
-              {title("scanWithCamera", "Scan with camera")}
+              <span className="supermarket-till-control-label">{title("scanWithCamera", "Scan with camera")}</span>
             </Button>
             <Button
               type="button"
               variant="outline"
               size="sm"
-              className="min-h-10"
+              className="supermarket-till-refresh-btn min-h-10"
               onClick={() => void catalogQuery.refetch()}
               disabled={catalogQuery.isFetching}
+              aria-label={title("refreshCatalog", "Refresh catalog")}
             >
-              {catalogQuery.isFetching ? <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" /> : <RefreshCw className="mr-2 h-4 w-4" aria-hidden="true" />}
-              {title("refreshCatalog", "Refresh catalog")}
+              {catalogQuery.isFetching ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <RefreshCw className="h-4 w-4" aria-hidden="true" />}
+              <span className="supermarket-till-control-label ml-2">{title("refreshCatalog", "Refresh catalog")}</span>
             </Button>
           </div>
         </div>
 
-        <form className="mt-4 flex gap-2" onSubmit={(event) => void submitScan(event)}>
+        <form className="supermarket-till-search-form mt-3 flex gap-2" onSubmit={(event) => void submitScan(event)}>
           <label className="sr-only" htmlFor="supermarket-product-search">{title("scanOrSearch", "Scan or search")}</label>
           <div className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-input bg-background px-3 focus-within:ring-2 focus-within:ring-ring">
             <Barcode className="h-5 w-5 shrink-0 text-emerald-700 dark:text-emerald-300" aria-hidden="true" />
@@ -371,10 +408,25 @@ export default function SupermarketCatalogPanel({
               <Search className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
             )}
           </div>
-          <Button type="submit" className="min-h-12 bg-emerald-700 px-4 text-white hover:bg-emerald-800" disabled={scanMutation.isPending}>
-            {scanMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" aria-label={title("searching", "Searching")} /> : title("search", "Search")}
+          <Button type="submit" className="supermarket-till-search-submit min-h-12 bg-emerald-700 px-4 text-white hover:bg-emerald-800" disabled={scanMutation.isPending}>
+            {scanMutation.isPending
+              ? <Loader2 className="h-4 w-4 animate-spin" aria-label={title("searching", "Searching")} />
+              : (
+                <>
+                  <span className="supermarket-till-control-label">{title("search", "Search")}</span>
+                  <Search className="supermarket-till-search-icon-only hidden h-4 w-4" aria-hidden="true" />
+                </>
+              )}
           </Button>
         </form>
+
+        {compactShell ? (
+          <div className="supermarket-till-chip-row mt-3 flex gap-2 overflow-x-auto pb-1" aria-label={title("categories", "Categories")}>
+            {!isOnline && <p className="shrink-0 self-center text-xs text-muted-foreground">{title("offlineCatalogNotice", "Offline mode shows only products in the signed snapshot.")}</p>}
+            {renderFavoriteFilters(chipActive)}
+            {renderCategoryButtons(chipActive)}
+          </div>
+        ) : null}
 
         {catalogNotice && <p className="mt-3 rounded-lg bg-amber-500/10 px-3 py-2 text-sm text-amber-900 dark:text-amber-200" role="status">{catalogNotice}</p>}
         {favoriteError && <p className="mt-3 rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive" role="alert">{favoriteError}</p>}
@@ -384,7 +436,7 @@ export default function SupermarketCatalogPanel({
           </p>
         )}
 
-        <div className="mt-4 min-h-0 flex-1">
+        <div className="supermarket-till-catalog-body mt-3 min-h-0 flex-1">
           {isOnline && catalogQuery.isPending && (
             <div className="grid min-h-48 place-items-center rounded-xl border border-dashed border-border text-sm text-muted-foreground" role="status">
               <span className="inline-flex items-center gap-2"><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />{title("loadingProducts", "Loading products…")}</span>
@@ -410,7 +462,7 @@ export default function SupermarketCatalogPanel({
             </div>
           )}
           {products.length > 0 && (
-            <div className="grid h-full min-h-0 grid-cols-2 content-start gap-3 overflow-y-auto pr-1 sm:grid-cols-3 lg:grid-cols-5 2xl:grid-cols-6">
+            <div className="supermarket-till-product-grid grid h-full min-h-0 content-start gap-2 overflow-y-auto overscroll-contain pr-1 sm:gap-3">
               {products.map((product) => {
                 const otherStoreStock = (product.warehouseAvailability || [])
                   .filter((warehouse) => warehouse.warehouseId !== warehouseId && warehouse.available > 0);
@@ -420,26 +472,26 @@ export default function SupermarketCatalogPanel({
                     ? !catalogStale && !catalogQuery.isFetching
                     : product.offlineSellable !== false && product.trackingType !== "serial");
                 return (
-                  <article key={product._id} className="relative aspect-square min-w-0">
+                  <article key={product._id} className="supermarket-till-product-tile relative aspect-square min-w-0">
                     <button
                       type="button"
-                      className="absolute inset-0 z-0 rounded-xl border border-border bg-background text-foreground transition-colors hover:border-primary/60 hover:bg-muted/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-70"
+                      className="absolute inset-0 z-0 rounded-xl border border-border bg-background text-foreground transition-colors hover:border-emerald-500/60 hover:bg-muted/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-70"
                       disabled={!canAdd}
                       aria-label={`${title("addItem", "Add item")}: ${product.name}`}
                       onClick={() => addProductFromTile(product)}
                     />
-                    <div className="pointer-events-none absolute inset-0 z-10 flex flex-col rounded-xl p-2.5">
+                    <div className="pointer-events-none absolute inset-0 z-10 flex flex-col rounded-xl p-2 sm:p-2.5">
                       <div className="flex min-w-0 items-start justify-between gap-1">
                         <div className="min-w-0">
-                          <h3 className="line-clamp-2 text-sm font-semibold">{product.name}</h3>
-                          <p className="mt-0.5 truncate text-xs text-muted-foreground">{product.sku}{product.barcode ? ` · ${product.barcode}` : ""}</p>
+                          <h3 className="line-clamp-2 text-xs font-semibold sm:text-sm">{product.name}</h3>
+                          <p className="mt-0.5 truncate text-[11px] text-muted-foreground sm:text-xs">{product.sku}{product.barcode ? ` · ${product.barcode}` : ""}</p>
                         </div>
                         <div className="pointer-events-auto flex shrink-0 gap-0.5">
                           <Button
                             type="button"
                             variant="ghost"
                             size="icon"
-                            className="h-8 w-8"
+                            className="h-9 w-9 sm:h-8 sm:w-8"
                             aria-label={product.supermarketFavorites.personal ? title("removePersonalFavorite", "Remove from my favorites") : title("addPersonalFavorite", "Add to my favorites")}
                             aria-pressed={product.supermarketFavorites.personal}
                             onClick={() => toggleFavorite(product, "CASHIER")}
@@ -452,7 +504,7 @@ export default function SupermarketCatalogPanel({
                               type="button"
                               variant="ghost"
                               size="icon"
-                              className="h-8 w-8"
+                              className="h-9 w-9 sm:h-8 sm:w-8"
                               aria-label={product.supermarketFavorites.store ? title("removeStoreFavorite", "Remove from store favorites") : title("addStoreFavorite", "Add to store favorites")}
                               aria-pressed={product.supermarketFavorites.store}
                               onClick={() => toggleFavorite(product, "STORE")}
@@ -466,11 +518,11 @@ export default function SupermarketCatalogPanel({
                       <ProductImage
                         src={product.imageUrls?.find((url) => typeof url === "string" && url.trim())?.trim() || product.imageUrl}
                         alt={product.name}
-                        className="my-2 min-h-0 w-full flex-1 rounded-lg"
+                        className="my-1.5 min-h-0 w-full flex-1 rounded-lg sm:my-2"
                       />
                       <div className="min-w-0">
                         <p className="truncate text-sm font-bold">{product.sellingPrice.toLocaleString()} <span className="text-xs font-medium text-muted-foreground">RWF / {product.unit}</span></p>
-                        <p className={`mt-1 text-sm ${product.isAvailable ? "text-emerald-700 dark:text-emerald-300" : "text-destructive"}`}>
+                        <p className={`mt-1 text-xs sm:text-sm ${product.isAvailable ? "text-emerald-700 dark:text-emerald-300" : "text-destructive"}`}>
                           {product.isAvailable
                             ? `${title("inStock", "In stock")}: ${product.currentStock} ${product.unit}`
                             : title("outOfStock", "Out of stock")}
@@ -502,7 +554,7 @@ export default function SupermarketCatalogPanel({
           )}
         </div>
 
-        <p className="mt-3 text-xs text-muted-foreground">{title("manualWeighingNote", "Weigh goods on the shop's scale, then enter the measured quantity here. No scale is connected to this till.")}</p>
+        <p className="supermarket-till-weigh-note mt-3 text-xs text-muted-foreground">{title("manualWeighingNote", "Weigh goods on the shop's scale, then enter the measured quantity here. No scale is connected to this till.")}</p>
 
       </section>
       <Dialog

@@ -951,3 +951,323 @@
     min-height: 10rem;
   }
 }
+
+/* ========== Supermarket Till app shell ========== */
+
+.supermarket-till-more-panel,
+.supermarket-till-chip-row {
+  display: none;
+}
+
+.supermarket-till-product-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.supermarket-till-screen {
+  min-height: 0;
+}
+
+.supermarket-till-content {
+  min-height: 0;
+}
+
+@media (max-width: 1279px) {
+  .pos-till-density .supermarket-till-screen {
+    height: 100%;
+    min-height: 0;
+  }
+
+  .pos-till-density .supermarket-till-content {
+    padding-bottom: 0.35rem;
+  }
+
+  .pos-till-density .supermarket-till-toolbar {
+    gap: 0.5rem;
+    padding: 0.45rem 0.65rem;
+  }
+
+  .pos-till-density .supermarket-till-desktop-actions {
+    display: none !important;
+  }
+
+  .pos-till-density .supermarket-till-panels {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    flex: 1 1 0;
+    gap: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .pos-till-density .supermarket-till-shop-panel,
+  .pos-till-density .supermarket-till-basket-panel,
+  .pos-till-density .supermarket-till-more-panel {
+    grid-column: 1;
+    grid-row: 1;
+    display: none;
+    min-width: 0;
+    min-height: 0;
+    width: 100%;
+    margin: 0;
+    overflow: hidden;
+  }
+
+  .pos-till-density .supermarket-till-screen[data-supermarket-till-tab="shop"] .supermarket-till-shop-panel {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .pos-till-density .supermarket-till-screen[data-supermarket-till-tab="basket"] .supermarket-till-basket-panel {
+    display: flex;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .pos-till-density .supermarket-till-screen[data-supermarket-till-tab="more"] .supermarket-till-more-panel {
+    display: block;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding: 0.85rem;
+  }
+
+  .pos-till-density .supermarket-till-sidebar {
+    display: none !important;
+  }
+
+  .pos-till-density .supermarket-till-chip-row {
+    display: flex;
+    flex-shrink: 0;
+    gap: 0.45rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .pos-till-density .supermarket-till-chip-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pos-till-density .supermarket-till-filter-chip {
+    border: 1px solid var(--border);
+    background: var(--background);
+  }
+
+  .pos-till-density .supermarket-till-catalog {
+    flex: 1 1 auto;
+    min-height: 0;
+    border-radius: 1rem;
+    padding: 0.65rem;
+  }
+
+  .pos-till-density .supermarket-till-scan-help,
+  .pos-till-density .supermarket-till-weigh-note {
+    display: none;
+  }
+
+  .pos-till-density .supermarket-till-camera-btn .supermarket-till-control-label,
+  .pos-till-density .supermarket-till-refresh-btn .supermarket-till-control-label {
+    display: none;
+  }
+
+  .pos-till-density .supermarket-till-camera-btn,
+  .pos-till-density .supermarket-till-refresh-btn {
+    width: 2.5rem;
+    min-height: 2.5rem;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .pos-till-density .supermarket-till-camera-btn svg,
+  .pos-till-density .supermarket-till-refresh-btn svg {
+    margin: 0 !important;
+  }
+
+  .pos-till-density .supermarket-till-search-form input {
+    min-height: 2.75rem;
+    font-size: 0.9rem;
+  }
+
+  .pos-till-density .supermarket-till-search-submit {
+    width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0;
+  }
+
+  .pos-till-density .supermarket-till-search-submit .supermarket-till-control-label {
+    display: none;
+  }
+
+  .pos-till-density .supermarket-till-search-submit .supermarket-till-search-icon-only {
+    display: inline-block;
+  }
+
+  .pos-till-density .supermarket-till-catalog-body {
+    display: flex;
+    flex: 1 1 auto;
+    min-height: 0;
+    flex-direction: column;
+  }
+
+  .pos-till-density .supermarket-till-catalog .supermarket-till-product-grid {
+    min-height: 0;
+  }
+
+  .pos-till-density .supermarket-till-product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    flex: 1 1 auto;
+    gap: 0.5rem;
+    padding-bottom: 0.35rem;
+  }
+
+  .pos-till-density .supermarket-till-product-tile {
+    min-height: 10.5rem;
+    aspect-ratio: auto;
+  }
+
+  .pos-till-density .supermarket-till-cart-hint {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-shrink: 0;
+    margin: 0.5rem 0 0;
+    padding: 0.7rem 0.9rem;
+    border-radius: 0.85rem;
+    border: 1px solid var(--border);
+    background: var(--card);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.06);
+    text-align: left;
+    width: 100%;
+  }
+
+  .pos-till-density .supermarket-till-basket-panel {
+    border-radius: 1rem;
+    padding: 0.85rem;
+  }
+
+  .pos-till-density .supermarket-till-basket-panel > ul {
+    min-height: 10rem;
+  }
+
+  .pos-till-density .supermarket-till-basket-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    margin-top: auto;
+    padding-top: 0.85rem;
+    background: linear-gradient(to top, var(--card) 80%, transparent);
+  }
+
+  .pos-till-density .supermarket-till-basket-footer .bg-emerald-700 {
+    min-height: 3rem;
+    font-size: 0.95rem;
+  }
+
+  .pos-till-density .supermarket-till-sheet {
+    width: calc(100vw - 1rem) !important;
+    max-width: calc(100vw - 1rem) !important;
+    max-height: calc(100dvh - 1rem) !important;
+    border-radius: 1rem;
+  }
+
+  .pos-till-density .supermarket-till-sheet input,
+  .pos-till-density .supermarket-till-sheet button {
+    min-height: 2.75rem;
+  }
+}
+
+@media (max-width: 639px) {
+  .pos-till-density .supermarket-till-product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pos-till-density .supermarket-till-product-tile {
+    min-height: 11rem;
+  }
+
+  .pos-till-density .supermarket-till-store-select {
+    width: min(62vw, 12.5rem);
+  }
+}
+
+@media (min-width: 640px) and (max-width: 767px) {
+  .pos-till-density .supermarket-till-product-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1279px) {
+  .pos-till-density .supermarket-till-product-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .pos-till-density .supermarket-till-product-tile {
+    min-height: 12rem;
+  }
+
+  .pos-till-density .supermarket-till-catalog {
+    padding: 0.85rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  .pos-till-density .supermarket-till-more-panel,
+  .pos-till-density .supermarket-till-chip-row,
+  .pos-till-density .supermarket-till-cart-hint {
+    display: none !important;
+  }
+
+  .pos-till-density .supermarket-till-panels {
+    display: grid;
+    grid-template-columns: minmax(180px, 240px) minmax(0, 1fr) minmax(300px, 430px);
+    grid-template-rows: minmax(0, 1fr);
+    gap: 0.75rem;
+    overflow: hidden;
+  }
+
+  .pos-till-density .supermarket-till-shop-panel {
+    display: contents;
+  }
+
+  .pos-till-density .supermarket-till-sidebar {
+    display: block;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .pos-till-density .supermarket-till-catalog {
+    display: flex;
+    min-height: 0;
+    min-width: 0;
+  }
+
+  .pos-till-density .supermarket-till-basket-panel {
+    display: flex;
+    min-height: 0;
+  }
+
+  .pos-till-density .supermarket-till-product-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1536px) {
+  .pos-till-density .supermarket-till-product-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1920px) and (min-height: 1000px) {
+  .pos-till-density .supermarket-till-panels {
+    grid-template-columns: minmax(200px, 260px) minmax(0, 1fr) minmax(360px, min(32vw, 520px));
+  }
+
+  .pos-till-density .supermarket-till-product-grid {
+    grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr));
+  }
+}

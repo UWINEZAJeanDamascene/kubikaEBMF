@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Navigate, useNavigate } from "react-router";
-import { CloudUpload, Download, FileText, Pause, RotateCcw, Store, Trash2 } from "lucide-react";
+import { CloudUpload, Download, FileText, MoreHorizontal, Package, Pause, RotateCcw, ShoppingCart, Store, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/app/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/app/components/ui/select";
@@ -333,6 +333,33 @@ export default function SupermarketTillPage() {
   const [offlineStatusError, setOfflineStatusError] = useState("");
   const [offlineSnapshotRefreshRequest, setOfflineSnapshotRefreshRequest] = useState(0);
   const [offlineSnapshotRefreshing, setOfflineSnapshotRefreshing] = useState(false);
+  const [mobileTillTab, setMobileTillTab] = useState<"shop" | "basket" | "more">("shop");
+  const [compactShell, setCompactShell] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return undefined;
+    const media = window.matchMedia("(max-width: 1279px)");
+    const sync = () => setCompactShell(media.matches);
+    sync();
+    if (typeof media.addEventListener === "function") {
+      media.addEventListener("change", sync);
+      return () => media.removeEventListener("change", sync);
+    }
+    media.addListener(sync);
+    return () => media.removeListener(sync);
+  }, []);
+  const [compactTillLayout, setCompactTillLayout] = useState(() => (
+    typeof window !== "undefined" && window.matchMedia("(max-width: 1279px)").matches
+  ));
+
+  useEffect(() => {
+    if (typeof window === "undefined") return undefined;
+    const media = window.matchMedia("(max-width: 1279px)");
+    const sync = () => setCompactTillLayout(media.matches);
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
   const offlineSnapshotRequestKey = useRef("");
   const offlineSyncInProgress = useRef(false);
   const offlineSyncAuthBlockedToken = useRef<string | null>(null);
@@ -1917,117 +1944,124 @@ export default function SupermarketTillPage() {
     );
   }
 
+  const storeSelectControl = (
+    <Select
+      value={selectedWarehouseId}
+      disabled={Boolean(pendingPaymentSale || checkoutBusy)}
+      onValueChange={(warehouseId) => {
+        if (warehouseId === selectedWarehouseId) return;
+        if (basketItems.length) {
+          setBasketNotice(title("finishBasketBeforeStoreSwitch", "Finish or clear the current basket before switching stores."));
+          return;
+        }
+        setSelectedWarehouseId(warehouseId);
+        if (storePreferenceKey) {
+          try {
+            localStorage.setItem(storePreferenceKey, warehouseId);
+          } catch {
+            // Store selection still applies for this session if storage is unavailable.
+          }
+        }
+        setBasketNotice("");
+        setQuoteError("");
+        setDiscountMessage("");
+        setScannerFocusRequest((request) => request + 1);
+      }}
+    >
+      <SelectTrigger aria-label={title("selectStore", "Select store")} className="supermarket-till-store-select h-9 w-[min(48vw,14rem)] border-border bg-background">
+        <Store className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+        <SelectValue placeholder={title("selectWarehouse", "Select a warehouse")} />
+      </SelectTrigger>
+      <SelectContent>
+        {stores.map((store) => (
+          <SelectItem key={store.id} value={store.id}>{store.name}{store.code ? ` · ${store.code}` : ""}</SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+
+  const desktopToolbarActions = (
+    <div className="supermarket-till-desktop-actions flex flex-wrap items-center gap-2">
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        className="min-h-9"
+        disabled={!basketItems.length || Boolean(pendingPaymentSale) || checkoutBusy || !heldBasketsReady || Boolean(heldBasketsError)}
+        onClick={holdCurrentBasket}
+      >
+        <Pause className="mr-2 h-4 w-4" aria-hidden="true" />
+        {title("holdBasket", "Hold basket")}
+      </Button>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        className="min-h-9"
+        disabled={!heldBasketsReady || !heldBaskets.length || Boolean(pendingPaymentSale) || checkoutBusy}
+        onClick={() => setHeldBasketDialogOpen(true)}
+      >
+        <RotateCcw className="mr-2 h-4 w-4" aria-hidden="true" />
+        {title("recallBasket", "Recall")} ({heldBaskets.length})
+      </Button>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        className="min-h-9"
+        disabled={!basketItems.length || Boolean(pendingPaymentSale) || checkoutBusy}
+        onClick={() => setClearBasketConfirmOpen(true)}
+      >
+        <Trash2 className="mr-2 h-4 w-4" aria-hidden="true" />
+        {title("clearBasket", "Clear basket")}
+      </Button>
+      {canViewXReport && (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="min-h-9"
+          disabled={!isOnline}
+          onClick={() => setXReportOpen(true)}
+        >
+          <FileText className="mr-2 h-4 w-4" aria-hidden="true" />
+          {title("xReport", "X-report")}
+        </Button>
+      )}
+      {(offlineQueuedSales.length > 0 || offlineStatusError || offlineQueueLoadFailed
+        || offlineSnapshot && !offlineSnapshotValid) && (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          aria-label={title("offlineQueue", "Offline queue")}
+          className="min-h-9"
+          onClick={() => setOfflineQueueDialogOpen(true)}
+        >
+          <CloudUpload className="mr-2 h-4 w-4" aria-hidden="true" />
+          {title("offlineQueue", "Offline queue")}
+          {offlineQueuedSales.length > 0 && <span className="ml-1">({offlineQueuedSales.length})</span>}
+        </Button>
+      )}
+    </div>
+  );
+
   return (
-    <main className="flex h-full min-h-0 flex-col bg-muted/20 text-foreground" aria-label={title("workspaceLabel", "Supermarket Till workspace")}>
-      <div className="flex h-full min-h-0 w-full min-w-0 flex-1 flex-col gap-3">
-        <header className="supermarket-till-header flex flex-wrap items-center justify-between gap-3 bg-sidebar px-4 py-3 text-sidebar-foreground sm:px-5">
-          <div className="flex min-w-0 items-center gap-3">
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-sidebar-accent text-sidebar-foreground" aria-hidden="true">
-              <Store className="h-5 w-5" />
-            </span>
-            <div className="min-w-0">
-              <h1 className="truncate text-lg font-bold">{title("title", "Supermarket Till")}</h1>
-              <p className="truncate text-sm text-sidebar-foreground/80">{selectedStore.name} · {access.register.name}</p>
+    <main
+      className="supermarket-till-screen flex h-full min-h-0 flex-col overflow-hidden bg-muted/20 text-foreground"
+      aria-label={title("workspaceLabel", "Supermarket Till workspace")}
+      data-supermarket-till-tab={mobileTillTab}
+    >
+      <div className="supermarket-till-content flex min-h-0 w-full min-w-0 flex-1 flex-col gap-2 overflow-hidden px-2 pt-2 sm:px-3 sm:pt-3">
+        <header className="supermarket-till-toolbar flex shrink-0 flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-3 py-2 shadow-sm">
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+            <div className="supermarket-till-toolbar-identity min-w-0">
+              <h1 className="truncate text-sm font-bold leading-tight sm:text-base">{title("title", "Supermarket Till")}</h1>
+              <p className="truncate text-xs text-muted-foreground">{selectedStore.name} · {access.register.name}</p>
             </div>
+            {storeSelectControl}
           </div>
-          <div className="flex min-w-0 flex-wrap items-center gap-2 text-sm">
-            <Select
-              value={selectedWarehouseId}
-              disabled={Boolean(pendingPaymentSale || checkoutBusy)}
-              onValueChange={(warehouseId) => {
-                if (warehouseId === selectedWarehouseId) return;
-                if (basketItems.length) {
-                  setBasketNotice(title("finishBasketBeforeStoreSwitch", "Finish or clear the current basket before switching stores."));
-                  return;
-                }
-                setSelectedWarehouseId(warehouseId);
-                if (storePreferenceKey) {
-                  try {
-                    localStorage.setItem(storePreferenceKey, warehouseId);
-                  } catch {
-                    // Store selection still applies for this session if storage is unavailable.
-                  }
-                }
-                setBasketNotice("");
-                setQuoteError("");
-                setDiscountMessage("");
-                setScannerFocusRequest((request) => request + 1);
-              }}
-            >
-              <SelectTrigger aria-label={title("selectStore", "Select store")} className="h-9 w-[min(44vw,13rem)] !border-sidebar-border !bg-sidebar-accent !text-sidebar-foreground">
-                <Store className="h-4 w-4 shrink-0 text-sidebar-foreground/80" aria-hidden="true" />
-                <SelectValue placeholder={title("selectWarehouse", "Select a warehouse")} />
-              </SelectTrigger>
-              <SelectContent>
-                {stores.map((store) => (
-                  <SelectItem key={store.id} value={store.id}>{store.name}{store.code ? ` · ${store.code}` : ""}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <div className="flex flex-wrap items-center gap-2 border-l border-border pl-2">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="min-h-9 !border-sidebar-border !bg-sidebar-accent !text-sidebar-foreground hover:!bg-sidebar-accent/90 hover:!text-sidebar-foreground"
-                disabled={!basketItems.length || Boolean(pendingPaymentSale) || checkoutBusy || !heldBasketsReady || Boolean(heldBasketsError)}
-                onClick={holdCurrentBasket}
-              >
-                <Pause className="mr-2 h-4 w-4" aria-hidden="true" />
-                {title("holdBasket", "Hold basket")}
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="min-h-9 !border-sidebar-border !bg-sidebar-accent !text-sidebar-foreground hover:!bg-sidebar-accent/90 hover:!text-sidebar-foreground"
-                disabled={!heldBasketsReady || !heldBaskets.length || Boolean(pendingPaymentSale) || checkoutBusy}
-                onClick={() => setHeldBasketDialogOpen(true)}
-              >
-                <RotateCcw className="mr-2 h-4 w-4" aria-hidden="true" />
-                {title("recallBasket", "Recall")} ({heldBaskets.length})
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="min-h-9 !border-sidebar-border !bg-sidebar-accent !text-sidebar-foreground hover:!bg-sidebar-accent/90 hover:!text-sidebar-foreground"
-                disabled={!basketItems.length || Boolean(pendingPaymentSale) || checkoutBusy}
-                onClick={() => setClearBasketConfirmOpen(true)}
-              >
-                <Trash2 className="mr-2 h-4 w-4" aria-hidden="true" />
-                {title("clearBasket", "Clear basket")}
-              </Button>
-              {canViewXReport && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="min-h-9 !border-sidebar-border !bg-sidebar-accent !text-sidebar-foreground hover:!bg-sidebar-accent/90 hover:!text-sidebar-foreground"
-                  disabled={!isOnline}
-                  onClick={() => setXReportOpen(true)}
-                >
-                  <FileText className="mr-2 h-4 w-4" aria-hidden="true" />
-                  {title("xReport", "X-report")}
-                </Button>
-              )}
-              {(offlineQueuedSales.length > 0 || offlineStatusError || offlineQueueLoadFailed
-                || offlineSnapshot && !offlineSnapshotValid) && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  aria-label={title("offlineQueue", "Offline queue")}
-                  className="min-h-9 !border-sidebar-border !bg-sidebar-accent !text-sidebar-foreground hover:!bg-sidebar-accent/90 hover:!text-sidebar-foreground"
-                  onClick={() => setOfflineQueueDialogOpen(true)}
-                >
-                  <CloudUpload className="mr-2 h-4 w-4" aria-hidden="true" />
-                  {title("offlineQueue", "Offline queue")}
-                  {offlineQueuedSales.length > 0 && <span className="ml-1">({offlineQueuedSales.length})</span>}
-                </Button>
-              )}
-            </div>
-          </div>
+          {!compactShell ? desktopToolbarActions : null}
         </header>
 
         {offlineQueueDialogOpen && (
@@ -2147,20 +2181,37 @@ export default function SupermarketTillPage() {
           </section>
         )}
 
-        <section className="-mt-3 grid min-h-0 flex-1 gap-3 overflow-y-auto xl:grid-cols-[minmax(180px,240px)_minmax(480px,1fr)_minmax(300px,430px)] xl:grid-rows-[minmax(0,1fr)] xl:overflow-hidden" aria-label={title("workspaceLabel", "Supermarket Till workspace")}>
-          <SupermarketCatalogPanel
-            key={selectedWarehouseId}
-            binding={binding!}
-            sessionToken={sessionToken!}
-            warehouseId={selectedWarehouseId}
-            canManageStoreFavorites={can("pos.admin.settings")}
-            isOnline={isOnline}
-            offlineProducts={offlineProducts}
-            focusRequest={scannerFocusRequest}
-            onAddProduct={addProduct}
-          />
+        <section className="supermarket-till-panels -mt-1 grid min-h-0 flex-1 gap-3 overflow-hidden" aria-label={title("workspaceLabel", "Supermarket Till workspace")}>
+          <div className="supermarket-till-shop-panel min-h-0 min-w-0">
+            <SupermarketCatalogPanel
+              key={selectedWarehouseId}
+              binding={binding!}
+              sessionToken={sessionToken!}
+              warehouseId={selectedWarehouseId}
+              canManageStoreFavorites={can("pos.admin.settings")}
+              isOnline={isOnline}
+              offlineProducts={offlineProducts}
+              focusRequest={scannerFocusRequest}
+              onAddProduct={addProduct}
+            />
+            {compactShell ? (
+              <button
+                type="button"
+                className="pos-till-shop-cart-hint supermarket-till-cart-hint"
+                onClick={() => setMobileTillTab("basket")}
+              >
+                <span className="min-w-0">
+                  <span className="block truncate text-sm font-semibold">{title("viewBasket", "View basket")}</span>
+                  <span className="block truncate text-xs text-muted-foreground">
+                    {basketCount} · {formatSupermarketMoney(displayedTotal)} RWF
+                  </span>
+                </span>
+                <ShoppingCart className="h-5 w-5 shrink-0" aria-hidden="true" />
+              </button>
+            ) : null}
+          </div>
 
-          <aside className="flex min-h-0 flex-col overflow-hidden rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5" aria-label={title("basket", "Basket")}>
+          <aside className="supermarket-till-basket-panel flex min-h-0 flex-col overflow-hidden rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5" aria-label={title("basket", "Basket")}>
             <div className="flex items-center justify-between">
               <h2 className="text-base font-bold">{title("basket", "Basket")}</h2>
               <span className="rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground">{basketCount}</span>
@@ -2242,7 +2293,7 @@ export default function SupermarketTillPage() {
                 {title("basketEmpty", "Scanned items will appear here for review.")}
               </div>
             )}
-            <div className="mt-4 border-t border-border pt-4">
+            <div className="supermarket-till-basket-footer mt-4 border-t border-border pt-4">
               <Button
                 type="button"
                 variant="outline"
@@ -2328,10 +2379,97 @@ export default function SupermarketTillPage() {
               {pendingPaymentSale && <p className="mt-2 text-center text-xs text-muted-foreground">{title("pendingPaymentReference", "Pending sale")}: {pendingPaymentSale.referenceNo}</p>}
             </div>
           </aside>
+
+          {compactShell ? (
+            <section className="supermarket-till-more-panel min-h-0 overflow-y-auto rounded-2xl border border-border bg-card p-4 shadow-sm" aria-label={title("moreActions", "More actions")}>
+              <h2 className="text-base font-bold">{title("moreActions", "More actions")}</h2>
+              <p className="mt-1 text-sm text-muted-foreground">{selectedStore.name} · {access.register.name}</p>
+              <div className="mt-4 grid gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="min-h-11 justify-start"
+                  disabled={!basketItems.length || Boolean(pendingPaymentSale) || checkoutBusy || !heldBasketsReady || Boolean(heldBasketsError)}
+                  onClick={holdCurrentBasket}
+                >
+                  <Pause className="mr-2 h-4 w-4" aria-hidden="true" />
+                  {title("holdBasket", "Hold basket")}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="min-h-11 justify-start"
+                  disabled={!heldBasketsReady || !heldBaskets.length || Boolean(pendingPaymentSale) || checkoutBusy}
+                  onClick={() => setHeldBasketDialogOpen(true)}
+                >
+                  <RotateCcw className="mr-2 h-4 w-4" aria-hidden="true" />
+                  {title("recallBasket", "Recall")} ({heldBaskets.length})
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="min-h-11 justify-start"
+                  disabled={!basketItems.length || Boolean(pendingPaymentSale) || checkoutBusy}
+                  onClick={() => setClearBasketConfirmOpen(true)}
+                >
+                  <Trash2 className="mr-2 h-4 w-4" aria-hidden="true" />
+                  {title("clearBasket", "Clear basket")}
+                </Button>
+                {canViewXReport && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="min-h-11 justify-start"
+                    disabled={!isOnline}
+                    onClick={() => setXReportOpen(true)}
+                  >
+                    <FileText className="mr-2 h-4 w-4" aria-hidden="true" />
+                    {title("xReport", "X-report")}
+                  </Button>
+                )}
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="min-h-11 justify-start"
+                  aria-label={title("offlineQueue", "Offline queue")}
+                  onClick={() => setOfflineQueueDialogOpen(true)}
+                >
+                  <CloudUpload className="mr-2 h-4 w-4" aria-hidden="true" />
+                  {title("offlineQueue", "Offline queue")}
+                  {offlineQueuedSales.length > 0 && <span className="ml-1">({offlineQueuedSales.length})</span>}
+                </Button>
+              </div>
+            </section>
+          ) : null}
         </section>
       </div>
+
+      {compactShell ? (
+        <nav className="pos-till-bottom-nav" aria-label={title("workspaceLabel", "Supermarket Till workspace")}>
+          <button type="button" aria-current={mobileTillTab === "shop" ? "page" : undefined} onClick={() => setMobileTillTab("shop")}>
+            <Package className="h-5 w-5" aria-hidden="true" />
+            {title("navShop", "Shop")}
+          </button>
+          <button
+            type="button"
+            className="relative"
+            aria-current={mobileTillTab === "basket" ? "page" : undefined}
+            aria-label={`${title("navBasket", "Basket")}, ${basketCount}`}
+            onClick={() => setMobileTillTab("basket")}
+          >
+            <ShoppingCart className="h-5 w-5" aria-hidden="true" />
+            {title("navBasket", "Basket")}
+            {basketCount > 0 && <span className="pos-till-nav-badge">{basketCount > 99 ? "99+" : basketCount}</span>}
+          </button>
+          <button type="button" aria-current={mobileTillTab === "more" ? "page" : undefined} onClick={() => setMobileTillTab("more")}>
+            <MoreHorizontal className="h-5 w-5" aria-hidden="true" />
+            {title("navMore", "More")}
+          </button>
+        </nav>
+      ) : null}
+
       <Dialog open={heldBasketDialogOpen} onOpenChange={setHeldBasketDialogOpen}>
-        <DialogContent className="max-h-[85vh] max-w-2xl overflow-y-auto">
+        <DialogContent className="supermarket-till-sheet max-h-[92dvh] max-w-2xl overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{title("heldBasketsTitle", "Held baskets")}</DialogTitle>
             <DialogDescription>{title("heldBasketsDescription", "Saved only on this register's browser. Stock is not reserved and discounts must be reviewed again.")}</DialogDescription>
@@ -2378,7 +2516,7 @@ export default function SupermarketTillPage() {
         </DialogContent>
       </Dialog>
       <Dialog open={xReportOpen} onOpenChange={setXReportOpen}>
-        <DialogContent className="max-h-[90vh] max-w-5xl overflow-y-auto">
+        <DialogContent className="supermarket-till-sheet max-h-[92dvh] max-w-5xl overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{title("xReport", "X-report")}</DialogTitle>
             <DialogDescription>{title("xReportDescription", "Live, non-closing summary for the current register shift.")}</DialogDescription>
@@ -2407,7 +2545,7 @@ export default function SupermarketTillPage() {
       <Dialog open={Boolean(selectedOfflineSale)} onOpenChange={(open) => {
         if (!open) setSelectedOfflineSale(null);
       }}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto">
+        <DialogContent className="supermarket-till-sheet max-h-[92dvh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{title("provisionalNotTaxInvoice", "Provisional receipt — not a tax invoice")}</DialogTitle>
             <DialogDescription>{title("offlineReceiptDescription", "This receipt records a sale queued on this register. It is not a tax invoice.")}</DialogDescription>
@@ -2491,7 +2629,7 @@ export default function SupermarketTillPage() {
           }
         }}
       >
-        <DialogContent>
+        <DialogContent className="supermarket-till-sheet">
           <DialogHeader>
             <DialogTitle>{quantityProduct?.mode === "edit" ? title("editMeasuredQuantity", "Edit measured quantity") : title("enterMeasuredQuantity", "Enter measured quantity")}</DialogTitle>
             <DialogDescription>
@@ -2544,7 +2682,7 @@ export default function SupermarketTillPage() {
           if (!checkoutBusy) setCheckoutOpen(open);
         }}
       >
-        <DialogContent className="max-h-[90vh] overflow-y-auto">
+        <DialogContent className="supermarket-till-sheet max-h-[92dvh] overflow-y-auto sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>{title("paymentDialogTitle", "Take payment")}</DialogTitle>
             <DialogDescription>
