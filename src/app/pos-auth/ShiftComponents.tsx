@@ -2565,7 +2565,7 @@ export function ManualMobileMoneySettingsPanel() {
     }));
   };
 
-  const updateTillTypeWriteOffThreshold = (tillType: "retail" | "restaurant" | "pharmacy", value: string) => {
+  const updateTillTypeWriteOffThreshold = (tillType: "retail" | "restaurant" | "pharmacy" | "supermarket", value: string) => {
     setSaved(false);
     setSettings((current) => {
       if (!current) return current;
@@ -2693,7 +2693,7 @@ export function ManualMobileMoneySettingsPanel() {
               />
             </label>
             <div className="grid gap-3 sm:grid-cols-2">
-              {(["retail", "restaurant", "pharmacy"] as const).map((tillType) => (
+              {(["retail", "restaurant", "pharmacy", "supermarket"] as const).map((tillType) => (
                 <label key={tillType} className="grid gap-1 text-sm capitalize">
                   {tillType} till override (RWF)
                   <Input

@@ -6,6 +6,7 @@ export const ROLE_PERMISSION_GROUP_BY_SECTION: Record<string, string> = {
   "pos-till": "Wholesaler/Retail Till",
   "restaurant-till": "Restaurant & Bar Till",
   "pharmacy-till": "Pharmacy Till",
+  "supermarket-till": "Supermarket Till",
   "pos-back-office": "POS Back Office",
   supply: "Supply Chain",
   finance: "Finance Control",

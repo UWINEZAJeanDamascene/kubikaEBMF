@@ -1811,7 +1811,7 @@ export interface PosPaymentSettings {
   paidSaleRefundApprovalAmount: number;
   paidSaleRefundApprovalCount: number;
   writeOffApprovalThresholdRwf: number;
-  writeOffApprovalThresholdByTillType: Partial<Record<"retail" | "restaurant" | "pharmacy", number>>;
+  writeOffApprovalThresholdByTillType: Partial<Record<"retail" | "restaurant" | "pharmacy" | "supermarket", number>>;
   momoTimeoutSec: number;
   cashRounding: number | null;
   allowOverCreditLimit: boolean;
@@ -1896,6 +1896,162 @@ export interface PosAuthMe {
   idleLockMinutes: number;
   register: PosRegisterBinding;
   session: PosSession;
+}
+
+export interface SupermarketTillAccess {
+  register: { id: string; code: string; name: string };
+  store: { id: string | null; name: string | null; assigned: boolean };
+  stores: Array<{ id: string; name: string; code: string }>;
+  cashier: { id: string; name: string };
+  shift: { id: string; shiftNumber: number; status: string } | null;
+}
+
+export interface SupermarketTillCategory {
+  id: string;
+  name: string;
+  parentId: string | null;
+}
+
+export interface SupermarketTillProduct extends PosProduct {
+  supermarketFavorites: { store: boolean; personal: boolean };
+  offlineSellable?: boolean;
+}
+
+export interface SupermarketTillCatalogPage {
+  products: Array<SupermarketTillProduct & { offlineSellable?: boolean }>;
+  pagination: { limit: number; hasMore: boolean; nextCursor: string | null };
+}
+
+export interface SupermarketOfflineSnapshot {
+  capability: string;
+  issuedAt: string;
+  expiresAt: string;
+  queueLimit: number;
+  maxHours: number;
+  offlinePolicy: {
+    enabled: boolean;
+    requiresFiscalSubmission: boolean;
+    provisionalFiscalReceiptsAllowed: boolean;
+    maxHours: number;
+    maxSales: number;
+    maxSingleSaleRwf: number;
+    maxTotalValueRwf: number;
+    actions: Record<string, boolean>;
+  };
+  paymentFlow: "LEGACY" | "PAYMENTS_V2";
+  receiptNumbers: string[];
+  productCount: number;
+  products: SupermarketTillProduct[];
+  serialNumbersByProduct: Record<string, string[]>;
+  batchesByProduct: Record<string, Array<{
+    id: string;
+    batchNo: string;
+    availableQuantity: number;
+    expiryDate: string | null;
+  }>>;
+}
+
+export interface SupermarketTillQuote {
+  warehouseId: string;
+  registerId: string;
+  shiftId: string;
+  quotedAt: string;
+  lines: Array<{
+    productId: string;
+    name: string;
+    unit: string;
+    quantity: number;
+    unitPrice: number;
+    taxRate: number;
+    subtotal: number;
+    discountAmount: number;
+    netAmount: number;
+    taxAmount: number;
+    lineTotal: number;
+    availableQuantity: number;
+    tracking: {
+      type: "none" | "batch" | "serial";
+      serialNumbers: string[];
+      batches: Array<{
+        batchId: string;
+        batchNo: string;
+        quantity: number;
+        expiryDate: string | null;
+      }>;
+    };
+  }>;
+  totals: { subtotal: number; discountAmount: number; tax: number; total: number };
+}
+
+export interface SupermarketTillDiscountSettings {
+  features: { manualDiscounts: boolean };
+  discountReasons: string[];
+}
+
+export interface SupermarketTillPaymentFlow {
+  registerId: string;
+  paymentFlow: "LEGACY" | "PAYMENTS_V2";
+  effectivePaymentMethods: Array<{
+    id: string;
+    type: string;
+    displayName: string;
+    enabled: boolean;
+    requiresReference: boolean;
+    referenceLabel: string;
+    requiresCustomer: boolean;
+    confirmationMode: "instant" | "pending";
+    providers: string[];
+  }>;
+}
+
+export interface SupermarketTillSalePayload {
+  warehouseId: string;
+  clientId?: string;
+  clientInfo?: { name: string; contact?: { phone?: string } };
+  items: Array<{
+    productId: string;
+    quantity: number;
+    unitPrice: number;
+    catalogUnitPrice: number;
+    batchAllocations?: Array<{ batchId: string; quantity: number }>;
+    serialNumbers?: string[];
+  }>;
+  cartDiscountPct?: number;
+  cartDiscountReason?: string;
+  managerApprovalId?: string;
+  discountApprovalScope?: "DISCOUNT_APPLICATION";
+  paymentMethod?: "cash" | "card" | "bank_transfer" | "cheque";
+  payments?: Array<{
+    paymentMethod: "cash" | "card" | "bank_transfer" | "cheque";
+    amount: number;
+    reference?: string;
+  }>;
+}
+
+export interface SupermarketTillCustomer {
+  id: string;
+  name: string;
+  code: string;
+  phone: string | null;
+  isWalkIn: boolean;
+}
+
+export interface SupermarketTillDiscountResult {
+  status: "APPROVAL_REQUIRED" | "APPLIED";
+  approvalContext: Record<string, unknown>;
+  quote: {
+    totals: { grandTotal: number; totalTax: number; discountAmount: number };
+  };
+  message?: string;
+}
+
+export interface SupermarketTillCatalogQuery {
+  warehouseId?: string;
+  search?: string;
+  categoryId?: string;
+  cursor?: string;
+  limit?: number;
+  favoriteScope?: "STORE" | "CASHIER";
 }
 
 export interface PosOfflineUnlockVerifier {
@@ -2610,6 +2766,254 @@ export function getCurrentShift(
   return request("/pos/shifts/current", sessionAuth(binding, sessionToken));
 }
 
+export function getSupermarketTillAccess(
+  binding: PosDeviceBinding,
+  sessionToken: string,
+): Promise<SupermarketTillAccess> {
+  return request("/pos/supermarket/access", sessionAuth(binding, sessionToken));
+}
+
+export function issueSupermarketOfflineSnapshot(
+  binding: PosDeviceBinding,
+  sessionToken: string,
+  warehouseId: string,
+): Promise<SupermarketOfflineSnapshot> {
+  const deviceId = binding.deviceId || getPosDeviceId(binding.companyId);
+  return request("/sales-legacy/offline-snapshot", {
+    method: "POST",
+    ...sessionAuth(binding, sessionToken),
+    body: {
+      deviceId,
+      registerId: binding.register.code,
+      warehouseId,
+    },
+  });
+}
+
+export function getSupermarketTillCatalog(
+  binding: PosDeviceBinding,
+  sessionToken: string,
+  query: SupermarketTillCatalogQuery = {},
+): Promise<SupermarketTillCatalogPage> {
+  const params = new URLSearchParams();
+  if (query.warehouseId) params.set("warehouseId", query.warehouseId);
+  if (query.search) params.set("search", query.search);
+  if (query.categoryId) params.set("category", query.categoryId);
+  if (query.cursor) params.set("cursor", query.cursor);
+  if (query.limit) params.set("limit", String(query.limit));
+  if (query.favoriteScope) params.set("favoriteScope", query.favoriteScope);
+  const suffix = params.toString() ? `?${params.toString()}` : "";
+  return request<SupermarketTillCatalogPage>(`/pos/supermarket/catalog${suffix}`, sessionAuth(binding, sessionToken));
+}
+
+export function scanSupermarketTillProduct(
+  binding: PosDeviceBinding,
+  sessionToken: string,
+  code: string,
+  warehouseId?: string,
+): Promise<SupermarketTillCatalogPage> {
+  const params = new URLSearchParams({ code, limit: "50" });
+  if (warehouseId) params.set("warehouseId", warehouseId);
+  return request<SupermarketTillCatalogPage>(`/pos/supermarket/catalog/scan?${params.toString()}`, sessionAuth(binding, sessionToken));
+}
+
+export function getSupermarketTillCategories(
+  binding: PosDeviceBinding,
+  sessionToken: string,
+  warehouseId?: string,
+): Promise<SupermarketTillCategory[]> {
+  const suffix = warehouseId ? `?warehouseId=${encodeURIComponent(warehouseId)}` : "";
+  return request<SupermarketTillCategory[]>(`/pos/supermarket/categories${suffix}`, sessionAuth(binding, sessionToken));
+}
+
+export function getSupermarketTillQuote(
+  binding: PosDeviceBinding,
+  sessionToken: string,
+  payload: {
+    warehouseId: string;
+    items: Array<{ productId: string; quantity: number; serialNumbers?: string[] }>;
+  },
+): Promise<SupermarketTillQuote> {
+  return request<SupermarketTillQuote>("/pos/supermarket/quote", {
+    method: "POST",
+    body: payload,
+    ...sessionAuth(binding, sessionToken),
+  });
+}
+
+export function getSupermarketTillDiscountSettings(
+  binding: PosDeviceBinding,
+  sessionToken: string,
+  warehouseId?: string,
+): Promise<SupermarketTillDiscountSettings> {
+  const suffix = warehouseId ? `?warehouseId=${encodeURIComponent(warehouseId)}` : "";
+  return request<SupermarketTillDiscountSettings>(`/pos/supermarket/discount-settings${suffix}`, sessionAuth(binding, sessionToken));
+}
+
+export function applySupermarketTillDiscount(
+  binding: PosDeviceBinding,
+  sessionToken: string,
+  payload: {
+    items: Array<{
+      productId: string;
+      quantity: number;
+      unitPrice: number;
+      catalogUnitPrice: number;
+      discountPct: number;
+      discountReason: string;
+    }>;
+    warehouseId: string;
+    cartDiscountPct: number;
+    cartDiscountReason: string;
+    managerApprovalId?: string;
+  },
+): Promise<SupermarketTillDiscountResult> {
+  return request<SupermarketTillDiscountResult>("/pos/supermarket/discounts/apply", {
+    method: "POST",
+    body: payload,
+    ...sessionAuth(binding, sessionToken),
+  });
+}
+
+export function getSupermarketTillPaymentFlow(
+  binding: PosDeviceBinding,
+  sessionToken: string,
+): Promise<SupermarketTillPaymentFlow> {
+  return request<{
+    registerId: string;
+    paymentFlow: "LEGACY" | "PAYMENTS_V2";
+    methodRegistry: { methods: SupermarketTillPaymentFlow["effectivePaymentMethods"] };
+  }>("/pos/payment-settings/methods", sessionAuth(binding, sessionToken)).then((response) => ({
+    registerId: response.registerId,
+    paymentFlow: response.paymentFlow,
+    effectivePaymentMethods: response.methodRegistry.methods,
+  }));
+}
+
+export function searchSupermarketTillCustomers(
+  binding: PosDeviceBinding,
+  sessionToken: string,
+  query: string,
+  warehouseId: string,
+): Promise<SupermarketTillCustomer[]> {
+  const params = new URLSearchParams({ search: query, warehouseId, limit: "20" });
+  return request(`/pos/supermarket/customers?${params.toString()}`, sessionAuth(binding, sessionToken));
+}
+
+export function createSupermarketTillCustomer(
+  binding: PosDeviceBinding,
+  sessionToken: string,
+  input: { name: string; phone?: string; warehouseId: string },
+  idempotencyKey: string,
+): Promise<SupermarketTillCustomer> {
+  return request("/pos/supermarket/customers/quick-add", {
+    method: "POST",
+    ...sessionAuth(binding, sessionToken),
+    headers: { "Idempotency-Key": idempotencyKey },
+    body: input,
+  });
+}
+
+export function createSupermarketTillSale(
+  binding: PosDeviceBinding,
+  sessionToken: string,
+  payload: SupermarketTillSalePayload,
+  idempotencyKey: string,
+): Promise<{ id?: string; _id?: string; referenceNo?: string; totalAmount?: number }> {
+  return request("/pos/supermarket/checkout", {
+    method: "POST",
+    ...sessionAuth(binding, sessionToken),
+    headers: { "Idempotency-Key": idempotencyKey },
+    body: payload,
+  });
+}
+
+export function createSupermarketTillPendingSale(
+  binding: PosDeviceBinding,
+  sessionToken: string,
+  payload: SupermarketTillSalePayload,
+  idempotencyKey: string,
+): Promise<{ id?: string; _id?: string; referenceNo?: string; totalAmount?: number }> {
+  return request("/pos/supermarket/pending-sale", {
+    method: "POST",
+    ...sessionAuth(binding, sessionToken),
+    headers: { "Idempotency-Key": idempotencyKey },
+    body: payload,
+  });
+}
+
+export function recordSupermarketTillPayments(
+  binding: PosDeviceBinding,
+  sessionToken: string,
+  saleId: string,
+  payments: PosPaymentAllocation[],
+  idempotencyKey: string,
+): Promise<{ payments?: Array<{ id: string; method: string; amount: number }>; amountPaid: number; balanceDue: number }> {
+  return request(`/pos/supermarket/sales/${encodeURIComponent(saleId)}/payments`, {
+    method: "POST",
+    ...sessionAuth(binding, sessionToken),
+    headers: { "Idempotency-Key": idempotencyKey },
+    body: { payments },
+  });
+}
+
+export function recordSupermarketTillMobileMoneyPayment(
+  binding: PosDeviceBinding,
+  sessionToken: string,
+  saleId: string,
+  payment: {
+    provider: "MTN_MOMO" | "AIRTEL_MONEY";
+    amount: number;
+    reference?: string;
+    payerPhone?: string;
+    confirmReceived: boolean;
+  },
+  idempotencyKey: string,
+): Promise<{ payment: PosManualMobileMoneyPayment; replayed: boolean }> {
+  return request(`/pos/supermarket/sales/${encodeURIComponent(saleId)}/mobile-money`, {
+    method: "POST",
+    ...sessionAuth(binding, sessionToken),
+    headers: { "Idempotency-Key": idempotencyKey },
+    body: {
+      method: payment.provider,
+      amount: payment.amount,
+      reference: payment.reference,
+      phone: payment.payerPhone,
+      confirmReceived: payment.confirmReceived,
+    },
+  });
+}
+
+export function completeSupermarketTillPendingSale(
+  binding: PosDeviceBinding,
+  sessionToken: string,
+  saleId: string,
+  idempotencyKey: string,
+): Promise<{ id: string; status: string }> {
+  return request(`/pos/supermarket/sales/${encodeURIComponent(saleId)}/complete`, {
+    method: "POST",
+    ...sessionAuth(binding, sessionToken),
+    headers: { "Idempotency-Key": idempotencyKey },
+    body: {},
+  });
+}
+
+export function setSupermarketTillFavorite(
+  binding: PosDeviceBinding,
+  sessionToken: string,
+  productId: string,
+  scope: "STORE" | "CASHIER",
+  favorite: boolean,
+  warehouseId?: string,
+): Promise<{ productId: string; scope: "STORE" | "CASHIER"; favorite: boolean }> {
+  const favoritePath = scope === "STORE" ? "store" : "me";
+  const suffix = warehouseId ? `?warehouseId=${encodeURIComponent(warehouseId)}` : "";
+  return request<{ productId: string; scope: "STORE" | "CASHIER"; favorite: boolean }>(`/pos/supermarket/favorites/${favoritePath}/${encodeURIComponent(productId)}${suffix}`, {
+    method: favorite ? "PUT" : "DELETE",
+    ...sessionAuth(binding, sessionToken),
+  });
+}
+
 export function openPosShift(
   binding: PosDeviceBinding,
   sessionToken: string,
@@ -2684,6 +3088,14 @@ export function listPosPendingShiftSales(
   shiftId: string,
 ): Promise<PosPendingShiftSales> {
   return request(`/pos/payments-v2/shifts/${encodeURIComponent(shiftId)}/pending-sales`, sessionAuth(binding, sessionToken));
+}
+
+export function getSupermarketTillPendingShiftSales(
+  binding: PosDeviceBinding,
+  sessionToken: string,
+  shiftId: string,
+): Promise<PosPendingShiftSales> {
+  return request(`/pos/supermarket/shifts/${encodeURIComponent(shiftId)}/pending-sales`, sessionAuth(binding, sessionToken));
 }
 
 export function getPosPaymentSettings(

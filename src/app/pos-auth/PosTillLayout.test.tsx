@@ -81,7 +81,11 @@ describe("POS till shell", () => {
   beforeEach(() => {
     cleanup();
     localStorage.clear();
-    posAuth.binding.deviceId = null;
+    posAuth.binding = {
+      companyId: "company-1",
+      deviceId: null,
+      register: { id: "register-1", name: "Till 1", branchName: "Kigali branch", systemTillType: "retail" },
+    };
     posAuth.liveRegisterType = null;
     posAuth.lock.mockReset();
     offlineQueue.build.mockReset().mockResolvedValue({ queueDepth: 0, sales: [], operations: [] });
@@ -502,5 +506,22 @@ describe("POS till shell", () => {
     expect(screen.getByText("POS till")).toBeTruthy();
     expect(screen.getByText("Pairing screen")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Lock register" })).toBeNull();
+  });
+
+  it("keeps a wrong-type Supermarket route in place so its own page can explain the issue", () => {
+    posAuth.binding = {
+      companyId: "company-1",
+      deviceId: null,
+      register: { id: "register-1", name: "Till 1", branchName: "Kigali branch", systemTillType: "retail" },
+    };
+    posAuth.binding.register.systemTillType = "retail";
+    posAuth.liveRegisterType = "retail";
+    render(
+      <MemoryRouter initialEntries={["/pos/supermarket/till"]}>
+        <PosTillLayout><CurrentPath /></PosTillLayout>
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByTestId("current-path").textContent).toBe("/pos/supermarket/till");
   });
 });

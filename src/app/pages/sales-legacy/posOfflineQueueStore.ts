@@ -40,6 +40,7 @@ export interface OfflinePosSale {
   invoiceId?: string;
   invoiceNumber?: string;
   lastError?: string;
+  lastErrorCode?: string;
 }
 
 export function offlinePosCapabilityCashierId(capability: unknown): string | null {
@@ -1328,6 +1329,7 @@ export async function updateOfflinePosSale(sale: OfflinePosSale): Promise<void> 
       const nextOperation: StoredOutboxOperation = {
         ...priorOperation.result,
         state: outboxState(sale.status, sale.nextRetryAt),
+        appVersion: sale.appVersion || priorOperation.result.appVersion,
       };
       if (sale.lastError) nextOperation.lastError = sale.lastError;
       else delete nextOperation.lastError;

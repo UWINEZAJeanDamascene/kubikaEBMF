@@ -6,6 +6,7 @@ export const SECTION_OVERVIEW_PATHS = {
   pos: "/pos",
   "restaurant-till": "/pos/restaurant/orders",
   "pharmacy-till": "/pos/pharmacy/checkout",
+  "supermarket-till": "/pos/supermarket/till",
   supply: "/dashboard/purchases",
   finance: "/dashboard/finance",
   projects: "/module-overview/projects",
@@ -30,7 +31,9 @@ export function getSectionOverviewPath(sectionId: string | undefined) {
 }
 
 export function getSectionLauncherPath(sectionId: string, entryPath: string, lastPage: string | null) {
-  return sectionId === "restaurant-till" || sectionId === "pharmacy-till" ? entryPath : lastPage || entryPath;
+  return sectionId === "restaurant-till" || sectionId === "pharmacy-till" || sectionId === "supermarket-till"
+    ? entryPath
+    : lastPage || entryPath;
 }
 
 export function sectionLastPageKey(userId: string, sectionId: string) {

@@ -56,6 +56,7 @@ const ResetPasswordPage = lazy(() => import("./pages/auth/ResetPasswordPage"));
 const PlatformAdminSetupPage = lazy(() => import("./pages/auth/PlatformAdminSetupPage"));
 const CompanySelectorPage = lazy(() => import("./pages/auth/CompanySelectorPage"));
 const PosAuthPage = lazy(() => import("./pos-auth/PosAuthPage"));
+const SupermarketTillPage = lazy(() => import("./pages/pos/SupermarketTillPage"));
 const PosDiscountReportsPage = lazy(() => import("./pages/pos/PosDiscountReportsPage"));
 const DashboardPage = lazy(() => import("./pages/DashboardPage"));
 const ModuleLauncherPage = lazy(() => import("./pages/ModuleLauncherPage"));
@@ -827,6 +828,14 @@ function AppRoutes() {
           <Route path="/pos" element={<DashboardRouteWrapper><PosDefaultRedirect /></DashboardRouteWrapper>} />
           <Route path="/module-overview/pos" element={<Navigate to="/pos" replace />} />
           <Route path="/pos/auth" element={<PosTillLayout><PosAuthPage /></PosTillLayout>} />
+          <Route
+            path="/pos/supermarket/till"
+            element={
+              <ProtectedRoute permissions={["pos.till:sell", "point_of_sale:read"]} roles={["admin", "manager", "sales", "cashier", "supervisor", "store_manager", "owner"]}>
+                <PosTillLayout><ErrorBoundary><SupermarketTillPage /></ErrorBoundary></PosTillLayout>
+              </ProtectedRoute>
+            }
+          />
           <Route path="/pos/restaurant/orders" element={<PosTillLayout><ErrorBoundary><RestaurantOrdersPage /></ErrorBoundary></PosTillLayout>} />
           <Route path="/pos/restaurant/reports" element={<ProtectedRoute permission="pos.report.x" roles={["admin", "manager", "sales", "cashier", "supervisor", "store_manager", "owner"]}><PosTillLayout><ErrorBoundary><RestaurantReportsPage /></ErrorBoundary></PosTillLayout></ProtectedRoute>} />
           <Route path="/pos/restaurant/display/:station" element={<PosTillLayout><ErrorBoundary><RestaurantStationDisplayPage /></ErrorBoundary></PosTillLayout>} />

@@ -45,6 +45,7 @@ describe("POS authentication return navigation", () => {
   it("chooses the configured Pharmacy or Restaurant till route", () => {
     expect(getConfiguredTillPath("pharmacy")).toBe("/pos/pharmacy/till");
     expect(getConfiguredTillPath("restaurant")).toBe("/pos/restaurant/orders");
+    expect(getConfiguredTillPath("supermarket")).toBe("/pos/supermarket/till");
     expect(getConfiguredTillPath("retail")).toBe("/pos/till");
   });
 });

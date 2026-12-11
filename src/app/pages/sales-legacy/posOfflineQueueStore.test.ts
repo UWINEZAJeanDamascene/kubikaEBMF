@@ -31,6 +31,7 @@ import {
   getSecureOfflineValue,
   releasePosTabLease,
   readOfflinePosSession,
+  updateOfflinePosSale,
   type OfflinePosSale,
 } from './posOfflineQueueStore';
 
@@ -289,6 +290,19 @@ describe('versioned encrypted offline POS outbox', () => {
       payload: { items: [{ productId: 'product-1', quantity: 1 }] },
       state: 'pending',
     }]);
+  });
+
+  it('updates corrected app version metadata on both the saved sale and outbox operation', async () => {
+    const queued = await queueOfflinePosSale(createSale('version-repair-sale'), { appVersion: 'unknown' });
+
+    await updateOfflinePosSale({ ...queued, appVersion: '0.0.1' });
+
+    await expect(listOfflinePosSales('company-1')).resolves.toMatchObject([
+      { id: 'version-repair-sale', appVersion: '0.0.1' },
+    ]);
+    await expect(listOfflinePosOperations('company-1')).resolves.toMatchObject([
+      { operationId: 'version-repair-sale', appVersion: '0.0.1' },
+    ]);
   });
 
   it('rolls back both records and the sequence when a duplicate operation aborts the transaction', async () => {

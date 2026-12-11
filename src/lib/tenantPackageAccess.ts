@@ -1,6 +1,6 @@
 import { APP_SECTIONS } from '@/app/layout/Sidebar';
 
-const POS_ACTIVITY_FEATURES = ['pos_retail', 'pos_wholesale', 'pos_pharmacy', 'pos_restaurant'] as const;
+const POS_ACTIVITY_FEATURES = ['pos_retail', 'pos_wholesale', 'pos_pharmacy', 'pos_restaurant', 'pos_supermarket'] as const;
 const SIDEBAR_ACCESS_PREFIX = 'sidebar:';
 const EMPTY_SIDEBAR_PACKAGE = `${SIDEBAR_ACCESS_PREFIX}__none__`;
 
@@ -75,8 +75,14 @@ function matchingSidebarEntries(pathname: string) {
 export function canAccessTenantRoute(pathname: string, company: TenantPackageCompany | null | undefined) {
   if (!company) return true;
 
-  const route = pathname.toLowerCase();
+  const route = pathname.toLowerCase().replace(/\/+$/, '') || '/';
   const access = company.feature_access || {};
+
+  // Cashier sign-in is shared by every POS activity. It must not inherit the
+  // Retail/Wholesale sidebar gate from the legacy POS section, or restaurant,
+  // pharmacy, and supermarket tenants get redirected before they can start a session.
+  if (route === '/pos/auth') return hasAnyPosActivity(access);
+
   const matchingEntries = matchingSidebarEntries(route);
   const featureEligibleEntries = matchingEntries.filter((entry) => {
     if (entry.featureKey && !hasFeature(access, entry.featureKey)) return false;

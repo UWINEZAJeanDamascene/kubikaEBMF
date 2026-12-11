@@ -26,6 +26,7 @@ const launcherAppStyles: Record<string, { icon: ElementType; gradient: string; g
   inventory: { icon: Package, gradient: "from-sky-400 to-blue-600", glow: "hover:shadow-[0_10px_34px_rgba(14,165,233,0.38)]" },
   sales: { icon: TrendingUp, gradient: "from-emerald-400 to-green-600", glow: "hover:shadow-[0_10px_34px_rgba(16,185,129,0.36)]" },
   "pos-till": { icon: Receipt, gradient: "from-violet-500 to-purple-700", glow: "hover:shadow-[0_10px_34px_rgba(139,92,246,0.4)]" },
+  "supermarket-till": { icon: Store, gradient: "from-emerald-400 to-teal-600", glow: "hover:shadow-[0_10px_34px_rgba(16,185,129,0.36)]" },
   "pos-back-office": { icon: Store, gradient: "from-teal-400 to-cyan-600", glow: "hover:shadow-[0_10px_34px_rgba(20,184,166,0.38)]" },
   supply: { icon: Truck, gradient: "from-orange-400 to-amber-500", glow: "hover:shadow-[0_10px_34px_rgba(249,115,22,0.4)]" },
   finance: { icon: Wallet, gradient: "from-indigo-500 to-violet-700", glow: "hover:shadow-[0_10px_34px_rgba(99,102,241,0.4)]" },

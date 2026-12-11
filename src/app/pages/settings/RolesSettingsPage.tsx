@@ -156,7 +156,7 @@ const RESOURCE_GROUP_ORDER = [...SIDEBAR_PERMISSION_SECTIONS.groupOrder, 'Other 
 const SECTION_MODULE_COUNTS = SIDEBAR_PERMISSION_SECTIONS.moduleCounts;
 
 const SHARED_PERMISSION_GROUPS: Record<string, string[]> = {
-  point_of_sale: ['Wholesaler/Retail Till', 'Restaurant & Bar Till', 'Pharmacy Till'],
+  point_of_sale: ['Wholesaler/Retail Till', 'Restaurant & Bar Till', 'Pharmacy Till', 'Supermarket Till'],
   'pos.report': ['Wholesaler/Retail Till'],
 };
 

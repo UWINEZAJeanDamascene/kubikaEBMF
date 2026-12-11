@@ -66,4 +66,14 @@ describe('POS navigation split', () => {
       href: '/pos/pharmacy/till',
     });
   });
+
+  it('exposes Supermarket Till as a separate launcher and navigation section', () => {
+    const supermarket = APP_SECTIONS.find((section) => section.id === 'supermarket-till');
+
+    expect(supermarket?.overviewPath).toBe('/pos/supermarket/till');
+    expect(supermarket?.items).toContainEqual(expect.objectContaining({
+      href: '/pos/supermarket/till',
+      featureKey: 'pos_supermarket',
+    }));
+  });
 });

@@ -575,6 +575,27 @@ const posTillNav: NavSection = {
   ],
 };
 
+const supermarketTillNav: NavSection = {
+  id: "supermarket-till",
+  overviewPath: SECTION_OVERVIEW_PATHS["supermarket-till"],
+  title: "nav.sectionSupermarketTill",
+  labelKey: "nav.labelSupermarketTill",
+  descriptionKey: "nav.descSupermarketTill",
+  accent: "from-emerald-300 to-teal-400",
+  glow: "bg-emerald-400/12",
+  icon: Store,
+  items: [
+    {
+      nameKey: "nav.supermarketTill",
+      href: "/pos/supermarket/till",
+      icon: ShoppingCart,
+      permission: "pos.till:sell",
+      featureKey: "pos_supermarket",
+      moduleNames: ["POS", "Invoices"],
+    },
+  ],
+};
+
 const restaurantTillNav: NavSection = {
   id: "restaurant-till",
   overviewPath: SECTION_OVERVIEW_PATHS["restaurant-till"],
@@ -1083,6 +1104,7 @@ export const APP_SECTIONS: NavSection[] = [
   inventoryNav,
   salesNav,
   posTillNav,
+  supermarketTillNav,
   restaurantTillNav,
   pharmacyTillNav,
   posBackOfficeNav,

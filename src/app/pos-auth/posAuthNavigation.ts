@@ -15,6 +15,7 @@ export function getConfiguredTillPath(systemTillType?: string | null) {
   const tillType = String(systemTillType || "retail").trim().toLowerCase();
   if (tillType === "restaurant") return "/pos/restaurant/orders";
   if (tillType === "pharmacy") return "/pos/pharmacy/till";
+  if (tillType === "supermarket") return "/pos/supermarket/till";
   return "/pos/till";
 }
 
@@ -23,7 +24,8 @@ function isAllowedPosReturnPath(path: string) {
   return pathname === "/pos/till"
     || /^\/pos\/till\/receipt\/[^/]+$/.test(pathname)
     || RESTAURANT_POS_RETURN_PATHS.has(pathname)
-    || PHARMACY_POS_RETURN_PATHS.has(pathname);
+    || PHARMACY_POS_RETURN_PATHS.has(pathname)
+    || pathname === "/pos/supermarket/till";
 }
 
 export function normalizePosAuthReturnPath(path: string | null | undefined) {

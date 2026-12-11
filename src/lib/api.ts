@@ -618,7 +618,8 @@ export type PlatformFeatureKey =
   | "pos_retail"
   | "pos_wholesale"
   | "pos_pharmacy"
-  | "pos_restaurant";
+  | "pos_restaurant"
+  | "pos_supermarket";
 
 export type PlatformFeatureAccess = Record<PlatformFeatureKey, boolean>;
 
@@ -3445,7 +3446,7 @@ export const salesLegacyApi = {
     binding: { deviceId: string; registerId: string; warehouseId: string },
     posAuth: { sessionToken: string; deviceToken: string },
   ) =>
-    request<{ success: boolean; data: { capability: string; issuedAt: string; expiresAt: string; queueLimit: number; maxHours: number; offlinePolicy: { enabled: boolean; requiresFiscalSubmission: boolean; provisionalFiscalReceiptsAllowed: boolean; maxHours: number; maxSales: number; maxSingleSaleRwf: number; maxTotalValueRwf: number; actions: Record<string, boolean> }; offlineActionCaps: PosOfflineActionCaps; offlineManagerApproval: PosOfflineManagerApprovalPolicy; paymentFlow: 'LEGACY' | 'PAYMENTS_V2'; receiptNumbers: string[]; productCount: number; pharmacySellingUnitsByProduct?: Record<string, Array<{ code: string; label: string; baseQuantity: number; priceRwf: number; priceTiers: Array<{ minQuantity: number; priceRwf: number }> }>>; serialNumbersByProduct: Record<string, string[]>; batchesByProduct: Record<string, Array<{ id: string; batchNo: string; availableQuantity: number; expiryDate: string | null }>>; transfersByProduct: Record<string, { incoming: PosTransferSummary[]; outgoing: PosTransferSummary[] }> } }>('/sales-legacy/offline-snapshot', {
+    request<{ success: boolean; data: { capability: string; issuedAt: string; expiresAt: string; queueLimit: number; maxHours: number; offlinePolicy: { enabled: boolean; requiresFiscalSubmission: boolean; provisionalFiscalReceiptsAllowed: boolean; maxHours: number; maxSales: number; maxSingleSaleRwf: number; maxTotalValueRwf: number; actions: Record<string, boolean> }; offlineActionCaps: PosOfflineActionCaps; offlineManagerApproval: PosOfflineManagerApprovalPolicy; paymentFlow: 'LEGACY' | 'PAYMENTS_V2'; receiptNumbers: string[]; productCount: number; products: Array<PosProduct & { supermarketFavorites: { store: boolean; personal: boolean } }>; pharmacySellingUnitsByProduct?: Record<string, Array<{ code: string; label: string; baseQuantity: number; priceRwf: number; priceTiers: Array<{ minQuantity: number; priceRwf: number }> }>>; serialNumbersByProduct: Record<string, string[]>; batchesByProduct: Record<string, Array<{ id: string; batchNo: string; availableQuantity: number; expiryDate: string | null }>>; transfersByProduct: Record<string, { incoming: PosTransferSummary[]; outgoing: PosTransferSummary[] }> } }>('/sales-legacy/offline-snapshot', {
       method: 'POST',
       headers: { 'X-POS-Session': posAuth.sessionToken, 'X-Device-Token': posAuth.deviceToken },
       body: binding,

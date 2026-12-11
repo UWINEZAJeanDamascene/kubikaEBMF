@@ -36,86 +36,16 @@ import { Loader2, Power, ShieldCheck, SlidersHorizontal } from 'lucide-react';
 import {
   activityProfiles,
   emptyFeatureAccess,
-  featureKeys,
   featureLabels,
+  featureAccessFromSidebarItems,
   inferActivityProfile,
   EMPTY_SIDEBAR_PACKAGE,
+  selectedSidebarItemsFromCompany,
   sidebarAccessId,
   SIDEBAR_ACCESS_PREFIX,
   titleCase,
   type ActivityProfileKey,
 } from './lib';
-
-function selectedSidebarItemsFromCompany(company: PlatformCompany) {
-  const assigned = company.subscription_modules || [];
-  const savedSidebarItems = assigned.filter((item) => item.startsWith(SIDEBAR_ACCESS_PREFIX));
-  if (savedSidebarItems.length > 0 || assigned.includes(EMPTY_SIDEBAR_PACKAGE)) {
-    return savedSidebarItems.filter((item) => item !== EMPTY_SIDEBAR_PACKAGE);
-  }
-
-  const legacyModules = new Set(assigned.map((item) => item.trim().toLowerCase()));
-  const access = company.feature_access || {};
-  return APP_SECTIONS.flatMap((section) => section.items.flatMap((item) => {
-    const featureEnabled = !item.featureKey
-      || !Object.prototype.hasOwnProperty.call(access, item.featureKey)
-      || Boolean(access[item.featureKey as PlatformFeatureKey]);
-    const legacyModuleEnabled = assigned.length === 0
-      || Boolean(item.moduleNames?.some((name) => legacyModules.has(name.toLowerCase())));
-    const tillFeature = section.id === 'restaurant-till'
-      ? 'pos_restaurant'
-      : section.id === 'pharmacy-till'
-        ? 'pos_pharmacy'
-        : null;
-    const tillEnabled = !tillFeature
-      || !Object.prototype.hasOwnProperty.call(access, tillFeature)
-      || Boolean(access[tillFeature]);
-    return featureEnabled && legacyModuleEnabled && tillEnabled
-      ? [sidebarAccessId(section.id, item.href)]
-      : [];
-  }));
-}
-
-function featureAccessFromSidebarItems(
-  selectedIds: string[],
-  previous: PlatformFeatureAccess,
-  preferredProfile: ActivityProfileKey | 'custom' = 'custom',
-): PlatformFeatureAccess {
-  const selected = new Set(selectedIds);
-  const access = emptyFeatureAccess();
-  access.ai_assistant = Boolean(previous.ai_assistant);
-  access.integrations = Boolean(previous.integrations);
-
-  for (const section of APP_SECTIONS) {
-    for (const item of section.items) {
-      if (!selected.has(sidebarAccessId(section.id, item.href))) continue;
-      if (item.featureKey && featureKeys.includes(item.featureKey as PlatformFeatureKey)) {
-        access[item.featureKey as PlatformFeatureKey] = true;
-      }
-      if (item.moduleNames?.includes('Fixed assets')) access.fixed_assets = true;
-    }
-  }
-
-  const isSectionSelected = (sectionId: string) => {
-    const section = APP_SECTIONS.find((entry) => entry.id === sectionId);
-    return Boolean(section?.items.some((item) => selected.has(sidebarAccessId(section.id, item.href))));
-  };
-  const posTillSelected = isSectionSelected('pos-till');
-  if (posTillSelected) {
-    if (preferredProfile === 'retail') {
-      access.pos_retail = true;
-    } else if (preferredProfile === 'wholesale') {
-      access.pos_wholesale = true;
-    } else {
-      const previousRetail = Boolean(previous.pos_retail);
-      const previousWholesale = Boolean(previous.pos_wholesale);
-      access.pos_retail = previousRetail || !previousWholesale;
-      access.pos_wholesale = previousWholesale;
-    }
-  }
-  access.pos_restaurant = isSectionSelected('restaurant-till');
-  access.pos_pharmacy = isSectionSelected('pharmacy-till');
-  return access;
-}
 
 export interface AccessModalProps {
   company: PlatformCompany | null;

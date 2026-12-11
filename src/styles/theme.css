@@ -145,27 +145,24 @@
   background-color: color-mix(in srgb, var(--button-brand) 32%, var(--popover)) !important;
 }
 
-/* Give every labeled light-mode action the shared copper button treatment. */
+/* Give primary light-mode actions the shared copper color while preserving
+   outline controls as neutral secondary actions. */
 :root:not(.dark) :is(
-  [data-slot="button"]:not([data-size="icon"]):not([data-variant="ghost"]):not([data-variant="link"]):not([data-variant="destructive"]),
-  .MuiButton-root:not(.MuiButton-colorError),
+  [data-slot="button"]:not([data-size="icon"]):not([data-variant="ghost"]):not([data-variant="link"]):not([data-variant="outline"]):not([data-variant="destructive"]),
+  .MuiButton-root:not(.MuiButton-colorError):not(.MuiButton-outlined),
   button.bg-primary
 ) {
-  border: 1px solid var(--button-brand) !important;
+  border-color: var(--button-brand) !important;
   background-color: var(--button-brand) !important;
   background-image: none !important;
   color: var(--button-brand-foreground) !important;
   box-shadow: none !important;
   border-radius: 4px !important;
-  font-family: "JetBrains Mono", ui-monospace, monospace !important;
-  font-weight: 700 !important;
-  letter-spacing: 0.04em !important;
-  text-transform: uppercase !important;
 }
 
 :root:not(.dark) :is(
-  [data-slot="button"]:not([data-size="icon"]):not([data-variant="ghost"]):not([data-variant="link"]):not([data-variant="destructive"]),
-  .MuiButton-root:not(.MuiButton-colorError),
+  [data-slot="button"]:not([data-size="icon"]):not([data-variant="ghost"]):not([data-variant="link"]):not([data-variant="outline"]):not([data-variant="destructive"]),
+  .MuiButton-root:not(.MuiButton-colorError):not(.MuiButton-outlined),
   button.bg-primary
 ):hover:not(:disabled):not(.Mui-disabled) {
   border-color: var(--button-brand-hover) !important;
@@ -254,8 +251,8 @@
 }
 
 :root:not(.dark) :is(
-  [data-slot="button"]:not([data-size="icon"]):not([data-variant="ghost"]):not([data-variant="link"]):not([data-variant="destructive"]),
-  .MuiButton-root:not(.MuiButton-colorError),
+  [data-slot="button"]:not([data-size="icon"]):not([data-variant="ghost"]):not([data-variant="link"]):not([data-variant="outline"]):not([data-variant="destructive"]),
+  .MuiButton-root:not(.MuiButton-colorError):not(.MuiButton-outlined),
   button.bg-primary
 ):is(:disabled, .Mui-disabled),
 :root:not(.dark) :is(
@@ -2930,4 +2927,11 @@
   .restaurant-bill-workspace {
     max-width: min(88vw, 100rem) !important;
   }
+}
+
+:root:not(.dark) .supermarket-till-sidebar button[aria-pressed="true"],
+.dark .supermarket-till-sidebar button[aria-pressed="true"] {
+  border-color: var(--sidebar-accent) !important;
+  background-color: var(--sidebar-accent) !important;
+  color: var(--sidebar-foreground) !important;
 }
